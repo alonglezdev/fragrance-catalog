@@ -16,23 +16,25 @@ internal sealed class PriceRangeConfiguration : IEntityTypeConfiguration<PriceRa
         builder.Property(range => range.Action).IsStoredAsText();
         builder.Property(range => range.Value).IsMoney();
         builder.Ignore(range => range.IsOpenEnded);
+        SeedInitialRanges(builder);
+    }
 
+    private static void SeedInitialRanges(EntityTypeBuilder<PriceRange> builder) =>
         builder.HasData(
             new
             {
                 Id = SeedData.FirstInitialPriceRangeId,
                 MinCost = 0m,
-                MaxCost = (decimal?)1000m,
+                MaxCost = (decimal?)SeedData.InitialRangeBoundaryCost,
                 Action = PriceAction.AddAmount,
-                Value = 200m,
+                Value = SeedData.InitialLowCostMarkup,
             },
             new
             {
                 Id = SeedData.SecondInitialPriceRangeId,
-                MinCost = 1000m,
+                MinCost = SeedData.InitialRangeBoundaryCost,
                 MaxCost = (decimal?)null,
                 Action = PriceAction.AddAmount,
-                Value = 300m,
+                Value = SeedData.InitialHighCostMarkup,
             });
-    }
 }

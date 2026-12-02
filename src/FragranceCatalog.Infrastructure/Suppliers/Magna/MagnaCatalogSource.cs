@@ -1,4 +1,5 @@
 using FragranceCatalog.Application.Sync;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
 
@@ -14,12 +15,14 @@ namespace FragranceCatalog.Infrastructure.Suppliers.Magna;
 /// <param name="sitemapReader">Reads the downloaded sitemaps.</param>
 /// <param name="productPageParser">Reads the downloaded product pages.</param>
 /// <param name="timeProvider">Clock used to space requests.</param>
+/// <param name="logger">Sitemap summary and, at debug level, every download.</param>
 public sealed class MagnaCatalogSource(
     HttpClient httpClient,
     IOptions<MagnaOptions> options,
     SitemapReader sitemapReader,
     MagnaProductPageParser productPageParser,
-    TimeProvider timeProvider) : ISupplierCatalogSource
+    TimeProvider timeProvider,
+    ILogger<MagnaCatalogSource> logger) : ISupplierCatalogSource
 {
     private DateTimeOffset? _lastRequestStartedAt;
 
@@ -29,14 +32,17 @@ public sealed class MagnaCatalogSource(
         ArgumentNullException.ThrowIfNull(pacing);
 
         var sitemapIndex = await DownloadAsync(options.Value.SitemapUrl, pacing, cancellationToken);
+        var productSitemapUrls = sitemapReader.ReadProductSitemapUrls(sitemapIndex, options.Value.ProductSitemapType).ToList();
         var productUrls = new List<string>();
-        foreach (var productSitemapUrl in sitemapReader.ReadProductSitemapUrls(sitemapIndex, options.Value.ProductSitemapType))
+        foreach (var productSitemapUrl in productSitemapUrls)
         {
             var productSitemap = await DownloadAsync(productSitemapUrl, pacing, cancellationToken);
             productUrls.AddRange(sitemapReader.ReadPageUrls(productSitemap));
         }
 
-        return productUrls.Distinct(StringComparer.Ordinal).ToList();
+        var uniqueProductUrls = productUrls.Distinct(StringComparer.Ordinal).ToList();
+        logger.SitemapsRead(productSitemapUrls.Count, uniqueProductUrls.Count);
+        return uniqueProductUrls;
     }
 
     /// <inheritdoc />
@@ -51,12 +57,16 @@ public sealed class MagnaCatalogSource(
 
     private async Task<string> DownloadAsync(string url, SupplierRequestPacing pacing, CancellationToken cancellationToken)
     {
+        var startedAt = timeProvider.GetTimestamp();
         try
         {
-            return await SendAsync(url, pacing, cancellationToken);
+            var content = await SendAsync(url, pacing, cancellationToken);
+            logger.PageDownloaded(url, timeProvider.GetElapsedTime(startedAt).TotalMilliseconds);
+            return content;
         }
         catch (Exception exception) when (exception is HttpRequestException or TimeoutException or ExecutionRejectedException)
         {
+            logger.DownloadFailed(exception, url);
             throw new SupplierCatalogException($"Could not download {url}: {exception.Message}", exception);
         }
     }

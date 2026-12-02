@@ -1,6 +1,8 @@
 using System.Net;
 using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Infrastructure.Suppliers.Magna;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Polly.CircuitBreaker;
 
@@ -36,6 +38,22 @@ public sealed class MagnaCatalogSourceTests
 
         urls.ShouldBe(["https://magnaperfumes.com/a/", "https://magnaperfumes.com/b/", "https://magnaperfumes.com/c/"]);
         handler.RequestedUrls.ShouldNotContain("https://magnaperfumes.com/sitemap.xml?type=pages&page=1");
+    }
+
+    [Fact]
+    public async Task GetProductUrlsAsync_IndexWithTwoProductPages_LogsSitemapAndUniqueProductCounts()
+    {
+        var handler = new StubHttpHandler()
+            .Respond(SitemapIndexUrl, IndexWithTwoProductPages)
+            .Respond("https://magnaperfumes.com/sitemap.xml?type=products&page=1", UrlSet("https://magnaperfumes.com/a/", "https://magnaperfumes.com/b/"))
+            .Respond("https://magnaperfumes.com/sitemap.xml?type=products&page=2", UrlSet("https://magnaperfumes.com/b/", "https://magnaperfumes.com/c/"));
+        var logger = new ListLogger<MagnaCatalogSource>();
+        var source = CreateSource(handler, logger: logger);
+
+        await source.GetProductUrlsAsync(_noDelay, Token);
+
+        logger.Entries.ShouldContain(entry => entry.Level == LogLevel.Information
+            && entry.Message == "Read 2 Magna product sitemaps listing 3 product pages");
     }
 
     [Fact]
@@ -133,15 +151,16 @@ public sealed class MagnaCatalogSourceTests
         clock.RequestedDelays.ShouldBe([TimeSpan.FromMilliseconds(1000)]);
     }
 
-    private static MagnaCatalogSource CreateSource(StubHttpHandler handler, TimeProvider? timeProvider = null)
+    private static MagnaCatalogSource CreateSource(StubHttpHandler handler, TimeProvider? timeProvider = null, ILogger<MagnaCatalogSource>? logger = null)
     {
         var options = Options.Create(new MagnaOptions());
         return new MagnaCatalogSource(
             new HttpClient(handler),
             options,
             new SitemapReader(),
-            new MagnaProductPageParser(options),
-            timeProvider ?? TimeProvider.System);
+            new MagnaProductPageParser(options, NullLogger<MagnaProductPageParser>.Instance),
+            timeProvider ?? TimeProvider.System,
+            logger ?? NullLogger<MagnaCatalogSource>.Instance);
     }
 
     private static string UrlSet(params string[] urls) =>

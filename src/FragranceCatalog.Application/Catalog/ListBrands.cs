@@ -4,7 +4,7 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="store">Catalog data.</param>
 public sealed class ListBrands(ICatalogStore store)
 {
-    /// <summary>Reads the brands.</summary>
+    /// <summary>Lists, by name, the brands that have at least one product customers can see.</summary>
     /// <param name="cancellationToken">Stops the read.</param>
     public async Task<IReadOnlyList<CatalogBrandDto>> ExecuteAsync(CancellationToken cancellationToken)
     {

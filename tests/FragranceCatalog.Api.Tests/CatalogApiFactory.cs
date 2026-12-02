@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Npgsql;
 using NSubstitute;
 
@@ -54,6 +55,24 @@ public sealed class CatalogApiFactory(string connectionString, bool usesHangfire
         NpgsqlConnection.ClearPool(connection);
     }
 
+    private static void RemoveHangfireServer(IServiceCollection services)
+    {
+        var hangfireServerAssembly = typeof(Hangfire.HangfireServiceCollectionExtensions).Assembly;
+        var hangfireHostedServices = services
+            .Where(service => service.ServiceType == typeof(IHostedService) && IsDeclaredIn(service, hangfireServerAssembly))
+            .ToList();
+        hangfireHostedServices.ShouldNotBeEmpty();
+        foreach (var hostedService in hangfireHostedServices)
+        {
+            services.Remove(hostedService);
+        }
+    }
+
+    private static bool IsDeclaredIn(ServiceDescriptor service, System.Reflection.Assembly assembly) =>
+        service.ImplementationType?.Assembly == assembly
+        || service.ImplementationFactory?.Method.DeclaringType?.Assembly == assembly
+        || service.ImplementationInstance?.GetType().Assembly == assembly;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -62,6 +81,7 @@ public sealed class CatalogApiFactory(string connectionString, bool usesHangfire
         builder.UseSetting("Admin:Accounts:0:Password", AdminPassword);
         builder.ConfigureTestServices(services =>
         {
+            RemoveHangfireServer(services);
             if (!usesHangfireJobQueue)
             {
                 services.AddScoped(_ => SyncJobQueue);

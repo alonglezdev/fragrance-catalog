@@ -1,4 +1,5 @@
 using FragranceCatalog.Domain.Sync;
+using Microsoft.Extensions.Logging;
 
 namespace FragranceCatalog.Application.Sync;
 
@@ -12,11 +13,13 @@ namespace FragranceCatalog.Application.Sync;
 /// <param name="source">Supplier catalog, the same instance for the whole sync.</param>
 /// <param name="closeInterruptedSyncRuns">Closes runs left as running before this sync starts.</param>
 /// <param name="timeProvider">Clock of the run and of the prices it captures.</param>
+/// <param name="logger">Start, end, counts and every recorded error of each run, keyed by the run id.</param>
 public sealed class SyncSupplierCatalog(
     ICatalogSyncStore store,
     ISupplierCatalogSource source,
     CloseInterruptedSyncRuns closeInterruptedSyncRuns,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ILogger<SyncSupplierCatalog> logger)
 {
     private const string SitemapErrorLocation = "sitemap";
     private const string EmptyCatalogMessage = "The supplier catalog lists no products.";
@@ -26,7 +29,8 @@ public sealed class SyncSupplierCatalog(
     /// Runs one sync. The run is stored as running from the start and that same row is updated when it ends.
     /// Pages that fail and products the domain rejects are recorded and skipped; too many of them, or a catalog that cannot be listed,
     /// end the run as failed without changing anything. A cancelled sync or an unexpected error also ends the run as failed
-    /// and is then rethrown. Earlier runs left as running are closed as failed.
+    /// and is then rethrown; an unexpected error is logged before the failed run is saved, so it is not lost if that save fails too.
+    /// Earlier runs left as running are closed as failed.
     /// </summary>
     /// <param name="trigger">What started the sync.</param>
     /// <param name="cancellationToken">Stops the sync.</param>
@@ -41,7 +45,8 @@ public sealed class SyncSupplierCatalog(
         catch (Exception exception) when (!run.IsFinished)
         {
             var isCancelled = exception is OperationCanceledException && cancellationToken.IsCancellationRequested;
-            run.RecordError(CloseInterruptedSyncRuns.SyncErrorLocation, isCancelled ? CancelledMessage : exception.Message);
+            LogStopped(run, exception, isCancelled);
+            RecordError(run, CloseInterruptedSyncRuns.SyncErrorLocation, isCancelled ? CancelledMessage : exception.Message);
             await SaveAsFailedAsync(run);
             throw;
         }
@@ -53,6 +58,7 @@ public sealed class SyncSupplierCatalog(
 
         var run = SyncRun.Start(trigger, timeProvider.GetUtcNow());
         await store.SaveStartedRunAsync(run, cancellationToken);
+        logger.SyncStarted(run.Id, run.Trigger);
         return run;
     }
 
@@ -70,6 +76,7 @@ public sealed class SyncSupplierCatalog(
         var plan = await CreatePlanAsync(run, supplierProducts, cancellationToken);
         if (settings.IsFailureThresholdExceeded(run.ErrorCount, productUrls.Count))
         {
+            logger.FailureThresholdExceeded(run.Id, run.ErrorCount, productUrls.Count, settings.FailureThresholdPercent);
             return await SaveAsFailedAsync(run);
         }
 
@@ -84,14 +91,15 @@ public sealed class SyncSupplierCatalog(
             var productUrls = await source.GetProductUrlsAsync(pacing, cancellationToken);
             if (productUrls.Count == 0)
             {
-                run.RecordError(SitemapErrorLocation, EmptyCatalogMessage);
+                RecordError(run, SitemapErrorLocation, EmptyCatalogMessage);
             }
 
+            logger.SupplierCatalogListed(run.Id, productUrls.Count);
             return productUrls;
         }
         catch (SupplierCatalogException exception)
         {
-            run.RecordError(SitemapErrorLocation, exception.Message);
+            RecordError(run, SitemapErrorLocation, exception.Message);
             return [];
         }
     }
@@ -111,7 +119,7 @@ public sealed class SyncSupplierCatalog(
             }
             catch (SupplierCatalogException exception)
             {
-                run.RecordError(productUrl, exception.Message);
+                RecordError(run, productUrl, exception.Message);
             }
         }
 
@@ -125,7 +133,7 @@ public sealed class SyncSupplierCatalog(
         var plan = CatalogSyncPlanner.Create(snapshot, supplierProducts, unreadProductUrls, timeProvider.GetUtcNow());
         foreach (var rejectedProduct in plan.RejectedProducts)
         {
-            run.RecordError(rejectedProduct.SourceUrl, rejectedProduct.Reason);
+            RecordError(run, rejectedProduct.SourceUrl, rejectedProduct.Reason);
         }
 
         return plan;
@@ -143,12 +151,41 @@ public sealed class SyncSupplierCatalog(
             run.ReopenAfterFailedSave();
             throw;
         }
+
+        logger.SyncSucceeded(
+            run.Id,
+            DurationOf(run).TotalMilliseconds,
+            run.CreatedCount,
+            run.PriceChangedCount,
+            run.DiscontinuedCount,
+            run.ReactivatedCount,
+            run.ErrorCount);
     }
 
     private async Task<SyncRun> SaveAsFailedAsync(SyncRun run)
     {
         run.Fail(timeProvider.GetUtcNow());
         await store.SaveFailedRunAsync(run, CancellationToken.None);
+        logger.SyncFailed(run.Id, DurationOf(run).TotalMilliseconds, run.ErrorCount);
         return run;
     }
+
+    private void RecordError(SyncRun run, string location, string message)
+    {
+        run.RecordError(location, message);
+        logger.SyncErrorRecorded(run.Id, location, message);
+    }
+
+    private void LogStopped(SyncRun run, Exception exception, bool isCancelled)
+    {
+        if (isCancelled)
+        {
+            logger.SyncCancelled(run.Id);
+            return;
+        }
+
+        logger.SyncCrashed(exception, run.Id);
+    }
+
+    private static TimeSpan DurationOf(SyncRun run) => run.FinishedAt is { } finishedAt ? finishedAt - run.StartedAt : TimeSpan.Zero;
 }

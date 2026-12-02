@@ -4,6 +4,7 @@ using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Domain.Products;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace FragranceCatalog.Infrastructure.Suppliers.Magna;
@@ -13,7 +14,8 @@ namespace FragranceCatalog.Infrastructure.Suppliers.Magna;
 /// Catalyst data gives the regular/offer split, the stable product id and the gender field; the schema.org price must match one of its two prices.
 /// </summary>
 /// <param name="options">Selectors and markers that depend on Magna's HTML.</param>
-public sealed partial class MagnaProductPageParser(IOptions<MagnaOptions> options)
+/// <param name="logger">Warns when a page lacks Catalyst data, the first sign that Magna changed its format.</param>
+public sealed partial class MagnaProductPageParser(IOptions<MagnaOptions> options, ILogger<MagnaProductPageParser> logger)
 {
     private const string ImageSizePlaceholder = "{:size}";
 
@@ -43,7 +45,7 @@ public sealed partial class MagnaProductPageParser(IOptions<MagnaOptions> option
         using var document = new HtmlParser().ParseDocument(html);
         var jsonLdProduct = JsonLdProduct.Read(document, _options.JsonLdSelector)
             ?? throw new SupplierCatalogException($"No schema.org Product with offers in {sourceUrl}.");
-        var catalystProduct = CatalystProduct.Find(document, _options.CatalystPayloadMarker, jsonLdProduct, _options.GenderFieldName);
+        var catalystProduct = FindCatalystProduct(document, jsonLdProduct, sourceUrl);
         var (regularPrice, salePrice) = ReadPrices(jsonLdProduct, catalystProduct, sourceUrl);
         if (regularPrice <= 0 || salePrice <= 0)
         {
@@ -62,6 +64,17 @@ public sealed partial class MagnaProductPageParser(IOptions<MagnaOptions> option
             ReadGender(catalystProduct, jsonLdProduct.Name),
             MagnaProductName.FindSizeMl(jsonLdProduct.Name),
             jsonLdProduct.IsInStock);
+    }
+
+    private CatalystProduct? FindCatalystProduct(IDocument document, JsonLdProduct jsonLdProduct, string sourceUrl)
+    {
+        var catalystProduct = CatalystProduct.Find(document, _options.CatalystPayloadMarker, jsonLdProduct, _options.GenderFieldName);
+        if (catalystProduct is null)
+        {
+            logger.CatalystDataMissing(sourceUrl);
+        }
+
+        return catalystProduct;
     }
 
     private static (decimal RegularPrice, decimal? SalePrice) ReadPrices(JsonLdProduct jsonLdProduct, CatalystProduct? catalystProduct, string sourceUrl)

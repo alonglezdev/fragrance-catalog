@@ -43,7 +43,7 @@ public sealed class Product
     /// <summary>Brand the product belongs to.</summary>
     public Guid BrandId { get; private set; }
 
-    /// <summary>Audience inferred from the name.</summary>
+    /// <summary>Audience from the supplier's gender field, or inferred from the name when the field is missing.</summary>
     public Gender Gender { get; private set; }
 
     /// <summary>Bottle size in milliliters, or null when unknown.</summary>

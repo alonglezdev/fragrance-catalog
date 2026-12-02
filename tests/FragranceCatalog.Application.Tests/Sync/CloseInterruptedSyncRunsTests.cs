@@ -1,11 +1,13 @@
 using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Domain.Sync;
+using Microsoft.Extensions.Logging;
 
 namespace FragranceCatalog.Application.Tests.Sync;
 
 public sealed class CloseInterruptedSyncRunsTests
 {
     private readonly FakeCatalogSyncStore _store = new();
+    private readonly ListLogger<CloseInterruptedSyncRuns> _logger = new();
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -27,6 +29,8 @@ public sealed class CloseInterruptedSyncRunsTests
             error.Url.ShouldBe(CloseInterruptedSyncRuns.SyncErrorLocation);
             error.Message.ShouldBe(CloseInterruptedSyncRuns.InterruptedMessage);
         }
+
+        _logger.Entries.Count(entry => entry.Level == LogLevel.Warning).ShouldBe(2);
     }
 
     [Fact]
@@ -51,5 +55,5 @@ public sealed class CloseInterruptedSyncRunsTests
         _store.Runs.ShouldBeEmpty();
     }
 
-    private CloseInterruptedSyncRuns CreateUseCase() => new(_store, new FixedTimeProvider(SyncTestData.Now));
+    private CloseInterruptedSyncRuns CreateUseCase() => new(_store, new FixedTimeProvider(SyncTestData.Now), _logger);
 }

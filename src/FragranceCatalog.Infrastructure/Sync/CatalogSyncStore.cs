@@ -34,32 +34,9 @@ internal sealed class CatalogSyncStore(FragranceCatalogDbContext dbContext) : IC
     /// <inheritdoc />
     public async Task<CatalogSnapshot> GetCatalogSnapshotAsync(CancellationToken cancellationToken)
     {
-        var products = await dbContext.Products.AsNoTracking()
-            .Where(product => product.SupplierId == SeedData.MagnaSupplierId)
-            .Select(product => new
-            {
-                product.Id,
-                product.SupplierProductId,
-                product.SourceUrl,
-                product.IsDiscontinued,
-                CurrentPrice = product.SupplierPrices
-                    .OrderByDescending(price => price.CapturedAt)
-                    .Select(price => new { price.RegularPrice, price.SalePrice })
-                    .First(),
-            })
-            .ToListAsync(cancellationToken);
+        var existingProducts = await ReadExistingMagnaProductsAsync(cancellationToken);
         var brands = await dbContext.Brands.AsNoTracking().ToListAsync(cancellationToken);
         var takenProductSlugs = await dbContext.Products.AsNoTracking().Select(product => product.Slug).ToListAsync(cancellationToken);
-
-        var existingProducts = products
-            .Select(product => new ExistingProduct(
-                product.Id,
-                product.SupplierProductId,
-                product.SourceUrl,
-                product.IsDiscontinued,
-                product.CurrentPrice.RegularPrice,
-                product.CurrentPrice.SalePrice))
-            .ToList();
         return new CatalogSnapshot(SeedData.MagnaSupplierId, existingProducts, brands, takenProductSlugs);
     }
 
@@ -119,5 +96,33 @@ internal sealed class CatalogSyncStore(FragranceCatalogDbContext dbContext) : IC
         {
             product.MarkAsDiscontinued();
         }
+    }
+
+    private async Task<List<ExistingProduct>> ReadExistingMagnaProductsAsync(CancellationToken cancellationToken)
+    {
+        var products = await dbContext.Products.AsNoTracking()
+            .Where(product => product.SupplierId == SeedData.MagnaSupplierId)
+            .Select(product => new
+            {
+                product.Id,
+                product.SupplierProductId,
+                product.SourceUrl,
+                product.IsDiscontinued,
+                CurrentPrice = product.SupplierPrices
+                    .OrderByDescending(price => price.CapturedAt)
+                    .Select(price => new { price.RegularPrice, price.SalePrice })
+                    .First(),
+            })
+            .ToListAsync(cancellationToken);
+
+        return products
+            .Select(product => new ExistingProduct(
+                product.Id,
+                product.SupplierProductId,
+                product.SourceUrl,
+                product.IsDiscontinued,
+                product.CurrentPrice.RegularPrice,
+                product.CurrentPrice.SalePrice))
+            .ToList();
     }
 }

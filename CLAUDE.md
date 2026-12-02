@@ -46,6 +46,9 @@ docs/
 
 Regla de dependencias: Domain <- Application <- Infrastructure <- Api. Nunca al revés. Domain y Application no conocen EF Core, HTTP ni AngleSharp.
 
+- Domain no tiene ningún paquete NuGet.
+- Application depende solo de Domain y de `Microsoft.Extensions.Logging.Abstractions` (para los logs del sync). No agregues ningún otro paquete a Application sin preguntar.
+
 Organiza Application e Infrastructure **por feature** (`Pricing/`, `Sync/`, `Catalog/`), no por tipo técnico (`Services/`, `Repositories/`).
 
 ## Reglas de código

@@ -1,4 +1,6 @@
 using FragranceCatalog.Infrastructure.Suppliers.Magna;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace FragranceCatalog.Infrastructure.Tests.Suppliers.Magna;
@@ -16,5 +18,6 @@ internal static class MagnaFixtures
     public static string Read(string fileName) =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Magna", fileName));
 
-    public static MagnaProductPageParser CreateParser() => new(Options.Create(new MagnaOptions()));
+    public static MagnaProductPageParser CreateParser(ILogger<MagnaProductPageParser>? logger = null) =>
+        new(Options.Create(new MagnaOptions()), logger ?? NullLogger<MagnaProductPageParser>.Instance);
 }

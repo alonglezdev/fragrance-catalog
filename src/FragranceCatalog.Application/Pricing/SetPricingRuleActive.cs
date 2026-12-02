@@ -1,4 +1,5 @@
 using FragranceCatalog.Application.Common;
+using FragranceCatalog.Domain.Pricing;
 
 namespace FragranceCatalog.Application.Pricing;
 
@@ -23,17 +24,20 @@ public sealed class SetPricingRuleActive(IPricingStore store)
             return Result.Failure<PricingRuleDto>([PricingErrors.DuplicateRule(rule.TargetId)]);
         }
 
-        if (isActive)
-        {
-            rule.Activate();
-        }
-        else
-        {
-            rule.Deactivate();
-        }
-
+        SetActiveState(rule, isActive);
         return await store.TrySaveRuleChangesAsync(cancellationToken)
             ? Result.Success(PricingRuleDto.From(rule))
             : Result.Failure<PricingRuleDto>([PricingErrors.DuplicateRule(rule.TargetId)]);
+    }
+
+    private static void SetActiveState(PricingRule rule, bool isActive)
+    {
+        if (isActive)
+        {
+            rule.Activate();
+            return;
+        }
+
+        rule.Deactivate();
     }
 }

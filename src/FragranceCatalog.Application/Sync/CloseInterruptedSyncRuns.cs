@@ -1,4 +1,5 @@
 using FragranceCatalog.Domain.Sync;
+using Microsoft.Extensions.Logging;
 
 namespace FragranceCatalog.Application.Sync;
 
@@ -10,7 +11,8 @@ namespace FragranceCatalog.Application.Sync;
 /// </summary>
 /// <param name="store">Catalog sync data.</param>
 /// <param name="timeProvider">Clock of the closing instant.</param>
-public sealed class CloseInterruptedSyncRuns(ICatalogSyncStore store, TimeProvider timeProvider)
+/// <param name="logger">Records each run it closes.</param>
+public sealed class CloseInterruptedSyncRuns(ICatalogSyncStore store, TimeProvider timeProvider, ILogger<CloseInterruptedSyncRuns> logger)
 {
     /// <summary>Location recorded on errors that are about the sync as a whole rather than one supplier page.</summary>
     public const string SyncErrorLocation = "sync";
@@ -29,6 +31,7 @@ public sealed class CloseInterruptedSyncRuns(ICatalogSyncStore store, TimeProvid
             interruptedRun.RecordError(SyncErrorLocation, InterruptedMessage);
             interruptedRun.Fail(timeProvider.GetUtcNow());
             await store.SaveFailedRunAsync(interruptedRun, cancellationToken);
+            logger.InterruptedRunClosed(interruptedRun.Id, interruptedRun.StartedAt);
         }
 
         return interruptedRuns.Count;

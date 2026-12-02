@@ -61,31 +61,15 @@ public sealed class PricingSettings
     public static IReadOnlyList<PricingSettingsError> Validate(BaseStrategy activeBaseStrategy, decimal basePercent, RoundingMode roundingMode, decimal minProfit, int costChangeAlertPercent)
     {
         var errors = new List<PricingSettingsError>();
-        if (!Enum.IsDefined(activeBaseStrategy))
-        {
-            errors.Add(new PricingSettingsError(PricingSettingsErrorCode.UnknownBaseStrategy, activeBaseStrategy.ToString()));
-        }
-
-        if (basePercent is < MarkupPercent.Minimum or > MarkupPercent.Maximum)
-        {
-            errors.Add(new PricingSettingsError(PricingSettingsErrorCode.BasePercentOutOfRange, basePercent.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        if (!Enum.IsDefined(roundingMode))
-        {
-            errors.Add(new PricingSettingsError(PricingSettingsErrorCode.UnknownRoundingMode, roundingMode.ToString()));
-        }
-
-        if (minProfit < 0m)
-        {
-            errors.Add(new PricingSettingsError(PricingSettingsErrorCode.NegativeMinProfit, minProfit.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        if (costChangeAlertPercent is < MinCostChangeAlertPercent or > MaxCostChangeAlertPercent)
-        {
-            errors.Add(new PricingSettingsError(PricingSettingsErrorCode.CostChangeAlertPercentOutOfRange, costChangeAlertPercent.ToString(CultureInfo.InvariantCulture)));
-        }
-
+        AddIf(errors, !Enum.IsDefined(activeBaseStrategy), PricingSettingsErrorCode.UnknownBaseStrategy, activeBaseStrategy.ToString());
+        AddIf(errors, basePercent is < MarkupPercent.Minimum or > MarkupPercent.Maximum, PricingSettingsErrorCode.BasePercentOutOfRange, InvariantTextOf(basePercent));
+        AddIf(errors, !Enum.IsDefined(roundingMode), PricingSettingsErrorCode.UnknownRoundingMode, roundingMode.ToString());
+        AddIf(errors, minProfit < 0m, PricingSettingsErrorCode.NegativeMinProfit, InvariantTextOf(minProfit));
+        AddIf(
+            errors,
+            costChangeAlertPercent is < MinCostChangeAlertPercent or > MaxCostChangeAlertPercent,
+            PricingSettingsErrorCode.CostChangeAlertPercentOutOfRange,
+            costChangeAlertPercent.ToString(CultureInfo.InvariantCulture));
         return errors;
     }
 
@@ -105,4 +89,14 @@ public sealed class PricingSettings
         MinProfit = minProfit;
         CostChangeAlertPercent = costChangeAlertPercent;
     }
+
+    private static void AddIf(List<PricingSettingsError> errors, bool hasProblem, PricingSettingsErrorCode code, string value)
+    {
+        if (hasProblem)
+        {
+            errors.Add(new PricingSettingsError(code, value));
+        }
+    }
+
+    private static string InvariantTextOf(decimal value) => value.ToString(CultureInfo.InvariantCulture);
 }
