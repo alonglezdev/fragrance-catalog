@@ -45,6 +45,7 @@ public static class AdministrationServiceCollectionExtensions
         .AddScoped<GetPricingAlerts>()
         .AddScoped<GetSyncSettings>()
         .AddScoped<UpdateSyncSettings>()
+        .AddScoped<ScheduleDailySync>()
         .AddScoped<GetStoreSettings>()
         .AddScoped<UpdateStoreSettings>();
 }

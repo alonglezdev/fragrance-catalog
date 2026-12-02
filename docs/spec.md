@@ -68,6 +68,8 @@ Selectores CSS, marcador del payload de Catalyst, nombre del campo de género y 
   - Al terminar se cierra en la misma fila como `Succeeded` o `Failed`; no se crea un run nuevo. Los errores se guardan al cerrar.
   - Un sync cancelado se cierra como `Failed`, con un error `sync` que lo indica.
   - Al empezar un sync, los runs que sigan en `Running` (por ejemplo, porque la API se reinició) se cierran como `Failed`, con un error que indica que se interrumpieron.
+  - Lo mismo ocurre al arrancar la API, antes de que el servidor de jobs tome trabajo, para que "Actualizar ahora" no quede bloqueado tras un reinicio. Esto supone una sola instancia de la API.
+  - "Actualizar ahora" con un run en `Running` responde 409 y no encola otro sync. El job no se reintenta solo y no corre dos veces a la vez.
 
 ## 3. Precio de venta
 
@@ -123,6 +125,8 @@ El precio de venta **no se guarda**: se calcula con `PriceCalculator` cada vez, 
 ## 4. Administración
 
 - Dos usuarios admin, creados por seed desde configuración (no hay registro público).
+- Sesión con cookie de Identity (`HttpOnly`, `Secure`, `SameSite=Lax`). "Recordarme" la hace persistente por 30 días, renovada con el uso; sin él, dura lo que la sesión del navegador. El login acepta 10 intentos por minuto por IP; el siguiente responde 429.
+- El frontend y la API deben publicarse en el mismo sitio: el mismo dominio o subdominios del mismo dominio (por ejemplo `catalogo.ejemplo.com` y `api.ejemplo.com`). `SameSite` **no** se debe relajar a `None`: expondría los endpoints del admin a peticiones desde otros sitios (CSRF).
 - Casos de uso:
   - Leer y guardar `PricingSettings` (estrategia activa, porcentaje, redondeo, ganancia mínima, % de alerta de costo) y rangos.
   - Crear, editar, activar/desactivar reglas por marca o producto.

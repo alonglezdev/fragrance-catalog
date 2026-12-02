@@ -1,0 +1,33 @@
+using FragranceCatalog.Application.Sync;
+using FragranceCatalog.Domain.Sync;
+using FragranceCatalog.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace FragranceCatalog.Infrastructure.Sync;
+
+/// <summary>Reads the sync history with EF Core, untracked.</summary>
+/// <param name="dbContext">Unit of work of the request.</param>
+internal sealed class SyncHistoryStore(FragranceCatalogDbContext dbContext) : ISyncHistoryStore
+{
+    /// <inheritdoc />
+    public Task<bool> HasRunningRunAsync(CancellationToken cancellationToken) =>
+        dbContext.SyncRuns.AnyAsync(run => run.Status == SyncStatus.Running, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<int> CountRunsAsync(CancellationToken cancellationToken) => dbContext.SyncRuns.CountAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<SyncRun>> ListRunsAsync(int skip, int take, CancellationToken cancellationToken) =>
+        await dbContext.SyncRuns.AsNoTracking()
+            .OrderByDescending(run => run.StartedAt)
+            .ThenByDescending(run => run.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public Task<SyncRun?> FindRunAsync(Guid runId, CancellationToken cancellationToken) =>
+        dbContext.SyncRuns.AsNoTracking()
+            .Include(run => run.Errors)
+            .SingleOrDefaultAsync(run => run.Id == runId, cancellationToken);
+}

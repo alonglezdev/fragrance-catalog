@@ -1,0 +1,66 @@
+using System.Net;
+using System.Text.Json;
+
+namespace FragranceCatalog.Api.Tests;
+
+public sealed class AdminSettingsEndpointsTests(PostgresContainerFixture postgres) : IAsyncLifetime
+{
+    private CatalogApiFactory _api = null!;
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync() => _api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
+
+    public async ValueTask DisposeAsync() => await _api.DisposeAsync();
+
+    [Fact]
+    public async Task UpdateSyncSettings_ValuesOutOfRange_ReturnsValidationProblemWithEveryCode()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+        var values = new
+        {
+            IsDailySyncEnabled = true,
+            DailySyncTime = "04:00:00",
+            TimeZoneId = "Mars/Olympus",
+            FailureThresholdPercent = 0,
+            DelayBetweenRequestsMs = 1000,
+            RequestTimeoutSeconds = 30,
+        };
+
+        var response = await client.PutAsJsonAsync("/api/admin/settings/sync", values, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        problem.GetProperty("status").GetInt32().ShouldBe(400);
+        var codes = problem.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("code").GetString()).ToList();
+        codes.ShouldBe(["UnknownTimeZone", "FailureThresholdPercentOutOfRange"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task UpdateStoreSettings_ValidValues_ReturnsSavedSettingsAndPublicStoreShowsWhatsApp()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+        var values = new { StoreName = "Mi Tienda", WhatsAppNumber = "+52 33 1234 5678", WhatsAppMessageTemplate = "Hola {product}" };
+
+        var response = await client.PutAsJsonAsync("/api/admin/settings/store", values, Token);
+        var publicStore = await client.GetFromJsonAsync<JsonElement>("/api/catalog/store", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var saved = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        saved.GetProperty("whatsAppNumber").GetString().ShouldBe("523312345678");
+        publicStore.GetProperty("storeName").GetString().ShouldBe("Mi Tienda");
+        publicStore.GetProperty("hasWhatsApp").GetBoolean().ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task GetPricingSettings_SignedIn_ReturnsEnumsAsText()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var settings = await client.GetFromJsonAsync<JsonElement>("/api/admin/settings/pricing", Token);
+
+        settings.GetProperty("activeBaseStrategy").GetString().ShouldBe("Ranges");
+        settings.GetProperty("roundingMode").GetString().ShouldBe("None");
+    }
+}

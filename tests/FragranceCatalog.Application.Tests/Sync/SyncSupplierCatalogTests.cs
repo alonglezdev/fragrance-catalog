@@ -195,7 +195,7 @@ public sealed class SyncSupplierCatalogTests
         await ExecuteAsync();
         var reappearedSource = new FakeSupplierCatalogSource().Publish(SupplierProductOf("1"), SupplierProductOf("2"));
 
-        await new SyncSupplierCatalog(_store, reappearedSource, new FixedTimeProvider(Now)).ExecuteAsync(SyncTrigger.Scheduled, Token);
+        await CreateUseCase(reappearedSource).ExecuteAsync(SyncTrigger.Scheduled, Token);
 
         product.IsDiscontinued.ShouldBeFalse();
         product.IsHidden.ShouldBeTrue();
@@ -438,7 +438,13 @@ public sealed class SyncSupplierCatalogTests
 
     private Task<SyncRun> ExecuteAsync() => CreateUseCase().ExecuteAsync(SyncTrigger.Manual, Token);
 
-    private SyncSupplierCatalog CreateUseCase() => new(_store, _source, new FixedTimeProvider(Now));
+    private SyncSupplierCatalog CreateUseCase() => CreateUseCase(_source);
+
+    private SyncSupplierCatalog CreateUseCase(ISupplierCatalogSource source)
+    {
+        var timeProvider = new FixedTimeProvider(Now);
+        return new SyncSupplierCatalog(_store, source, new CloseInterruptedSyncRuns(_store, timeProvider), timeProvider);
+    }
 
     private Product AddExistingProduct(string supplierProductId, decimal regularPrice = 1000m)
     {

@@ -1,0 +1,36 @@
+using FragranceCatalog.Domain.Sync;
+
+namespace FragranceCatalog.Application.Sync;
+
+/// <summary>
+/// Closes as failed every run still marked as running, recording that it was interrupted.
+/// It assumes a single API instance hosting the only job server: when no sync can be running, as right before the job server starts
+/// or right before a new sync begins, a running row can only be left over from a sync that stopped without closing it, such as one cut by a restart.
+/// With more than one instance this would close syncs that are still alive.
+/// </summary>
+/// <param name="store">Catalog sync data.</param>
+/// <param name="timeProvider">Clock of the closing instant.</param>
+public sealed class CloseInterruptedSyncRuns(ICatalogSyncStore store, TimeProvider timeProvider)
+{
+    /// <summary>Location recorded on errors that are about the sync as a whole rather than one supplier page.</summary>
+    public const string SyncErrorLocation = "sync";
+
+    /// <summary>Message recorded on a run that was closed because it was interrupted.</summary>
+    public const string InterruptedMessage = "The sync was interrupted before it finished.";
+
+    /// <summary>Closes the leftover runs; only call it when no sync can be running.</summary>
+    /// <param name="cancellationToken">Stops the operation.</param>
+    /// <returns>How many runs were closed.</returns>
+    public async Task<int> ExecuteAsync(CancellationToken cancellationToken)
+    {
+        var interruptedRuns = await store.GetRunningRunsAsync(cancellationToken);
+        foreach (var interruptedRun in interruptedRuns)
+        {
+            interruptedRun.RecordError(SyncErrorLocation, InterruptedMessage);
+            interruptedRun.Fail(timeProvider.GetUtcNow());
+            await store.SaveFailedRunAsync(interruptedRun, cancellationToken);
+        }
+
+        return interruptedRuns.Count;
+    }
+}

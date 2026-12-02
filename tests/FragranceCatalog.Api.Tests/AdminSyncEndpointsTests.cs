@@ -1,0 +1,110 @@
+using System.Net;
+using System.Text.Json;
+using FragranceCatalog.Application.Sync;
+using FragranceCatalog.Domain.Sync;
+using Hangfire;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+
+namespace FragranceCatalog.Api.Tests;
+
+public sealed class AdminSyncEndpointsTests(PostgresContainerFixture postgres)
+{
+    private static readonly DateTimeOffset _interruptedSyncStartedAt = new(2026, 11, 1, 4, 0, 0, TimeSpan.Zero);
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task StartSync_NoSyncRunning_AcceptsAndEnqueuesOneSync()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
+        using var client = await api.CreateSignedInClientAsync(Token);
+
+        var response = await client.PostAsync("/api/admin/sync", null, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        api.SyncJobQueue.Received(1).EnqueueManualSync();
+    }
+
+    [Fact]
+    public async Task StartSync_SyncRunning_ReturnsConflictAndEnqueuesNothing()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
+        using var client = await api.CreateSignedInClientAsync(Token);
+        await SaveRunningRunAsync(api);
+
+        var response = await client.PostAsync("/api/admin/sync", null, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        problem.GetProperty("errors")[0].GetProperty("code").GetString().ShouldBe(SyncErrors.SyncAlreadyRunning);
+        api.SyncJobQueue.DidNotReceive().EnqueueManualSync();
+    }
+
+    [Fact]
+    public async Task StartSync_TwoRequestsInARow_SecondIsConflictAndOnlyOneJobIsQueued()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token, usesHangfireJobQueue: true);
+        using var client = await api.CreateSignedInClientAsync(Token);
+
+        var first = await client.PostAsync("/api/admin/sync", null, Token);
+        var second = await client.PostAsync("/api/admin/sync", null, Token);
+
+        first.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        second.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        var problem = await second.Content.ReadFromJsonAsync<JsonElement>(Token);
+        problem.GetProperty("errors")[0].GetProperty("code").GetString().ShouldBe(SyncErrors.SyncAlreadyRunning);
+        var statistics = api.Services.GetRequiredService<JobStorage>().GetMonitoringApi().GetStatistics();
+        (statistics.Enqueued + statistics.Processing + statistics.Succeeded + statistics.Failed).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Startup_RunLeftRunning_ClosesItAsInterruptedAndAcceptsANewSync()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
+        var orphanedRun = await SaveRunningRunAsync(api);
+
+        using var client = await api.CreateSignedInClientAsync(Token);
+        var response = await client.PostAsync("/api/admin/sync", null, Token);
+
+        var closedRun = await LoadRunAsync(api, orphanedRun.Id);
+        closedRun.Status.ShouldBe(SyncStatus.Failed);
+        closedRun.FinishedAt.ShouldNotBeNull();
+        var error = closedRun.Errors.ShouldHaveSingleItem();
+        error.Url.ShouldBe(CloseInterruptedSyncRuns.SyncErrorLocation);
+        error.Message.ShouldBe(CloseInterruptedSyncRuns.InterruptedMessage);
+        response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        api.SyncJobQueue.Received(1).EnqueueManualSync();
+    }
+
+    [Fact]
+    public async Task GetRun_ClosedOrphanedRun_ReturnsItWithItsError()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
+        var orphanedRun = await SaveRunningRunAsync(api);
+        using var client = await api.CreateSignedInClientAsync(Token);
+
+        var history = await client.GetFromJsonAsync<JsonElement>("/api/admin/sync/runs", Token);
+        var detail = await client.GetFromJsonAsync<JsonElement>($"/api/admin/sync/runs/{orphanedRun.Id}", Token);
+
+        history.GetProperty("totalCount").GetInt32().ShouldBe(1);
+        detail.GetProperty("run").GetProperty("status").GetString().ShouldBe("Failed");
+        detail.GetProperty("errors")[0].GetProperty("url").GetString().ShouldBe(CloseInterruptedSyncRuns.SyncErrorLocation);
+    }
+
+    private static async Task<SyncRun> SaveRunningRunAsync(CatalogApiFactory api)
+    {
+        var run = SyncRun.Start(SyncTrigger.Scheduled, _interruptedSyncStartedAt);
+        await using var context = api.CreateDbContext();
+        context.SyncRuns.Add(run);
+        await context.SaveChangesAsync(Token);
+        return run;
+    }
+
+    private static async Task<SyncRun> LoadRunAsync(CatalogApiFactory api, Guid runId)
+    {
+        await using var context = api.CreateDbContext();
+        return await context.SyncRuns.AsNoTracking().Include(run => run.Errors).SingleAsync(run => run.Id == runId, Token);
+    }
+}

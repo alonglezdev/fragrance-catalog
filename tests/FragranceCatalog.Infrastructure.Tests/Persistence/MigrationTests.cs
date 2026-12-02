@@ -3,6 +3,7 @@ using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Domain.Store;
 using FragranceCatalog.Domain.Sync;
 using FragranceCatalog.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace FragranceCatalog.Infrastructure.Tests.Persistence;
@@ -90,6 +91,17 @@ public sealed class MigrationTests(PostgresDatabaseFixture database)
         settings.StoreName.ShouldBe("Dolce Aroma");
         settings.WhatsAppNumber.ShouldBeEmpty();
         settings.WhatsAppMessageTemplate.ShouldBe("Hola, me interesa el {product} ({price})");
+    }
+
+    [Fact]
+    public async Task Migrate_EmptyDatabase_CreatesAdminAccountTablesWithoutAccounts()
+    {
+        await using var context = database.CreateDbContext();
+
+        var accountCount = await context.Users.CountAsync(Token);
+
+        context.Model.FindEntityType(typeof(IdentityUser))!.GetTableName().ShouldBe("admin_users");
+        accountCount.ShouldBe(0);
     }
 
     [Theory]

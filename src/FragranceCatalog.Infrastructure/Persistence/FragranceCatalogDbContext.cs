@@ -3,16 +3,19 @@ using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Domain.Store;
 using FragranceCatalog.Domain.Suppliers;
 using FragranceCatalog.Domain.Sync;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace FragranceCatalog.Infrastructure.Persistence;
 
 /// <summary>
 /// PostgreSQL unit of work for the catalog. Table and column names are snake_case; images, supplier prices
-/// and sync errors are saved through their parent entity.
+/// and sync errors are saved through their parent entity. It also holds the administrator accounts of ASP.NET Core Identity;
+/// there are no roles because every account is an administrator.
 /// </summary>
 /// <param name="options">Provider and connection configured by <see cref="PersistenceServiceCollectionExtensions.AddPersistence"/>.</param>
-public sealed class FragranceCatalogDbContext(DbContextOptions<FragranceCatalogDbContext> options) : DbContext(options)
+public sealed class FragranceCatalogDbContext(DbContextOptions<FragranceCatalogDbContext> options) : IdentityUserContext<IdentityUser>(options)
 {
     /// <summary>Suppliers whose catalogs are imported.</summary>
     public DbSet<Supplier> Suppliers => Set<Supplier>();
@@ -44,6 +47,7 @@ public sealed class FragranceCatalogDbContext(DbContextOptions<FragranceCatalogD
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(FragranceCatalogDbContext).Assembly);
         SnakeCaseNaming.Apply(modelBuilder);
     }
