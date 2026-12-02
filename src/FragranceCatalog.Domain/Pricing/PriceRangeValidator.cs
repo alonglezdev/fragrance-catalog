@@ -41,22 +41,19 @@ public static class PriceRangeValidator
             errors.Add(new PriceRangeError(PriceRangeErrorCode.RangesDoNotStartAtZero, ordered[0].MinCost));
         }
 
-        for (var position = 1; position < ordered.Count; position++)
+        errors.AddRange(FindProblemsBetweenNeighbors(ordered));
+        if (ordered[^1].MaxCost is { } lastMaxCost)
         {
-            if (FindProblemBetween(ordered[position - 1], ordered[position]) is { } error)
-            {
-                errors.Add(error);
-            }
-        }
-
-        var last = ordered[^1];
-        if (last.MaxCost is not null)
-        {
-            errors.Add(new PriceRangeError(PriceRangeErrorCode.LastRangeNotOpen, last.MaxCost));
+            errors.Add(new PriceRangeError(PriceRangeErrorCode.LastRangeNotOpen, lastMaxCost));
         }
 
         return errors;
     }
+
+    private static IEnumerable<PriceRangeError> FindProblemsBetweenNeighbors(List<PriceRangeDefinition> ordered) =>
+        ordered.Zip(ordered.Skip(1))
+            .Select(neighbors => FindProblemBetween(neighbors.First, neighbors.Second))
+            .OfType<PriceRangeError>();
 
     private static PriceRangeError? FindProblemBetween(PriceRangeDefinition lower, PriceRangeDefinition upper)
     {

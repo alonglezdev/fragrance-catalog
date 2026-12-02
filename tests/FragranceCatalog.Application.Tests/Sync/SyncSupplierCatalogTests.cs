@@ -1,6 +1,8 @@
 using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Domain.Sync;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using static FragranceCatalog.Application.Tests.Sync.SyncTestData;
 
 namespace FragranceCatalog.Application.Tests.Sync;
@@ -12,6 +14,7 @@ public sealed class SyncSupplierCatalogTests
     private readonly FakeCatalogSyncStore _store = new();
     private readonly FakeSupplierCatalogSource _source = new();
     private readonly Brand _brand = ExistingBrand();
+    private readonly ListLogger<SyncSupplierCatalog> _logger = new();
 
     public SyncSupplierCatalogTests() => _store.Brands.Add(_brand);
 
@@ -408,6 +411,44 @@ public sealed class SyncSupplierCatalogTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_UnexpectedErrorAndFailedRunCannotBeSaved_LogsTheOriginalErrorFirst()
+    {
+        var originalError = new InvalidOperationException("The database is unavailable.");
+        _store.SettingsFailure = originalError;
+        _store.FailedRunSaveFailure = new InvalidOperationException("The connection was closed.");
+
+        await Should.ThrowAsync<InvalidOperationException>(() => ExecuteAsync());
+
+        var error = _logger.Entries.Where(entry => entry.Level == LogLevel.Error).ShouldHaveSingleItem();
+        error.Exception.ShouldBeSameAs(originalError);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_SucceededSync_LogsStartListingAndCounts()
+    {
+        _source.Publish(SupplierProductOf("1"), SupplierProductOf("2"));
+
+        var run = await ExecuteAsync();
+
+        var messages = _logger.Entries.Select(entry => entry.Message).ToList();
+        messages.ShouldContain($"Sync {run.Id} started (Manual)");
+        messages.ShouldContain($"Sync {run.Id} found 2 product pages in the supplier catalog");
+        messages.ShouldContain(message => message.StartsWith($"Sync {run.Id} succeeded in ", StringComparison.Ordinal)
+            && message.EndsWith(": 2 created, 0 price changes, 0 discontinued, 0 reactivated, 0 errors", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_PageCannotBeRead_LogsWarningWithItsUrl()
+    {
+        _source.Publish(SupplierProductOf("1"));
+        PublishProducts(readable: 0, unreadable: 1);
+
+        await ExecuteAsync();
+
+        _logger.Entries.ShouldContain(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("recorded an error for https://", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task ExecuteAsync_ConfiguredPacing_ReadsSettingsOnceAndUsesThemForEveryRequest()
     {
         _store.Settings.Update(true, new TimeOnly(4, 0), SyncSettings.DefaultTimeZoneId, 20, 1500, 45);
@@ -443,7 +484,8 @@ public sealed class SyncSupplierCatalogTests
     private SyncSupplierCatalog CreateUseCase(ISupplierCatalogSource source)
     {
         var timeProvider = new FixedTimeProvider(Now);
-        return new SyncSupplierCatalog(_store, source, new CloseInterruptedSyncRuns(_store, timeProvider), timeProvider);
+        var closeInterruptedSyncRuns = new CloseInterruptedSyncRuns(_store, timeProvider, NullLogger<CloseInterruptedSyncRuns>.Instance);
+        return new SyncSupplierCatalog(_store, source, closeInterruptedSyncRuns, timeProvider, _logger);
     }
 
     private Product AddExistingProduct(string supplierProductId, decimal regularPrice = 1000m)

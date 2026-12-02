@@ -14,11 +14,7 @@ internal sealed class PricingAlertStore(FragranceCatalogDbContext dbContext) : I
     /// <inheritdoc />
     public async Task<IReadOnlyList<CostChange>> GetCostChangesOfLastSyncAsync(CancellationToken cancellationToken)
     {
-        var lastRun = await dbContext.SyncRuns.AsNoTracking()
-            .Where(run => run.Status == SyncStatus.Succeeded)
-            .OrderByDescending(run => run.FinishedAt)
-            .Select(run => new { run.StartedAt, run.FinishedAt })
-            .FirstOrDefaultAsync(cancellationToken);
+        var lastRun = await FindLastSucceededRunAsync(cancellationToken);
         if (lastRun is null)
         {
             return [];
@@ -46,4 +42,10 @@ internal sealed class PricingAlertStore(FragranceCatalogDbContext dbContext) : I
             .Select(product => new CostChange(product.Id, product.Name, product.BrandName, product.Costs[1], product.Costs[0]))
             .ToList();
     }
+
+    private Task<SyncRun?> FindLastSucceededRunAsync(CancellationToken cancellationToken) =>
+        dbContext.SyncRuns.AsNoTracking()
+            .Where(run => run.Status == SyncStatus.Succeeded)
+            .OrderByDescending(run => run.FinishedAt)
+            .FirstOrDefaultAsync(cancellationToken);
 }

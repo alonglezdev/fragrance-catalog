@@ -20,12 +20,13 @@ public static class SyncJobServiceCollectionExtensions
     /// the same process, as in the integration tests, uses its own database.
     /// </summary>
     /// <param name="services">Application services.</param>
-    /// <param name="configuration">Configuration holding the catalog connection string.</param>
+    /// <param name="configuration">Configuration holding the catalog connection string and the "Sync" section.</param>
     public static IServiceCollection AddSyncJobs(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString(PersistenceServiceCollectionExtensions.ConnectionStringName)
             ?? throw new InvalidOperationException($"Connection string '{PersistenceServiceCollectionExtensions.ConnectionStringName}' is not configured.");
 
+        services.AddOptions<SyncJobOptions>().Bind(configuration.GetSection(SyncJobOptions.SectionName));
         services.AddSingleton<JobStorage>(_ => CreateStorage(connectionString));
         services.AddHangfire(hangfire => hangfire
             .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)

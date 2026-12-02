@@ -1,9 +1,10 @@
 using System.Text.Json.Serialization;
 using FragranceCatalog.Api.Authentication;
+using FragranceCatalog.Infrastructure.Persistence;
 
 namespace FragranceCatalog.Api;
 
-/// <summary>Registers the HTTP layer: ProblemDetails, JSON, OpenAPI, CORS and the admin sign-in.</summary>
+/// <summary>Registers the HTTP layer: ProblemDetails, JSON, OpenAPI, CORS, reverse proxy headers, health checks and the admin sign-in.</summary>
 internal static class ApiServiceCollectionExtensions
 {
     public static IServiceCollection AddApi(this IServiceCollection services, IConfiguration configuration)
@@ -12,6 +13,8 @@ internal static class ApiServiceCollectionExtensions
         services.ConfigureHttpJsonOptions(json => json.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         services.AddOpenApi();
         services.AddFrontendCors(configuration);
+        services.AddReverseProxySupport(configuration);
+        services.AddHealthChecks().AddCatalogDatabaseCheck();
         return services.AddAdminAuthentication(configuration);
     }
 

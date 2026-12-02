@@ -1,6 +1,7 @@
 using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Infrastructure.Suppliers.Magna;
+using Microsoft.Extensions.Logging;
 
 namespace FragranceCatalog.Infrastructure.Tests.Suppliers.Magna;
 
@@ -10,7 +11,10 @@ public sealed class MagnaProductPageParserTests
     private const string ArabicBrandSchemaImageAt1280 =
         "https://cdn11.bigcommerce.com/s-2vt02okold/images/stencil/1280w/products/4909/10172/HLATAE__81824.1786548540.jpg?compression=lossy";
 
-    private readonly MagnaProductPageParser _parser = MagnaFixtures.CreateParser();
+    private readonly ListLogger<MagnaProductPageParser> _logger = new();
+    private readonly MagnaProductPageParser _parser;
+
+    public MagnaProductPageParserTests() => _parser = MagnaFixtures.CreateParser(_logger);
 
     [Fact]
     public void Parse_ArabicBrandPage_ReadsProductData()
@@ -171,6 +175,27 @@ public sealed class MagnaProductPageParserTests
         product.RegularPrice.ShouldBe(725m);
         product.SalePrice.ShouldBeNull();
         product.Gender.ShouldBe(Gender.Men);
+    }
+
+    [Fact]
+    public void Parse_WithoutCatalystData_WarnsWithThePageUrl()
+    {
+        var html = MagnaFixtures.Read(MagnaFixtures.ArabicBrandPage)
+            .Replace("self.__next_f.push(", "self.__disabled_push(", StringComparison.Ordinal);
+
+        _parser.Parse(html, ArabicBrandUrl);
+
+        var warning = _logger.Entries.ShouldHaveSingleItem();
+        warning.Level.ShouldBe(LogLevel.Warning);
+        warning.Message.ShouldContain(ArabicBrandUrl);
+    }
+
+    [Fact]
+    public void Parse_WithCatalystData_DoesNotWarn()
+    {
+        _parser.Parse(MagnaFixtures.Read(MagnaFixtures.ArabicBrandPage), ArabicBrandUrl);
+
+        _logger.Entries.ShouldNotContain(entry => entry.Level >= LogLevel.Warning);
     }
 
     [Fact]

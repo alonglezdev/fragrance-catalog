@@ -3,6 +3,8 @@ using System.Text.Json;
 using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Domain.Sync;
 using Hangfire;
+using Hangfire.Storage;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -51,12 +53,40 @@ public sealed class AdminSyncEndpointsTests(PostgresContainerFixture postgres)
         var first = await client.PostAsync("/api/admin/sync", null, Token);
         var second = await client.PostAsync("/api/admin/sync", null, Token);
 
-        first.StatusCode.ShouldBe(HttpStatusCode.Accepted);
-        second.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        first.StatusCode.ShouldBe(HttpStatusCode.Accepted, await first.Content.ReadAsStringAsync(Token));
+        second.StatusCode.ShouldBe(HttpStatusCode.Conflict, await second.Content.ReadAsStringAsync(Token));
         var problem = await second.Content.ReadFromJsonAsync<JsonElement>(Token);
         problem.GetProperty("errors")[0].GetProperty("code").GetString().ShouldBe(SyncErrors.SyncAlreadyRunning);
         var statistics = api.Services.GetRequiredService<JobStorage>().GetMonitoringApi().GetStatistics();
         (statistics.Enqueued + statistics.Processing + statistics.Succeeded + statistics.Failed).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Startup_DailyJobAllowed_RegistersTheRecurringJob()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
+
+        var recurringJobIds = RecurringJobIdsOf(api.Services);
+
+        recurringJobIds.ShouldBe(["daily-supplier-sync"]);
+    }
+
+    [Fact]
+    public async Task Startup_DailyJobTurnedOffByConfiguration_RegistersNoRecurringJobAndManualSyncStillWorks()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token, usesHangfireJobQueue: true);
+        await using var withoutDailyJob = api.WithWebHostBuilder(builder => builder.UseSetting("Sync:ScheduleDailyJob", "false"));
+        using var client = withoutDailyJob.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        await client.PostAsJsonAsync(
+            "/api/auth/login",
+            new { Email = CatalogApiFactory.AdminEmail, Password = CatalogApiFactory.AdminPassword },
+            Token);
+
+        var response = await client.PostAsync("/api/admin/sync", null, Token);
+
+        RecurringJobIdsOf(withoutDailyJob.Services).ShouldBeEmpty();
+        response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        withoutDailyJob.Services.GetRequiredService<JobStorage>().GetMonitoringApi().EnqueuedCount("default").ShouldBe(1);
     }
 
     [Fact]
@@ -91,6 +121,12 @@ public sealed class AdminSyncEndpointsTests(PostgresContainerFixture postgres)
         history.GetProperty("totalCount").GetInt32().ShouldBe(1);
         detail.GetProperty("run").GetProperty("status").GetString().ShouldBe("Failed");
         detail.GetProperty("errors")[0].GetProperty("url").GetString().ShouldBe(CloseInterruptedSyncRuns.SyncErrorLocation);
+    }
+
+    private static List<string> RecurringJobIdsOf(IServiceProvider services)
+    {
+        using var connection = services.GetRequiredService<JobStorage>().GetConnection();
+        return connection.GetRecurringJobs().Select(job => job.Id).ToList();
     }
 
     private static async Task<SyncRun> SaveRunningRunAsync(CatalogApiFactory api)

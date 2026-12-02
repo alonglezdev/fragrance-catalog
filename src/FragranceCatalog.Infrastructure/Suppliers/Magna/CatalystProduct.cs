@@ -8,6 +8,9 @@ namespace FragranceCatalog.Infrastructure.Suppliers.Magna;
 internal sealed record CatalystProduct(string EntityId, decimal BasePrice, decimal? SalePrice, string? GenderLabel)
 {
     private const int PayloadChunkKind = 1;
+    private const int ChunkKindIndex = 0;
+    private const int ChunkContentIndex = 1;
+    private const int ChunkArgumentCount = 2;
 
     public static CatalystProduct? Find(IDocument document, string payloadMarker, JsonLdProduct jsonLdProduct, string genderFieldName)
     {
@@ -47,13 +50,13 @@ internal sealed record CatalystProduct(string EntityId, decimal BasePrice, decim
     private static string ReadChunk(string arguments)
     {
         using var json = JsonDocuments.TryParse(arguments);
-        if (json is null || json.RootElement.ValueKind != JsonValueKind.Array || json.RootElement.GetArrayLength() < 2)
+        if (json is null || json.RootElement.ValueKind != JsonValueKind.Array || json.RootElement.GetArrayLength() < ChunkArgumentCount)
         {
             return string.Empty;
         }
 
-        var kind = json.RootElement[0];
-        var chunk = json.RootElement[1];
+        var kind = json.RootElement[ChunkKindIndex];
+        var chunk = json.RootElement[ChunkContentIndex];
         var isTextChunk = kind.ValueKind == JsonValueKind.Number && kind.GetInt32() == PayloadChunkKind && chunk.ValueKind == JsonValueKind.String;
         return isTextChunk ? chunk.GetString()! : string.Empty;
     }

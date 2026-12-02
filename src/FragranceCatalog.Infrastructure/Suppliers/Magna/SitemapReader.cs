@@ -8,6 +8,7 @@ namespace FragranceCatalog.Infrastructure.Suppliers.Magna;
 public sealed class SitemapReader
 {
     private const string TypeParameterName = "type";
+    private const int NameAndValue = 2;
     private static readonly XNamespace _sitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
     /// <summary>Product sitemap pages listed in a sitemap index, in the order the index lists them.</summary>
@@ -59,8 +60,8 @@ public sealed class SitemapReader
 
         return uri.Query.TrimStart('?')
             .Split('&', StringSplitOptions.RemoveEmptyEntries)
-            .Select(parameter => parameter.Split('=', 2))
-            .Any(pair => pair.Length == 2
+            .Select(parameter => parameter.Split('=', NameAndValue))
+            .Any(pair => pair.Length == NameAndValue
                 && pair[0].Equals(TypeParameterName, StringComparison.OrdinalIgnoreCase)
                 && Uri.UnescapeDataString(pair[1]).Equals(expectedType, StringComparison.OrdinalIgnoreCase));
     }

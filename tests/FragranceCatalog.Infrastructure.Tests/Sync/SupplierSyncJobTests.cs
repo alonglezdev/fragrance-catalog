@@ -53,6 +53,7 @@ public sealed class SupplierSyncJobTests
         store.GetSettingsAsync(Arg.Any<CancellationToken>()).Returns(SyncSettings.CreateDefault());
 
         return new ServiceCollection()
+            .AddLogging()
             .AddSingleton(TimeProvider.System)
             .AddSingleton(store)
             .AddScoped<ISupplierCatalogSource>(_ =>

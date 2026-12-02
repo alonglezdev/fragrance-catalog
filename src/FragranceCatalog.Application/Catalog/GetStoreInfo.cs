@@ -4,7 +4,7 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="store">Catalog data.</param>
 public sealed class GetStoreInfo(ICatalogStore store)
 {
-    /// <summary>Reads the store data.</summary>
+    /// <summary>Reads the store name and whether customers can buy through WhatsApp; the message template stays private.</summary>
     /// <param name="cancellationToken">Stops the read.</param>
     public async Task<StoreInfoDto> ExecuteAsync(CancellationToken cancellationToken)
     {

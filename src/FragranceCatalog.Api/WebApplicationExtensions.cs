@@ -13,9 +13,11 @@ namespace FragranceCatalog.Api;
 internal static class WebApplicationExtensions
 {
     private const string HangfireDashboardPath = "/hangfire";
+    private const string HealthPath = "/health";
 
     public static WebApplication UseApi(this WebApplication app)
     {
+        app.UseTrustedForwardedHeaders();
         app.UseExceptionHandler();
         app.UseStatusCodePages();
         app.UseCors();
@@ -35,6 +37,7 @@ internal static class WebApplicationExtensions
             .MapAdminProductEndpoints()
             .MapAdminSyncEndpoints()
             .MapAdminSettingsEndpoints();
+        app.MapHealthChecks(HealthPath).AllowAnonymous();
         app.MapHangfireDashboardWithAuthorizationPolicy(AdminAuthorization.PolicyName, HangfireDashboardPath);
         app.MapDevelopmentApiReference();
         return app;
