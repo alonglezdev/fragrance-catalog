@@ -13,6 +13,7 @@ internal sealed class SyncRunConfiguration : IEntityTypeConfiguration<SyncRun>
         builder.Property(run => run.Id).ValueGeneratedNever();
         builder.Property(run => run.Trigger).IsStoredAsText();
         builder.Property(run => run.Status).IsStoredAsText();
+        builder.Property(run => run.Stage).IsStoredAsText();
         builder.Ignore(run => run.IsFinished);
 
         builder.HasIndex(run => run.StartedAt);

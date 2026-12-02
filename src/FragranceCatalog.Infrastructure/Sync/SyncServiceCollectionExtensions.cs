@@ -24,6 +24,7 @@ public static class SyncServiceCollectionExtensions
             .AddScoped<SyncSupplierCatalog>()
             .AddScoped<StartManualSync>()
             .AddScoped<ListSyncRuns>()
-            .AddScoped<GetSyncRun>();
+            .AddScoped<GetSyncRun>()
+            .AddScoped<GetCurrentSync>();
     }
 }

@@ -32,6 +32,8 @@ internal sealed class FakeCatalogSyncStore : ICatalogSyncStore
 
     public int AppliedPlanCount { get; private set; }
 
+    public List<(SyncStage Stage, int ProcessedProductCount, int ErrorCount)> ProgressSaves { get; } = [];
+
     public SyncStatus PersistedStatusOf(SyncRun run) => _persistedStatuses[run.Id];
 
     public SyncRun AddRunningRun(DateTimeOffset startedAt)
@@ -53,6 +55,14 @@ internal sealed class FakeCatalogSyncStore : ICatalogSyncStore
         ThrowIfCancelled(cancellationToken);
         Runs.Add(run);
         _persistedStatuses[run.Id] = run.Status;
+        return Task.CompletedTask;
+    }
+
+    public Task SaveProgressAsync(SyncRun run, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ProgressSaves.Add((run.Stage, run.ProcessedProductCount, run.Errors.Count));
+        UpdateExistingRun(run);
         return Task.CompletedTask;
     }
 

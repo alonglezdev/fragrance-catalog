@@ -100,9 +100,12 @@ curl -k -b cookies.txt -X POST https://localhost:59145/api/admin/sync
 Para seguirlo:
 
 ```bash
+curl -k -b cookies.txt https://localhost:59145/api/admin/sync/current
 curl -k -b cookies.txt https://localhost:59145/api/admin/sync/runs
 curl -k -b cookies.txt https://localhost:59145/api/admin/sync/runs/<id>
 ```
+
+`/current` responde con el estado del sync en curso: `Queued`, o `Running` con etapa, porcentaje y tiempo estimado restante. Si no hay nada en curso, responde `204`. El progreso se guarda cada 5 segundos.
 
 **Desde el dashboard:** entra a `https://localhost:59145/hangfire` con la sesión del admin, ve a *Recurring jobs* y usa *Trigger now* en `daily-supplier-sync`. Esto solo aplica donde el job diario está programado; en Development usa la API.
 

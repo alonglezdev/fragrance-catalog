@@ -65,11 +65,22 @@ Selectores CSS, marcador del payload de Catalyst, nombre del campo de género y 
 - Cada ejecución guarda un `SyncRun` con: inicio, fin, disparador (Scheduled / Manual), estado (Running / Succeeded / Failed), conteos (creados, con cambio de precio, descontinuados, reactivados, errores) y log de errores por URL.
 - Ciclo del `SyncRun`:
   - Se guarda como `Running` al empezar, para que el sync se vea mientras trabaja.
-  - Al terminar se cierra en la misma fila como `Succeeded` o `Failed`; no se crea un run nuevo. Los errores se guardan al cerrar.
+  - Al terminar se cierra en la misma fila como `Succeeded` o `Failed`; no se crea un run nuevo.
   - Un sync cancelado se cierra como `Failed`, con un error `sync` que lo indica.
   - Al empezar un sync, los runs que sigan en `Running` (por ejemplo, porque la API se reinició) se cierran como `Failed`, con un error que indica que se interrumpieron.
   - Lo mismo ocurre al arrancar la API, antes de que el servidor de jobs tome trabajo, para que "Actualizar ahora" no quede bloqueado tras un reinicio. Esto supone una sola instancia de la API.
   - "Actualizar ahora" con un run en `Running` responde 409 y no encola otro sync. El job no se reintenta solo y no corre dos veces a la vez.
+- Progreso del sync:
+  - El run pasa por tres etapas, siempre en este orden y sin volver atrás: `ReadingSitemap` (leer el sitemap), `DownloadingProducts` (descargar cada página) y `ApplyingChanges` (comparar y guardar).
+  - Guarda el total de páginas de producto, cuántas lleva procesadas (leídas o fallidas), cuándo empezó la descarga y la hora del último avance. Los conteos solo crecen.
+  - Un cambio de etapa se guarda en el momento. El avance de las descargas se guarda como máximo cada 5 segundos, para no escribir una fila por página.
+  - Los errores por URL se guardan junto con cada guardado de progreso. Si la API se cae a mitad de un sync, el run interrumpido conserva los errores que llevaba.
+  - El historial (lista y detalle) incluye la etapa y los conteos de cada run.
+- `GET /api/admin/sync/current` (admin) muestra el sync en curso para el panel:
+  - `Queued`: hay un sync encolado en el servidor de jobs y todavía no tiene run.
+  - `Running`: id del run, etapa, total, procesados, errores, porcentaje, inicio y tiempo estimado restante.
+  - `204 No Content`: no hay nada encolado ni corriendo.
+  - El tiempo estimado sale del ritmo real (páginas procesadas entre el tiempo transcurrido desde que empezó la descarga), no de la pausa configurada. Es `null` con menos de 10 páginas procesadas y fuera de la etapa de descarga.
 
 ## 3. Precio de venta
 

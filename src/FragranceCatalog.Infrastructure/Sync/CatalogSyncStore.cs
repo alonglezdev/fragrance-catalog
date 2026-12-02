@@ -8,10 +8,13 @@ namespace FragranceCatalog.Infrastructure.Sync;
 /// <summary>
 /// Reads and writes the sync's data with EF Core. Each save is one SaveChanges call, which EF Core runs in a single transaction.
 /// Magna is the only supplier at launch, so the sync works on its products.
+/// A run is saved several times while it works; the store remembers which of its errors are already stored so each is inserted once.
 /// </summary>
 /// <param name="dbContext">Unit of work of the sync.</param>
 internal sealed class CatalogSyncStore(FragranceCatalogDbContext dbContext) : ICatalogSyncStore
 {
+    private readonly HashSet<Guid> _storedErrorIds = [];
+
     /// <inheritdoc />
     public async Task<IReadOnlyList<SyncRun>> GetRunningRunsAsync(CancellationToken cancellationToken) =>
         await dbContext.SyncRuns.AsNoTracking()
@@ -50,8 +53,15 @@ internal sealed class CatalogSyncStore(FragranceCatalogDbContext dbContext) : IC
         dbContext.Products.AddRange(plan.NewProducts);
         await ApplyProductUpdatesAsync(plan, cancellationToken);
         await MarkAsDiscontinuedAsync(plan.DiscontinuedProductIds, cancellationToken);
-        TrackFinishedRun(run);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await SaveRunAsync(run, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task SaveProgressAsync(SyncRun run, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+
+        await SaveRunAsync(run, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -60,14 +70,20 @@ internal sealed class CatalogSyncStore(FragranceCatalogDbContext dbContext) : IC
         ArgumentNullException.ThrowIfNull(run);
 
         dbContext.ChangeTracker.Clear();
-        TrackFinishedRun(run);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await SaveRunAsync(run, cancellationToken);
     }
 
-    private void TrackFinishedRun(SyncRun run)
+    private async Task SaveRunAsync(SyncRun run, CancellationToken cancellationToken)
     {
         dbContext.Entry(run).State = EntityState.Modified;
-        dbContext.AddRange(run.Errors);
+        var newErrors = run.Errors.Where(error => !_storedErrorIds.Contains(error.Id)).ToList();
+        foreach (var error in run.Errors)
+        {
+            dbContext.Entry(error).State = _storedErrorIds.Contains(error.Id) ? EntityState.Unchanged : EntityState.Added;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        _storedErrorIds.UnionWith(newErrors.Select(error => error.Id));
     }
 
     private async Task ApplyProductUpdatesAsync(CatalogSyncPlan plan, CancellationToken cancellationToken)

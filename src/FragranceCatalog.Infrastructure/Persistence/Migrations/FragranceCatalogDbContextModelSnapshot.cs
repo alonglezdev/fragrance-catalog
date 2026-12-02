@@ -467,6 +467,10 @@ namespace FragranceCatalog.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("discontinued_count");
 
+                    b.Property<DateTimeOffset?>("DownloadStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("download_started_at");
+
                     b.Property<int>("ErrorCount")
                         .HasColumnType("integer")
                         .HasColumnName("error_count");
@@ -475,13 +479,27 @@ namespace FragranceCatalog.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("finished_at");
 
+                    b.Property<DateTimeOffset>("LastProgressAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_progress_at");
+
                     b.Property<int>("PriceChangedCount")
                         .HasColumnType("integer")
                         .HasColumnName("price_changed_count");
 
+                    b.Property<int>("ProcessedProductCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("processed_product_count");
+
                     b.Property<int>("ReactivatedCount")
                         .HasColumnType("integer")
                         .HasColumnName("reactivated_count");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("stage");
 
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("timestamp with time zone")
@@ -492,6 +510,10 @@ namespace FragranceCatalog.Infrastructure.Persistence.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("status");
+
+                    b.Property<int?>("TotalProductCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_product_count");
 
                     b.Property<string>("Trigger")
                         .IsRequired()

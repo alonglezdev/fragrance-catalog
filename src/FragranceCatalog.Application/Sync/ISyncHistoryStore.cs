@@ -9,6 +9,10 @@ public interface ISyncHistoryStore
     /// <param name="cancellationToken">Stops the read.</param>
     Task<bool> HasRunningRunAsync(CancellationToken cancellationToken);
 
+    /// <summary>Reads the most recent run marked as running, without its errors, or null when no sync is in progress.</summary>
+    /// <param name="cancellationToken">Stops the read.</param>
+    Task<SyncRun?> FindRunningRunAsync(CancellationToken cancellationToken);
+
     /// <summary>Counts every stored run.</summary>
     /// <param name="cancellationToken">Stops the read.</param>
     Task<int> CountRunsAsync(CancellationToken cancellationToken);
