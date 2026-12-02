@@ -449,6 +449,35 @@ public sealed class SyncSupplierCatalogTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_ProductsRead_SavesEachStageChangeWithTheErrorsSoFar()
+    {
+        PublishProducts(readable: 2, unreadable: 1);
+
+        var run = await ExecuteAsync();
+
+        _store.ProgressSaves.ShouldBe(
+        [
+            (SyncStage.DownloadingProducts, 0, 0),
+            (SyncStage.ApplyingChanges, 3, 1),
+        ]);
+        run.Stage.ShouldBe(SyncStage.ApplyingChanges);
+        run.TotalProductCount.ShouldBe(3);
+        run.ProcessedProductCount.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_SitemapFails_EndsInSitemapStageWithoutProgressSaves()
+    {
+        _source.SitemapFailure = new SupplierCatalogException("Could not download the sitemap.");
+
+        var run = await ExecuteAsync();
+
+        run.Stage.ShouldBe(SyncStage.ReadingSitemap);
+        run.TotalProductCount.ShouldBeNull();
+        _store.ProgressSaves.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task ExecuteAsync_ConfiguredPacing_ReadsSettingsOnceAndUsesThemForEveryRequest()
     {
         _store.Settings.Update(true, new TimeOnly(4, 0), SyncSettings.DefaultTimeZoneId, 20, 1500, 45);

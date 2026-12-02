@@ -6,6 +6,8 @@ namespace FragranceCatalog.Domain.Sync;
 /// One execution of the catalog sync, kept as history. It starts as <see cref="SyncStatus.Running"/> and ends exactly once,
 /// either succeeded with change counts or failed; errors per page are recorded in both cases.
 /// The only way back is <see cref="ReopenAfterFailedSave"/>, when the end of the run could not be stored.
+/// While it runs it reports its progress: the stage moves forward through <see cref="SyncStage"/> and the processed count only grows,
+/// so the admin panel can show how far it got.
 /// </summary>
 public sealed class SyncRun
 {
@@ -17,6 +19,8 @@ public sealed class SyncRun
         StartedAt = startedAt;
         Trigger = trigger;
         Status = SyncStatus.Running;
+        Stage = SyncStage.ReadingSitemap;
+        LastProgressAt = startedAt;
     }
 
     /// <summary>Identifier of the run.</summary>
@@ -46,8 +50,23 @@ public sealed class SyncRun
     /// <summary>Discontinued products that came back; zero unless the run succeeded.</summary>
     public int ReactivatedCount { get; private set; }
 
-    /// <summary>Supplier pages that could not be read or parsed.</summary>
+    /// <summary>Supplier pages or steps that failed. Counts errors stored earlier too, so it stays right on a run read back without them.</summary>
     public int ErrorCount { get; private set; }
+
+    /// <summary>Step the run reached; a finished run keeps the stage it ended in.</summary>
+    public SyncStage Stage { get; private set; }
+
+    /// <summary>Product pages the supplier lists, or null while the sitemap is still being read.</summary>
+    public int? TotalProductCount { get; private set; }
+
+    /// <summary>Product pages already downloaded, successfully or not.</summary>
+    public int ProcessedProductCount { get; private set; }
+
+    /// <summary>UTC instant the product downloads began, the base of the remaining time estimate; null before that stage.</summary>
+    public DateTimeOffset? DownloadStartedAt { get; private set; }
+
+    /// <summary>UTC instant of the last progress reported, so a stalled run can be told apart from a slow one.</summary>
+    public DateTimeOffset LastProgressAt { get; private set; }
 
     /// <summary>Failed pages with the reason for each.</summary>
     public IReadOnlyList<SyncRunError> Errors => _errors;
@@ -75,7 +94,47 @@ public sealed class SyncRun
         ArgumentException.ThrowIfNullOrWhiteSpace(message);
 
         _errors.Add(SyncRunError.Create(Id, url, message));
-        ErrorCount = _errors.Count;
+        ErrorCount++;
+    }
+
+    /// <summary>Moves to the product downloads once the sitemap has been read.</summary>
+    /// <param name="totalProductCount">Product pages the supplier lists.</param>
+    /// <param name="reportedAt">Instant the downloads begin.</param>
+    public void BeginDownloadingProducts(int totalProductCount, DateTimeOffset reportedAt)
+    {
+        EnsureRunning();
+        ArgumentOutOfRangeException.ThrowIfNegative(totalProductCount);
+        MoveTo(SyncStage.DownloadingProducts, reportedAt);
+
+        TotalProductCount = totalProductCount;
+        DownloadStartedAt = reportedAt.ToUniversalTime();
+    }
+
+    /// <summary>Counts one more product page as handled, whether it was read or failed.</summary>
+    /// <param name="reportedAt">Instant the page was handled.</param>
+    public void RecordProductProcessed(DateTimeOffset reportedAt)
+    {
+        EnsureRunning();
+        if (Stage != SyncStage.DownloadingProducts)
+        {
+            throw new InvalidOperationException($"Sync run {Id} is in {Stage}; products are only processed while downloading them.");
+        }
+
+        if (ProcessedProductCount >= TotalProductCount)
+        {
+            throw new InvalidOperationException($"Sync run {Id} already processed its {TotalProductCount} products.");
+        }
+
+        ProcessedProductCount++;
+        LastProgressAt = reportedAt.ToUniversalTime();
+    }
+
+    /// <summary>Moves to comparing and saving, once every product page was handled.</summary>
+    /// <param name="reportedAt">Instant the stage begins.</param>
+    public void BeginApplyingChanges(DateTimeOffset reportedAt)
+    {
+        EnsureRunning();
+        MoveTo(SyncStage.ApplyingChanges, reportedAt);
     }
 
     /// <summary>Closes the run after its changes were applied to the catalog.</summary>
@@ -123,6 +182,17 @@ public sealed class SyncRun
         ReactivatedCount = 0;
         Status = SyncStatus.Running;
         FinishedAt = null;
+    }
+
+    private void MoveTo(SyncStage stage, DateTimeOffset reportedAt)
+    {
+        if (stage <= Stage)
+        {
+            throw new InvalidOperationException($"Sync run {Id} is already in {Stage}; it cannot move to {stage}.");
+        }
+
+        Stage = stage;
+        LastProgressAt = reportedAt.ToUniversalTime();
     }
 
     private void Finish(SyncStatus status, DateTimeOffset finishedAt)

@@ -30,7 +30,8 @@ public sealed class SyncSupplierCatalog(
     /// Pages that fail and products the domain rejects are recorded and skipped; too many of them, or a catalog that cannot be listed,
     /// end the run as failed without changing anything. A cancelled sync or an unexpected error also ends the run as failed
     /// and is then rethrown; an unexpected error is logged before the failed run is saved, so it is not lost if that save fails too.
-    /// Earlier runs left as running are closed as failed.
+    /// Earlier runs left as running are closed as failed. Stage changes are saved at once and download progress every few seconds
+    /// (see <see cref="SyncProgressReporter"/>), together with the errors recorded so far.
     /// </summary>
     /// <param name="trigger">What started the sync.</param>
     /// <param name="cancellationToken">Stops the sync.</param>
@@ -38,9 +39,10 @@ public sealed class SyncSupplierCatalog(
     public async Task<SyncRun> ExecuteAsync(SyncTrigger trigger, CancellationToken cancellationToken)
     {
         var run = await StartRunAsync(trigger, cancellationToken);
+        var progress = new SyncProgressReporter(store, timeProvider);
         try
         {
-            return await RunAsync(run, cancellationToken);
+            return await RunAsync(run, progress, cancellationToken);
         }
         catch (Exception exception) when (!run.IsFinished)
         {
@@ -62,7 +64,7 @@ public sealed class SyncSupplierCatalog(
         return run;
     }
 
-    private async Task<SyncRun> RunAsync(SyncRun run, CancellationToken cancellationToken)
+    private async Task<SyncRun> RunAsync(SyncRun run, SyncProgressReporter progress, CancellationToken cancellationToken)
     {
         var settings = await store.GetSettingsAsync(cancellationToken);
         var pacing = SupplierRequestPacing.From(settings);
@@ -72,7 +74,7 @@ public sealed class SyncSupplierCatalog(
             return await SaveAsFailedAsync(run);
         }
 
-        var supplierProducts = await ReadProductsAsync(run, productUrls, pacing, cancellationToken);
+        var supplierProducts = await DownloadProductsAsync(run, productUrls, pacing, progress, cancellationToken);
         var plan = await CreatePlanAsync(run, supplierProducts, cancellationToken);
         if (settings.IsFailureThresholdExceeded(run.ErrorCount, productUrls.Count))
         {
@@ -104,26 +106,58 @@ public sealed class SyncSupplierCatalog(
         }
     }
 
+    private async Task<List<SupplierProduct>> DownloadProductsAsync(
+        SyncRun run,
+        IReadOnlyList<string> productUrls,
+        SupplierRequestPacing pacing,
+        SyncProgressReporter progress,
+        CancellationToken cancellationToken)
+    {
+        run.BeginDownloadingProducts(productUrls.Count, timeProvider.GetUtcNow());
+        await progress.SaveStageChangeAsync(run, cancellationToken);
+        var supplierProducts = await ReadProductsAsync(run, productUrls, pacing, progress, cancellationToken);
+        run.BeginApplyingChanges(timeProvider.GetUtcNow());
+        await progress.SaveStageChangeAsync(run, cancellationToken);
+        return supplierProducts;
+    }
+
     private async Task<List<SupplierProduct>> ReadProductsAsync(
         SyncRun run,
         IReadOnlyList<string> productUrls,
         SupplierRequestPacing pacing,
+        SyncProgressReporter progress,
         CancellationToken cancellationToken)
     {
         var supplierProducts = new List<SupplierProduct>(productUrls.Count);
         foreach (var productUrl in productUrls)
         {
-            try
+            if (await ReadProductOrRecordErrorAsync(run, productUrl, pacing, cancellationToken) is { } supplierProduct)
             {
-                supplierProducts.Add(await source.GetProductAsync(productUrl, pacing, cancellationToken));
+                supplierProducts.Add(supplierProduct);
             }
-            catch (SupplierCatalogException exception)
-            {
-                RecordError(run, productUrl, exception.Message);
-            }
+
+            run.RecordProductProcessed(timeProvider.GetUtcNow());
+            await progress.SaveProgressIfDueAsync(run, cancellationToken);
         }
 
         return supplierProducts;
+    }
+
+    private async Task<SupplierProduct?> ReadProductOrRecordErrorAsync(
+        SyncRun run,
+        string productUrl,
+        SupplierRequestPacing pacing,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await source.GetProductAsync(productUrl, pacing, cancellationToken);
+        }
+        catch (SupplierCatalogException exception)
+        {
+            RecordError(run, productUrl, exception.Message);
+            return null;
+        }
     }
 
     private async Task<CatalogSyncPlan> CreatePlanAsync(SyncRun run, IReadOnlyList<SupplierProduct> supplierProducts, CancellationToken cancellationToken)

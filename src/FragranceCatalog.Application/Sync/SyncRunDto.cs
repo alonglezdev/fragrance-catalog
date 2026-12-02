@@ -13,6 +13,9 @@ namespace FragranceCatalog.Application.Sync;
 /// <param name="DiscontinuedCount">Products marked as discontinued.</param>
 /// <param name="ReactivatedCount">Discontinued products that came back.</param>
 /// <param name="ErrorCount">Pages or steps that failed.</param>
+/// <param name="Stage">Step the run reached, or the one it ended in.</param>
+/// <param name="TotalProductCount">Product pages the supplier listed, or null if the sitemap was never read.</param>
+/// <param name="ProcessedProductCount">Product pages handled, read or failed.</param>
 public sealed record SyncRunDto(
     Guid Id,
     DateTimeOffset StartedAt,
@@ -23,7 +26,10 @@ public sealed record SyncRunDto(
     int PriceChangedCount,
     int DiscontinuedCount,
     int ReactivatedCount,
-    int ErrorCount)
+    int ErrorCount,
+    SyncStage Stage,
+    int? TotalProductCount,
+    int ProcessedProductCount)
 {
     /// <summary>Copies the run.</summary>
     /// <param name="run">The run.</param>
@@ -41,6 +47,9 @@ public sealed record SyncRunDto(
             run.PriceChangedCount,
             run.DiscontinuedCount,
             run.ReactivatedCount,
-            run.ErrorCount);
+            run.ErrorCount,
+            run.Stage,
+            run.TotalProductCount,
+            run.ProcessedProductCount);
     }
 }

@@ -4,13 +4,14 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace FragranceCatalog.Api.Sync;
 
-/// <summary>The "update now" button and the sync history under /api/admin/sync.</summary>
+/// <summary>The "update now" button, the progress of the sync in course and the sync history under /api/admin/sync.</summary>
 internal static class AdminSyncEndpoints
 {
     public static RouteGroupBuilder MapAdminSyncEndpoints(this RouteGroupBuilder admin)
     {
         var sync = admin.MapGroup("/sync").WithTags("Admin sync");
         sync.MapPost("/", StartSyncAsync);
+        sync.MapGet("/current", GetCurrentAsync);
         sync.MapGet("/runs", ListRunsAsync);
         sync.MapGet("/runs/{runId:guid}", GetRunAsync);
         return admin;
@@ -18,6 +19,9 @@ internal static class AdminSyncEndpoints
 
     private static async Task<Results<Accepted, ProblemHttpResult>> StartSyncAsync(StartManualSync startManualSync, CancellationToken cancellationToken) =>
         (await startManualSync.ExecuteAsync(cancellationToken)).ToAcceptedResult();
+
+    private static async Task<Results<Ok<CurrentSyncDto>, NoContent>> GetCurrentAsync(GetCurrentSync getCurrentSync, CancellationToken cancellationToken) =>
+        await getCurrentSync.ExecuteAsync(cancellationToken) is { } current ? TypedResults.Ok(current) : TypedResults.NoContent();
 
     private static async Task<Results<Ok<SyncRunPageDto>, ProblemHttpResult>> ListRunsAsync(
         [AsParameters] ListSyncRunsRequest request,

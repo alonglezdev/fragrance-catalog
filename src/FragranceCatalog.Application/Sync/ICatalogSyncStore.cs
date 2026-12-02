@@ -5,7 +5,7 @@ namespace FragranceCatalog.Application.Sync;
 /// <summary>
 /// The catalog data the supplier sync reads and writes, shaped for that use case only.
 /// Other features define their own small interfaces instead of sharing this one.
-/// A run is one row from start to end: it is inserted as running and updated when it finishes; its errors are stored only then.
+/// A run is one row from start to end: it is inserted as running, updated with its progress while it works, and updated when it finishes.
 /// </summary>
 public interface ICatalogSyncStore
 {
@@ -17,6 +17,14 @@ public interface ICatalogSyncStore
     /// <param name="run">The running run.</param>
     /// <param name="cancellationToken">Stops the sync.</param>
     Task SaveStartedRunAsync(SyncRun run, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Updates a running run with its stage and counts, and stores the errors recorded since the last save, so a sync cut short
+    /// by a restart keeps them. Errors already stored are never inserted again.
+    /// </summary>
+    /// <param name="run">The running run, already stored.</param>
+    /// <param name="cancellationToken">Stops the sync.</param>
+    Task SaveProgressAsync(SyncRun run, CancellationToken cancellationToken);
 
     /// <summary>Reads the settings once when a sync starts, so a running sync keeps the values it started with.</summary>
     /// <param name="cancellationToken">Stops the sync.</param>

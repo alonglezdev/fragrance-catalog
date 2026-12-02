@@ -22,6 +22,19 @@ public sealed class SyncHistoryStoreTests(PostgresDatabaseFixture database)
     }
 
     [Fact]
+    public async Task FindRunningRunAsync_SeveralRunning_ReturnsTheMostRecentOne()
+    {
+        var latestRunning = SyncRun.Start(SyncTrigger.Manual, _latestRunStartedAt.AddDays(-10));
+        await SaveAsync(SyncRun.Start(SyncTrigger.Manual, _latestRunStartedAt.AddDays(-11)));
+        await SaveAsync(latestRunning);
+        await using var context = database.CreateDbContext();
+
+        var running = await new SyncHistoryStore(context).FindRunningRunAsync(Token);
+
+        running.ShouldNotBeNull().Id.ShouldBe(latestRunning.Id);
+    }
+
+    [Fact]
     public async Task ListRunsAsync_FirstPage_ReturnsMostRecentFirstWithoutErrors()
     {
         var older = FailedRunWithError(_latestRunStartedAt.AddDays(-1));
