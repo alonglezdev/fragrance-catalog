@@ -5,18 +5,22 @@ namespace FragranceCatalog.Application.Sync;
 /// <summary>
 /// Brings the catalog up to date with the supplier: reads every product page, then applies all the changes at once or none of them.
 /// One instance serves one sync, because the supplier source remembers its last request to keep the pause between requests.
-/// Callers must guarantee that only one sync runs at a time: starting one closes any run still marked as running, even a live one.
+/// Callers must guarantee that only one sync runs at a time: starting one closes any run still marked as running, even a live one
+/// (see <see cref="CloseInterruptedSyncRuns"/>).
 /// </summary>
 /// <param name="store">Catalog data.</param>
 /// <param name="source">Supplier catalog, the same instance for the whole sync.</param>
+/// <param name="closeInterruptedSyncRuns">Closes runs left as running before this sync starts.</param>
 /// <param name="timeProvider">Clock of the run and of the prices it captures.</param>
-public sealed class SyncSupplierCatalog(ICatalogSyncStore store, ISupplierCatalogSource source, TimeProvider timeProvider)
+public sealed class SyncSupplierCatalog(
+    ICatalogSyncStore store,
+    ISupplierCatalogSource source,
+    CloseInterruptedSyncRuns closeInterruptedSyncRuns,
+    TimeProvider timeProvider)
 {
     private const string SitemapErrorLocation = "sitemap";
-    private const string SyncErrorLocation = "sync";
     private const string EmptyCatalogMessage = "The supplier catalog lists no products.";
     private const string CancelledMessage = "The sync was cancelled.";
-    private const string InterruptedMessage = "The sync was interrupted before it finished.";
 
     /// <summary>
     /// Runs one sync. The run is stored as running from the start and that same row is updated when it ends.
@@ -37,7 +41,7 @@ public sealed class SyncSupplierCatalog(ICatalogSyncStore store, ISupplierCatalo
         catch (Exception exception) when (!run.IsFinished)
         {
             var isCancelled = exception is OperationCanceledException && cancellationToken.IsCancellationRequested;
-            run.RecordError(SyncErrorLocation, isCancelled ? CancelledMessage : exception.Message);
+            run.RecordError(CloseInterruptedSyncRuns.SyncErrorLocation, isCancelled ? CancelledMessage : exception.Message);
             await SaveAsFailedAsync(run);
             throw;
         }
@@ -45,15 +49,9 @@ public sealed class SyncSupplierCatalog(ICatalogSyncStore store, ISupplierCatalo
 
     private async Task<SyncRun> StartRunAsync(SyncTrigger trigger, CancellationToken cancellationToken)
     {
-        var startedAt = timeProvider.GetUtcNow();
-        foreach (var interruptedRun in await store.GetRunningRunsAsync(cancellationToken))
-        {
-            interruptedRun.RecordError(SyncErrorLocation, InterruptedMessage);
-            interruptedRun.Fail(startedAt);
-            await store.SaveFailedRunAsync(interruptedRun, cancellationToken);
-        }
+        await closeInterruptedSyncRuns.ExecuteAsync(cancellationToken);
 
-        var run = SyncRun.Start(trigger, startedAt);
+        var run = SyncRun.Start(trigger, timeProvider.GetUtcNow());
         await store.SaveStartedRunAsync(run, cancellationToken);
         return run;
     }

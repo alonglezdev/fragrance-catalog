@@ -1,0 +1,43 @@
+using FragranceCatalog.Api.Common;
+using FragranceCatalog.Application.Catalog;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace FragranceCatalog.Api.Catalog;
+
+/// <summary>Public catalog under /api/catalog. Anyone can read it, and it only returns public DTOs: never cost, profit, rules or supplier data.</summary>
+internal static class CatalogEndpoints
+{
+    public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        var catalog = endpoints.MapGroup("/api/catalog").WithTags("Catalog").AllowAnonymous();
+        catalog.MapGet("/products", SearchProductsAsync);
+        catalog.MapGet("/products/featured", ListFeaturedProductsAsync);
+        catalog.MapGet("/products/{slug}", GetProductAsync);
+        catalog.MapGet("/brands", ListBrandsAsync);
+        catalog.MapGet("/store", GetStoreInfoAsync);
+        return endpoints;
+    }
+
+    private static async Task<Results<Ok<CatalogPageDto>, ProblemHttpResult>> SearchProductsAsync(
+        [AsParameters] SearchCatalogRequest request,
+        SearchCatalog searchCatalog,
+        CancellationToken cancellationToken) =>
+        (await searchCatalog.ExecuteAsync(request, cancellationToken)).ToOkResult();
+
+    private static async Task<Ok<IReadOnlyList<CatalogProductDto>>> ListFeaturedProductsAsync(
+        ListFeaturedProducts listFeaturedProducts,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await listFeaturedProducts.ExecuteAsync(cancellationToken));
+
+    private static async Task<Results<Ok<CatalogProductDetailDto>, ProblemHttpResult>> GetProductAsync(
+        string slug,
+        GetProductBySlug getProductBySlug,
+        CancellationToken cancellationToken) =>
+        (await getProductBySlug.ExecuteAsync(slug, cancellationToken)).ToOkResult();
+
+    private static async Task<Ok<IReadOnlyList<CatalogBrandDto>>> ListBrandsAsync(ListBrands listBrands, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await listBrands.ExecuteAsync(cancellationToken));
+
+    private static async Task<Ok<StoreInfoDto>> GetStoreInfoAsync(GetStoreInfo getStoreInfo, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await getStoreInfo.ExecuteAsync(cancellationToken));
+}

@@ -25,6 +25,7 @@ public sealed class AdministrationServiceCollectionExtensionsTests
     [InlineData(typeof(GetPricingAlerts))]
     [InlineData(typeof(GetSyncSettings))]
     [InlineData(typeof(UpdateSyncSettings))]
+    [InlineData(typeof(ScheduleDailySync))]
     [InlineData(typeof(GetStoreSettings))]
     [InlineData(typeof(UpdateStoreSettings))]
     public void AddAdministration_WithPersistenceAndScheduler_ResolvesUseCase(Type useCaseType)

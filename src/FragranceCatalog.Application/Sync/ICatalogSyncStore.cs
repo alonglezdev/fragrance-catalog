@@ -9,7 +9,7 @@ namespace FragranceCatalog.Application.Sync;
 /// </summary>
 public interface ICatalogSyncStore
 {
-    /// <summary>Finds runs still marked as running. When a new sync starts they can only be leftovers of a sync that was interrupted, for example by a restart.</summary>
+    /// <summary>Finds runs still marked as running. When no sync can be running they are leftovers of a sync that was interrupted, for example by a restart.</summary>
     /// <param name="cancellationToken">Stops the sync.</param>
     Task<IReadOnlyList<SyncRun>> GetRunningRunsAsync(CancellationToken cancellationToken);
 

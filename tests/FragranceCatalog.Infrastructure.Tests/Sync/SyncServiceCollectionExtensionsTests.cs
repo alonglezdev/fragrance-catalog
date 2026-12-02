@@ -4,13 +4,19 @@ using FragranceCatalog.Infrastructure.Suppliers.Magna;
 using FragranceCatalog.Infrastructure.Sync;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 
 namespace FragranceCatalog.Infrastructure.Tests.Sync;
 
 public sealed class SyncServiceCollectionExtensionsTests
 {
-    [Fact]
-    public void AddCatalogSync_WithPersistenceAndMagna_ResolvesUseCaseInsideScope()
+    [Theory]
+    [InlineData(typeof(SyncSupplierCatalog))]
+    [InlineData(typeof(CloseInterruptedSyncRuns))]
+    [InlineData(typeof(StartManualSync))]
+    [InlineData(typeof(ListSyncRuns))]
+    [InlineData(typeof(GetSyncRun))]
+    public void AddCatalogSync_WithPersistenceMagnaAndQueue_ResolvesUseCaseInsideScope(Type useCaseType)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -21,11 +27,12 @@ public sealed class SyncServiceCollectionExtensionsTests
         var services = new ServiceCollection()
             .AddPersistence(configuration)
             .AddMagnaCatalogSource(configuration)
-            .AddCatalogSync();
+            .AddCatalogSync()
+            .AddSingleton(Substitute.For<ISyncJobQueue>());
         using var provider = services.BuildServiceProvider(validateScopes: true);
         using var scope = provider.CreateScope();
 
-        var useCase = scope.ServiceProvider.GetRequiredService<SyncSupplierCatalog>();
+        var useCase = scope.ServiceProvider.GetRequiredService(useCaseType);
 
         useCase.ShouldNotBeNull();
     }
