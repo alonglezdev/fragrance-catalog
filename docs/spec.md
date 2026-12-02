@@ -179,8 +179,9 @@ Marcadores del mensaje:
 ## 5. Catálogo público
 
 - Solo productos con `IsAvailable && !IsDiscontinued && !IsHidden`.
-- Listado paginado con búsqueda por nombre y filtros: marca, género, rango de precio de venta, solo en oferta del proveedor.
+- Listado paginado con búsqueda por nombre del producto o de la marca (sin distinguir mayúsculas, como en el admin; muchos nombres de Magna no incluyen la marca) y filtros: marca, género, rango de precio de venta, solo en oferta del proveedor.
 - Detalle por slug: nombre, marca, género, tamaño, descripción, fotos, precio final.
+- Listado y detalle incluyen `IsOnSale`: `true` cuando el precio actual del proveedor es de oferta. Es solo un indicador; no expone ningún costo.
 - Endpoints de marcas y destacados.
 - Cada producto (en listado y detalle) incluye `WhatsAppUrl` armado según la sección 4.2.
 - Endpoint de datos de la tienda: nombre y si hay WhatsApp configurado (sin exponer el template).

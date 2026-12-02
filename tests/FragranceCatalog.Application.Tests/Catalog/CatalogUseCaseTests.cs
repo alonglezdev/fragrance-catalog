@@ -1,0 +1,332 @@
+using FragranceCatalog.Application.Catalog;
+using FragranceCatalog.Application.Common;
+using FragranceCatalog.Application.Tests.Pricing;
+using FragranceCatalog.Application.Tests.Sync;
+using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
+using FragranceCatalog.Domain.Store;
+
+namespace FragranceCatalog.Application.Tests.Catalog;
+
+public sealed class CatalogUseCaseTests
+{
+    private const string Number = "523312345678";
+
+    private static readonly DateTimeOffset _now = new(2026, 11, 2, 10, 0, 0, TimeSpan.Zero);
+
+    private readonly FakeCatalogStore _store = new();
+    private readonly FakePricingStore _pricing = new();
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task SearchCatalog_Product_ReturnsCalculatedPriceAndPublicData()
+    {
+        var record = Record("Asad", 775m);
+        _store.Products.Add(record);
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        var product = page.Items.ShouldHaveSingleItem();
+        product.Price.ShouldBe(975m);
+        product.Slug.ShouldBe(record.Slug.Value);
+        product.BrandSlug.ShouldBe(record.BrandSlug.Value);
+        product.MainImageUrl.ShouldBe(record.MainImageUrl);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SearchCatalog_SupplierOffer_IsOnSaleFollowsIt(bool isOnSale)
+    {
+        _store.Products.Add(Record("Asad", 775m, isOnSale));
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        page.Items.ShouldHaveSingleItem().IsOnSale.ShouldBe(isOnSale);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_ProductRule_PriceMatchesTheRule()
+    {
+        var record = Record("Asad", 775m);
+        _pricing.Rules.Add(PricingRule.ForProduct(record.Id, PriceAction.FixedPrice, 1500m, null, null, _now));
+        _store.Products.Add(record);
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        page.Items.ShouldHaveSingleItem().Price.ShouldBe(1500m);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_WhatsAppConfigured_EveryProductHasItsLink()
+    {
+        _store.Settings.Update("Dolce Aroma", Number, "{price}");
+        _store.Products.Add(Record("Asad", 775m));
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        page.Items.ShouldHaveSingleItem().WhatsAppUrl.ShouldBe($"https://wa.me/{Number}?text=%24975");
+    }
+
+    [Fact]
+    public async Task SearchCatalog_NoWhatsAppNumber_LinkIsNull()
+    {
+        _store.Products.Add(Record("Asad", 775m));
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        page.Items.ShouldHaveSingleItem().WhatsAppUrl.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task SearchCatalog_PriceRange_FiltersByCalculatedPriceNotCost()
+    {
+        _store.Products.AddRange([Record("Barato", 700m), Record("Medio", 800m), Record("Caro", 2000m)]);
+
+        var page = await SearchAsync(new SearchCatalogRequest(MinPrice: 900m, MaxPrice: 950m));
+
+        page.Items.ShouldHaveSingleItem().Name.ShouldBe("Barato");
+    }
+
+    [Fact]
+    public async Task SearchCatalog_PriceRangeLimits_AreInclusive()
+    {
+        _store.Products.AddRange([Record("A", 700m), Record("B", 800m)]);
+
+        var page = await SearchAsync(new SearchCatalogRequest(MinPrice: 900m, MaxPrice: 1000m));
+
+        page.TotalCount.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_PriceAscending_SortsByCalculatedPrice()
+    {
+        var withHighRule = Record("Regla", 100m);
+        _pricing.Rules.Add(PricingRule.ForProduct(withHighRule.Id, PriceAction.FixedPrice, 5000m, null, null, _now));
+        _store.Products.AddRange([withHighRule, Record("Caro", 2000m), Record("Barato", 700m)]);
+
+        var page = await SearchAsync(new SearchCatalogRequest(Sort: CatalogSort.PriceAscending));
+
+        page.Items.Select(product => product.Name).ShouldBe(["Barato", "Caro", "Regla"]);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_PriceDescending_SortsByCalculatedPrice()
+    {
+        _store.Products.AddRange([Record("Barato", 700m), Record("Caro", 2000m)]);
+
+        var page = await SearchAsync(new SearchCatalogRequest(Sort: CatalogSort.PriceDescending));
+
+        page.Items.Select(product => product.Name).ShouldBe(["Caro", "Barato"]);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_SamePrice_BreaksTieByNameSoPagesAreStable()
+    {
+        _store.Products.AddRange([Record("Beta", 700m), Record("Alfa", 700m)]);
+
+        var page = await SearchAsync(new SearchCatalogRequest(Sort: CatalogSort.PriceAscending));
+
+        page.Items.Select(product => product.Name).ShouldBe(["Alfa", "Beta"]);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_DefaultOrder_IsByName()
+    {
+        _store.Products.AddRange([Record("beta", 700m), Record("Alfa", 2000m)]);
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        page.Items.Select(product => product.Name).ShouldBe(["Alfa", "beta"]);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_SecondPage_ReturnsItsItemsAndTotals()
+    {
+        _store.Products.AddRange(Enumerable.Range(1, 5).Select(number => Record($"Perfume {number}", 700m)));
+
+        var page = await SearchAsync(new SearchCatalogRequest(Page: 2, PageSize: 2));
+
+        page.Items.Select(product => product.Name).ShouldBe(["Perfume 3", "Perfume 4"]);
+        page.TotalCount.ShouldBe(5);
+        page.TotalPages.ShouldBe(3);
+        page.Page.ShouldBe(2);
+        page.PageSize.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_PagePastTheEnd_IsEmptyAndKeepsTotals()
+    {
+        _store.Products.Add(Record("Asad", 700m));
+
+        var page = await SearchAsync(new SearchCatalogRequest(Page: 9));
+
+        page.Items.ShouldBeEmpty();
+        page.TotalCount.ShouldBe(1);
+        page.TotalPages.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_PriceFilter_TotalsCountOnlyWhatMatches()
+    {
+        _store.Products.AddRange([Record("A", 700m), Record("B", 2000m), Record("C", 2000m)]);
+
+        var page = await SearchAsync(new SearchCatalogRequest(MinPrice: 2000m, PageSize: 1));
+
+        page.TotalCount.ShouldBe(2);
+        page.TotalPages.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_NoProducts_HasZeroPages()
+    {
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        page.TotalPages.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_DatabaseFilters_ArePassedToTheStore()
+    {
+        await SearchAsync(new SearchCatalogRequest("asad", "lattafa", Gender.Men, IsOnSaleOnly: true));
+
+        _store.ReceivedFilter.ShouldBe(new CatalogProductFilter("asad", Slug.FromText("lattafa"), Gender.Men, true));
+    }
+
+    [Fact]
+    public async Task SearchCatalog_SeveralInvalidValues_ReturnsEveryError()
+    {
+        var request = new SearchCatalogRequest(BrandSlug: "NOT A SLUG", Gender: (Gender)99, MinPrice: 10m, MaxPrice: 1m, Sort: (CatalogSort)99, Page: 0, PageSize: 0);
+
+        var result = await CreateSearch().ExecuteAsync(request, Token);
+
+        result.Errors.Select(error => error.Code).ShouldBe(
+        [
+            CatalogErrors.InvalidPage,
+            CatalogErrors.InvalidPageSize,
+            CatalogErrors.InvalidPriceRange,
+            CatalogErrors.InvalidBrandSlug,
+            CatalogErrors.UnknownGender,
+            CatalogErrors.UnknownSort,
+        ]);
+    }
+
+    [Theory]
+    [InlineData(SearchCatalogRequest.MaxPageSize + 1)]
+    [InlineData(-1)]
+    public async Task SearchCatalog_PageSizeOutOfRange_ReturnsInvalidPageSize(int pageSize)
+    {
+        var result = await CreateSearch().ExecuteAsync(new SearchCatalogRequest(PageSize: pageSize), Token);
+
+        result.Errors.ShouldHaveSingleItem().Code.ShouldBe(CatalogErrors.InvalidPageSize);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_NegativePrice_ReturnsInvalidPriceRange()
+    {
+        var result = await CreateSearch().ExecuteAsync(new SearchCatalogRequest(MinPrice: -1m), Token);
+
+        result.Errors.ShouldHaveSingleItem().Code.ShouldBe(CatalogErrors.InvalidPriceRange);
+    }
+
+    [Fact]
+    public async Task GetProductBySlug_VisibleProduct_ReturnsDetailWithPriceAndLink()
+    {
+        _store.Settings.Update("Dolce Aroma", Number, "{price}");
+        var record = Record("Asad", 775m);
+        _store.Details.Add(new CatalogProductDetails(record, "Fragancia", ["https://cdn.example.com/a.jpg", "https://cdn.example.com/b.jpg"]));
+
+        var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
+
+        result.Value.Price.ShouldBe(975m);
+        result.Value.Description.ShouldBe("Fragancia");
+        result.Value.ImageUrls.Count.ShouldBe(2);
+        result.Value.WhatsAppUrl.ShouldBe($"https://wa.me/{Number}?text=%24975");
+    }
+
+    [Fact]
+    public async Task GetProductBySlug_SupplierOffer_IsOnSale()
+    {
+        var record = Record("Asad", 775m, isOnSale: true);
+        _store.Details.Add(new CatalogProductDetails(record, "Fragancia", []));
+
+        var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
+
+        result.Value.IsOnSale.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("does-not-exist")]
+    [InlineData("NOT A SLUG")]
+    [InlineData("")]
+    public async Task GetProductBySlug_UnknownOrMalformedSlug_ReturnsProductNotFound(string slug)
+    {
+        var result = await CreateGetProduct().ExecuteAsync(slug, Token);
+
+        var error = result.Errors.ShouldHaveSingleItem();
+        error.Code.ShouldBe(CatalogErrors.ProductNotFound);
+        error.Kind.ShouldBe(ErrorKind.NotFound);
+    }
+
+    [Fact]
+    public async Task ListFeaturedProducts_FeaturedProducts_ReturnsThemPriced()
+    {
+        _store.Featured.Add(Record("Asad", 775m));
+
+        var products = await new ListFeaturedProducts(_store, _pricing, new FixedTimeProvider(_now)).ExecuteAsync(Token);
+
+        products.ShouldHaveSingleItem().Price.ShouldBe(975m);
+    }
+
+    [Fact]
+    public async Task ListBrands_StoredBrands_ReturnsSlugAndName()
+    {
+        _store.Brands.Add(Brand.Create("Lattafa", Slug.FromText("Lattafa")));
+
+        var brands = await new ListBrands(_store).ExecuteAsync(Token);
+
+        brands.ShouldBe([new CatalogBrandDto("lattafa", "Lattafa")]);
+    }
+
+    [Fact]
+    public async Task GetStoreInfo_NoNumber_ReportsNoWhatsApp()
+    {
+        var info = await new GetStoreInfo(_store).ExecuteAsync(Token);
+
+        info.ShouldBe(new StoreInfoDto(StoreSettings.DefaultStoreName, false));
+    }
+
+    [Fact]
+    public async Task GetStoreInfo_WithNumber_ReportsWhatsApp()
+    {
+        _store.Settings.Update("Mi Tienda", Number, "Hola");
+
+        var info = await new GetStoreInfo(_store).ExecuteAsync(Token);
+
+        info.ShouldBe(new StoreInfoDto("Mi Tienda", true));
+    }
+
+    private static CatalogProductRecord Record(string name, decimal cost, bool isOnSale = false) => new(
+        Guid.CreateVersion7(),
+        Slug.FromText($"{name} {Guid.NewGuid():N}"),
+        name,
+        Guid.CreateVersion7(),
+        "Lattafa",
+        Slug.FromText("Lattafa"),
+        Gender.Men,
+        100,
+        cost,
+        isOnSale,
+        "https://cdn.example.com/main.jpg");
+
+    private SearchCatalog CreateSearch() => new(_store, _pricing, new FixedTimeProvider(_now));
+
+    private GetProductBySlug CreateGetProduct() => new(_store, _pricing, new FixedTimeProvider(_now));
+
+    private async Task<CatalogPageDto> SearchAsync(SearchCatalogRequest request)
+    {
+        var result = await CreateSearch().ExecuteAsync(request, Token);
+        return result.Value;
+    }
+}

@@ -9,20 +9,18 @@ namespace FragranceCatalog.Infrastructure.Products;
 /// <param name="dbContext">Unit of work of the request.</param>
 internal sealed class AdminProductStore(FragranceCatalogDbContext dbContext) : IAdminProductStore
 {
-    private const string LikeEscape = "\\";
-
     /// <inheritdoc />
     public async Task<IReadOnlyList<AdminProductRecord>> ListAsync(AdminProductFilter filter, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filter);
 
-        var pattern = string.IsNullOrWhiteSpace(filter.Search) ? null : $"%{EscapeLikePattern(filter.Search.Trim())}%";
+        var pattern = LikePattern.ContainsOrNull(filter.Search);
         return await (
             from product in dbContext.Products.AsNoTracking()
             join brand in dbContext.Brands on product.BrandId equals brand.Id
             where filter.IncludeDiscontinued || !product.IsDiscontinued
             where filter.BrandId == null || product.BrandId == filter.BrandId
-            where pattern == null || EF.Functions.ILike(product.Name, pattern, LikeEscape) || EF.Functions.ILike(brand.Name, pattern, LikeEscape)
+            where pattern == null || EF.Functions.ILike(product.Name, pattern, LikePattern.Escape) || EF.Functions.ILike(brand.Name, pattern, LikePattern.Escape)
             let currentPrice = product.SupplierPrices.OrderByDescending(price => price.CapturedAt).First()
             orderby product.Name
             select new AdminProductRecord(
@@ -44,9 +42,4 @@ internal sealed class AdminProductStore(FragranceCatalogDbContext dbContext) : I
 
     /// <inheritdoc />
     public Task SaveChangesAsync(CancellationToken cancellationToken) => dbContext.SaveChangesAsync(cancellationToken);
-
-    private static string EscapeLikePattern(string text) =>
-        text.Replace(LikeEscape, $"{LikeEscape}{LikeEscape}", StringComparison.Ordinal)
-            .Replace("%", $"{LikeEscape}%", StringComparison.Ordinal)
-            .Replace("_", $"{LikeEscape}_", StringComparison.Ordinal);
 }
