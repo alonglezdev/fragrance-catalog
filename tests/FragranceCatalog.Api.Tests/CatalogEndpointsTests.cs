@@ -37,7 +37,7 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
 
         var store = await client.GetFromJsonAsync<JsonElement>("/api/catalog/store", Token);
 
-        store.GetProperty("storeName").GetString().ShouldBe("Dolce Aroma");
+        store.GetProperty("storeName").GetString().ShouldBe("Noreli");
         store.TryGetProperty("whatsAppMessageTemplate", out _).ShouldBeFalse();
     }
 

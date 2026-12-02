@@ -108,7 +108,7 @@ public sealed class WhatsAppLinkBuilderTests
     private static StoreSettings SettingsWith(string template)
     {
         var settings = StoreSettings.CreateDefault();
-        settings.Update("Dolce Aroma", Number, template);
+        settings.Update("Noreli", Number, template);
         return settings;
     }
 

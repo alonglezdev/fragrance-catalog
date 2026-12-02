@@ -61,7 +61,7 @@ public sealed class CatalogUseCaseTests
     [Fact]
     public async Task SearchCatalog_WhatsAppConfigured_EveryProductHasItsLink()
     {
-        _store.Settings.Update("Dolce Aroma", Number, "{price}");
+        _store.Settings.Update("Noreli", Number, "{price}");
         _store.Products.Add(Record("Asad", 775m));
 
         var page = await SearchAsync(new SearchCatalogRequest());
@@ -233,7 +233,7 @@ public sealed class CatalogUseCaseTests
     [Fact]
     public async Task GetProductBySlug_VisibleProduct_ReturnsDetailWithPriceAndLink()
     {
-        _store.Settings.Update("Dolce Aroma", Number, "{price}");
+        _store.Settings.Update("Noreli", Number, "{price}");
         var record = Record("Asad", 775m);
         _store.Details.Add(new CatalogProductDetails(record, "Fragancia", ["https://cdn.example.com/a.jpg", "https://cdn.example.com/b.jpg"]));
 

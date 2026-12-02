@@ -164,7 +164,7 @@ Los clientes no compran en el catálogo: cada perfume tiene un botón que abre W
 
 | Campo | Default | Validación |
 | --- | --- | --- |
-| StoreName | `Dolce Aroma` (provisional) | 1 a 80 caracteres |
+| StoreName | `Noreli` | 1 a 80 caracteres |
 | WhatsAppNumber | vacío | Solo dígitos, con lada de país, 10 a 15 dígitos (ej. `523312345678`). Al guardar se quitan espacios, guiones, paréntesis y `+`. |
 | WhatsAppMessageTemplate | `Hola, me interesa el {product} ({price})` | 1 a 500 caracteres. Solo se permiten los marcadores de abajo; uno desconocido se rechaza. |
 

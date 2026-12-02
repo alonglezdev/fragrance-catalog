@@ -25,7 +25,7 @@ public sealed partial class StoreSettings
     public const int MaxMessageTemplateLength = 500;
 
     /// <summary>Store name used until the administrator sets the real one.</summary>
-    public const string DefaultStoreName = "Dolce Aroma";
+    public const string DefaultStoreName = "Noreli";
 
     /// <summary>Message customers send until the administrator changes it.</summary>
     public const string DefaultMessageTemplate = "Hola, me interesa el {product} ({price})";
