@@ -410,7 +410,7 @@ namespace FragranceCatalog.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 1,
-                            StoreName = "Dolce Aroma",
+                            StoreName = "Noreli",
                             WhatsAppMessageTemplate = "Hola, me interesa el {product} ({price})",
                             WhatsAppNumber = ""
                         });

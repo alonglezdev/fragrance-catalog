@@ -12,7 +12,7 @@ public sealed class StoreSettingsTests
         var settings = StoreSettings.CreateDefault();
 
         settings.Id.ShouldBe(StoreSettings.SingletonId);
-        settings.StoreName.ShouldBe("Dolce Aroma");
+        settings.StoreName.ShouldBe("Noreli");
         settings.WhatsAppNumber.ShouldBeEmpty();
         settings.HasWhatsAppNumber.ShouldBeFalse();
         settings.WhatsAppMessageTemplate.ShouldBe(ValidTemplate);
@@ -23,7 +23,7 @@ public sealed class StoreSettingsTests
     {
         var settings = StoreSettings.CreateDefault();
 
-        settings.Update("Dolce Aroma", "+52 (33) 1234-5678", ValidTemplate);
+        settings.Update("Noreli", "+52 (33) 1234-5678", ValidTemplate);
 
         settings.WhatsAppNumber.ShouldBe("523312345678");
         settings.HasWhatsAppNumber.ShouldBeTrue();
@@ -33,9 +33,9 @@ public sealed class StoreSettingsTests
     public void Update_EmptyPhoneNumber_DisablesWhatsApp()
     {
         var settings = StoreSettings.CreateDefault();
-        settings.Update("Dolce Aroma", "523312345678", ValidTemplate);
+        settings.Update("Noreli", "523312345678", ValidTemplate);
 
-        settings.Update("Dolce Aroma", "", ValidTemplate);
+        settings.Update("Noreli", "", ValidTemplate);
 
         settings.HasWhatsAppNumber.ShouldBeFalse();
     }
@@ -48,7 +48,7 @@ public sealed class StoreSettingsTests
     {
         var settings = StoreSettings.CreateDefault();
 
-        Should.Throw<ArgumentException>(() => settings.Update("Dolce Aroma", whatsAppNumber, ValidTemplate));
+        Should.Throw<ArgumentException>(() => settings.Update("Noreli", whatsAppNumber, ValidTemplate));
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class StoreSettingsTests
     {
         var settings = StoreSettings.CreateDefault();
 
-        settings.Update("Dolce Aroma", "", "{brand} {product} {size} {price}");
+        settings.Update("Noreli", "", "{brand} {product} {size} {price}");
 
         settings.WhatsAppMessageTemplate.ShouldBe("{brand} {product} {size} {price}");
     }
@@ -66,7 +66,7 @@ public sealed class StoreSettingsTests
     {
         var settings = StoreSettings.CreateDefault();
 
-        Should.Throw<ArgumentException>(() => settings.Update("Dolce Aroma", "", "Hola {name}, quiero {product}"));
+        Should.Throw<ArgumentException>(() => settings.Update("Noreli", "", "Hola {name}, quiero {product}"));
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class StoreSettingsTests
     {
         var settings = StoreSettings.CreateDefault();
 
-        Should.Throw<ArgumentException>(() => settings.Update("Dolce Aroma", "", new string('a', 501)));
+        Should.Throw<ArgumentException>(() => settings.Update("Noreli", "", new string('a', 501)));
     }
 
     [Fact]

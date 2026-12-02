@@ -88,7 +88,7 @@ public sealed class MigrationTests(PostgresDatabaseFixture database)
 
         var settings = await context.StoreSettings.SingleAsync(Token);
 
-        settings.StoreName.ShouldBe("Dolce Aroma");
+        settings.StoreName.ShouldBe("Noreli");
         settings.WhatsAppNumber.ShouldBeEmpty();
         settings.WhatsAppMessageTemplate.ShouldBe("Hola, me interesa el {product} ({price})");
     }

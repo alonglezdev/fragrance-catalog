@@ -4,7 +4,7 @@ namespace FragranceCatalog.Domain.Tests.Store;
 
 public sealed class StoreSettingsValidateTests
 {
-    private const string ValidName = "Dolce Aroma";
+    private const string ValidName = "Noreli";
     private const string ValidNumber = "523312345678";
     private const string ValidTemplate = "Hola, me interesa el {product} ({price})";
 
