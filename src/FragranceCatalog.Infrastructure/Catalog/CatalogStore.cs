@@ -1,0 +1,102 @@
+using FragranceCatalog.Application.Catalog;
+using FragranceCatalog.Domain.Products;
+using FragranceCatalog.Domain.Store;
+using FragranceCatalog.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace FragranceCatalog.Infrastructure.Catalog;
+
+/// <summary>Reads the public catalog with EF Core. Every product query starts from <see cref="VisibleProducts"/>, the one place that decides what customers see.</summary>
+/// <param name="dbContext">Unit of work of the request.</param>
+internal sealed class CatalogStore(FragranceCatalogDbContext dbContext) : ICatalogStore
+{
+    private IQueryable<Product> VisibleProducts =>
+        dbContext.Products.AsNoTracking().Where(product => product.IsAvailable && !product.IsDiscontinued && !product.IsHidden);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CatalogProductRecord>> ListVisibleProductsAsync(CatalogProductFilter filter, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+
+        return await ToRecords(ApplyFilter(VisibleProducts, filter)).ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CatalogProductRecord>> ListFeaturedProductsAsync(CancellationToken cancellationToken)
+    {
+        var records = await ToRecords(VisibleProducts.Where(product => product.IsFeatured)).ToListAsync(cancellationToken);
+        return records.OrderBy(record => record.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<CatalogProductDetails?> FindVisibleProductAsync(Slug slug, CancellationToken cancellationToken)
+    {
+        var record = await ToRecords(VisibleProducts.Where(product => product.Slug == slug)).SingleOrDefaultAsync(cancellationToken);
+        if (record is null)
+        {
+            return null;
+        }
+
+        var details = await VisibleProducts
+            .Where(product => product.Id == record.Id)
+            .Select(product => new
+            {
+                product.Description,
+                ImageUrls = product.Images.OrderBy(image => image.SortOrder).Select(image => image.Url).ToList(),
+            })
+            .SingleAsync(cancellationToken);
+        return new CatalogProductDetails(record, details.Description, details.ImageUrls);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Brand>> ListBrandsWithVisibleProductsAsync(CancellationToken cancellationToken) =>
+        await dbContext.Brands.AsNoTracking()
+            .Where(brand => VisibleProducts.Any(product => product.BrandId == brand.Id))
+            .OrderBy(brand => brand.Name)
+            .ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public Task<StoreSettings> GetStoreSettingsAsync(CancellationToken cancellationToken) =>
+        dbContext.StoreSettings.AsNoTracking().SingleAsync(cancellationToken);
+
+    private IQueryable<Product> ApplyFilter(IQueryable<Product> products, CatalogProductFilter filter)
+    {
+        if (LikePattern.ContainsOrNull(filter.Search) is { } pattern)
+        {
+            products = products.Where(product =>
+                EF.Functions.ILike(product.Name, pattern, LikePattern.Escape)
+                || dbContext.Brands.Any(brand => brand.Id == product.BrandId && EF.Functions.ILike(brand.Name, pattern, LikePattern.Escape)));
+        }
+
+        if (filter.BrandSlug is { } brandSlug)
+        {
+            products = products.Where(product => dbContext.Brands.Any(brand => brand.Id == product.BrandId && brand.Slug == brandSlug));
+        }
+
+        if (filter.Gender is { } gender)
+        {
+            products = products.Where(product => product.Gender == gender);
+        }
+
+        return filter.IsOnSaleOnly
+            ? products.Where(product => product.SupplierPrices.OrderByDescending(price => price.CapturedAt).First().SalePrice != null)
+            : products;
+    }
+
+    private IQueryable<CatalogProductRecord> ToRecords(IQueryable<Product> products) =>
+        from product in products
+        join brand in dbContext.Brands on product.BrandId equals brand.Id
+        let currentPrice = product.SupplierPrices.OrderByDescending(price => price.CapturedAt).First()
+        select new CatalogProductRecord(
+            product.Id,
+            product.Slug,
+            product.Name,
+            product.BrandId,
+            brand.Name,
+            brand.Slug,
+            product.Gender,
+            product.SizeMl,
+            currentPrice.SalePrice ?? currentPrice.RegularPrice,
+            currentPrice.SalePrice != null,
+            product.Images.OrderBy(image => image.SortOrder).Select(image => image.Url).FirstOrDefault());
+}

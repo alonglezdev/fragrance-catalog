@@ -402,7 +402,16 @@ Al terminar: build, test, resumen y detente.
 Haz solo la Fase 8 de docs/backend-plan.md.
 
 - Logging estructurado con el logger de .NET en sync y scraping (inicio, fin, conteos, errores).
+  Notas de fases anteriores:
+  - Warning cuando una página de Magna no trae datos de Catalyst (el sync sigue, pero sin
+    ofertas ni campo de género); así se nota si Magna cambia su formato.
+  - Si falla guardar el run Failed después de un error inesperado, registra primero la
+    excepción original para que no se pierda.
 - Health checks: /health con PostgreSQL.
+- Globalización: los precios se formatean con la cultura es-MX ($1,390), que necesita datos
+  ICU. Confirma que InvariantGlobalization no esté activo. Si agregas un Dockerfile, usa una
+  imagen con ICU (no Alpine, o Alpine con icu-libs y DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false)
+  y documéntalo en el README.
 - Revisa todo el repo contra CLAUDE.md: comentarios prohibidos, XML Docs faltantes o que repiten
   el nombre, métodos largos, nombres poco claros. Corrige lo que encuentres y lista los cambios.
 - README.md: qué es, cómo correrlo local (docker compose, user secrets, migraciones), cómo correr

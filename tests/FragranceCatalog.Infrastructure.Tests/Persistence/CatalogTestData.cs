@@ -15,10 +15,17 @@ internal static class CatalogTestData
         return Brand.Create(brandName, Slug.FromText(brandName));
     }
 
-    public static Product NewProduct(Brand brand, string? name = null, decimal regularPrice = 1000m, decimal? salePrice = null, DateTimeOffset? capturedAt = null)
+    public static Product NewProduct(
+        Brand brand,
+        string? name = null,
+        decimal regularPrice = 1000m,
+        decimal? salePrice = null,
+        DateTimeOffset? capturedAt = null,
+        Gender gender = Gender.Men,
+        bool isAvailable = true)
     {
         var productName = name ?? Unique("product");
-        var details = new SupplierProductDetails($"https://magnaperfumes.com/{Guid.NewGuid():N}/", productName, brand.Id, Gender.Men, 100, "Fragancia", true);
+        var details = new SupplierProductDetails($"https://magnaperfumes.com/{Guid.NewGuid():N}/", productName, brand.Id, gender, 100, "Fragancia", isAvailable);
         return Product.Create(SeedData.MagnaSupplierId, Unique("id"), Slug.FromText(Unique("slug")), details, regularPrice, salePrice, capturedAt ?? CapturedAt);
     }
 }

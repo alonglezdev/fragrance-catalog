@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -23,8 +24,7 @@ public sealed partial record Slug
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
 
-        var lowercaseAscii = RemoveAccents(text).ToLowerInvariant();
-        var value = NonAlphanumericRun().Replace(lowercaseAscii, "-").Trim('-');
+        var value = Normalize(text);
         if (value.Length == 0)
         {
             throw new ArgumentException($"'{text}' has no letters or digits to build a slug from.", nameof(text));
@@ -33,8 +33,25 @@ public sealed partial record Slug
         return new Slug(value);
     }
 
+    /// <summary>Reads a slug that arrived in a URL. Only text already in slug form is accepted, so one product never has two addresses.</summary>
+    /// <param name="text">Text to read.</param>
+    /// <param name="slug">The slug, when the text is one.</param>
+    /// <returns>True when the text is a valid slug.</returns>
+    public static bool TryParse(string? text, [NotNullWhen(true)] out Slug? slug)
+    {
+        var isValid = !string.IsNullOrWhiteSpace(text) && Normalize(text) == text;
+        slug = isValid ? new Slug(text!) : null;
+        return isValid;
+    }
+
     /// <inheritdoc />
     public override string ToString() => Value;
+
+    private static string Normalize(string text)
+    {
+        var lowercaseAscii = RemoveAccents(text).ToLowerInvariant();
+        return NonAlphanumericRun().Replace(lowercaseAscii, "-").Trim('-');
+    }
 
     private static string RemoveAccents(string text)
     {

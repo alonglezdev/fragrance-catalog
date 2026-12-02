@@ -22,9 +22,9 @@ public static class AdministrationServiceCollectionExtensions
     public static IServiceCollection AddAdministration(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
-        services.AddScoped<PricingStore>();
+        services.TryAddScoped<PricingStore>();
         services.AddScoped<IPricingStore>(provider => provider.GetRequiredService<PricingStore>());
-        services.AddScoped<IPricingReader>(provider => provider.GetRequiredService<PricingStore>());
+        services.TryAddScoped<IPricingReader>(provider => provider.GetRequiredService<PricingStore>());
         services.AddScoped<IAdminProductStore, AdminProductStore>();
         services.AddScoped<IPricingAlertStore, PricingAlertStore>();
         services.AddScoped<ISettingsStore, SettingsStore>();

@@ -31,4 +31,30 @@ public sealed class SlugTests
 
         second.ShouldBe(first);
     }
+
+    [Fact]
+    public void TryParse_TextInSlugForm_ReturnsTheSlug()
+    {
+        var isValid = Slug.TryParse("asad-edp-100ml", out var slug);
+
+        isValid.ShouldBeTrue();
+        slug.ShouldBe(Slug.FromText("Asad EDP 100ml"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("Asad-EDP")]
+    [InlineData("asad edp")]
+    [InlineData("-asad-")]
+    [InlineData("señorita")]
+    [InlineData("!!!")]
+    public void TryParse_TextNotInSlugForm_ReturnsFalse(string? text)
+    {
+        var isValid = Slug.TryParse(text, out var slug);
+
+        isValid.ShouldBeFalse();
+        slug.ShouldBeNull();
+    }
 }
