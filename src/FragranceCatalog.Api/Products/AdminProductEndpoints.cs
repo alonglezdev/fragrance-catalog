@@ -11,10 +11,10 @@ internal static class AdminProductEndpoints
     {
         var products = admin.MapGroup("/products").WithTags("Admin products");
         products.MapGet("/", ListProductsAsync);
-        products.MapPost("/{productId:guid}/hide", HideAsync);
-        products.MapPost("/{productId:guid}/show", ShowAsync);
-        products.MapPost("/{productId:guid}/feature", FeatureAsync);
-        products.MapPost("/{productId:guid}/unfeature", UnfeatureAsync);
+        products.MapPost("/{productId:guid}/hide", HideAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
+        products.MapPost("/{productId:guid}/show", ShowAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
+        products.MapPost("/{productId:guid}/feature", FeatureAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
+        products.MapPost("/{productId:guid}/unfeature", UnfeatureAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
         return admin;
     }
 

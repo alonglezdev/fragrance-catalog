@@ -63,6 +63,19 @@ public sealed class AdminSettingsEndpointsTests(PostgresContainerFixture postgre
 
         settings.GetProperty("activeBaseStrategy").GetString().ShouldBe("Ranges");
         settings.GetProperty("roundingMode").GetString().ShouldBe("None");
+        settings.GetProperty("basePercent").ValueKind.ShouldBe(JsonValueKind.Number);
     }
 
+    [Fact]
+    public async Task UpdatePricingSettings_NumberSentAsText_IsRejectedAndChangesNothing()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+        var values = new { ActiveBaseStrategy = "Percent", BasePercent = "12", RoundingMode = "None", MinProfit = 100, CostChangeAlertPercent = 15 };
+
+        var response = await client.PutAsJsonAsync("/api/admin/settings/pricing", values, Token);
+        var settings = await client.GetFromJsonAsync<JsonElement>("/api/admin/settings/pricing", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        settings.GetProperty("activeBaseStrategy").GetString().ShouldBe("Ranges");
+    }
 }

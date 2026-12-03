@@ -79,6 +79,10 @@ Queda en `https://localhost:59145`. Usa HTTPS: la cookie de sesión del admin es
 | `/api/admin/...` | Precios, productos, marcas, settings y sync | Sesión de admin |
 | `/hangfire` | Dashboard de jobs | Sesión de admin |
 
+Los errores responden ProblemDetails con una lista `errors` de `{ code, value, position }`. El OpenAPI describe esas respuestas en cada endpoint (`ApiProblemDetails`) y publica todos los códigos como el enum `ApiErrorCode`, para que el frontend los genere con `openapi-typescript`. Los códigos se descubren por convención (`ApiErrorCodes`, en `FragranceCatalog.Api/Common`): los nombres de todo enum público del dominio que termine en `ErrorCode`, y las constantes `string` públicas de toda clase de Application o Api que termine en `Errors`. Un código nuevo solo tiene que seguir esa convención para aparecer en el enum.
+
+El JSON de la API usa `JsonNumberHandling.Strict`: los números viajan y se aceptan solo como números (`1390`, no `"1390"`), y el OpenAPI los describe solo como `integer` o `number`.
+
 > En Development el sync diario no se programa: `appsettings.Development.json` trae `Sync:ScheduleDailyJob` en `false`, así que una API corriendo en tu máquina no lee el sitio de Magna por su cuenta. El sync manual funciona igual. En los demás entornos el flag está en `true`, y el job corre a la hora de `SyncSettings` (por defecto 4:00, hora de Ciudad de México) mientras la administradora no lo apague desde el panel.
 
 ## Disparar un sync

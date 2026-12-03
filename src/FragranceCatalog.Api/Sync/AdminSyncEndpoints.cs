@@ -10,10 +10,10 @@ internal static class AdminSyncEndpoints
     public static RouteGroupBuilder MapAdminSyncEndpoints(this RouteGroupBuilder admin)
     {
         var sync = admin.MapGroup("/sync").WithTags("Admin sync");
-        sync.MapPost("/", StartSyncAsync);
+        sync.MapPost("/", StartSyncAsync).ProducesApiProblem(StatusCodes.Status409Conflict);
         sync.MapGet("/current", GetCurrentAsync);
-        sync.MapGet("/runs", ListRunsAsync);
-        sync.MapGet("/runs/{runId:guid}", GetRunAsync);
+        sync.MapGet("/runs", ListRunsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
+        sync.MapGet("/runs/{runId:guid}", GetRunAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
         return admin;
     }
 

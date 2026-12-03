@@ -10,14 +10,15 @@ namespace FragranceCatalog.Api.Authentication;
 /// </summary>
 internal static class AuthenticationEndpoints
 {
-    private const string InvalidCredentials = nameof(InvalidCredentials);
-
     public static IEndpointRouteBuilder MapAuthenticationEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var authentication = endpoints.MapGroup("/api/auth").WithTags("Authentication");
-        authentication.MapPost("/login", LoginAsync).AllowAnonymous().RequireRateLimiting(LoginRateLimiting.PolicyName);
-        authentication.MapPost("/logout", LogoutAsync).RequireAuthorization(AdminAuthorization.PolicyName);
-        authentication.MapGet("/me", GetCurrentAdmin).RequireAuthorization(AdminAuthorization.PolicyName);
+        authentication.MapPost("/login", LoginAsync)
+            .AllowAnonymous()
+            .RequireRateLimiting(LoginRateLimiting.PolicyName)
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized, StatusCodes.Status429TooManyRequests);
+        authentication.MapPost("/logout", LogoutAsync).RequireAuthorization(AdminAuthorization.PolicyName).ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        authentication.MapGet("/me", GetCurrentAdmin).RequireAuthorization(AdminAuthorization.PolicyName).ProducesApiProblem(StatusCodes.Status401Unauthorized);
         return endpoints;
     }
 
@@ -45,5 +46,5 @@ internal static class AuthenticationEndpoints
     }
 
     private static ProblemHttpResult InvalidCredentialsProblem() =>
-        ResultHttpExtensions.ToProblem(StatusCodes.Status401Unauthorized, [new ProblemError(InvalidCredentials, null, null)]);
+        ResultHttpExtensions.ToProblem(StatusCodes.Status401Unauthorized, [new ProblemError(AuthenticationErrors.InvalidCredentials, null, null)]);
 }

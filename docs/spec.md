@@ -150,6 +150,14 @@ El precio de venta **no se guarda**: se calcula con `PriceCalculator` cada vez, 
   - Leer y guardar `StoreSettings` (sección 4.2).
   - Alertas: productos con ganancia menor a `PricingSettings.MinProfit`, y productos cuyo costo cambió (subió o bajó) más de `PricingSettings.CostChangeAlertPercent` (default 15) en el último sync.
 
+### Errores de la API
+
+- Los errores esperados responden ProblemDetails (`application/problem+json`) con una lista `errors`; cada elemento es `{ code, value, position }`. `code` es un nombre estable (`RangesHaveGap`, `DuplicateActiveRule`); `value`, el dato que lo causó, si hay; y `position`, la fila de la lista enviada a la que pertenece, o `null`.
+- El status sigue al error más específico: 404 si algo no existe, 409 si choca con el estado actual y 400 si es de validación. Login: 401 por credenciales y 429 por demasiados intentos.
+- El documento OpenAPI declara en cada endpoint las respuestas de error que puede dar, con el esquema `ApiProblemDetails`, y publica todos los códigos posibles como el enum `ApiErrorCode`. El frontend genera esos tipos en vez de escribirlos a mano.
+- Las respuestas que no salen de las validaciones de la API (sin sesión, JSON inválido) también son ProblemDetails, pero sin `errors`.
+- Los números del JSON son estrictos: un número enviado como texto (`"1390"`) se rechaza como JSON inválido.
+
 ### 4.1 Parámetros ajustables
 
 Ningún número de negocio u operación vive fijo en el código. Los que ella puede cambiar desde el panel:

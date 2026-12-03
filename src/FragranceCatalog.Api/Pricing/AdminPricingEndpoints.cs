@@ -13,12 +13,12 @@ internal static class AdminPricingEndpoints
     {
         var pricing = admin.MapGroup("/pricing").WithTags("Admin pricing");
         pricing.MapGet("/", GetConfigurationAsync);
-        pricing.MapPut("/ranges", ReplaceRangesAsync);
-        pricing.MapPost("/rules", CreateRuleAsync);
-        pricing.MapPut("/rules/{ruleId:guid}", UpdateRuleAsync);
-        pricing.MapPost("/rules/{ruleId:guid}/activate", ActivateRuleAsync);
-        pricing.MapPost("/rules/{ruleId:guid}/deactivate", DeactivateRuleAsync);
-        pricing.MapPost("/preview", PreviewAsync);
+        pricing.MapPut("/ranges", ReplaceRangesAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
+        pricing.MapPost("/rules", CreateRuleAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
+        pricing.MapPut("/rules/{ruleId:guid}", UpdateRuleAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
+        pricing.MapPost("/rules/{ruleId:guid}/activate", ActivateRuleAsync).ProducesApiProblem(StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
+        pricing.MapPost("/rules/{ruleId:guid}/deactivate", DeactivateRuleAsync).ProducesApiProblem(StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
+        pricing.MapPost("/preview", PreviewAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
         pricing.MapGet("/alerts", GetAlertsAsync);
         return admin;
     }
