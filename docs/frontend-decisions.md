@@ -175,11 +175,11 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 **Pendiente de revisar a ojo**
 
 - Navegación con el pulgar en un celular real (barra inferior, seis destinos en columnas iguales).
-- Flujo completo en el navegador contra la API real (ver bloqueo): entrar a `/admin/precios`, iniciar sesión, regresar, recargar.
+- Ya cubierto por las e2e contra la API real: entrar a `/admin/precios` sin sesión, iniciar sesión y regresar. Las pruebas del panel abren cada página desde cero con la sesión guardada, así que también cubren recargar.
 
 **Bloqueos y cambios de API sugeridos**
 
-- **La cuenta de prueba local no entra:** `POST /api/auth/login` con las credenciales indicadas responde 401 `InvalidCredentials` (probado por el proxy y directo a la API; el cuerpo JSON es correcto). La cuenta existe en `admin_users` y no está bloqueada. Me detuve tras dos intentos para no activar el bloqueo de Identity; esos dos intentos dejaron `access_failed_count = 2`, que se reinicia con el siguiente login correcto. Hay que confirmar la contraseña de la cuenta local. El flujo está cubierto con pruebas unitarias, pero no se probó de punta a punta.
+- **Resuelto después:** el login fallaba porque la contraseña indicada al principio no era la de la cuenta local. Con la correcta, el flujo funciona de punta a punta: lo prueban las e2e del panel (entrar a `/admin/precios` sin sesión, iniciar sesión y regresar a `/admin/precios`). No hizo falta cambiar código.
 
 ## Fase 5: Admin, productos y alertas
 
@@ -205,7 +205,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 **Pendiente de revisar a ojo**
 
-- Fluidez con los ~1,000 productos reales al buscar y paginar, y que ocultar un perfume lo quite del catálogo público: no se pudo probar contra la API porque la cuenta local no entra (ver Fase 4). La lógica está probada con datos simulados.
+- Fluidez con los ~1,000 productos reales al buscar y paginar, y que ocultar un perfume lo quite del catálogo público: no lo cubren las e2e; la lógica está probada con datos simulados.
 - Las tarjetas en el celular y la tabla en escritorio.
 
 **Bloqueos y cambios de API sugeridos**
@@ -237,7 +237,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 **Pendiente de revisar a ojo**
 
-- Crear un hueco entre rangos y un valor inválido en la tercera fila contra la API real: probado con respuestas simuladas, no contra la API (la cuenta local no entra, ver Fase 4).
+- Crear un hueco entre rangos y un valor inválido en la tercera fila contra la API real: probado con respuestas simuladas. Las e2e cubren el flujo vista previa → guardar con la configuración general, no el editor de rangos.
 - El editor de rangos en el celular (cuatro campos por fila) y los dos diálogos encimados (regla + vista previa).
 
 **Bloqueos y cambios de API sugeridos**
@@ -273,7 +273,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 - Iniciar un sync real y ver el progreso hasta el final: **no se hizo a propósito**, porque está prohibido disparar syncs reales. El polling, la pausa con la pestaña oculta, el 409 y el doble clic están cubiertos con pruebas y timers falsos.
 - En la pestaña de red del navegador, confirmar que no hay peticiones con la pestaña oculta.
-- Los formularios de ajustes contra la API real (la cuenta local no entra, ver Fase 4).
+- Guardar los formularios de ajustes contra la API real: las e2e solo revisan la accesibilidad de la página, no el guardado.
 
 **Bloqueos y cambios de API sugeridos**
 
@@ -305,38 +305,39 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 **Desviaciones**
 
 - `@axe-core/playwright` agregado sin preguntar (ver decisiones); es dependencia de desarrollo.
-- Las pruebas e2e del panel no pasaron contra la API real (ver bloqueos). Se validaron una vez con la sesión y la API simuladas en una copia temporal, que se borró.
+- Ninguna. Las e2e del panel se validaron primero con la sesión y la API simuladas (copia temporal, ya borrada) y después pasaron contra la API real (ver bloqueos).
 
 **Pendiente de revisar a ojo**
 
-- Correr `npm run e2e` con una cuenta que entre, siguiendo solo el README.
+- Correr `npm run e2e` siguiendo solo el README, sin pasos previos.
 - Lighthouse en un celular real o en el despliegue, con la compresión del proxy de producción.
 
 **Bloqueos y cambios de API sugeridos**
 
-- **Las e2e del panel fallan en el login:** con las credenciales indicadas, `POST /api/auth/login` responde 401 `InvalidCredentials` (igual que en la Fase 4). Resultado de `npm run e2e` con las variables: 4 pruebas públicas pasan, el setup falla y las 3 del panel no corren. La cuenta local tiene ahora `access_failed_count = 3` (Identity bloquea al 5.º fallo); se reinicia con el siguiente login correcto. Las cuentas se siembran desde `Admin:Accounts` en user secrets, que no se leyeron.
+- **Resuelto después: las e2e del panel pasan.** El login fallaba porque la contraseña indicada al principio no era la de la cuenta local. Con la correcta, `npm run e2e` pasa completo contra la API real: 8 de 8 (setup, 4 del catálogo y 3 del panel). La prueba de precios dejó la ganancia mínima como estaba; no salió ningún sync real, y el último registro de sync es de antes de la corrida. La cuenta quedó con 0 intentos fallidos. No hizo falta cambiar código.
 - Sugerido: compresión de respuestas en el proxy inverso de producción, o en `server.ts` si se aprueba un paquete como `compression`.
 - Sugerido: un `sitemap.xml` (servido por el SSR o la API) con las URLs de los perfumes visibles.
 
 ## Resumen para la revisión
 
-1. **La cuenta local de admin no entra** (401 `InvalidCredentials`). Por eso no se probó el panel de punta a punta contra la API ni pasaron las e2e del panel. Revisa la contraseña de `Admin:Accounts` en user secrets; la cuenta lleva 3 intentos fallidos (Identity bloquea al 5.º). Después corre `npm run e2e` con las variables de entorno.
-2. **Cambios de API sugeridos que bloquean funciones de la spec:**
+Las e2e pasan completas contra la API real: 8 de 8, incluido el panel.
+
+1. **Cambios de API sugeridos que bloquean funciones de la spec:**
    - Las reglas por marca no se pueden crear porque ningún endpoint da el id de las marcas. Sugerido: `GET /api/admin/brands` o `brandId` en `AdminProductDto`, y `targetName` en `PricingRuleDto`.
    - La lista del panel no tiene foto: falta `mainImageUrl` en `AdminProductDto`.
    - El pie del catálogo no tiene enlace de WhatsApp: falta `whatsAppUrl` en `StoreInfoDto`.
-3. **Publicación:** la compresión gzip/brotli en el proxy es obligatoria para llegar a 90+ en Lighthouse móvil. También hay que definir `NG_ALLOWED_HOSTS`, `API_BASE_URL` y que el proxy conserve el `Host` (canonical y Open Graph). Detalle en el README.
-4. **Simulaciones que conviene confirmar:** la vista previa de activar o desactivar una regla se arma con `newRule` o con `endsAt = ahora`, porque la API no tiene esa opción. Sugerido: aceptar `{ ruleId, isActive }` en la vista previa.
-5. **Revisar a ojo en un celular real:**
+2. **Publicación:** la compresión gzip/brotli en el proxy es obligatoria para llegar a 90+ en Lighthouse móvil. También hay que definir `NG_ALLOWED_HOSTS`, `API_BASE_URL` y que el proxy conserve el `Host` (canonical y Open Graph). Detalle en el README.
+3. **Simulaciones que conviene confirmar:** la vista previa de activar o desactivar una regla se arma con `newRule` o con `endsAt = ahora`, porque la API no tiene esa opción. Sugerido: aceptar `{ ruleId, isActive }` en la vista previa.
+4. **Revisar a ojo en un celular real:**
    - Navegación inferior del panel.
    - Tarjetas de productos.
    - Editor de rangos y los diálogos encimados de regla y vista previa.
    - Galería deslizable del detalle.
    - Foco visible con teclado.
    - Paleta y fuentes provisionales (Georgia en Windows/Android).
-6. **Sync real:** no se disparó ninguno, a propósito. El polling, la pausa con la pestaña oculta, el 409 y el doble clic están probados con timers falsos y con Playwright simulando la API.
-7. **Dependencias agregadas sin pedirlas en la lista:** `@axe-core/playwright` (lo pide el plan) y un `overrides` de npm para `openapi-typescript` con TypeScript 6.
-8. **Menores:**
+5. **Sync real:** no se disparó ninguno, a propósito. El polling, la pausa con la pestaña oculta, el 409 y el doble clic están probados con timers falsos y con Playwright simulando la API.
+6. **Dependencias agregadas sin pedirlas en la lista:** `@axe-core/playwright` (lo pide el plan) y un `overrides` de npm para `openapi-typescript` con TypeScript 6.
+7. **Menores:**
    - `ApiErrorDetail` está escrito a mano porque el OpenAPI no describe ProblemDetails.
    - Los números llegan como `number | string` en el OpenAPI; se corrigen al generar los tipos.
    - Los filtros del panel no viven en la URL, salvo `?q=`.
