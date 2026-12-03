@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { PricingPreview, PricingRule } from '../../../../core/api/api-models';
+import { PricingPreview } from '../../../../core/api/api-models';
 import {
   ErrorMessage,
   errorMessagesOf,
@@ -27,6 +27,7 @@ export class PricingStore {
   private readonly toastService = inject(ToastService);
   private readonly configuration = this.api.configuration();
   private readonly productList = this.api.products();
+  private readonly brandList = this.api.brands();
   private readonly previewedChange = signal<PricingChange | null>(null);
   private readonly previewResult = signal<PricingPreview | null>(null);
   private readonly changeErrors = signal<SourceErrors | null>(null);
@@ -41,15 +42,8 @@ export class PricingStore {
   readonly rules = computed(() => this.configuration.value()?.rules ?? []);
   /** Products that can get a rule. */
   readonly products = computed(() => this.productList.value());
-  /** "Brand Name" of each product by its id, to name the target of product rules. */
-  readonly productNames = computed(
-    () =>
-      new Map(
-        this.productList
-          .value()
-          .map((product) => [product.id, `${product.brandName} ${product.name}`]),
-      ),
-  );
+  /** Brands that can get a rule. */
+  readonly brands = computed(() => this.brandList.value());
   /** Whether the configuration is loading. */
   readonly isLoading = computed(
     () => this.configuration.isLoading() && !this.configuration.hasValue(),
@@ -74,11 +68,6 @@ export class PricingStore {
   errorsFor(source: PricingChangeSource): readonly ErrorMessage[] {
     const errors = this.changeErrors();
     return errors?.source === source ? errors.messages : [];
-  }
-
-  /** Name of what a rule targets; brand names are not available to the panel yet. */
-  targetNameOf(rule: PricingRule): string | null {
-    return rule.scope === 'Product' ? (this.productNames().get(rule.targetId) ?? null) : null;
   }
 
   /** Loads the configuration again. */

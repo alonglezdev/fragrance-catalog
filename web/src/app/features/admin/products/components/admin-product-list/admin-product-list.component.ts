@@ -5,6 +5,7 @@ import { adminPricingPath, pricingProductParam } from '../../../../../core/navig
 import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
+import { ProductThumbnailComponent } from '../product-thumbnail/product-thumbnail.component';
 
 /** A product with the change the administrator asked for, hiding or featuring it. */
 export interface ProductFlagChange {
@@ -32,7 +33,7 @@ const ruleLabels: Readonly<Record<AppliedRuleType, string>> = {
  */
 @Component({
   selector: 'app-admin-product-list',
-  imports: [RouterLink, BadgeComponent, ButtonComponent, PricePipe],
+  imports: [RouterLink, BadgeComponent, ButtonComponent, PricePipe, ProductThumbnailComponent],
   templateUrl: './admin-product-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

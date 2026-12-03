@@ -5,46 +5,49 @@
     <p class="text-body font-semibold">{{ targetLabel() }}</p>
   } @else {
     <fieldset class="flex flex-col gap-3">
-      <legend class="mb-1 text-small font-medium">Perfume</legend>
-      <p class="text-small text-muted">
-        Las reglas por marca se podrán crear cuando el panel tenga la lista de marcas.
-      </p>
-      @if (selectedProduct(); as product) {
+      <legend class="mb-1 text-small font-medium">A qué aplica</legend>
+      <app-select-field
+        label="Tipo"
+        [options]="scopeOptions"
+        [value]="scope()"
+        (valueChange)="chooseScope($event)"
+      />
+      @if (selectedTarget(); as target) {
         <div
           class="flex items-center justify-between gap-3 rounded-control border border-border p-3"
         >
-          <p class="font-semibold" aria-live="polite">{{ productLabel(product) }}</p>
-          <button appButton type="button" variant="ghost" size="sm" (click)="changeProduct()">
+          <p class="font-semibold" aria-live="polite">{{ target.label }}</p>
+          <button appButton type="button" variant="ghost" size="sm" (click)="changeTarget()">
             Cambiar
           </button>
         </div>
       } @else {
         <app-text-field
           type="search"
-          label="Buscar perfume"
-          placeholder="Nombre o marca"
-          [value]="productSearch()"
-          (valueChange)="productSearch.set($event)"
+          [label]="texts().searchLabel"
+          [placeholder]="texts().searchPlaceholder"
+          [value]="targetSearch()"
+          (valueChange)="targetSearch.set($event)"
         />
-        @if (hasProductMatches()) {
+        @if (hasTargetMatches()) {
           <ul
             class="flex flex-col divide-y divide-border rounded-control border border-border"
-            aria-label="Perfumes encontrados"
+            [attr.aria-label]="texts().matchesLabel"
           >
-            @for (product of productMatches(); track product.id) {
+            @for (target of targetMatches(); track target.id) {
               <li>
                 <button
                   type="button"
                   class="flex min-h-11 w-full items-center px-3 text-left text-small hover:bg-surface-sunken"
-                  (click)="chooseProduct(product)"
+                  (click)="chooseTarget(target)"
                 >
-                  {{ productLabel(product) }}
+                  {{ target.label }}
                 </button>
               </li>
             }
           </ul>
         } @else if (hasNoMatches()) {
-          <p class="text-small text-muted" aria-live="polite">Ningún perfume coincide.</p>
+          <p class="text-small text-muted" aria-live="polite">{{ texts().noMatches }}</p>
         }
       }
     </fieldset>

@@ -12,7 +12,7 @@ export type CatalogPage = Schemas['CatalogPageDto'];
 export type CatalogBrand = Schemas['CatalogBrandDto'];
 /** Order of the public listing. */
 export type CatalogSort = Schemas['CatalogSort'];
-/** Name of the store and whether it takes orders by WhatsApp. */
+/** Name of the store, whether it takes orders by WhatsApp and the link to its chat. */
 export type StoreInfo = Schemas['StoreInfoDto'];
 /** Who a perfume is meant for. */
 export type Gender = Schemas['Gender'];
@@ -22,7 +22,9 @@ export type LoginRequest = Schemas['LoginRequest'];
 /** The administrator behind the current session. */
 export type CurrentAdmin = Schemas['CurrentAdminResponse'];
 
-/** A perfume as the panel sees it, with cost, price, profit and the rule that sets the price. */
+/** A brand of the panel with its id, so a pricing rule can target it. */
+export type AdminBrand = Schemas['AdminBrandDto'];
+/** A perfume as the panel sees it, with cost, price, profit, photo and the rule that sets the price. */
 export type AdminProduct = Schemas['AdminProductDto'];
 /** Which kind of rule decided the price of a perfume. */
 export type AppliedRuleType = Schemas['AppliedRuleType'];
@@ -53,6 +55,8 @@ export type NewPricingRule = Schemas['NewPricingRule'];
 export type PricingRuleChangeRequest = Schemas['PricingRuleChangeRequest'];
 /** A change to an existing exception, as sent to be previewed. */
 export type PricingRuleChange = Schemas['PricingRuleChange'];
+/** Switching an existing exception on or off, as sent to be previewed. */
+export type PricingRuleActivation = Schemas['PricingRuleActivation'];
 /** A proposed pricing change to preview before saving it. */
 export type PricingPreviewRequest = Schemas['PreviewPricingChangeRequest'];
 /** How many prices a proposed change moves, and which ones. */
@@ -94,6 +98,11 @@ export type SyncSettingsValues = Schemas['SyncSettingsValues'];
 export type StoreSettings = Schemas['StoreSettingsDto'];
 /** Name of the store and its WhatsApp setup as sent to be saved. */
 export type StoreSettingsValues = Schemas['StoreSettingsValues'];
+
+/** Stable name of a problem the API can report; every one has its own message in the panel. */
+export type ApiErrorCode = Schemas['ApiErrorCode'];
+/** One problem reported by the API, with the offending value and, for lists, the zero-based row it belongs to. */
+export type ApiProblemError = Schemas['ProblemError'];
 
 /** Query parameters of the public listing, as the API names them. */
 export type CatalogProductsQuery = NonNullable<

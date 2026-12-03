@@ -2,6 +2,7 @@ import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http'
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
+  AdminBrand,
   AdminProduct,
   NewPricingRule,
   PriceRange,
@@ -30,6 +31,11 @@ export class PricingApi {
   /** Products that can get a rule, to choose one by name. Must be called where injection works. */
   products(): HttpResourceRef<AdminProduct[]> {
     return httpResource<AdminProduct[]>(() => '/api/admin/products', { defaultValue: [] });
+  }
+
+  /** Brands that can get a rule, to choose one by name. Must be called where injection works. */
+  brands(): HttpResourceRef<AdminBrand[]> {
+    return httpResource<AdminBrand[]>(() => '/api/admin/brands', { defaultValue: [] });
   }
 
   /** What a change would do to the prices, without saving it; errors of the change come back as a 400. */

@@ -32,6 +32,32 @@ export const ruleScopeLabels: Readonly<Record<PricingRuleScope, string>> = {
   Product: 'Perfume',
 };
 
+/** Texts of the search that picks the target of a new exception, by what it targets. */
+export const ruleTargetTexts: Readonly<
+  Record<
+    PricingRuleScope,
+    {
+      readonly searchLabel: string;
+      readonly searchPlaceholder: string;
+      readonly matchesLabel: string;
+      readonly noMatches: string;
+    }
+  >
+> = {
+  Product: {
+    searchLabel: 'Buscar perfume',
+    searchPlaceholder: 'Nombre o marca',
+    matchesLabel: 'Perfumes encontrados',
+    noMatches: 'Ningún perfume coincide.',
+  },
+  Brand: {
+    searchLabel: 'Buscar marca',
+    searchPlaceholder: 'Nombre de la marca',
+    matchesLabel: 'Marcas encontradas',
+    noMatches: 'Ninguna marca coincide.',
+  },
+};
+
 /** What an action and value do, in a few words: "+ $200", "+ 15 %" or "Precio fijo $1,500". */
 export function describePriceAction(action: PriceAction, value: number): string {
   switch (action) {

@@ -55,10 +55,6 @@ export class PricingPage {
   protected readonly ruleFormTitle = computed(() =>
     this.editedRule() ? ruleFormTitles.edit : ruleFormTitles.create,
   );
-  protected readonly editedTargetName = computed(() => {
-    const rule = this.editedRule();
-    return rule ? this.store.targetNameOf(rule) : null;
-  });
   protected readonly isPreviewOpen = computed(() => this.store.preview() !== null);
   protected readonly settingsErrors = computed(() => this.store.errorsFor('settings'));
   protected readonly rangeErrors = computed(() => this.store.errorsFor('ranges'));
@@ -86,7 +82,7 @@ export class PricingPage {
 
   protected toggleRule(rule: PricingRule): void {
     const change: PricingChange = rule.isActive
-      ? { kind: 'deactivateRule', rule, now: new Date() }
+      ? { kind: 'deactivateRule', rule }
       : { kind: 'activateRule', rule };
     void this.store.requestPreview(change);
   }

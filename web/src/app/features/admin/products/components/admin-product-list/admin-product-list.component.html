@@ -1,11 +1,14 @@
 <ul class="flex flex-col gap-3 md:hidden">
   @for (product of products(); track product.id) {
     <li class="flex flex-col gap-3 rounded-card bg-surface-raised p-4 shadow-card">
-      <div class="flex flex-col gap-0.5">
-        <p class="text-caption font-medium tracking-wide text-muted uppercase">
-          {{ product.brandName }}
-        </p>
-        <h2 class="text-body font-semibold">{{ product.name }}</h2>
+      <div class="flex items-center gap-3">
+        <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
+        <div class="flex flex-col gap-0.5">
+          <p class="text-caption font-medium tracking-wide text-muted uppercase">
+            {{ product.brandName }}
+          </p>
+          <h2 class="text-body font-semibold">{{ product.name }}</h2>
+        </div>
       </div>
       <dl class="grid grid-cols-3 gap-2 text-small">
         <div>
@@ -84,8 +87,13 @@
       @for (product of products(); track product.id) {
         <tr class="border-b border-border last:border-b-0">
           <th scope="row" class="px-4 py-3 font-normal">
-            <span class="block text-caption text-muted">{{ product.brandName }}</span>
-            <span class="font-semibold">{{ product.name }}</span>
+            <div class="flex items-center gap-3">
+              <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
+              <div>
+                <span class="block text-caption text-muted">{{ product.brandName }}</span>
+                <span class="font-semibold">{{ product.name }}</span>
+              </div>
+            </div>
           </th>
           <td class="px-4 py-3 text-right whitespace-nowrap">{{ product.cost | price }}</td>
           <td class="px-4 py-3 text-right whitespace-nowrap">{{ product.salePrice | price }}</td>

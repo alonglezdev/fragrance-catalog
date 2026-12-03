@@ -21,7 +21,7 @@ export type PricingChange =
       readonly change: PricingRuleChangeRequest;
     }
   | { readonly kind: 'activateRule'; readonly rule: PricingRule }
-  | { readonly kind: 'deactivateRule'; readonly rule: PricingRule; readonly now: Date };
+  | { readonly kind: 'deactivateRule'; readonly rule: PricingRule };
 
 /** Which form a change came from, so its errors are shown there. */
 export type PricingChangeSource = 'settings' | 'ranges' | 'rule';
@@ -38,10 +38,7 @@ export function sourceOf(change: PricingChange): PricingChangeSource {
   }
 }
 
-/**
- * The preview request for a change. The preview has no "switch a rule on or off", so switching on is previewed as
- * creating the same rule, and switching off as the same rule ending now.
- */
+/** The preview request for a change. Switching a rule on or off is previewed as exactly that, by its id. */
 export function previewRequestOf(change: PricingChange): PricingPreviewRequest {
   switch (change.kind) {
     case 'settings':
@@ -53,27 +50,8 @@ export function previewRequestOf(change: PricingChange): PricingPreviewRequest {
     case 'ruleChange':
       return { ruleChange: { ruleId: change.ruleId, ...change.change } };
     case 'activateRule':
-      return { newRule: ruleDefinitionOf(change.rule) };
+      return { ruleActivation: { ruleId: change.rule.id, isActive: true } };
     case 'deactivateRule':
-      return {
-        ruleChange: {
-          ruleId: change.rule.id,
-          action: change.rule.action,
-          value: change.rule.value,
-          startsAt: null,
-          endsAt: change.now.toISOString(),
-        },
-      };
+      return { ruleActivation: { ruleId: change.rule.id, isActive: false } };
   }
-}
-
-function ruleDefinitionOf(rule: PricingRule): NewPricingRule {
-  return {
-    scope: rule.scope,
-    targetId: rule.targetId,
-    action: rule.action,
-    value: rule.value,
-    startsAt: rule.startsAt,
-    endsAt: rule.endsAt,
-  };
 }

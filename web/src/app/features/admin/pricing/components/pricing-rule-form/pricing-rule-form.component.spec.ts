@@ -8,6 +8,10 @@ const products = [
   adminProduct({ id: 'p-7', name: 'Asad', brandName: 'Lattafa' }),
   adminProduct({ id: 'p-8', name: 'Idôle', brandName: 'Lancôme' }),
 ];
+const brands = [
+  { id: 'b-1', name: 'Lattafa', slug: 'lattafa' },
+  { id: 'b-2', name: 'Lancôme', slug: 'lancome' },
+];
 
 describe('PricingRuleFormComponent', () => {
   it('creates a rule for the perfume found with the search', async () => {
@@ -34,6 +38,30 @@ describe('PricingRuleFormComponent', () => {
     });
   });
 
+  it('creates a rule for the brand found with the search', async () => {
+    const { fixture } = await render(PricingRuleFormComponent, { inputs: { products, brands } });
+    const previewRequested = vi.fn();
+    fixture.componentInstance.previewRequested.subscribe(previewRequested);
+
+    fireEvent.change(screen.getByLabelText('Tipo'), { target: { value: 'Brand' } });
+    fireEvent.input(screen.getByLabelText('Buscar marca'), { target: { value: 'lanco' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Lancôme' }));
+    fireEvent.input(screen.getByLabelText(/Valor/), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ver vista previa' }));
+
+    expect(previewRequested).toHaveBeenCalledWith({
+      kind: 'newRule',
+      rule: {
+        scope: 'Brand',
+        targetId: 'b-2',
+        action: 'AddPercent',
+        value: 10,
+        startsAt: null,
+        endsAt: null,
+      },
+    });
+  });
+
   it('asks for the perfume and the value before the preview', async () => {
     const { fixture } = await render(PricingRuleFormComponent, { inputs: { products } });
     const previewRequested = vi.fn();
@@ -48,7 +76,7 @@ describe('PricingRuleFormComponent', () => {
 
   it('changes an existing rule without touching its target', async () => {
     const { fixture } = await render(PricingRuleFormComponent, {
-      inputs: { products, rule: pricingRule({ targetId: 'p-7' }), targetName: 'Lattafa Asad' },
+      inputs: { products, rule: pricingRule({ targetId: 'p-7', targetName: 'Lattafa Asad' }) },
     });
     const previewRequested = vi.fn();
     fixture.componentInstance.previewRequested.subscribe(previewRequested);

@@ -65,7 +65,6 @@
       }
       <app-pricing-rule-list
         [rules]="store.rules()"
-        [targetNames]="store.productNames()"
         [isBusy]="store.isBusy()"
         (editRequested)="openRule($event)"
         (toggleRequested)="toggleRule($event)"
@@ -82,8 +81,8 @@
   @if (isRuleFormOpen()) {
     <app-pricing-rule-form
       [rule]="editedRule()"
-      [targetName]="editedTargetName()"
       [products]="store.products()"
+      [brands]="store.brands()"
       [preselectedProductId]="preselectedProductId()"
       [errors]="ruleErrors()"
       [isBusy]="store.isBusy()"

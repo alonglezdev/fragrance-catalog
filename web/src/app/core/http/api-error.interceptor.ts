@@ -1,6 +1,8 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
-import { ApiError, ApiErrorDetail } from '../errors/api-error';
+import { ApiProblemError } from '../api/api-models';
+import { ApiError } from '../errors/api-error';
+import { isApiErrorCode } from '../errors/error-messages';
 
 type UnknownRecord = Readonly<Record<string, unknown>>;
 
@@ -10,8 +12,8 @@ const isRecord = (value: unknown): value is UnknownRecord =>
 const isProblemDetails = (body: unknown): body is UnknownRecord =>
   isRecord(body) && ('title' in body || 'errors' in body || 'status' in body);
 
-const toDetail = (item: unknown): ApiErrorDetail | null => {
-  if (!isRecord(item) || typeof item['code'] !== 'string') {
+const toDetail = (item: unknown): ApiProblemError | null => {
+  if (!isRecord(item) || typeof item['code'] !== 'string' || !isApiErrorCode(item['code'])) {
     return null;
   }
   const value = item['value'];
@@ -23,12 +25,12 @@ const toDetail = (item: unknown): ApiErrorDetail | null => {
   };
 };
 
-const detailsOf = (problem: UnknownRecord): ApiErrorDetail[] => {
+const detailsOf = (problem: UnknownRecord): ApiProblemError[] => {
   const errors = problem['errors'];
   if (!Array.isArray(errors)) {
     return [];
   }
-  return errors.map(toDetail).filter((detail): detail is ApiErrorDetail => detail !== null);
+  return errors.map(toDetail).filter((detail): detail is ApiProblemError => detail !== null);
 };
 
 const toApiErrorOrKeep = (error: unknown): unknown =>

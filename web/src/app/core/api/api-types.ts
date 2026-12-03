@@ -43,6 +43,15 @@ export interface paths {
                         "application/json": components["schemas"]["CatalogPageDto"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         put?: never;
@@ -113,6 +122,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["CatalogProductDetailDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
                     };
                 };
             };
@@ -224,6 +242,24 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -257,6 +293,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -288,6 +333,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["CurrentAdminResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
                     };
                 };
             };
@@ -323,6 +377,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["PricingConfigurationDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
                     };
                 };
             };
@@ -365,6 +428,24 @@ export interface paths {
                         "application/json": components["schemas"]["PriceRangeDto"][];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         post?: never;
@@ -403,6 +484,42 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["PricingRuleDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
                     };
                 };
             };
@@ -445,6 +562,42 @@ export interface paths {
                         "application/json": components["schemas"]["PricingRuleDto"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         post?: never;
@@ -483,6 +636,33 @@ export interface paths {
                         "application/json": components["schemas"]["PricingRuleDto"];
                     };
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -518,6 +698,33 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["PricingRuleDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
                     };
                 };
             };
@@ -559,6 +766,42 @@ export interface paths {
                         "application/json": components["schemas"]["PricingPreviewDto"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -590,6 +833,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["PricingAlertsDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
                     };
                 };
             };
@@ -636,6 +888,15 @@ export interface paths {
                         "application/json": components["schemas"]["AdminProductDto"][];
                     };
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         put?: never;
@@ -673,6 +934,24 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -707,6 +986,24 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
                 };
             };
         };
@@ -743,6 +1040,24 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -778,8 +1093,70 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminBrandDto"][];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -810,6 +1187,24 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
                 };
             };
         };
@@ -851,6 +1246,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         put?: never;
@@ -891,6 +1295,24 @@ export interface paths {
                         "application/json": components["schemas"]["SyncRunPageDto"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         put?: never;
@@ -928,6 +1350,24 @@ export interface paths {
                         "application/json": components["schemas"]["SyncRunDetailDto"];
                     };
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         put?: never;
@@ -963,6 +1403,15 @@ export interface paths {
                         "application/json": components["schemas"]["PricingSettingsDto"];
                     };
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         put: {
@@ -985,6 +1434,24 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["PricingSettingsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
                     };
                 };
             };
@@ -1021,6 +1488,15 @@ export interface paths {
                         "application/json": components["schemas"]["SyncSettingsDto"];
                     };
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         put: {
@@ -1043,6 +1519,24 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["SyncSettingsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
                     };
                 };
             };
@@ -1079,6 +1573,15 @@ export interface paths {
                         "application/json": components["schemas"]["StoreSettingsDto"];
                     };
                 };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         put: {
@@ -1103,6 +1606,24 @@ export interface paths {
                         "application/json": components["schemas"]["StoreSettingsDto"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
             };
         };
         post?: never;
@@ -1116,6 +1637,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description A brand the administrator can target with a pricing rule, whether or not customers currently see any of its products. */
+        AdminBrandDto: {
+            /**
+             * Format: uuid
+             * @description Identifier the pricing rules use.
+             */
+            id: string;
+            /** @description Brand name. */
+            name: string;
+            /** @description Public URL identifier, the same one the catalog filters by. */
+            slug: string;
+        };
         /** @description A product as the admin panel lists it, with internal data that must never reach the public catalog. */
         AdminProductDto: {
             /**
@@ -1159,6 +1692,35 @@ export interface components {
             isFeatured: boolean;
             /** @description Whether it left the supplier catalog. */
             isDiscontinued: boolean;
+            /** @description First photo of the product, or null when it has none. */
+            mainImageUrl: null | string;
+        };
+        /**
+         * @description Stable name of a business error; the panel shows a message for each one.
+         * @enum {string}
+         */
+        ApiErrorCode: "BasePercentOutOfRange" | "BrandNotFound" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort" | "UnknownTimeZone";
+        /**
+         * @description Shape of every error response, as the OpenAPI document describes it so the frontend can generate its types.
+         *     The API writes it through ProblemDetails; this type exists only to document it.
+         */
+        ApiProblemDetails: {
+            /** @description Link to the description of the HTTP status. */
+            type: null | string;
+            /** @description Short summary of the status. */
+            title: null | string;
+            /**
+             * Format: int32
+             * @description HTTP status code.
+             */
+            status: number;
+            /**
+             * @description Every business error found, each with its code. Absent when the response does not come from the API's own checks,
+             *     such as a missing session or a body that is not valid JSON.
+             */
+            errors?: null | components["schemas"]["ProblemError"][];
+            /** @description Identifier of the request in the logs. */
+            traceId?: null | string;
         };
         /**
          * @description Which part of the pricing configuration produced a sale price, so the admin can see why a product costs what it costs.
@@ -1218,7 +1780,7 @@ export interface components {
              * Format: int32
              * @description Bottle size in milliliters, or null when unknown.
              */
-            sizeMl: number | null;
+            sizeMl: null | number;
             /** @description Plain-text description; may be empty. */
             description: string;
             /** @description Photos in display order. */
@@ -1249,7 +1811,7 @@ export interface components {
              * Format: int32
              * @description Bottle size in milliliters, or null when unknown.
              */
-            sizeMl: number | null;
+            sizeMl: null | number;
             /**
              * Format: double
              * @description Final price for the customer.
@@ -1313,22 +1875,22 @@ export interface components {
              * Format: int32
              * @description Product pages the supplier lists, or null until the sitemap is read.
              */
-            totalProductCount: number | null;
+            totalProductCount: null | number;
             /**
              * Format: int32
              * @description Product pages handled so far, or null while queued.
              */
-            processedProductCount: number | null;
+            processedProductCount: null | number;
             /**
              * Format: int32
              * @description Pages or steps that failed so far, or null while queued.
              */
-            errorCount: number | null;
+            errorCount: null | number;
             /**
              * Format: double
              * @description Share of product pages handled, or null until the sitemap is read.
              */
-            percentComplete: number | null;
+            percentComplete: null | number;
             /**
              * Format: date-time
              * @description UTC start of the run, or null while queued.
@@ -1338,7 +1900,7 @@ export interface components {
              * Format: int32
              * @description Seconds the remaining downloads should take, or null without a reliable pace.
              */
-            estimatedRemainingSeconds: number | null;
+            estimatedRemainingSeconds: null | number;
         };
         /**
          * @description Whether the sync the panel follows is still waiting for the job server or already working.
@@ -1423,6 +1985,7 @@ export interface components {
             ranges?: null | components["schemas"]["PriceRangeDefinition"][];
             newRule?: null | components["schemas"]["NewPricingRule"];
             ruleChange?: null | components["schemas"]["PricingRuleChange"];
+            ruleActivation?: null | components["schemas"]["PricingRuleActivation"];
         };
         /**
          * @description What a price range or pricing rule does to the supplier cost to obtain the sale price.
@@ -1440,7 +2003,7 @@ export interface components {
              * Format: double
              * @description First cost not covered, exclusive, or null for no limit.
              */
-            maxCost: number | null;
+            maxCost: null | number;
             /** @description Markup kind. */
             action: components["schemas"]["PriceAction"];
             /**
@@ -1465,7 +2028,7 @@ export interface components {
              * Format: double
              * @description First cost not covered, exclusive, or null for no limit.
              */
-            maxCost: number | null;
+            maxCost: null | number;
             /** @description Markup kind. */
             action: components["schemas"]["PriceAction"];
             /**
@@ -1539,6 +2102,16 @@ export interface components {
             /** @description Whether the change would leave the profit below the minimum. */
             isLowProfit: boolean;
         };
+        /** @description Switching an existing rule on or off, without changing what it does. */
+        PricingRuleActivation: {
+            /**
+             * Format: uuid
+             * @description Rule to switch.
+             */
+            ruleId: string;
+            /** @description Whether it should be active. */
+            isActive: boolean;
+        };
         /** @description New behavior for an existing rule; its target cannot change. */
         PricingRuleChange: {
             /**
@@ -1598,6 +2171,8 @@ export interface components {
              * @description Targeted brand or product.
              */
             targetId: string;
+            /** @description Name of the targeted brand or product. */
+            targetName: string;
             /** @description How the cost becomes a price. */
             action: components["schemas"]["PriceAction"];
             /**
@@ -1672,6 +2247,17 @@ export interface components {
              */
             costChangeAlertPercent: number;
         };
+        /** @description One error inside a ProblemDetails response, so the panel can show each problem next to its field or row. */
+        ProblemError: {
+            code: components["schemas"]["ApiErrorCode"];
+            /** @description The value that caused it, when there is one. */
+            value: null | string;
+            /**
+             * Format: int32
+             * @description Zero-based row of a submitted list the error belongs to, or null.
+             */
+            position: null | number;
+        };
         /**
          * @description Cosmetic adjustment applied to the calculated price so it looks like a retail price.
          * @enum {unknown}
@@ -1683,6 +2269,8 @@ export interface components {
             storeName: string;
             /** @description Whether customers can buy through WhatsApp. */
             hasWhatsApp: boolean;
+            /** @description Link to a chat with the store without a product message, for the footer; null when there is no number. */
+            whatsAppUrl: null | string;
         };
         /** @description Store settings as the admin panel shows them, including the template the public endpoint must not expose. */
         StoreSettingsDto: {
@@ -1761,7 +2349,7 @@ export interface components {
              * Format: int32
              * @description Product pages the supplier listed, or null if the sitemap was never read.
              */
-            totalProductCount: number | null;
+            totalProductCount: null | number;
             /**
              * Format: int32
              * @description Product pages handled, read or failed.

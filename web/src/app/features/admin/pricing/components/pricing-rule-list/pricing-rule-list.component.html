@@ -12,7 +12,7 @@
           <p class="text-caption font-medium tracking-wide text-muted uppercase">
             {{ scopeLabel(rule) }}
           </p>
-          <p class="font-semibold">{{ targetName(rule) }}</p>
+          <p class="font-semibold">{{ rule.targetName }}</p>
           <p class="text-small">
             {{ actionText(rule) }} · <span class="text-muted">{{ periodText(rule) }}</span>
           </p>
@@ -24,7 +24,7 @@
             type="button"
             variant="secondary"
             [disabled]="isBusy()"
-            [attr.aria-label]="'Editar regla de ' + targetName(rule)"
+            [attr.aria-label]="'Editar regla de ' + rule.targetName"
             (click)="editRequested.emit(rule)"
           >
             Editar
@@ -34,7 +34,7 @@
             type="button"
             variant="ghost"
             [disabled]="isBusy()"
-            [attr.aria-label]="toggleLabel(rule) + ' regla de ' + targetName(rule)"
+            [attr.aria-label]="toggleLabel(rule) + ' regla de ' + rule.targetName"
             (click)="toggleRequested.emit(rule)"
           >
             {{ toggleLabel(rule) }}

@@ -1,61 +1,10 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { ApiErrorCode } from '../api/api-models';
 import { ApiError } from './api-error';
-
-/** Every error code the API can answer with today, taken from the error enums and constants of the backend. */
-export const apiErrorCodes = [
-  'NoRanges',
-  'RangesDoNotStartAtZero',
-  'RangesHaveGap',
-  'RangesOverlap',
-  'OpenRangeNotLast',
-  'LastRangeNotOpen',
-  'NegativeMinCost',
-  'MaxCostNotAboveMinCost',
-  'FixedPriceNotAllowedInRange',
-  'UnknownPriceAction',
-  'NegativeAmount',
-  'PercentOutOfRange',
-  'UnknownRuleScope',
-  'RuleTargetRequired',
-  'FixedPriceNotAboveZero',
-  'EndsNotAfterStart',
-  'UnknownBaseStrategy',
-  'BasePercentOutOfRange',
-  'UnknownRoundingMode',
-  'NegativeMinProfit',
-  'CostChangeAlertPercentOutOfRange',
-  'StoreNameRequired',
-  'StoreNameTooLong',
-  'InvalidWhatsAppNumber',
-  'MessageTemplateRequired',
-  'MessageTemplateTooLong',
-  'UnknownPlaceholder',
-  'DailySyncTimeNotWholeMinute',
-  'UnknownTimeZone',
-  'FailureThresholdPercentOutOfRange',
-  'DelayBetweenRequestsOutOfRange',
-  'RequestTimeoutOutOfRange',
-  'InvalidPage',
-  'InvalidPageSize',
-  'InvalidPriceRange',
-  'InvalidBrandSlug',
-  'UnknownGender',
-  'UnknownSort',
-  'ProductNotFound',
-  'PricingRuleNotFound',
-  'BrandNotFound',
-  'DuplicateActiveRule',
-  'SyncAlreadyRunning',
-  'SyncRunNotFound',
-  'InvalidCredentials',
-  'TooManyLoginAttempts',
-] as const;
-
-/** An error code known to the panel. */
-export type ApiErrorCode = (typeof apiErrorCodes)[number];
 
 type MessageTemplate = string | ((value: string) => string);
 
+/** Spanish message of every code of the API. Typed by the generated enum, so a new code without a message breaks the build. */
 const messagesByCode: Readonly<Record<ApiErrorCode, MessageTemplate>> = {
   NoRanges: 'Agrega al menos un rango.',
   RangesDoNotStartAtZero: 'El primer rango debe empezar en $0.',
@@ -133,18 +82,21 @@ const messagesByStatus: Readonly<Partial<Record<number, string>>> = {
 /** A problem ready to show, with the row of the submitted list it belongs to, if any. */
 export interface ErrorMessage {
   /** Code of the problem, or null when the response carried none. */
-  readonly code: string | null;
+  readonly code: ApiErrorCode | null;
   /** Text in Spanish for the administrator or the customer. */
   readonly message: string;
   /** Zero-based row of the submitted list, or null for the whole form. */
   readonly position: number | null;
 }
 
-const isKnownCode = (code: string): code is ApiErrorCode => Object.hasOwn(messagesByCode, code);
+/** Whether a code sent by the API is one the panel knows, as when the API is newer than the panel. */
+export function isApiErrorCode(code: string): code is ApiErrorCode {
+  return Object.hasOwn(messagesByCode, code);
+}
 
 /** Spanish text for one error code; unknown codes get the generic message. */
 export function messageForCode(code: string, value: string | null = null): string {
-  if (!isKnownCode(code)) {
+  if (!isApiErrorCode(code)) {
     return genericMessage;
   }
   const template = messagesByCode[code];

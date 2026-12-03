@@ -15,8 +15,6 @@ import { describePeriod } from '../../data-access/rule-dates';
 export class PricingRuleListComponent {
   /** Exceptions to show. */
   readonly rules = input.required<readonly PricingRule[]>();
-  /** Name of the target of each product rule by its id. */
-  readonly targetNames = input<ReadonlyMap<string, string>>(new Map());
   /** Whether the page waits for the API. */
   readonly isBusy = input(false);
   /** The administrator wants to change a rule. */
@@ -25,13 +23,6 @@ export class PricingRuleListComponent {
   readonly toggleRequested = output<PricingRule>();
 
   protected readonly isEmpty = computed(() => this.rules().length === 0);
-
-  protected targetName(rule: PricingRule): string {
-    return (
-      this.targetNames().get(rule.targetId) ??
-      (rule.scope === 'Brand' ? 'Marca' : 'Perfume no disponible')
-    );
-  }
 
   protected scopeLabel(rule: PricingRule): string {
     return ruleScopeLabels[rule.scope];

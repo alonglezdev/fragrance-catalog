@@ -71,10 +71,15 @@ describe('apiErrorInterceptor', () => {
     expect(failure).toMatchObject({ status: 404, errors: [] });
   });
 
-  it('drops error items that have no code', () => {
+  it('drops error items without a code or with a code the panel does not know', () => {
     const problem = {
       status: 400,
-      errors: [{ value: 'x' }, 'text', { code: 'InvalidPage', value: 7, position: 'a' }],
+      errors: [
+        { value: 'x' },
+        'text',
+        { code: 'SomethingNew', value: null, position: null },
+        { code: 'InvalidPage', value: 7, position: 'a' },
+      ],
     };
 
     const failure = failureOf('/api/catalog/products', problem, 400);

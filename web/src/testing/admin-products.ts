@@ -15,6 +15,7 @@ export function adminProduct(overrides: Partial<AdminProduct> = {}): AdminProduc
     isHidden: false,
     isFeatured: false,
     isDiscontinued: false,
+    mainImageUrl: null,
     ...overrides,
   };
 }

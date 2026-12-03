@@ -42,6 +42,25 @@ test.describe('admin pricing', () => {
     await expect(minProfit).toHaveValue(String(currentValue + 1));
   });
 
+  test('previews a brand rule found with the search without saving it', async ({ page }) => {
+    await page.goto('/admin/precios');
+    await page.getByRole('button', { name: 'Nueva regla' }).click();
+
+    const ruleForm = page.getByRole('dialog', { name: 'Nueva regla' });
+    await ruleForm.getByLabel('Tipo').selectOption({ label: 'Marca' });
+    await ruleForm.getByLabel('Buscar marca').fill('a');
+    const brands = ruleForm.getByRole('list', { name: 'Marcas encontradas' });
+    await brands.getByRole('button').first().click();
+    await ruleForm.getByLabel(/Valor/).fill('5');
+    await ruleForm.getByRole('button', { name: 'Ver vista previa' }).click();
+
+    const preview = page.getByRole('dialog', { name: 'Vista previa de precios' });
+    await expect(preview).toBeVisible();
+    await expect(preview).toContainText(/cambia|Ningún precio cambia/);
+    await preview.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(preview).toBeHidden();
+  });
+
   test('main admin pages are accessible', async ({ page }) => {
     for (const path of ['/admin', '/admin/productos', '/admin/alertas', '/admin/ajustes']) {
       await page.goto(path);

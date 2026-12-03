@@ -2,32 +2,17 @@ import { pricingRule } from '../../../../../testing/pricing';
 import { previewRequestOf, sourceOf } from './pricing-change';
 
 describe('pricing change', () => {
-  it('previews switching a rule on as creating the same rule', () => {
-    const rule = pricingRule({ isActive: false, startsAt: '2026-12-01T06:00:00.000Z' });
+  it('previews switching a rule on by its id', () => {
+    const rule = pricingRule({ isActive: false });
 
     expect(previewRequestOf({ kind: 'activateRule', rule })).toEqual({
-      newRule: {
-        scope: 'Product',
-        targetId: 'p-1',
-        action: 'AddPercent',
-        value: 20,
-        startsAt: '2026-12-01T06:00:00.000Z',
-        endsAt: null,
-      },
+      ruleActivation: { ruleId: 'rule-1', isActive: true },
     });
   });
 
-  it('previews switching a rule off as the same rule ending now', () => {
-    const now = new Date('2026-12-02T18:00:00.000Z');
-
-    expect(previewRequestOf({ kind: 'deactivateRule', rule: pricingRule(), now })).toEqual({
-      ruleChange: {
-        ruleId: 'rule-1',
-        action: 'AddPercent',
-        value: 20,
-        startsAt: null,
-        endsAt: '2026-12-02T18:00:00.000Z',
-      },
+  it('previews switching a rule off by its id', () => {
+    expect(previewRequestOf({ kind: 'deactivateRule', rule: pricingRule() })).toEqual({
+      ruleActivation: { ruleId: 'rule-1', isActive: false },
     });
   });
 

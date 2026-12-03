@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiError } from './api-error';
 import {
-  apiErrorCodes,
   errorMessagesOf,
   firstErrorMessage,
+  isApiErrorCode,
   messageForCode,
   messageForStatus,
 } from './error-messages';
@@ -11,8 +11,11 @@ import {
 const genericMessage = messageForCode('SomethingNew');
 
 describe('error messages', () => {
-  it.each(apiErrorCodes)('has its own Spanish message for %s', (code) => {
-    expect(messageForCode(code)).not.toBe(genericMessage);
+  it('knows the codes of the API and nothing else', () => {
+    expect(isApiErrorCode('RangesHaveGap')).toBe(true);
+    expect(isApiErrorCode('TooManyLoginAttempts')).toBe(true);
+    expect(isApiErrorCode('SomethingNew')).toBe(false);
+    expect(isApiErrorCode('toString')).toBe(false);
   });
 
   it('gives the generic message to an unknown code', () => {

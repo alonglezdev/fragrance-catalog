@@ -43,7 +43,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 **Decisiones**
 
 - `httpResource` y Signal Forms son `@publicApi 22.0` (estables) en Angular 22.3: se usan los dos, como permite `web/CLAUDE.md`.
-- `npm run api:types` corre `tools/generate-api-types.mjs` (la API de Node de `openapi-typescript`) en vez del CLI. El OpenAPI de .NET describe cada número como `number | string` (por `AllowReadingFromString`), pero la API responde números reales; el script los genera como `number` (y `number | null`). Lee el OpenAPI por el puerto HTTP de la API (`http://localhost:59146`) para no lidiar con el certificado de desarrollo; se puede cambiar con `API_OPENAPI_URL`.
+- `npm run api:types` corre `tools/generate-api-types.mjs` (la API de Node de `openapi-typescript`) en vez del CLI. El OpenAPI de .NET describe cada número como `number | string` (por `AllowReadingFromString`), pero la API responde números reales; el script los genera como `number` (y `number | null`). Lee el OpenAPI por el puerto HTTP de la API (`http://localhost:59146`) para no lidiar con el certificado de desarrollo; se puede cambiar con `API_OPENAPI_URL`. **Resuelto después** (ver "Integración de los cambios de la API").
 - Alias legibles para todos los DTOs en `core/api/api-models.ts` (`CatalogProduct`, `AdminProduct`, `SyncRun`...).
 - La URL base de la API no se aplica en un interceptor sino en un `HttpBackend` (`ApiBaseUrlBackend`, envuelve a `FetchBackend`): la caché de transferencia de SSR corre después de los interceptores y arma su clave con la URL, así que reescribirla antes haría que la clave del servidor (absoluta) no coincidiera con la del navegador (relativa).
 - En el navegador la URL base es vacía (mismo sitio). En SSR sale de la variable `API_BASE_URL` del proceso; en desarrollo, por defecto `http://localhost:59146`. Archivos de entorno con `fileReplacements` para la configuración `development`.
@@ -66,7 +66,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 **Desviaciones**
 
-- `ApiErrorDetail` (`{ code, value, position }`) está escrito a mano: el OpenAPI no describe el cuerpo ProblemDetails ni su lista `errors`, así que no hay tipo generado. Es el único tipo de la API que no sale de `api-types.ts`.
+- `ApiErrorDetail` (`{ code, value, position }`) está escrito a mano: el OpenAPI no describe el cuerpo ProblemDetails ni su lista `errors`, así que no hay tipo generado. Es el único tipo de la API que no sale de `api-types.ts`. **Resuelto después** (ver "Integración de los cambios de la API").
 - `openapi-typescript` 7.13 declara `typescript ^5` como peer y el proyecto usa TypeScript 6 (el del CLI). Se resolvió con un `overrides` de npm acotado a ese paquete, no con `--legacy-peer-deps`. Genera bien.
 
 **Pendiente de revisar a ojo**
@@ -76,7 +76,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 **Bloqueos y cambios de API sugeridos**
 
 - Sugerido: documentar en el OpenAPI las respuestas ProblemDetails con `errors: ProblemError[]`, para generar ese tipo en vez de escribirlo.
-- Sugerido: `JsonNumberHandling.Strict` en la serialización (o un transformer de esquema), para que el OpenAPI describa los números como números y no haga falta el script de transformación.
+- Sugerido: `JsonNumberHandling.Strict` en la serialización (o un transformer de esquema), para que el OpenAPI describa los números como números y no haga falta el script de transformación. **Resuelto después** (ver "Integración de los cambios de la API").
 
 ## Fase 2: Sistema de diseño
 
@@ -190,7 +190,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 - La lista se pide una sola vez con `IncludeDiscontinued=true` y todo (búsqueda, marca, "solo ganancia baja", "incluir descontinuados" y páginas de 20) se resuelve en pantalla con `computed`: con ~1,000 productos filtrar es inmediato y no hay que esperar a la red en cada tecla, así que la búsqueda no lleva debounce.
 - La búsqueda ignora mayúsculas y acentos ("lancome" encuentra "Lancôme") y busca en marca + nombre.
-- El filtro de marca usa el nombre de la marca, sacado de los mismos productos, porque la API no expone las marcas con su id (ver bloqueos).
+- El filtro de marca usa el nombre de la marca, sacado de los mismos productos, porque la API no expone las marcas con su id (ver bloqueos). **Resuelto después** (ver "Integración de los cambios de la API").
 - Los filtros del panel viven en el store, no en la URL (la regla de la URL es para el catálogo público). Única excepción: `?q=` abre la lista ya buscando; así enlazan las alertas a cada producto.
 - Ocultar/mostrar y destacar/quitar: actualización optimista sobre el valor del `httpResource`; si la API falla se revierte y sale el error en un toast. El toast de éxito ofrece "Deshacer" (8 s), que hace la acción contraria sin ofrecer otro deshacer. Mientras un producto espera a la API sus botones se deshabilitan y un segundo clic se ignora.
 - En celular cada producto es una tarjeta con botones de 44 px; desde `md` es una tabla. Ganancia baja en rojo y con "(baja)" para lectores de pantalla.
@@ -201,7 +201,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 **Desviaciones**
 
-- La lista no muestra la foto del producto que pide la spec (ver bloqueos).
+- La lista no muestra la foto del producto que pide la spec (ver bloqueos). **Resuelto después** (ver "Integración de los cambios de la API").
 
 **Pendiente de revisar a ojo**
 
@@ -210,8 +210,8 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 **Bloqueos y cambios de API sugeridos**
 
-- **Foto en `AdminProductDto`:** la spec pide foto en la lista del panel, pero el DTO no trae ninguna URL de imagen. Sugerido: agregar `mainImageUrl` (nullable).
-- **Marcas con id para el panel:** `GET /api/admin/products` filtra por `BrandId`, pero ningún endpoint da los ids de las marcas, y `AdminProductDto` tampoco trae `brandId`. Hoy el filtro de marca se hace en pantalla por nombre. Afecta a la Fase 6 (las reglas por marca piden el id). Sugerido: agregar `brandId` a `AdminProductDto` o un `GET /api/admin/brands` con `{ id, name }`.
+- **Foto en `AdminProductDto`:** la spec pide foto en la lista del panel, pero el DTO no trae ninguna URL de imagen. Sugerido: agregar `mainImageUrl` (nullable). **Resuelto después** (ver "Integración de los cambios de la API").
+- **Marcas con id para el panel:** `GET /api/admin/products` filtra por `BrandId`, pero ningún endpoint da los ids de las marcas, y `AdminProductDto` tampoco trae `brandId`. Hoy el filtro de marca se hace en pantalla por nombre. Afecta a la Fase 6 (las reglas por marca piden el id). Sugerido: agregar `brandId` a `AdminProductDto` o un `GET /api/admin/brands` con `{ id, name }`. **Resuelto después** (ver "Integración de los cambios de la API").
 
 ## Fase 6: Admin, reglas de precio
 
@@ -222,7 +222,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 - Todo cambio de precios es un `PricingChange` (configuración, rangos, regla nueva, edición de regla, activar o desactivar). Los formularios solo piden la vista previa; `PricingStore.confirmPreview()` es el único camino que guarda, y solo guarda el cambio que está en la vista previa. Cancelar la vista previa lo descarta.
 - La configuración general siempre pasa por la vista previa, aunque solo cambie la ganancia mínima o el % de alerta (que no mueven precios): un solo flujo, sin decidir qué campo mueve precios.
-- La vista previa no sabe "activar" ni "desactivar". Activar se previsualiza como crear la misma regla (`newRule`) y desactivar como la misma regla terminando ahora (`ruleChange` con `endsAt` = ahora, sin inicio). Guardar sí usa `/activate` y `/deactivate`.
+- La vista previa no sabe "activar" ni "desactivar". Activar se previsualiza como crear la misma regla (`newRule`) y desactivar como la misma regla terminando ahora (`ruleChange` con `endsAt` = ahora, sin inicio). Guardar sí usa `/activate` y `/deactivate`. **Resuelto después** (ver "Integración de los cambios de la API").
 - Errores por formulario de origen: la API responde la vista previa con los mismos códigos que el guardado; los de `position` marcan su fila del editor de rangos (borde y fondo de error, `aria-invalid`, mensaje dentro del `fieldset`) y los demás van arriba de la tabla. Si el guardado falla, la vista previa se cierra y el error vuelve al formulario.
 - Revisiones locales antes de la vista previa solo para lo que la API no puede recibir (campos vacíos, fecha inválida, fin antes que inicio); sus textos están en `formMessages` de `core/errors`, junto al mapa de la API.
 - Editor de rangos: cada fila es un `fieldset` "Rango N" (tarjeta en celular, fila de 12 columnas en escritorio). "Agregar rango" empieza donde termina el último. Los rangos solo ofrecen monto o porcentaje (la API no acepta precio fijo ahí).
@@ -233,7 +233,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 **Desviaciones**
 
-- No se pueden crear reglas por marca (ver bloqueos). Las reglas de marca que ya existan se listan como "Marca", y se pueden editar, activar y desactivar.
+- No se pueden crear reglas por marca (ver bloqueos). Las reglas de marca que ya existan se listan como "Marca", y se pueden editar, activar y desactivar. **Resuelto después** (ver "Integración de los cambios de la API").
 
 **Pendiente de revisar a ojo**
 
@@ -242,8 +242,8 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 **Bloqueos y cambios de API sugeridos**
 
-- **Reglas por marca:** `NewPricingRule` pide el id de la marca y ningún endpoint lo da (ver Fase 5). Además `PricingRuleDto` solo trae `targetId`, así que el panel no puede nombrar la marca de una regla. Sugerido: `GET /api/admin/brands` con `{ id, name }` (o `brandId` en `AdminProductDto`) y `targetName` en `PricingRuleDto`.
-- **Vista previa de activar/desactivar:** sugerido aceptar en `PreviewPricingChangeRequest` algo como `{ ruleId, isActive }`, para no simularlo con `newRule`/`endsAt`.
+- **Reglas por marca:** `NewPricingRule` pide el id de la marca y ningún endpoint lo da (ver Fase 5). Además `PricingRuleDto` solo trae `targetId`, así que el panel no puede nombrar la marca de una regla. Sugerido: `GET /api/admin/brands` con `{ id, name }` (o `brandId` en `AdminProductDto`) y `targetName` en `PricingRuleDto`. **Resuelto después** (ver "Integración de los cambios de la API").
+- **Vista previa de activar/desactivar:** sugerido aceptar en `PreviewPricingChangeRequest` algo como `{ ruleId, isActive }`, para no simularlo con `newRule`/`endsAt`. **Resuelto después** (ver "Integración de los cambios de la API").
 
 ## Fase 7: Admin, sincronización y ajustes
 
@@ -318,26 +318,57 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 - Sugerido: compresión de respuestas en el proxy inverso de producción, o en `server.ts` si se aprueba un paquete como `compression`.
 - Sugerido: un `sitemap.xml` (servido por el SSR o la API) con las URLs de los perfumes visibles.
 
+## Integración de los cambios de la API
+
+- **Estado:** completa.
+- **Commits:** merge de `main` (`5e779d6`), `refactor(web): share error and url helpers and move ui texts to labels` (`abb4b1f`) y `feat(web): use brand, image, whatsapp and rule activation data from the api` (el último de la rama).
+
+### Decisiones
+
+- Merge de `main` con commit de merge. `git add --renormalize .` no cambió nada (los archivos ya estaban en LF en el índice); solo se volvieron a sacar en LF las copias de trabajo que seguían en CRLF.
+- Tipos: `tools/generate-api-types.mjs` ya no transforma números (la API usa `JsonNumberHandling.Strict`) y quedó solo con la llamada a `openapi-typescript`. `ApiErrorCode`, `ProblemError`, `AdminBrandDto` y `PricingRuleActivation` salen de los tipos generados.
+- Errores: `ApiError.errors` es `ProblemError[]`. El mapa de mensajes es `Record<ApiErrorCode, ...>`, así que un código nuevo de la API sin mensaje rompe el build. El interceptor descarta los códigos que el panel no conoce (API más nueva que el panel) y en ese caso queda el mensaje del status. Se quitó la lista `apiErrorCodes` y su `it.each`: el compilador ya hace esa revisión.
+- Helpers compartidos: `isUnauthorized` en `core/errors/api-error.ts`, `firstErrorMessage` en `core/errors/error-messages.ts` (reemplaza `errorMessagesOf(error)[0]?.message` en los 11 lugares) y `requestPathOf` en `core/http/request-path.ts` (una sola URL base ficticia para leer path y query).
+- Textos de la interfaz que estaban en stores y páginas pasaron a archivos `*-labels.ts` de su feature: `products-labels`, `dashboard-labels`, `settings-labels`, `auth-labels` (mensajes de validación del login), `sync-labels` (toasts, título y datos del detalle), `pricing-labels` (toasts de guardado, títulos del formulario, textos de la búsqueda) y `catalog-labels` (títulos y descripciones de las páginas). Los textos fijos de los templates se quedan en el template.
+- `web/CLAUDE.md`, "Estado y datos": lecturas con `httpResource`, escrituras con `Promise`, `Observable` solo para streams, y textos en `*-labels.ts`.
+- Reglas por marca: el formulario de regla nueva tiene "Tipo" (Perfume / Marca) y una sola búsqueda sobre el tipo elegido (perfumes de `/api/admin/products`, marcas de `GET /api/admin/brands`), sin acentos y con hasta 8 resultados. Cambiar el tipo borra lo elegido. Con `?perfume=<id>` sigue abriendo en Perfume con el perfume elegido.
+- Lista y formulario de reglas usan `targetName` de la API; se quitaron `productNames` y `targetNameOf` del store.
+- Vista previa de activar/desactivar: `{ ruleActivation: { ruleId, isActive } }`; se quitó la simulación con `newRule` / `endsAt = ahora`.
+- Lista de productos del panel: miniatura de 48 px con `NgOptimizedImage` y el loader del CDN (`ProductThumbnailComponent`). Es decorativa (`alt=""`) porque el nombre está al lado; sin foto queda un cuadro vacío con "Sin foto" para lectores de pantalla.
+- Pie del catálogo: "Escríbenos por WhatsApp" con `whatsAppUrl` de `/api/catalog/store`, en pestaña nueva; no aparece si es null.
+
+### Verificación
+
+- `npm run lint`, `npm test` (183) y `npm run build` sin errores ni warnings.
+- `npm run e2e` contra la API real: 9 de 9. Nueva prueba del panel: regla por marca hasta la vista previa real y cancelar, sin guardar nada. Los ajustes de precios se restauran en `afterEach`; el sync sigue simulado con `page.route`; la sesión de `e2e/.auth/` se borró al terminar.
+
+### Pendiente de revisar a mano
+
+- El formulario de regla por marca en el celular, y una regla por marca guardada de verdad (las e2e no guardan reglas porque no hay endpoint para borrarlas).
+- La miniatura en la tabla y en las tarjetas del panel con fotos reales.
+
+### Bloqueos y cambios de API sugeridos
+
+- Ninguno nuevo. Visto de paso: el dev server avisa `NG02801` (HttpClient sin `fetch`) aunque `provideCore` usa `withFetch()`. Lo más probable es que venga de reemplazar `HttpBackend` por `ApiBaseUrlBackend`. Ya pasaba antes de estos cambios y no aparece en el build.
+
 ## Resumen para la revisión
 
-Las e2e pasan completas contra la API real: 8 de 8, incluido el panel.
+Las e2e pasan completas contra la API real: 9 de 9, incluido el panel.
 
-1. **Cambios de API sugeridos que bloquean funciones de la spec:**
-   - Las reglas por marca no se pueden crear porque ningún endpoint da el id de las marcas. Sugerido: `GET /api/admin/brands` o `brandId` en `AdminProductDto`, y `targetName` en `PricingRuleDto`.
-   - La lista del panel no tiene foto: falta `mainImageUrl` en `AdminProductDto`.
-   - El pie del catálogo no tiene enlace de WhatsApp: falta `whatsAppUrl` en `StoreInfoDto`.
+1. ~~**Cambios de API sugeridos que bloquean funciones de la spec**~~ **Resuelto:** reglas por marca con `GET /api/admin/brands` y `targetName`, foto en la lista del panel con `mainImageUrl` y WhatsApp en el pie con `whatsAppUrl`.
 2. **Publicación:** la compresión gzip/brotli en el proxy es obligatoria para llegar a 90+ en Lighthouse móvil. También hay que definir `NG_ALLOWED_HOSTS`, `API_BASE_URL` y que el proxy conserve el `Host` (canonical y Open Graph). Detalle en el README.
-3. **Simulaciones que conviene confirmar:** la vista previa de activar o desactivar una regla se arma con `newRule` o con `endsAt = ahora`, porque la API no tiene esa opción. Sugerido: aceptar `{ ruleId, isActive }` en la vista previa.
+3. ~~**Simulaciones que conviene confirmar**~~ **Resuelto:** la vista previa de activar o desactivar usa `ruleActivation { ruleId, isActive }`.
 4. **Revisar a ojo en un celular real:**
    - Navegación inferior del panel.
    - Tarjetas de productos.
    - Editor de rangos y los diálogos encimados de regla y vista previa.
+   - Formulario de regla por marca y miniaturas de la lista del panel.
    - Galería deslizable del detalle.
    - Foco visible con teclado.
    - Paleta y fuentes provisionales (Georgia en Windows/Android).
 5. **Sync real:** no se disparó ninguno, a propósito. El polling, la pausa con la pestaña oculta, el 409 y el doble clic están probados con timers falsos y con Playwright simulando la API.
 6. **Dependencias agregadas sin pedirlas en la lista:** `@axe-core/playwright` (lo pide el plan) y un `overrides` de npm para `openapi-typescript` con TypeScript 6.
 7. **Menores:**
-   - `ApiErrorDetail` está escrito a mano porque el OpenAPI no describe ProblemDetails.
-   - Los números llegan como `number | string` en el OpenAPI; se corrigen al generar los tipos.
+   - ~~`ApiErrorDetail` escrito a mano~~ **Resuelto:** `ProblemError` y `ApiErrorCode` salen del OpenAPI.
+   - ~~Números como `number | string`~~ **Resuelto:** el OpenAPI ya los describe como números y el generador no los corrige.
    - Los filtros del panel no viven en la URL, salvo `?q=`.

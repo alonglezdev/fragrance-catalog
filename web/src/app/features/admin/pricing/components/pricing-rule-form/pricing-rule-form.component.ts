@@ -7,7 +7,13 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { AdminProduct, PriceAction, PricingRule } from '../../../../../core/api/api-models';
+import {
+  AdminBrand,
+  AdminProduct,
+  PriceAction,
+  PricingRule,
+  PricingRuleScope,
+} from '../../../../../core/api/api-models';
 import {
   ErrorMessage,
   formMessages,
@@ -22,7 +28,11 @@ import {
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
 import { searchableText } from '../../../../../shared/util/searchable-text';
 import { PricingChange } from '../../data-access/pricing-change';
-import { priceActionLabels, ruleScopeLabels } from '../../data-access/pricing-labels';
+import {
+  priceActionLabels,
+  ruleScopeLabels,
+  ruleTargetTexts,
+} from '../../data-access/pricing-labels';
 import {
   endDateText,
   endsAtOf,
@@ -32,17 +42,31 @@ import {
 } from '../../data-access/rule-dates';
 import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
 
-const maxProductMatches = 8;
+interface RuleTarget {
+  readonly id: string;
+  readonly label: string;
+}
+
+const maxTargetMatches = 8;
 const defaultRuleAction: PriceAction = 'AddPercent';
+const defaultScope: PricingRuleScope = 'Product';
 
 const isPriceAction = (value: string): value is PriceAction =>
   Object.hasOwn(priceActionLabels, value);
 
-const productLabel = (product: AdminProduct): string => `${product.brandName} ${product.name}`;
+const isRuleScope = (value: string): value is PricingRuleScope =>
+  Object.hasOwn(ruleScopeLabels, value);
+
+const productTarget = (product: AdminProduct): RuleTarget => ({
+  id: product.id,
+  label: `${product.brandName} ${product.name}`,
+});
+
+const brandTarget = (brand: AdminBrand): RuleTarget => ({ id: brand.id, label: brand.name });
 
 /**
- * Form of a pricing exception. A new rule targets a perfume chosen with a search; an existing rule keeps its target and
- * changes its action, value and dates. Proposing it asks for the preview.
+ * Form of a pricing exception. A new rule targets a brand or a perfume chosen with a search; an existing rule keeps its
+ * target and changes its action, value and dates. Proposing it asks for the preview.
  */
 @Component({
   selector: 'app-pricing-rule-form',
@@ -59,10 +83,10 @@ const productLabel = (product: AdminProduct): string => `${product.brandName} ${
 export class PricingRuleFormComponent {
   /** Rule to change, or null to create one. */
   readonly rule = input<PricingRule | null>(null);
-  /** Name of the target of the rule being changed. */
-  readonly targetName = input<string | null>(null);
   /** Perfumes a new rule can target. */
   readonly products = input<readonly AdminProduct[]>([]);
+  /** Brands a new rule can target. */
+  readonly brands = input<readonly AdminBrand[]>([]);
   /** Perfume chosen beforehand, as from "Crear regla para este perfume". */
   readonly preselectedProductId = input<string | null>(null);
   /** Errors the API found in the last proposal. */
@@ -80,9 +104,13 @@ export class PricingRuleFormComponent {
       label,
     }),
   );
+  protected readonly scopeOptions: SelectOption[] = Object.entries(ruleScopeLabels).map(
+    ([value, label]) => ({ value, label }),
+  );
   protected readonly isEditing = computed(() => this.rule() !== null);
-  protected readonly productId = linkedSignal(() => this.preselectedProductId());
-  protected readonly productSearch = signal('');
+  protected readonly scope = signal<PricingRuleScope>(defaultScope);
+  protected readonly targetId = linkedSignal(() => this.preselectedProductId());
+  protected readonly targetSearch = signal('');
   protected readonly action = linkedSignal<PriceAction>(
     () => this.rule()?.action ?? defaultRuleAction,
   );
@@ -94,23 +122,25 @@ export class PricingRuleFormComponent {
     this.localErrors().length > 0 ? this.localErrors() : this.errors(),
   );
 
-  protected readonly selectedProduct = computed(
-    () => this.products().find((product) => product.id === this.productId()) ?? null,
+  protected readonly texts = computed(() => ruleTargetTexts[this.scope()]);
+  private readonly targets = computed<readonly RuleTarget[]>(() =>
+    this.scope() === 'Brand' ? this.brands().map(brandTarget) : this.products().map(productTarget),
   );
-  protected readonly productMatches = computed(() => {
-    const search = searchableText(this.productSearch());
+  protected readonly selectedTarget = computed(
+    () => this.targets().find((target) => target.id === this.targetId()) ?? null,
+  );
+  protected readonly targetMatches = computed(() => {
+    const search = searchableText(this.targetSearch());
     if (search === '') {
       return [];
     }
-    return this.products()
-      .filter((product) => searchableText(productLabel(product)).includes(search))
-      .slice(0, maxProductMatches);
+    return this.targets()
+      .filter((target) => searchableText(target.label).includes(search))
+      .slice(0, maxTargetMatches);
   });
   protected readonly targetLabel = computed(() => {
     const rule = this.rule();
-    return rule
-      ? `${ruleScopeLabels[rule.scope]}: ${this.targetName() ?? ruleScopeLabels[rule.scope]}`
-      : '';
+    return rule ? `${ruleScopeLabels[rule.scope]}: ${rule.targetName}` : '';
   });
   protected readonly valuePrefix = computed(() =>
     this.action() === 'AddPercent' ? undefined : '$',
@@ -118,22 +148,27 @@ export class PricingRuleFormComponent {
   protected readonly valueSuffix = computed(() =>
     this.action() === 'AddPercent' ? '%' : undefined,
   );
-  protected readonly hasProductMatches = computed(() => this.productMatches().length > 0);
+  protected readonly hasTargetMatches = computed(() => this.targetMatches().length > 0);
   protected readonly hasNoMatches = computed(
-    () => searchableText(this.productSearch()) !== '' && this.productMatches().length === 0,
+    () => searchableText(this.targetSearch()) !== '' && this.targetMatches().length === 0,
   );
 
-  protected productLabel(product: AdminProduct): string {
-    return productLabel(product);
+  protected chooseScope(value: string): void {
+    if (!isRuleScope(value) || value === this.scope()) {
+      return;
+    }
+    this.scope.set(value);
+    this.targetId.set(null);
+    this.targetSearch.set('');
   }
 
-  protected chooseProduct(product: AdminProduct): void {
-    this.productId.set(product.id);
-    this.productSearch.set('');
+  protected chooseTarget(target: RuleTarget): void {
+    this.targetId.set(target.id);
+    this.targetSearch.set('');
   }
 
-  protected changeProduct(): void {
-    this.productId.set(null);
+  protected changeTarget(): void {
+    this.targetId.set(null);
   }
 
   protected chooseAction(value: string): void {
@@ -162,8 +197,8 @@ export class PricingRuleFormComponent {
       : {
           kind: 'newRule',
           rule: {
-            scope: 'Product',
-            targetId: this.productId() ?? '',
+            scope: this.scope(),
+            targetId: this.targetId() ?? '',
             action: this.action(),
             value,
             startsAt,
@@ -175,7 +210,7 @@ export class PricingRuleFormComponent {
 
   private checkFields(): ErrorMessage[] {
     const messages: string[] = [];
-    if (!this.isEditing() && !this.productId()) {
+    if (!this.isEditing() && !this.targetId()) {
       messages.push(messageForCode('RuleTargetRequired'));
     }
     if (this.value() === null) {

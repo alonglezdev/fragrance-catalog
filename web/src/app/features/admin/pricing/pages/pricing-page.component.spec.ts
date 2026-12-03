@@ -35,6 +35,7 @@ describe('PricingPage', () => {
     backend
       .expectOne('/api/admin/products')
       .flush([adminProduct({ id: 'p-7', name: 'Asad', brandName: 'Lattafa' }), adminProduct()]);
+    backend.expectOne('/api/admin/brands').flush([{ id: 'b-1', name: 'Lattafa', slug: 'lattafa' }]);
     await result.fixture.whenStable();
     return result;
   };

@@ -5,6 +5,7 @@ export function pricingRule(overrides: Partial<PricingRule> = {}): PricingRule {
     id: 'rule-1',
     scope: 'Product',
     targetId: 'p-1',
+    targetName: 'Khamrah EDP 100ml Unisex',
     action: 'AddPercent',
     value: 20,
     startsAt: null,
