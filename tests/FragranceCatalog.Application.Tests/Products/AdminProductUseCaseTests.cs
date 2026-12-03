@@ -71,6 +71,28 @@ public sealed class AdminProductUseCaseTests
         _store.ReceivedFilter.ShouldBe(filter);
     }
 
+    [Fact]
+    public async Task ListAdminProducts_ProductWithPhoto_ReturnsItsMainImage()
+    {
+        _store.Records.AddRange([Record(775m) with { MainImageUrl = "https://example.com/asad.jpg" }, Record(800m)]);
+
+        var products = await ListAsync(new AdminProductFilter());
+
+        products.Select(product => product.MainImageUrl).ShouldBe(["https://example.com/asad.jpg", null]);
+    }
+
+    [Fact]
+    public async Task ListAdminBrands_StoredBrands_ReturnsIdNameAndSlugInStoreOrder()
+    {
+        var afnan = Brand.Create("Afnan", Slug.FromText("Afnan"));
+        var lattafa = Brand.Create("Lattafa", Slug.FromText("Lattafa"));
+        _store.Brands.AddRange([afnan, lattafa]);
+
+        var brands = await new ListAdminBrands(_store).ExecuteAsync(Token);
+
+        brands.ShouldBe([new AdminBrandDto(afnan.Id, "Afnan", "afnan"), new AdminBrandDto(lattafa.Id, "Lattafa", "lattafa")]);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -127,7 +149,7 @@ public sealed class AdminProductUseCaseTests
     }
 
     private static AdminProductRecord Record(decimal cost) =>
-        new(Guid.CreateVersion7(), "Asad", Guid.CreateVersion7(), "Lattafa", cost, true, false, false, false);
+        new(Guid.CreateVersion7(), "Asad", Guid.CreateVersion7(), "Lattafa", cost, true, false, false, false, null);
 
     private static Product NewProduct()
     {

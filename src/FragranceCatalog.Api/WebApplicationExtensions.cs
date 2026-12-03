@@ -1,5 +1,6 @@
 using FragranceCatalog.Api.Authentication;
 using FragranceCatalog.Api.Catalog;
+using FragranceCatalog.Api.Common;
 using FragranceCatalog.Api.Pricing;
 using FragranceCatalog.Api.Products;
 using FragranceCatalog.Api.Settings;
@@ -33,8 +34,10 @@ internal static class WebApplicationExtensions
         app.MapAuthenticationEndpoints();
         app.MapGroup("/api/admin")
             .RequireAuthorization(AdminAuthorization.PolicyName)
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .MapAdminPricingEndpoints()
             .MapAdminProductEndpoints()
+            .MapAdminBrandEndpoints()
             .MapAdminSyncEndpoints()
             .MapAdminSettingsEndpoints();
         app.MapHealthChecks(HealthPath).AllowAnonymous();

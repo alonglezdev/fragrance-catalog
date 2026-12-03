@@ -16,7 +16,7 @@ internal static class LoginRateLimiting
 
     public const int WindowMinutes = 1;
 
-    private const string TooManyLoginAttempts = nameof(TooManyLoginAttempts);
+    public const string TooManyLoginAttempts = nameof(TooManyLoginAttempts);
     private const string UnknownClient = "unknown";
 
     public static IServiceCollection AddLoginRateLimiting(this IServiceCollection services) =>
@@ -43,7 +43,7 @@ internal static class LoginRateLimiting
             context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        var problem = ResultHttpExtensions.ToProblem(StatusCodes.Status429TooManyRequests, [new ProblemError(TooManyLoginAttempts, null, null)]);
+        var problem = ResultHttpExtensions.ToProblem(StatusCodes.Status429TooManyRequests, [new ProblemError(AuthenticationErrors.TooManyLoginAttempts, null, null)]);
         await problem.ExecuteAsync(context.HttpContext);
     }
 }

@@ -7,8 +7,10 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="Ranges">Proposed complete table of ranges.</param>
 /// <param name="NewRule">Proposed new rule.</param>
 /// <param name="RuleChange">Proposed change to an existing rule.</param>
+/// <param name="RuleActivation">Proposed switching on or off of an existing rule.</param>
 public sealed record PreviewPricingChangeRequest(
     PricingSettingsValues? Settings = null,
     IReadOnlyCollection<PriceRangeDefinition>? Ranges = null,
     NewPricingRule? NewRule = null,
-    PricingRuleChange? RuleChange = null);
+    PricingRuleChange? RuleChange = null,
+    PricingRuleActivation? RuleActivation = null);

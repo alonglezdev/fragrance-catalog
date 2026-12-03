@@ -77,14 +77,7 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
 
     private static List<PricingRule> BuildRules(PreviewPricingChangeRequest request, IReadOnlyCollection<PricingRule> currentRules, DateTimeOffset now)
     {
-        var rules = currentRules.ToList();
-        if (request.RuleChange is { } change)
-        {
-            var existingRule = rules.Single(rule => rule.Id == change.RuleId);
-            rules.Remove(existingRule);
-            rules.Add(CopyWithChange(existingRule, change, now));
-        }
-
+        var rules = currentRules.Select(rule => Propose(rule, request, now)).ToList();
         if (request.NewRule is { } rule)
         {
             rules.Add(PricingRule.ForTarget(rule.Scope, rule.TargetId, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, now));
@@ -93,16 +86,28 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
         return rules;
     }
 
-    private static PricingRule CopyWithChange(PricingRule existingRule, PricingRuleChange change, DateTimeOffset now)
+    private static PricingRule Propose(PricingRule existingRule, PreviewPricingChangeRequest request, DateTimeOffset now)
     {
-        var copy = PricingRule.ForTarget(existingRule.Scope, existingRule.TargetId, change.Action, change.Value, change.StartsAt, change.EndsAt, now);
-        if (!existingRule.IsActive)
+        var change = request.RuleChange?.RuleId == existingRule.Id ? request.RuleChange : null;
+        var activation = request.RuleActivation?.RuleId == existingRule.Id ? request.RuleActivation : null;
+        if (change is null && activation is null)
+        {
+            return existingRule;
+        }
+
+        var copy = CopyWithChange(existingRule, change, now);
+        if (!(activation?.IsActive ?? existingRule.IsActive))
         {
             copy.Deactivate();
         }
 
         return copy;
     }
+
+    private static PricingRule CopyWithChange(PricingRule existingRule, PricingRuleChange? change, DateTimeOffset now) =>
+        change is null
+            ? PricingRule.ForTarget(existingRule.Scope, existingRule.TargetId, existingRule.Action, existingRule.Value, existingRule.StartsAt, existingRule.EndsAt, now)
+            : PricingRule.ForTarget(existingRule.Scope, existingRule.TargetId, change.Action, change.Value, change.StartsAt, change.EndsAt, now);
 
     private async Task<List<Error>> FindErrorsAsync(PreviewPricingChangeRequest request, PricingConfiguration current, CancellationToken cancellationToken)
     {
@@ -120,6 +125,12 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
         if (request.RuleChange is { } change)
         {
             errors.AddRange(FindRuleChangeErrors(change, current));
+        }
+
+        if (request.RuleActivation is { } activation)
+        {
+            var rule = current.Rules.SingleOrDefault(candidate => candidate.Id == activation.RuleId);
+            errors.AddRange(await PricingRuleActivationChecks.FindErrorsAsync(store, rule, activation, cancellationToken));
         }
 
         if (request.NewRule is { } newRule)

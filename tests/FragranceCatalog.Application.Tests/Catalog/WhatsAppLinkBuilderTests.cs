@@ -105,6 +105,22 @@ public sealed class WhatsAppLinkBuilderTests
         MessageOf(link).ShouldBe("Marca Nombre {price} $1,000");
     }
 
+    [Fact]
+    public void BuildStoreChat_NoNumber_ReturnsNull()
+    {
+        var link = WhatsAppLinkBuilder.BuildStoreChat(StoreSettings.CreateDefault());
+
+        link.ShouldBeNull();
+    }
+
+    [Fact]
+    public void BuildStoreChat_WithNumber_OpensTheChatWithoutMessage()
+    {
+        var link = WhatsAppLinkBuilder.BuildStoreChat(SettingsWith(StoreSettings.DefaultMessageTemplate));
+
+        link.ShouldBe($"https://wa.me/{Number}");
+    }
+
     private static StoreSettings SettingsWith(string template)
     {
         var settings = StoreSettings.CreateDefault();

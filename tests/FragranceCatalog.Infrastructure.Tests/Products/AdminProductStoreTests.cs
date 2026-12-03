@@ -65,6 +65,44 @@ public sealed class AdminProductStoreTests(PostgresDatabaseFixture database)
     }
 
     [Fact]
+    public async Task ListAsync_ProductsWithAndWithoutPhotos_ReturnFirstPhotoOrNull()
+    {
+        var brand = NewBrand();
+        var withPhotos = NewProduct(brand, Unique("a"));
+        withPhotos.ReplaceImages(["https://example.com/main.jpg", "https://example.com/side.jpg"]);
+        var withoutPhotos = NewProduct(brand, Unique("b"));
+        await SaveAsync(brand, withPhotos);
+        await using (var context = database.CreateDbContext())
+        {
+            context.Products.Add(withoutPhotos);
+            await context.SaveChangesAsync(Token);
+        }
+
+        var records = await ListAsync(new AdminProductFilter(BrandId: brand.Id));
+
+        records.Single(record => record.Id == withPhotos.Id).MainImageUrl.ShouldBe("https://example.com/main.jpg");
+        records.Single(record => record.Id == withoutPhotos.Id).MainImageUrl.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task ListBrandsAsync_BrandsWithoutProducts_ReturnsThemAllByName()
+    {
+        var prefix = Unique("brands");
+        var second = NewBrand($"{prefix} b");
+        var first = NewBrand($"{prefix} a");
+        await using (var context = database.CreateDbContext())
+        {
+            context.Brands.AddRange(second, first);
+            await context.SaveChangesAsync(Token);
+        }
+
+        await using var readContext = database.CreateDbContext();
+        var brands = await new AdminProductStore(readContext).ListBrandsAsync(Token);
+
+        brands.Where(brand => brand.Name.StartsWith(prefix, StringComparison.Ordinal)).Select(brand => brand.Id).ShouldBe([first.Id, second.Id]);
+    }
+
+    [Fact]
     public async Task ListAsync_DiscontinuedProduct_OnlyAppearsWhenRequested()
     {
         var brand = NewBrand();

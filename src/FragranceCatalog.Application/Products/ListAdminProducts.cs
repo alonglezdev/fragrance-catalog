@@ -39,5 +39,6 @@ public sealed class ListAdminProducts(IAdminProductStore store, IPricingReader r
         record.IsAvailable,
         record.IsHidden,
         record.IsFeatured,
-        record.IsDiscontinued);
+        record.IsDiscontinued,
+        record.MainImageUrl);
 }

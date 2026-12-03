@@ -9,6 +9,8 @@ internal sealed class FakeAdminProductStore : IAdminProductStore
 
     public List<Product> Products { get; } = [];
 
+    public List<Brand> Brands { get; } = [];
+
     public AdminProductFilter? ReceivedFilter { get; private set; }
 
     public int SaveCount { get; private set; }
@@ -18,6 +20,9 @@ internal sealed class FakeAdminProductStore : IAdminProductStore
         ReceivedFilter = filter;
         return Task.FromResult<IReadOnlyList<AdminProductRecord>>(Records);
     }
+
+    public Task<IReadOnlyList<Brand>> ListBrandsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Brand>>(Brands);
 
     public Task<Product?> FindForUpdateAsync(Guid productId, CancellationToken cancellationToken) =>
         Task.FromResult(Products.SingleOrDefault(product => product.Id == productId));
