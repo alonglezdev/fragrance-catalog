@@ -118,6 +118,7 @@ export class PricingRuleFormComponent {
   protected readonly valueSuffix = computed(() =>
     this.action() === 'AddPercent' ? '%' : undefined,
   );
+  protected readonly hasProductMatches = computed(() => this.productMatches().length > 0);
   protected readonly hasNoMatches = computed(
     () => searchableText(this.productSearch()) !== '' && this.productMatches().length === 0,
   );

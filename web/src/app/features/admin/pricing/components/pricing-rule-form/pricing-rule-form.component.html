@@ -26,7 +26,7 @@
           [value]="productSearch()"
           (valueChange)="productSearch.set($event)"
         />
-        @if (productMatches().length > 0) {
+        @if (hasProductMatches()) {
           <ul
             class="flex flex-col divide-y divide-border rounded-control border border-border"
             aria-label="Perfumes encontrados"

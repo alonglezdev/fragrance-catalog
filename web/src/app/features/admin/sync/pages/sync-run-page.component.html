@@ -37,7 +37,7 @@
 
     <section aria-labelledby="errores" class="flex flex-col gap-3">
       <h2 id="errores" class="font-display text-subtitle">Errores ({{ store.errors().length }})</h2>
-      @if (store.errors().length === 0) {
+      @if (!store.hasErrors()) {
         <p class="text-body text-muted">Esta actualización no tuvo errores.</p>
       } @else {
         <ul class="flex flex-col divide-y divide-border rounded-card bg-surface-raised shadow-card">

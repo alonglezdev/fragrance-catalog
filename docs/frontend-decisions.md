@@ -248,7 +248,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 ## Fase 7: Admin, sincronización y ajustes
 
 - **Estado:** completa con pendientes.
-- **Commit:** se anota en el commit de la fase siguiente.
+- **Commit:** `58c1c37`.
 
 **Decisiones**
 
@@ -279,6 +279,64 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 - Ninguno nuevo.
 
+## Fase 8: Pulido
+
+- **Estado:** completa con pendientes.
+- **Commit:** el último de la rama, `feat(web): add e2e tests and polish` (no puede anotar su propio hash).
+
+**Decisiones**
+
+- Playwright 1.65 en un celular emulado (Pixel 7), contra `npm start` (lo reutiliza si ya corre) y la API local. Proyectos: `setup` (un solo login por corrida, guarda la sesión en `e2e/.auth/`, ignorado por git), `public` y `admin` (depende de `setup`).
+- Credenciales solo de `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD`; sin ellas, el setup y las pruebas del panel se marcan como skip con un mensaje que dice qué definir. Si la API rechaza la cuenta, el setup falla mostrando el mensaje del login, en vez de un timeout.
+- Prueba de precios: cambia la ganancia mínima, ve la vista previa, guarda y en `afterEach` restaura los ajustes originales con la API. Se eligió la configuración general porque no hay endpoint para borrar reglas: crear una regla dejaría basura en la base.
+- Prueba del sync: `page.route` responde `POST /api/admin/sync` (202) y `/api/admin/sync/current` (en curso 30 % → 80 % → 204); comprueba que el progreso avanza, que deja de consultar al terminar y que hubo un solo POST. El POST real nunca sale del navegador.
+- Se agregó `@axe-core/playwright` (lo pide el plan, no está en la lista de paquetes de `web/CLAUDE.md`): revisa WCAG 2.1 A/AA en inicio, listado, detalle, login y las páginas del panel.
+- axe y las e2e encontraron dos defectos, ya corregidos: la página 404 no tenía `h1` (`EmptyState` ahora acepta `isPageHeading`) y el `role` de los toasts sobre el `<li>` rompía la lista (pasó al texto del aviso).
+- Rendimiento: el LCP del listado era la 2.ª tarjeta con `loading="lazy"`; ahora las 4 primeras tarjetas (primera pantalla del celular) llevan `priority`. Presupuesto inicial ajustado a 420 kB de aviso / 600 kB de error (hoy 381 kB, 103 kB comprimido). No se usó `@defer` en páginas públicas: sus chunks pesan 6–10 kB y diferir marcas o productos los sacaría del HTML del SSR, que es lo que indexan los buscadores.
+- Lighthouse móvil (build de producción con SSR) con gzip delante: rendimiento 96 inicio / 91 listado / 95 detalle; accesibilidad, SEO y buenas prácticas 100 en las tres. Sin compresión el rendimiento baja a 72–81, porque el servidor de Node sirve 352 kB de JS sin comprimir: el README pide gzip/brotli en el proxy.
+- `public/robots.txt` excluye `/admin`.
+- Auditoría contra `web/CLAUDE.md`, con cambios:
+  - Lógica en templates: condiciones con `.length`, `&&`, `===` y negaciones compuestas pasaron a `computed` en 14 componentes. Quedan a propósito `item.kind === 'page'` en la paginación (estrecha el tipo en el template), negaciones simples de un signal y `name() || null` en atributos de los campos.
+  - El layout público importaba una constante de `features/catalog`; ahora sale de `core/navigation/catalog-links.ts`.
+  - `e2e/` y `playwright.config.ts` entraron a `ng lint` (TSDoc incluido) y al chequeo de comentarios.
+  - Sin hallazgos: comentarios prohibidos, TSDoc faltante, colores o fuentes fuera del tema, `shared/` importando de `core/`/`features/`, features importando entre sí, `HttpClient` fuera de `*.api.ts`, servicios inyectados en `components/` o `shared/ui/`.
+- README de la raíz: sección "Frontend" (correrlo, proxy, tipos de la API, pruebas, e2e con preparación de datos, publicar con SSR, `NG_ALLOWED_HOSTS`, `API_BASE_URL` y compresión).
+
+**Desviaciones**
+
+- `@axe-core/playwright` agregado sin preguntar (ver decisiones); es dependencia de desarrollo.
+- Las pruebas e2e del panel no pasaron contra la API real (ver bloqueos). Se validaron una vez con la sesión y la API simuladas en una copia temporal, que se borró.
+
+**Pendiente de revisar a ojo**
+
+- Correr `npm run e2e` con una cuenta que entre, siguiendo solo el README.
+- Lighthouse en un celular real o en el despliegue, con la compresión del proxy de producción.
+
+**Bloqueos y cambios de API sugeridos**
+
+- **Las e2e del panel fallan en el login:** con las credenciales indicadas, `POST /api/auth/login` responde 401 `InvalidCredentials` (igual que en la Fase 4). Resultado de `npm run e2e` con las variables: 4 pruebas públicas pasan, el setup falla y las 3 del panel no corren. La cuenta local tiene ahora `access_failed_count = 3` (Identity bloquea al 5.º fallo); se reinicia con el siguiente login correcto. Las cuentas se siembran desde `Admin:Accounts` en user secrets, que no se leyeron.
+- Sugerido: compresión de respuestas en el proxy inverso de producción, o en `server.ts` si se aprueba un paquete como `compression`.
+- Sugerido: un `sitemap.xml` (servido por el SSR o la API) con las URLs de los perfumes visibles.
+
 ## Resumen para la revisión
 
-- Se completa al terminar todas las fases.
+1. **La cuenta local de admin no entra** (401 `InvalidCredentials`). Por eso no se probó el panel de punta a punta contra la API ni pasaron las e2e del panel. Revisa la contraseña de `Admin:Accounts` en user secrets; la cuenta lleva 3 intentos fallidos (Identity bloquea al 5.º). Después corre `npm run e2e` con las variables de entorno.
+2. **Cambios de API sugeridos que bloquean funciones de la spec:**
+   - Las reglas por marca no se pueden crear porque ningún endpoint da el id de las marcas. Sugerido: `GET /api/admin/brands` o `brandId` en `AdminProductDto`, y `targetName` en `PricingRuleDto`.
+   - La lista del panel no tiene foto: falta `mainImageUrl` en `AdminProductDto`.
+   - El pie del catálogo no tiene enlace de WhatsApp: falta `whatsAppUrl` en `StoreInfoDto`.
+3. **Publicación:** la compresión gzip/brotli en el proxy es obligatoria para llegar a 90+ en Lighthouse móvil. También hay que definir `NG_ALLOWED_HOSTS`, `API_BASE_URL` y que el proxy conserve el `Host` (canonical y Open Graph). Detalle en el README.
+4. **Simulaciones que conviene confirmar:** la vista previa de activar o desactivar una regla se arma con `newRule` o con `endsAt = ahora`, porque la API no tiene esa opción. Sugerido: aceptar `{ ruleId, isActive }` en la vista previa.
+5. **Revisar a ojo en un celular real:**
+   - Navegación inferior del panel.
+   - Tarjetas de productos.
+   - Editor de rangos y los diálogos encimados de regla y vista previa.
+   - Galería deslizable del detalle.
+   - Foco visible con teclado.
+   - Paleta y fuentes provisionales (Georgia en Windows/Android).
+6. **Sync real:** no se disparó ninguno, a propósito. El polling, la pausa con la pestaña oculta, el 409 y el doble clic están probados con timers falsos y con Playwright simulando la API.
+7. **Dependencias agregadas sin pedirlas en la lista:** `@axe-core/playwright` (lo pide el plan) y un `overrides` de npm para `openapi-typescript` con TypeScript 6.
+8. **Menores:**
+   - `ApiErrorDetail` está escrito a mano porque el OpenAPI no describe ProblemDetails.
+   - Los números llegan como `number | string` en el OpenAPI; se corrigen al generar los tipos.
+   - Los filtros del panel no viven en la URL, salvo `?q=`.

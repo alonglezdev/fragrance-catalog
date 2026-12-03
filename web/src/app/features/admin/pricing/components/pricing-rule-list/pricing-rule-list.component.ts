@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { PricingRule } from '../../../../../core/api/api-models';
 import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
@@ -23,6 +23,8 @@ export class PricingRuleListComponent {
   readonly editRequested = output<PricingRule>();
   /** The administrator wants to switch a rule on or off. */
   readonly toggleRequested = output<PricingRule>();
+
+  protected readonly isEmpty = computed(() => this.rules().length === 0);
 
   protected targetName(rule: PricingRule): string {
     return (

@@ -41,6 +41,8 @@ export class PricingPreviewDialogComponent {
   protected readonly hiddenCount = computed(
     () => this.preview().changes.length - this.listedChanges().length,
   );
+  protected readonly hasListedChanges = computed(() => this.listedChanges().length > 0);
+  protected readonly hasHiddenChanges = computed(() => this.hiddenCount() > 0);
   protected readonly hiddenCountText = computed(
     () => `Y ${this.hiddenCount().toLocaleString('es-MX')} más.`,
   );

@@ -142,3 +142,77 @@ Los valores de negocio (márgenes, redondeo, horario del sync, pausas, timeouts,
 - **Globalización (ICU).** El precio del mensaje de WhatsApp se formatea con la cultura `es-MX` (`$1,390`), que necesita los datos ICU del sistema. `InvariantGlobalization` está en `false` a propósito; no lo actives. En contenedores, usa una imagen con ICU, como `mcr.microsoft.com/dotnet/aspnet:10.0` (Debian). Si usas Alpine, instala `icu-libs` y define `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false`.
 - **Migraciones.** Aplícalas antes de arrancar la nueva versión (`dotnet ef database update` o un script generado con `dotnet ef migrations script --idempotent`).
 - **Health check.** `GET /health` responde `200 Healthy` o `503 Unhealthy` según si la API llega a PostgreSQL.
+
+## Frontend
+
+El frontend vive en [`web/`](web): Angular 22 con SSR, el catálogo público y el panel de administración. Sus reglas están en [`web/CLAUDE.md`](web/CLAUDE.md), la especificación en [`docs/frontend-spec.md`](docs/frontend-spec.md) y las decisiones tomadas al construirlo en [`docs/frontend-decisions.md`](docs/frontend-decisions.md).
+
+Requisitos: Node.js 22.22, 24.15 o 26+ (lo que pide Angular 22) y npm. La primera vez:
+
+```
+cd web
+npm ci
+```
+
+### Correrlo en local
+
+1. Levanta PostgreSQL y la API como se explica arriba (la API en `https://localhost:59145`).
+2. En `web/`, corre `npm start`. Abre `http://localhost:4200`.
+
+El servidor de desarrollo manda todo lo que empieza con `/api` a la API (`web/proxy.conf.json`), así el navegador ve un solo sitio y la cookie del admin funciona igual que en producción. Durante el SSR, el servidor llama a la API directamente en `http://localhost:59146` (`environment.development.ts`).
+
+- Catálogo: `http://localhost:4200/`
+- Panel: `http://localhost:4200/admin` (entra con una de las cuentas de `Admin:Accounts`).
+
+### Tipos de la API
+
+Los tipos de `web/src/app/core/api/api-types.ts` se generan del OpenAPI de la API; no se editan a mano. Con la API corriendo en Development:
+
+```
+npm run api:types
+```
+
+Para leer el OpenAPI de otra dirección usa `API_OPENAPI_URL`.
+
+### Pruebas
+
+```
+npm run lint     # ESLint, TSDoc y reglas del repo (sin comentarios, colores solo en el tema)
+npm test         # pruebas unitarias con Vitest
+npm run build    # build de producción con SSR
+```
+
+### Pruebas e2e
+
+Corren con Playwright contra el servidor de desarrollo y la API local, en un celular emulado (Pixel 7), e incluyen una revisión de accesibilidad con axe.
+
+Preparar los datos, una sola vez:
+
+1. La base local necesita productos: dispara un sync como se explica en "Disparar un sync" y espera a que termine. Las pruebas no disparan syncs.
+2. Una cuenta de administrador local en `Admin:Accounts` (user secrets).
+3. `npx playwright install chromium` para bajar el navegador.
+
+Correrlas, con la API corriendo (si `npm start` no está corriendo, Playwright lo arranca):
+
+```
+E2E_ADMIN_EMAIL=<correo> E2E_ADMIN_PASSWORD=<contraseña> npm run e2e
+```
+
+En PowerShell: `$env:E2E_ADMIN_EMAIL='<correo>'; $env:E2E_ADMIN_PASSWORD='<contraseña>'; npm run e2e`.
+
+- Sin esas variables, las pruebas del panel se omiten con un aviso y solo corren las del catálogo.
+- El login se hace una sola vez por corrida, para no gastar intentos de la cuenta.
+- La prueba de precios cambia la ganancia mínima por la vista previa y al terminar deja el valor original.
+- La prueba del sync simula `POST /api/admin/sync` y `/api/admin/sync/current` con Playwright: nunca dispara un sync real.
+- El reporte queda en `web/playwright-report` (`npm run e2e:report`).
+
+### Publicar el frontend
+
+- **Mismo sitio que la API.** El navegador llama a `/api/...` en su mismo origen, así que el proxy inverso debe mandar `/api` a la API y lo demás al servidor de Angular. Es lo que necesita la cookie `SameSite=Lax` del admin.
+- **SSR.** `npm run build` deja el servidor en `web/dist/web/server/server.mjs`. Arráncalo con `node dist/web/server/server.mjs` y estas variables:
+  - `PORT`: puerto del servidor de Angular (4000 por defecto).
+  - `API_BASE_URL`: dirección interna de la API para el SSR, por ejemplo `http://api:8080`.
+  - `NG_ALLOWED_HOSTS`: dominios públicos del sitio, separados por comas (protección de Angular contra SSRF). Sin esto, el servidor responde 400.
+- Catálogo y detalle se renderizan en el servidor (con 404 real para perfumes que no existen); el panel solo en el navegador y lleva `noindex`. `robots.txt` excluye `/admin`.
+- **Compresión.** El servidor de Node no comprime. Activa gzip o brotli en el proxy inverso: con compresión, Lighthouse móvil da 91–96 en rendimiento en inicio, listado y detalle; sin ella baja a 72–81.
+- La canonical y Open Graph usan el origen de la petición: el proxy debe conservar el `Host` público.

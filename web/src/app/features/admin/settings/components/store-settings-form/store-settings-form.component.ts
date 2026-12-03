@@ -55,6 +55,7 @@ export class StoreSettingsFormComponent {
     computation: () => false,
   });
   protected readonly topErrors = computed(() => formLevelErrors(this.errors(), storeFieldCodes));
+  protected readonly hasTopErrors = computed(() => this.topErrors().length > 0);
   protected readonly messagePreview = computed(() =>
     exampleWhatsAppMessage(this.draft().whatsAppMessageTemplate),
   );

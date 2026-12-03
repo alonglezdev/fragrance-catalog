@@ -33,6 +33,8 @@ export class SyncRunStore {
   readonly run = computed(() => this.detail.value()?.run ?? null);
   /** Failed pages and steps, in the order they happened. */
   readonly errors = computed(() => this.detail.value()?.errors ?? []);
+  /** Whether the run had any failure. */
+  readonly hasErrors = computed(() => this.errors().length > 0);
   /** Whether the run is loading. */
   readonly isLoading = computed(() => this.detail.isLoading());
   /** Message of a failed load, or null. */

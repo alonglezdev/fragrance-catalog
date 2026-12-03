@@ -69,6 +69,7 @@ export class SyncSettingsFormComponent {
     computation: () => false,
   });
   protected readonly topErrors = computed(() => formLevelErrors(this.errors(), syncFieldCodes));
+  protected readonly hasTopErrors = computed(() => this.topErrors().length > 0);
 
   protected change(change: Partial<SyncDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...change }));

@@ -1,5 +1,6 @@
 import { Params } from '@angular/router';
 import { CatalogProductsQuery, CatalogSort, Gender } from '../../../core/api/api-models';
+import { catalogSearchParam } from '../../../core/navigation/catalog-links';
 
 /** Genders a customer can filter by. */
 export type GenderFilter = Exclude<Gender, 'Unspecified'>;
@@ -21,7 +22,7 @@ export const listingPageSize = 24;
 
 /** Names of the listing parameters in the address bar, in Spanish so a shared link reads well. */
 export const listingParamNames = {
-  search: 'q',
+  search: catalogSearchParam,
   brand: 'marca',
   gender: 'genero',
   minPrice: 'precio-min',

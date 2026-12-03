@@ -9,6 +9,7 @@ import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-sta
   imports: [RouterLink, ButtonComponent, EmptyStateComponent],
   template: `
     <app-empty-state
+      [isPageHeading]="true"
       title="No encontramos esta página"
       description="Puede que el perfume ya no esté disponible o que el enlace tenga un error."
     >

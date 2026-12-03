@@ -1,7 +1,7 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-6">
   <header class="flex items-baseline justify-between gap-4">
     <h1 class="font-display text-title">Productos</h1>
-    @if (!store.isLoading() && !store.errorMessage()) {
+    @if (showsCount()) {
       <p class="text-small text-muted" aria-live="polite">{{ resultCount() }}</p>
     }
   </header>

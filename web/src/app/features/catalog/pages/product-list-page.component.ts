@@ -1,3 +1,4 @@
+import { isPriorityCard as isCardOnFirstScreen } from '../data-access/card-priority';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -48,6 +49,9 @@ export class ProductListPage {
 
   protected readonly searchText = linkedSignal(() => this.store.filters().search);
   protected readonly areFiltersOpen = signal(false);
+  protected readonly showsCount = computed(
+    () => !this.store.isLoading() && !this.store.errorMessage(),
+  );
   protected readonly resultCount = computed(() => {
     const count = this.store.totalCount();
     return count === 1 ? '1 perfume' : `${countFormat.format(count)} perfumes`;
@@ -78,5 +82,9 @@ export class ProductListPage {
 
   protected changePriceRange(range: PriceRange): void {
     this.store.setPriceRange(range.minPrice, range.maxPrice);
+  }
+
+  protected isPriorityCard(index: number): boolean {
+    return isCardOnFirstScreen(index);
   }
 }

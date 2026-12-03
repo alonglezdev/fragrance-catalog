@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { StoreInfoStore } from '../../core/store-info/store-info.store';
-import { listingParamNames } from '../../features/catalog/data-access/listing-filters';
+import { catalogListingPath, catalogSearchParam } from '../../core/navigation/catalog-links';
 
 /** Shell of the public catalog: header with the store name and a search box, the page, and the footer. */
 @Component({
@@ -24,8 +24,8 @@ export class PublicLayoutComponent {
   protected submitSearch(event: Event): void {
     event.preventDefault();
     const text = this.searchText().trim();
-    void this.router.navigate(['/perfumes'], {
-      queryParams: text ? { [listingParamNames.search]: text } : {},
+    void this.router.navigate([catalogListingPath], {
+      queryParams: text ? { [catalogSearchParam]: text } : {},
     });
   }
 }

@@ -4,7 +4,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   selector: 'app-empty-state',
   template: `
-    <h2 class="font-display text-subtitle text-ink">{{ title() }}</h2>
+    @if (isPageHeading()) {
+      <h1 class="font-display text-title text-ink">{{ title() }}</h1>
+    } @else {
+      <h2 class="font-display text-subtitle text-ink">{{ title() }}</h2>
+    }
     @if (description()) {
       <p class="max-w-prose text-body text-muted">{{ description() }}</p>
     }
@@ -20,4 +24,6 @@ export class EmptyStateComponent {
   readonly title = input.required<string>();
   /** What the user can do about it. */
   readonly description = input<string>();
+  /** Whether the message is the main heading of the page, as on a "not found" page, instead of a section heading. */
+  readonly isPageHeading = input(false);
 }

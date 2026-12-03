@@ -2,7 +2,7 @@
   <header class="flex flex-col gap-4">
     <div class="flex items-baseline justify-between gap-4">
       <h1 class="font-display text-title">Perfumes</h1>
-      @if (!store.isLoading() && !store.errorMessage()) {
+      @if (showsCount()) {
         <p class="text-small text-muted" aria-live="polite">{{ resultCount() }}</p>
       }
     </div>
@@ -74,8 +74,8 @@
         </app-empty-state>
       } @else {
         <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 lg:gap-5">
-          @for (product of store.products(); track product.slug; let isFirst = $first) {
-            <li><app-product-card [product]="product" [isPriority]="isFirst" /></li>
+          @for (product of store.products(); track product.slug; let index = $index) {
+            <li><app-product-card [product]="product" [isPriority]="isPriorityCard(index)" /></li>
           }
         </ul>
         <app-pagination

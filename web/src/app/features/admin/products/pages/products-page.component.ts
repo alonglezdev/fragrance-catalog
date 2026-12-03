@@ -45,6 +45,9 @@ export class ProductsPage {
     const count = this.store.totalCount();
     return count === 1 ? '1 perfume' : `${count.toLocaleString('es-MX')} perfumes`;
   });
+  protected readonly showsCount = computed(
+    () => !this.store.isLoading() && !this.store.errorMessage(),
+  );
   protected readonly isEmpty = computed(() => this.store.totalCount() === 0);
 
   protected changeHidden(change: ProductFlagChange): void {

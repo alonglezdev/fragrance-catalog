@@ -1,3 +1,4 @@
+import { isPriorityCard as isCardOnFirstScreen } from '../data-access/card-priority';
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../core/seo/seo.service';
@@ -65,5 +66,9 @@ export class HomePage {
 
   protected brandQueryParams(slug: string): Record<string, string> {
     return { [listingParamNames.brand]: slug };
+  }
+
+  protected isPriorityCard(index: number): boolean {
+    return isCardOnFirstScreen(index);
   }
 }

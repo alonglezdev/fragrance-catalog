@@ -42,6 +42,7 @@ export class ProductGalleryComponent {
       alt: photoAlt(this.brandName(), this.productName(), index + 1, urls.length),
     }));
   });
+  protected readonly hasPhotos = computed(() => this.photos().length > 0);
   protected readonly hasSeveralPhotos = computed(() => this.imageUrls().length > 1);
 
   protected updateActiveIndex(): void {

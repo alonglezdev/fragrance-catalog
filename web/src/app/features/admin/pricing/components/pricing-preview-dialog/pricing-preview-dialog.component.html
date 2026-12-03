@@ -1,5 +1,5 @@
 <app-dialog [(open)]="open" title="Vista previa de precios" [description]="summary()">
-  @if (listedChanges().length > 0) {
+  @if (hasListedChanges()) {
     <ul
       class="flex max-h-80 flex-col divide-y divide-border overflow-y-auto rounded-control border border-border"
     >
@@ -19,7 +19,7 @@
         </li>
       }
     </ul>
-    @if (hiddenCount() > 0) {
+    @if (hasHiddenChanges()) {
       <p class="text-small text-muted">{{ hiddenCountText() }}</p>
     }
   }

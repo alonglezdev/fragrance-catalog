@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CostChangeAlert } from '../../../../../core/api/api-models';
 import { adminProductsPath, productSearchParam } from '../../../../../core/navigation/admin-links';
@@ -16,6 +16,7 @@ export class CostChangeAlertListComponent {
   /** Alerts to show. */
   readonly alerts = input.required<readonly CostChangeAlert[]>();
 
+  protected readonly isEmpty = computed(() => this.alerts().length === 0);
   protected readonly productsPath = adminProductsPath;
 
   protected productQueryParams(alert: CostChangeAlert): Record<string, string> {
