@@ -1,0 +1,36 @@
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-primary: #6b1e2e;
+  --color-primary-strong: #521624;
+  --color-on-primary: #f7f3ef;
+
+  --color-surface-dark: #141112;
+  --color-surface-dark-raised: #241e20;
+  --color-surface-light: #f7f3ef;
+  --color-surface-raised: #fffdfb;
+
+  --color-ink: #1c1718;
+  --color-ink-inverse: #f7f3ef;
+  --color-muted: #5e5456;
+  --color-muted-inverse: #b9b0b2;
+
+  --color-accent: #b8b8bc;
+  --color-border: #d9d2cd;
+
+  --color-danger: #a3242c;
+  --color-danger-soft: #f8e5e6;
+  --color-success: #23683f;
+  --color-success-soft: #e3f1e8;
+  --color-warning: #8a5300;
+  --color-warning-soft: #f9ecd6;
+
+  --font-display:
+    'Didot', 'Bodoni 72', 'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman',
+    serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
