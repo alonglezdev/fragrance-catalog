@@ -1,0 +1,40 @@
+<main class="flex min-h-dvh items-center justify-center bg-surface-sunken px-4 py-10">
+  <section
+    class="flex w-full max-w-sm flex-col gap-6 rounded-card bg-surface-raised p-6 shadow-card md:p-8"
+  >
+    <div class="flex flex-col gap-1">
+      <h1 class="font-display text-title">Panel de administración</h1>
+      <p class="text-small text-muted">Entra con tu correo y contraseña.</p>
+    </div>
+    @if (errorMessage(); as message) {
+      <p
+        role="alert"
+        class="rounded-control bg-danger-soft px-3 py-2 text-small font-medium text-danger"
+      >
+        {{ message }}
+      </p>
+    }
+    <form [formRoot]="loginForm" class="flex flex-col gap-4" novalidate>
+      <app-text-field
+        label="Correo"
+        type="email"
+        autocomplete="username"
+        [formField]="loginForm.email"
+      />
+      <app-text-field
+        label="Contraseña"
+        type="password"
+        autocomplete="current-password"
+        [formField]="loginForm.password"
+      />
+      <app-checkbox
+        label="Recordarme"
+        hint="Mantiene la sesión abierta 30 días en este dispositivo."
+        [formField]="loginForm.rememberMe"
+      />
+      <button appButton type="submit" size="lg" [fullWidth]="true" [loading]="isSubmitting()">
+        Entrar
+      </button>
+    </form>
+  </section>
+</main>

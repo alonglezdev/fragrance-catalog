@@ -1,0 +1,25 @@
+<div class="mx-auto flex max-w-4xl flex-col gap-6">
+  <h1 class="font-display text-title">Resumen</h1>
+  <div class="grid gap-4 md:grid-cols-2">
+    <app-card>
+      <h2 class="font-display text-subtitle">Sincronización</h2>
+      <p class="mt-2 text-body text-muted">El estado del último sync aparecerá aquí.</p>
+      <a
+        routerLink="/admin/sync"
+        class="mt-4 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+      >
+        Ir a sincronización
+      </a>
+    </app-card>
+    <app-card>
+      <h2 class="font-display text-subtitle">Alertas</h2>
+      <p class="mt-2 text-body text-muted">El número de alertas aparecerá aquí.</p>
+      <a
+        routerLink="/admin/alertas"
+        class="mt-4 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+      >
+        Ver alertas
+      </a>
+    </app-card>
+  </div>
+</div>

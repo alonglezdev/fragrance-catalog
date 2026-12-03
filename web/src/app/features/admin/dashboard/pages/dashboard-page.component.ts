@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { CardComponent } from '../../../../shared/ui/card/card.component';
 
-/** Placeholder of the admin summary until the panel is built. */
+/** Summary of the panel: state of the sync and number of alerts, with links to each section. */
 @Component({
   selector: 'app-dashboard-page',
-  template: '<h1 class="p-6 font-display text-3xl">Panel de administración</h1>',
+  imports: [RouterLink, CardComponent],
+  templateUrl: './dashboard-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardPage {}

@@ -116,7 +116,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 ## Fase 3: Catálogo público
 
 - **Estado:** completa con pendientes.
-- **Commit:** se anota en el commit de la fase siguiente.
+- **Commit:** `6252443`.
 
 **Decisiones**
 
@@ -150,6 +150,36 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 - **Enlace de WhatsApp en el pie:** `GET /api/catalog/store` solo dice `hasWhatsApp`, sin número ni enlace, así que el frontend no puede armar el contacto del pie. Sugerido: agregar `whatsAppUrl` (con un mensaje genérico, armado en el backend como el de los productos) a `StoreInfoDto`. Hoy el pie no lo muestra.
 - Verificado en la base local: ninguna descripción ni nombre menciona al proveedor; las URLs de las fotos sí apuntan a su CDN (no es texto visible).
+
+## Fase 4: Admin, acceso y layout
+
+- **Estado:** completa con pendientes.
+- **Commit:** se anota en el commit de la fase siguiente.
+
+**Decisiones**
+
+- `SessionService` (core/auth) con un signal `status` (`unknown` → `authenticated` | `anonymous`) y el correo. Al recargar pregunta una sola vez `GET /api/auth/me` (200 = sesión, 401 = sin sesión); llamadas simultáneas comparten la misma petición.
+- Guards funcionales: `adminGuard` manda al login con `returnUrl`; `anonymousOnlyGuard` saca del login a quien ya tiene sesión.
+- `returnUrl` se valida con `safeReturnUrl`: solo direcciones dentro de `/admin` (no el login), para que un enlace armado no mande a otro sitio.
+- `sessionExpiredInterceptor`: un 401 de `/api/admin/*` limpia la sesión, muestra un toast "Tu sesión terminó" y lleva al login con la página actual. No actúa sobre `/api/auth/login` (lo maneja el formulario) ni redirige dos veces.
+- Login con Signal Forms (`form()` + `submission.action`, `[formRoot]`): validación de correo y contraseña requeridos; mensajes de 401 y 429 salen del mapa único de `core/errors`.
+- Layout mobile first: barra inferior fija con las seis secciones (ícono + texto, 56 px de alto); desde `md` pasa a barra lateral. Encabezado con el correo y "Cerrar sesión". `robots: noindex` en el panel.
+- Íconos como SVG en línea (trazos simples) para no agregar librerías.
+- Las cinco secciones aún sin construir muestran un texto "Esta sección todavía no está lista"; el resumen tiene tarjetas de sync y alertas con placeholder.
+- `src/testing/wait-for-request.ts`: ayuda de pruebas que espera a que salga una petición (los guards y el submit son asíncronos).
+
+**Desviaciones**
+
+- Ninguna.
+
+**Pendiente de revisar a ojo**
+
+- Navegación con el pulgar en un celular real (barra inferior, seis destinos en columnas iguales).
+- Flujo completo en el navegador contra la API real (ver bloqueo): entrar a `/admin/precios`, iniciar sesión, regresar, recargar.
+
+**Bloqueos y cambios de API sugeridos**
+
+- **La cuenta de prueba local no entra:** `POST /api/auth/login` con las credenciales indicadas responde 401 `InvalidCredentials` (probado por el proxy y directo a la API; el cuerpo JSON es correcto). La cuenta existe en `admin_users` y no está bloqueada. Me detuve tras dos intentos para no activar el bloqueo de Identity; esos dos intentos dejaron `access_failed_count = 2`, que se reinicia con el siguiente login correcto. Hay que confirmar la contraseña de la cuenta local. El flujo está cubierto con pruebas unitarias, pero no se probó de punta a punta.
 
 ## Resumen para la revisión
 

@@ -9,6 +9,7 @@ import {
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { withEventReplay, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import { cdnImageLoader } from '../shared/util/cdn-image-loader';
+import { sessionExpiredInterceptor } from './auth/session-expired.interceptor';
 import { provideAppLocale } from './config/locale';
 import { ApiBaseUrlBackend } from './http/api-base-url.backend';
 import { apiErrorInterceptor } from './http/api-error.interceptor';
@@ -35,7 +36,10 @@ export const hydrationFeatures = [
 /** HTTP client, interceptors, locale and image loader shared by the browser and the server renderer. */
 export function provideCore(): (Provider | EnvironmentProviders)[] {
   return [
-    provideHttpClient(withFetch(), withInterceptors([apiErrorInterceptor, credentialsInterceptor])),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([sessionExpiredInterceptor, apiErrorInterceptor, credentialsInterceptor]),
+    ),
     { provide: HttpBackend, useClass: ApiBaseUrlBackend },
     provideAppLocale(),
     { provide: IMAGE_LOADER, useValue: cdnImageLoader },

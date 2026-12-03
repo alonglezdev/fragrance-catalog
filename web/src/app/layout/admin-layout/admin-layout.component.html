@@ -1,0 +1,99 @@
+<a
+  href="#panel-contenido"
+  class="sr-only z-50 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+>
+  Saltar al contenido
+</a>
+
+<nav
+  aria-label="Secciones del panel"
+  class="theme-inverse hidden w-56 shrink-0 flex-col gap-1 p-4 md:sticky md:top-0 md:flex md:h-dvh"
+>
+  <p class="mb-4 px-3 font-display text-subtitle">Panel</p>
+  @for (section of sections; track section.path) {
+    <a
+      [routerLink]="section.path"
+      routerLinkActive="bg-surface-raised font-semibold"
+      [routerLinkActiveOptions]="{ exact: section.isExact }"
+      ariaCurrentWhenActive="page"
+      class="flex min-h-11 items-center gap-3 rounded-control px-3 text-small hover:bg-surface-raised"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="size-5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path [attr.d]="section.iconPath" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      {{ section.label }}
+    </a>
+  }
+</nav>
+
+<div class="flex min-w-0 flex-1 flex-col">
+  <header
+    class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface-raised px-4 py-2 md:px-8"
+  >
+    <p class="truncate text-small text-muted">
+      @if (session.email(); as email) {
+        {{ email }}
+      }
+    </p>
+    <button
+      type="button"
+      class="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-small font-medium text-ink hover:bg-surface-sunken disabled:opacity-55"
+      [disabled]="isSigningOut()"
+      (click)="signOut()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="size-5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path
+          d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      Cerrar sesión
+    </button>
+  </header>
+
+  <main id="panel-contenido" tabindex="-1" class="flex-1 px-4 pt-6 pb-28 md:px-8 md:pb-10">
+    <router-outlet />
+  </main>
+</div>
+
+<nav
+  aria-label="Secciones del panel"
+  class="theme-inverse fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border pb-2 md:hidden"
+>
+  @for (section of sections; track section.path) {
+    <a
+      [routerLink]="section.path"
+      routerLinkActive="text-primary"
+      [routerLinkActiveOptions]="{ exact: section.isExact }"
+      ariaCurrentWhenActive="page"
+      class="flex min-h-14 flex-col items-center justify-center gap-1 pt-2 text-caption text-muted"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="size-6"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path [attr.d]="section.iconPath" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      {{ section.label }}
+    </a>
+  }
+</nav>
