@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AdminProduct } from '../../../../core/api/api-models';
-import { errorMessagesOf } from '../../../../core/errors/error-messages';
+import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import { productSearchParam } from '../../../../core/navigation/admin-links';
 import { ToastService } from '../../../../core/toast/toast.service';
 import {
@@ -11,9 +11,8 @@ import {
   ProductFilters,
   productsPageSize,
 } from './product-filters';
+import { productToastLabels } from './products-labels';
 import { ProductsApi } from './products.api';
-
-const undoLabel = 'Deshacer';
 
 type ProductFlag = 'isHidden' | 'isFeatured';
 
@@ -44,7 +43,7 @@ export class ProductsStore {
   /** Message of the last failed load, or null. */
   readonly errorMessage = computed(() => {
     const error = this.products.error();
-    return error ? (errorMessagesOf(error)[0]?.message ?? null) : null;
+    return error ? firstErrorMessage(error) : null;
   });
   /** Brands to filter by. */
   readonly brandNames = computed(() => brandNamesOf(this.products.value()));
@@ -96,16 +95,16 @@ export class ProductsStore {
   /** Hides a product from the catalog or shows it again. */
   setHidden(product: AdminProduct, isHidden: boolean): Promise<void> {
     const message = isHidden
-      ? `Ocultaste ${product.name} del catálogo.`
-      : `${product.name} vuelve a verse en el catálogo.`;
+      ? productToastLabels.hidden(product.name)
+      : productToastLabels.shown(product.name);
     return this.changeFlag(product.id, 'isHidden', isHidden, message, true);
   }
 
   /** Features a product on the home page or takes it out. */
   setFeatured(product: AdminProduct, isFeatured: boolean): Promise<void> {
     const message = isFeatured
-      ? `Destacaste ${product.name}.`
-      : `Quitaste ${product.name} de los destacados.`;
+      ? productToastLabels.featured(product.name)
+      : productToastLabels.unfeatured(product.name);
     return this.changeFlag(product.id, 'isFeatured', isFeatured, message, true);
   }
 
@@ -134,7 +133,7 @@ export class ProductsStore {
       );
     } catch (error: unknown) {
       this.patchProduct(productId, { [flag]: !value });
-      this.toastService.error(errorMessagesOf(error)[0]?.message ?? message);
+      this.toastService.error(firstErrorMessage(error));
     } finally {
       this.markBusy(productId, false);
     }
@@ -142,9 +141,8 @@ export class ProductsStore {
 
   private undoAction(productId: string, flag: ProductFlag, value: boolean) {
     return {
-      label: undoLabel,
-      run: () =>
-        void this.changeFlag(productId, flag, !value, 'Listo, se deshizo el cambio.', false),
+      label: productToastLabels.undo,
+      run: () => void this.changeFlag(productId, flag, !value, productToastLabels.undone, false),
     };
   }
 

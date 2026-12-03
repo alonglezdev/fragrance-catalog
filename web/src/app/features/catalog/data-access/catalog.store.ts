@@ -3,7 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime, Subject } from 'rxjs';
 import { CatalogSort } from '../../../core/api/api-models';
-import { errorMessagesOf } from '../../../core/errors/error-messages';
+import { firstErrorMessage } from '../../../core/errors/error-messages';
 import { CatalogApi } from './catalog.api';
 import {
   apiQueryFromFilters,
@@ -53,7 +53,7 @@ export class CatalogStore {
   /** Message of the last failed load, or null. */
   readonly errorMessage = computed(() => {
     const error = this.productPage.error();
-    return error ? (errorMessagesOf(error)[0]?.message ?? null) : null;
+    return error ? firstErrorMessage(error) : null;
   });
   /** Whether the load finished without any perfume to show. */
   readonly isEmpty = computed(

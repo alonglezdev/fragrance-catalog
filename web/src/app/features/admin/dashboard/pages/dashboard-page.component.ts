@@ -4,6 +4,7 @@ import { adminAlertsPath, adminSyncPath } from '../../../../core/navigation/admi
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { CardComponent } from '../../../../shared/ui/card/card.component';
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
+import { alertSummaryLabel, currentSyncLabel } from '../data-access/dashboard-labels';
 import { DashboardStore } from '../data-access/dashboard.store';
 
 /** Summary of the panel: state of the sync and number of alerts, with links to each section. */
@@ -24,9 +25,7 @@ export class DashboardPage {
     if (!current) {
       return '';
     }
-    return current.status === 'Queued'
-      ? 'Hay una actualización en cola.'
-      : `Actualizando: ${this.store.currentPercent()} %`;
+    return currentSyncLabel(current.status === 'Queued', this.store.currentPercent());
   });
 
   protected readonly alertSummary = computed(() => {
@@ -34,9 +33,6 @@ export class DashboardPage {
     if (count === null) {
       return '';
     }
-    if (count === 0) {
-      return 'No hay alertas.';
-    }
-    return count === 1 ? '1 perfume necesita atención.' : `${count} perfumes necesitan atención.`;
+    return alertSummaryLabel(count);
   });
 }

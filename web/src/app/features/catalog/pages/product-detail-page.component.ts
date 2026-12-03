@@ -8,7 +8,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
 import { SkeletonComponent } from '../../../shared/ui/skeleton/skeleton.component';
 import { NotFoundContentComponent } from '../components/not-found-content/not-found-content.component';
 import { ProductDetailsComponent } from '../components/product-details/product-details.component';
-import { genderLabels, sizeLabel } from '../data-access/catalog-labels';
+import { catalogPageTexts, genderLabels, sizeLabel } from '../data-access/catalog-labels';
 import { ProductDetailStore } from '../data-access/product-detail.store';
 
 const fallbackDescription = (product: CatalogProductDetail): string =>
@@ -45,9 +45,9 @@ export class ProductDetailPage {
     if (this.store.isNotFound()) {
       this.seo.markAsNotFound();
       this.seo.setPage({
-        title: 'Página no encontrada',
+        title: catalogPageTexts.notFoundTitle,
         storeName,
-        description: 'Este perfume no está disponible.',
+        description: catalogPageTexts.productNotFoundDescription,
         canonicalPath: '/perfumes',
         isHidden: true,
       });

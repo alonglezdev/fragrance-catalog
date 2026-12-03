@@ -43,3 +43,19 @@ export function describePriceAction(action: PriceAction, value: number): string 
       return `Precio fijo ${formatPrice(value)}`;
   }
 }
+
+/** Texts of the toasts that confirm a saved pricing change, by the kind of change. */
+export const pricingSavedLabels = {
+  settings: 'Guardaste la configuración de precios.',
+  ranges: 'Guardaste los rangos.',
+  newRule: 'Creaste la regla.',
+  ruleChange: 'Guardaste la regla.',
+  activateRule: 'Activaste la regla.',
+  deactivateRule: 'Desactivaste la regla.',
+} as const;
+
+/** Heading of the rule form, creating or editing. */
+export const ruleFormTitles = {
+  create: 'Nueva regla',
+  edit: 'Editar regla',
+} as const;

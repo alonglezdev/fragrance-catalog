@@ -1,7 +1,12 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { StoreSettingsValues, SyncSettingsValues } from '../../../../core/api/api-models';
-import { ErrorMessage, errorMessagesOf } from '../../../../core/errors/error-messages';
+import {
+  ErrorMessage,
+  errorMessagesOf,
+  firstErrorMessage,
+} from '../../../../core/errors/error-messages';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { settingsToastLabels } from './settings-labels';
 import { SettingsApi } from './settings.api';
 
 /** Which settings form a save came from. */
@@ -33,7 +38,7 @@ export class SettingsStore {
   /** Message of a failed load, or null. */
   readonly errorMessage = computed(() => {
     const error = this.sync.error() ?? this.store.error();
-    return error ? (errorMessagesOf(error)[0]?.message ?? null) : null;
+    return error ? firstErrorMessage(error) : null;
   });
 
   /** Errors of the last save of a form. */
@@ -57,7 +62,7 @@ export class SettingsStore {
     return this.save(
       'sync',
       async () => this.sync.set(await this.api.saveSyncSettings(settings)),
-      'Guardaste los ajustes del sync.',
+      settingsToastLabels.syncSaved,
     );
   }
 
@@ -66,7 +71,7 @@ export class SettingsStore {
     return this.save(
       'store',
       async () => this.store.set(await this.api.saveStoreSettings(settings)),
-      'Guardaste los datos de la tienda.',
+      settingsToastLabels.storeSaved,
     );
   }
 

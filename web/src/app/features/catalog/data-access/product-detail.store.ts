@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { ApiError } from '../../../core/errors/api-error';
-import { errorMessagesOf } from '../../../core/errors/error-messages';
+import { firstErrorMessage } from '../../../core/errors/error-messages';
 import { CatalogApi } from './catalog.api';
 
 const slugParam = 'slug';
@@ -34,7 +34,7 @@ export class ProductDetailStore {
   /** Message of a failed load other than not found, or null. */
   readonly errorMessage = computed(() => {
     const error = this.productResource.error();
-    return error && !this.isNotFound() ? (errorMessagesOf(error)[0]?.message ?? null) : null;
+    return error && !this.isNotFound() ? firstErrorMessage(error) : null;
   });
 
   /** Loads the perfume again after a failure. */

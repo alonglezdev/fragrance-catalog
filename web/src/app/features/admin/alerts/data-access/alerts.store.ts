@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { errorMessagesOf } from '../../../../core/errors/error-messages';
+import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import { AlertsApi } from './alerts.api';
 
 /** State of the alerts page: the two lists, loaded together. */
@@ -16,7 +16,7 @@ export class AlertsStore {
   /** Message of a failed load, or null. */
   readonly errorMessage = computed(() => {
     const error = this.alerts.error();
-    return error ? (errorMessagesOf(error)[0]?.message ?? null) : null;
+    return error ? firstErrorMessage(error) : null;
   });
 
   /** Loads the alerts again. */

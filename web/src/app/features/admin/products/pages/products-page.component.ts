@@ -13,6 +13,7 @@ import {
   AdminProductListComponent,
   ProductFlagChange,
 } from '../components/admin-product-list/admin-product-list.component';
+import { productCountLabel } from '../data-access/products-labels';
 import { ProductsStore } from '../data-access/products.store';
 
 const skeletonRowCount = 6;
@@ -41,10 +42,7 @@ export class ProductsPage {
   protected readonly brandOptions = computed<SelectOption[]>(() =>
     this.store.brandNames().map((brandName) => ({ value: brandName, label: brandName })),
   );
-  protected readonly resultCount = computed(() => {
-    const count = this.store.totalCount();
-    return count === 1 ? '1 perfume' : `${count.toLocaleString('es-MX')} perfumes`;
-  });
+  protected readonly resultCount = computed(() => productCountLabel(this.store.totalCount()));
   protected readonly showsCount = computed(
     () => !this.store.isLoading() && !this.store.errorMessage(),
   );

@@ -16,8 +16,9 @@ import {
   timer,
 } from 'rxjs';
 import { CurrentSync } from '../../../../core/api/api-models';
-import { errorMessagesOf } from '../../../../core/errors/error-messages';
+import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { syncToastLabels } from './sync-labels';
 import { SyncApi } from './sync.api';
 
 /** Pause between two checks of the sync in progress. */
@@ -75,7 +76,7 @@ export class SyncStore {
   /** Message of a failed history load, or null. */
   readonly runsErrorMessage = computed(() => {
     const error = this.runPage.error();
-    return error ? (errorMessagesOf(error)[0]?.message ?? null) : null;
+    return error ? firstErrorMessage(error) : null;
   });
 
   constructor() {
@@ -94,9 +95,9 @@ export class SyncStore {
     try {
       await this.api.start();
       this.currentSync.set(queuedSync);
-      this.toastService.success('La actualización está en cola.');
+      this.toastService.success(syncToastLabels.queued);
     } catch (error: unknown) {
-      this.toastService.error(errorMessagesOf(error)[0]?.message ?? '');
+      this.toastService.error(firstErrorMessage(error));
       this.checkCurrent();
     } finally {
       this.isStartingNow.set(false);
@@ -128,7 +129,7 @@ export class SyncStore {
     this.currentSync.set(current);
     if (hasEnded) {
       this.runPage.reload();
-      this.toastService.show({ message: 'La actualización terminó.' });
+      this.toastService.show({ message: syncToastLabels.finished });
     }
   }
 

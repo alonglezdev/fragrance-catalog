@@ -1,3 +1,5 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+
 /** One problem reported by the API, with the offending value and, for lists, the zero-based row it belongs to. */
 export interface ApiErrorDetail {
   /** Stable name of the problem, such as RangesHaveGap. */
@@ -19,4 +21,12 @@ export class ApiError extends Error {
     );
     this.name = 'ApiError';
   }
+}
+
+/** Whether a failed call was refused because there is no admin session, whether or not the API sent a ProblemDetails. */
+export function isUnauthorized(error: unknown): boolean {
+  return (
+    (error instanceof ApiError || error instanceof HttpErrorResponse) &&
+    error.status === HttpStatusCode.Unauthorized
+  );
 }

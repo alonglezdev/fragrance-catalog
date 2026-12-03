@@ -1,8 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { PricingPreview, PricingRule } from '../../../../core/api/api-models';
-import { ErrorMessage, errorMessagesOf } from '../../../../core/errors/error-messages';
+import {
+  ErrorMessage,
+  errorMessagesOf,
+  firstErrorMessage,
+} from '../../../../core/errors/error-messages';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { PricingApi } from './pricing.api';
+import { pricingSavedLabels } from './pricing-labels';
 import { PricingChange, PricingChangeSource, previewRequestOf, sourceOf } from './pricing-change';
 
 interface SourceErrors {
@@ -10,14 +15,7 @@ interface SourceErrors {
   readonly messages: readonly ErrorMessage[];
 }
 
-const successMessages: Readonly<Record<PricingChange['kind'], string>> = {
-  settings: 'Guardaste la configuración de precios.',
-  ranges: 'Guardaste los rangos.',
-  newRule: 'Creaste la regla.',
-  ruleChange: 'Guardaste la regla.',
-  activateRule: 'Activaste la regla.',
-  deactivateRule: 'Desactivaste la regla.',
-};
+const successMessages: Readonly<Record<PricingChange['kind'], string>> = pricingSavedLabels;
 
 /**
  * State of the pricing page. No change of prices is saved directly: it is first sent to the preview, and only the
@@ -59,7 +57,7 @@ export class PricingStore {
   /** Message of a failed load, or null. */
   readonly errorMessage = computed(() => {
     const error = this.configuration.error();
-    return error ? (errorMessagesOf(error)[0]?.message ?? null) : null;
+    return error ? firstErrorMessage(error) : null;
   });
   /** The change waiting for confirmation in the preview. */
   readonly pendingChange = this.previewedChange.asReadonly();

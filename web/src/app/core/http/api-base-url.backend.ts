@@ -2,20 +2,20 @@ import { FetchBackend, HttpBackend, HttpEvent, HttpRequest } from '@angular/comm
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../config/api-base-url';
+import { requestPathOf } from './request-path';
 
 const apiPathPrefix = '/api/';
-const urlResolutionBase = 'http://relative.invalid';
 
 /** Moves a request for /api to the configured API address, whether its URL is relative or already points to this site. */
 export function withApiBaseUrl(url: string, baseUrl: string): string {
   if (!baseUrl) {
     return url;
   }
-  const parsedUrl = new URL(url, urlResolutionBase);
-  if (!parsedUrl.pathname.startsWith(apiPathPrefix)) {
+  const { pathname, search } = requestPathOf(url);
+  if (!pathname.startsWith(apiPathPrefix)) {
     return url;
   }
-  return `${baseUrl}${parsedUrl.pathname}${parsedUrl.search}`;
+  return `${baseUrl}${pathname}${search}`;
 }
 
 /**

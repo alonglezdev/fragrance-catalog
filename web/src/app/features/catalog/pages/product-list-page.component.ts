@@ -21,10 +21,7 @@ import {
 import { ProductCardComponent } from '../components/product-card/product-card.component';
 import { ProductGridSkeletonComponent } from '../components/product-grid-skeleton/product-grid-skeleton.component';
 import { CatalogStore } from '../data-access/catalog.store';
-
-const countFormat = new Intl.NumberFormat('es-MX');
-const listingDescription =
-  'Busca y filtra perfumes por marca, género y precio. Elige el tuyo y pídelo en un mensaje.';
+import { catalogPageTexts, perfumeCountLabel } from '../data-access/catalog-labels';
 
 /** Listing of perfumes with search, filters, order and pages, all kept in the address bar. */
 @Component({
@@ -52,10 +49,7 @@ export class ProductListPage {
   protected readonly showsCount = computed(
     () => !this.store.isLoading() && !this.store.errorMessage(),
   );
-  protected readonly resultCount = computed(() => {
-    const count = this.store.totalCount();
-    return count === 1 ? '1 perfume' : `${countFormat.format(count)} perfumes`;
-  });
+  protected readonly resultCount = computed(() => perfumeCountLabel(this.store.totalCount()));
   protected readonly filtersPanelClasses = computed(() =>
     this.areFiltersOpen() ? 'block lg:block' : 'hidden lg:block',
   );
@@ -63,9 +57,9 @@ export class ProductListPage {
   constructor() {
     effect(() =>
       this.seo.setPage({
-        title: 'Perfumes',
+        title: catalogPageTexts.listingTitle,
         storeName: this.storeInfo.storeName(),
-        description: listingDescription,
+        description: catalogPageTexts.listingDescription,
         canonicalPath: '/perfumes',
       }),
     );

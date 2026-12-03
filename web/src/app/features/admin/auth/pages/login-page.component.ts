@@ -5,10 +5,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { returnUrlParam, safeReturnUrl } from '../../../../core/auth/admin-routes';
 import { SessionService } from '../../../../core/auth/session.service';
-import { errorMessagesOf } from '../../../../core/errors/error-messages';
+import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { CheckboxComponent } from '../../../../shared/ui/checkbox/checkbox.component';
 import { TextFieldComponent } from '../../../../shared/ui/text-field/text-field.component';
+import { loginFieldMessages } from '../data-access/auth-labels';
 
 interface LoginForm {
   email: string;
@@ -38,9 +39,9 @@ export class LoginPage {
   protected readonly loginForm = form(
     this.model,
     (path) => {
-      required(path.email, { message: 'Escribe tu correo.' });
-      email(path.email, { message: 'Ese correo no parece válido.' });
-      required(path.password, { message: 'Escribe tu contraseña.' });
+      required(path.email, { message: loginFieldMessages.emailRequired });
+      email(path.email, { message: loginFieldMessages.emailInvalid });
+      required(path.password, { message: loginFieldMessages.passwordRequired });
     },
     { submission: { action: () => this.signIn() } },
   );
@@ -54,7 +55,7 @@ export class LoginPage {
       await this.session.login(this.model());
       await this.router.navigateByUrl(this.returnUrl());
     } catch (error: unknown) {
-      this.errorMessage.set(errorMessagesOf(error)[0]?.message ?? null);
+      this.errorMessage.set(firstErrorMessage(error));
     }
     return undefined;
   }

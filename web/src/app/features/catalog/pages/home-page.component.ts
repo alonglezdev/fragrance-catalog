@@ -8,14 +8,12 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
 import { SkeletonComponent } from '../../../shared/ui/skeleton/skeleton.component';
 import { ProductCardComponent } from '../components/product-card/product-card.component';
 import { ProductGridSkeletonComponent } from '../components/product-grid-skeleton/product-grid-skeleton.component';
-import { genderFilters, genderLabels } from '../data-access/catalog-labels';
+import { catalogPageTexts, genderFilters, genderLabels } from '../data-access/catalog-labels';
 import { genderUrlValue, listingParamNames } from '../data-access/listing-filters';
 import { HomeStore } from '../data-access/home.store';
 
 const featuredPlaceholderCount = 4;
 const brandPlaceholderCount = 12;
-const homeDescription =
-  'Perfumes para dama, caballero y unisex de las mejores marcas, con precios claros.';
 
 /** Home page: shortcuts by gender, featured perfumes and brands. */
 @Component({
@@ -46,19 +44,21 @@ export class HomePage {
     label: genderLabels[gender],
     queryParams: { [listingParamNames.gender]: genderUrlValue(gender) },
   }));
-  protected readonly heroTitle = computed(() => this.storeInfo.storeName() || 'Perfumes');
+  protected readonly heroTitle = computed(
+    () => this.storeInfo.storeName() || catalogPageTexts.homeHeroFallbackTitle,
+  );
   protected readonly heroText = computed(() =>
     this.storeInfo.hasWhatsApp()
-      ? 'Encuentra tu próximo perfume y pídelo por WhatsApp en un mensaje.'
-      : 'Encuentra tu próximo perfume entre cientos de fragancias.',
+      ? catalogPageTexts.homeHeroWithWhatsApp
+      : catalogPageTexts.homeHeroWithoutWhatsApp,
   );
 
   constructor() {
     effect(() =>
       this.seo.setPage({
-        title: 'Perfumes para dama, caballero y unisex',
+        title: catalogPageTexts.homeTitle,
         storeName: this.storeInfo.storeName(),
-        description: homeDescription,
+        description: catalogPageTexts.homeDescription,
         canonicalPath: '/',
       }),
     );

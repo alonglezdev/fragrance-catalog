@@ -1,15 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { latestSyncLabel } from './dashboard-labels';
 import { DashboardApi } from './dashboard.api';
-
-const syncOutcomeLabels = {
-  Running: 'En curso',
-  Succeeded: 'Terminó bien',
-  Failed: 'Falló',
-} as const;
-const dateTimeFormat = new Intl.DateTimeFormat('es-MX', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
 
 /** State of the summary of the panel. */
 @Injectable()
@@ -47,9 +38,7 @@ export class DashboardStore {
   /** The last sync in words, or null when there has been none. */
   readonly latestSyncSummary = computed(() => {
     const run = this.latest.value()?.items[0];
-    return run
-      ? `${syncOutcomeLabels[run.status]} · ${dateTimeFormat.format(new Date(run.startedAt))}`
-      : null;
+    return run ? latestSyncLabel(run.status, run.startedAt) : null;
   });
 
   /** Loads the state of the sync again. */

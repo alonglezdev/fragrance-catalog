@@ -108,6 +108,10 @@ Reglas de dependencias:
 ### Estado y datos
 
 - Cada feature tiene su store con signals. El store expone signals de solo lectura y métodos con intención (`hideProduct(id)`, `savePriceRanges(ranges)`).
+- Lecturas con `httpResource`: el `*.api.ts` devuelve el `HttpResourceRef` y el store lo expone como signals. Un cambio local, como un cambio optimista, se aplica con `resource.value.update`, sin volver a pedir los datos.
+- Escrituras (guardar, crear, ocultar...) como métodos del `*.api.ts` que devuelven `Promise` (`firstValueFrom`). El store las espera con `async`/`await` y maneja el error en un `try`/`catch`.
+- `Observable` solo para streams, como el polling del sync o los parámetros de la ruta, y se convierte a signals con `toSignal` en el borde.
+- Los textos de la interfaz que arma el código (toasts, títulos, conteos, mensajes de validación) viven en el `*-labels.ts` de su feature, no en stores ni páginas. Los mensajes de error de la API viven en `core/errors`.
 - Los filtros, la búsqueda, el orden y la página del catálogo viven en los query params de la URL, para que se puedan compartir y el botón Atrás funcione.
 - Errores de la API: llegan como ProblemDetails con `errors: [{ code, value, position }]`. Se traducen a mensajes en español en **un solo lugar** de `core/`, y los formularios usan `position` para marcar la fila o el campo.
 

@@ -1,0 +1,16 @@
+const countFormat = new Intl.NumberFormat('es-MX');
+
+/** Texts of the toasts that confirm hiding or featuring a perfume, and of undoing it. */
+export const productToastLabels = {
+  undo: 'Deshacer',
+  undone: 'Listo, se deshizo el cambio.',
+  hidden: (name: string) => `Ocultaste ${name} del catálogo.`,
+  shown: (name: string) => `${name} vuelve a verse en el catálogo.`,
+  featured: (name: string) => `Destacaste ${name}.`,
+  unfeatured: (name: string) => `Quitaste ${name} de los destacados.`,
+} as const;
+
+/** How many perfumes match the filters, as "1 perfume" or "1,024 perfumes". */
+export function productCountLabel(count: number): string {
+  return count === 1 ? '1 perfume' : `${countFormat.format(count)} perfumes`;
+}

@@ -18,6 +18,7 @@ import { PricingRuleFormComponent } from '../components/pricing-rule-form/pricin
 import { PricingRuleListComponent } from '../components/pricing-rule-list/pricing-rule-list.component';
 import { PricingSettingsFormComponent } from '../components/pricing-settings-form/pricing-settings-form.component';
 import { PricingChange, sourceOf } from '../data-access/pricing-change';
+import { ruleFormTitles } from '../data-access/pricing-labels';
 import { PricingStore } from '../data-access/pricing.store';
 
 /**
@@ -52,7 +53,7 @@ export class PricingPage {
   protected readonly editedRule = signal<PricingRule | null>(null);
 
   protected readonly ruleFormTitle = computed(() =>
-    this.editedRule() ? 'Editar regla' : 'Nueva regla',
+    this.editedRule() ? ruleFormTitles.edit : ruleFormTitles.create,
   );
   protected readonly editedTargetName = computed(() => {
     const rule = this.editedRule();

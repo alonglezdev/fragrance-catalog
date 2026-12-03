@@ -2,9 +2,11 @@ import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
-import { errorMessagesOf } from '../../../../core/errors/error-messages';
+import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import {
   formatSyncDate,
+  syncRunFactLabels,
+  syncRunTitle,
   syncStageLabels,
   syncStatusLabels,
   syncTriggerLabels,
@@ -20,6 +22,7 @@ export interface SyncRunFact {
 }
 
 const runIdParam = 'runId';
+const labels = syncRunFactLabels;
 
 /** State of the detail of one sync of the history, chosen by the address. */
 @Injectable()
@@ -40,12 +43,12 @@ export class SyncRunStore {
   /** Message of a failed load, or null. */
   readonly errorMessage = computed(() => {
     const error = this.detail.error();
-    return error ? (errorMessagesOf(error)[0]?.message ?? null) : null;
+    return error ? firstErrorMessage(error) : null;
   });
   /** Heading of the page. */
   readonly title = computed(() => {
     const run = this.run();
-    return run ? `Actualización del ${formatSyncDate(run.startedAt)}` : 'Actualización';
+    return syncRunTitle(run?.startedAt ?? null);
   });
   /** Outcome with its color, or null. */
   readonly status = computed(() => {
@@ -59,19 +62,22 @@ export class SyncRunStore {
       return [];
     }
     return [
-      { label: 'Inicio', value: formatSyncDate(run.startedAt) },
-      { label: 'Fin', value: run.finishedAt ? formatSyncDate(run.finishedAt) : 'Sigue en curso' },
-      { label: 'Origen', value: syncTriggerLabels[run.trigger] },
-      { label: 'Último paso', value: run.stage ? syncStageLabels[run.stage] : 'Sin empezar' },
+      { label: labels.startedAt, value: formatSyncDate(run.startedAt) },
       {
-        label: 'Productos revisados',
-        value: `${run.processedProductCount} de ${run.totalProductCount ?? '—'}`,
+        label: labels.finishedAt,
+        value: run.finishedAt ? formatSyncDate(run.finishedAt) : labels.stillRunning,
       },
-      { label: 'Nuevos', value: String(run.createdCount) },
-      { label: 'Con otro costo', value: String(run.priceChangedCount) },
-      { label: 'Descontinuados', value: String(run.discontinuedCount) },
-      { label: 'Volvieron', value: String(run.reactivatedCount) },
-      { label: 'Errores', value: String(run.errorCount) },
+      { label: labels.trigger, value: syncTriggerLabels[run.trigger] },
+      { label: labels.stage, value: run.stage ? syncStageLabels[run.stage] : labels.notStarted },
+      {
+        label: labels.processed,
+        value: labels.processedOf(run.processedProductCount, run.totalProductCount),
+      },
+      { label: labels.created, value: String(run.createdCount) },
+      { label: labels.priceChanged, value: String(run.priceChangedCount) },
+      { label: labels.discontinued, value: String(run.discontinuedCount) },
+      { label: labels.reactivated, value: String(run.reactivatedCount) },
+      { label: labels.errors, value: String(run.errorCount) },
     ];
   });
 

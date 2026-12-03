@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiError } from './api-error';
-import { apiErrorCodes, errorMessagesOf, messageForCode, messageForStatus } from './error-messages';
+import {
+  apiErrorCodes,
+  errorMessagesOf,
+  firstErrorMessage,
+  messageForCode,
+  messageForStatus,
+} from './error-messages';
 
 const genericMessage = messageForCode('SomethingNew');
 
@@ -33,6 +39,16 @@ describe('error messages', () => {
     expect(errorMessagesOf(new ApiError(404, []))).toEqual([
       { code: null, message: 'No encontramos lo que buscas.', position: null },
     ]);
+  });
+
+  it('shows only the first message where there is room for one line', () => {
+    const error = new ApiError(400, [
+      { code: 'NegativeAmount', value: '-5', position: null },
+      { code: 'RangesHaveGap', value: null, position: null },
+    ]);
+
+    expect(firstErrorMessage(error)).toBe('El monto no puede ser negativo.');
+    expect(firstErrorMessage(new Error('boom'))).toBe(genericMessage);
   });
 
   it('explains a failed connection', () => {

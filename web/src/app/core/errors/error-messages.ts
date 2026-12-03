@@ -180,3 +180,8 @@ export function errorMessagesOf(error: unknown): ErrorMessage[] {
   }
   return [{ code: null, message: genericMessage, position: null }];
 }
+
+/** The first message to show for a failed call, for places that show a single line instead of a list. */
+export function firstErrorMessage(error: unknown): string {
+  return errorMessagesOf(error)[0]?.message ?? genericMessage;
+}

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/cor
 import { SeoService } from '../../../core/seo/seo.service';
 import { StoreInfoStore } from '../../../core/store-info/store-info.store';
 import { NotFoundContentComponent } from '../components/not-found-content/not-found-content.component';
+import { catalogPageTexts } from '../data-access/catalog-labels';
 
 /** Page for any address that does not exist; answers 404 on the server. */
 @Component({
@@ -18,9 +19,9 @@ export class NotFoundPage {
     this.seo.markAsNotFound();
     effect(() =>
       this.seo.setPage({
-        title: 'Página no encontrada',
+        title: catalogPageTexts.notFoundTitle,
         storeName: this.storeInfo.storeName(),
-        description: 'La página que buscas no existe.',
+        description: catalogPageTexts.pageNotFoundDescription,
         canonicalPath: '/',
         isHidden: true,
       }),

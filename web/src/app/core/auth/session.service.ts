@@ -1,15 +1,10 @@
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { LoginRequest } from '../api/api-models';
-import { ApiError } from '../errors/api-error';
+import { isUnauthorized } from '../errors/api-error';
 import { AuthApi } from './auth.api';
 
 /** Whether there is an admin session: unknown until the API is asked, then signed in or not. */
 export type SessionStatus = 'unknown' | 'authenticated' | 'anonymous';
-
-const isUnauthorized = (error: unknown): boolean =>
-  (error instanceof ApiError || error instanceof HttpErrorResponse) &&
-  error.status === HttpStatusCode.Unauthorized;
 
 /**
  * Session of the admin panel. The cookie is HttpOnly, so the panel cannot read it: the state comes from the API, asking
