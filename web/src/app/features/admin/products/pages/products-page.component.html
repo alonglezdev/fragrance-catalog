@@ -1,0 +1,68 @@
+<div class="mx-auto flex max-w-6xl flex-col gap-6">
+  <header class="flex items-baseline justify-between gap-4">
+    <h1 class="font-display text-title">Productos</h1>
+    @if (!store.isLoading() && !store.errorMessage()) {
+      <p class="text-small text-muted" aria-live="polite">{{ resultCount() }}</p>
+    }
+  </header>
+
+  <section aria-label="Filtros" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <app-text-field
+      type="search"
+      label="Buscar por perfume o marca"
+      class="md:col-span-2 lg:col-span-1"
+      [value]="store.filters().search"
+      (valueChange)="store.search($event)"
+    />
+    <app-select-field
+      label="Marca"
+      emptyOptionLabel="Todas las marcas"
+      [options]="brandOptions()"
+      [value]="store.filters().brandName"
+      (valueChange)="store.setBrand($event)"
+    />
+    <div class="flex flex-col justify-end gap-2 lg:col-span-2 lg:flex-row lg:items-end lg:gap-6">
+      <app-checkbox
+        label="Solo ganancia baja"
+        [checked]="store.filters().isLowProfitOnly"
+        (checkedChange)="store.setLowProfitOnly($event)"
+      />
+      <app-checkbox
+        label="Incluir descontinuados"
+        [checked]="store.filters().includeDiscontinued"
+        (checkedChange)="store.setIncludeDiscontinued($event)"
+      />
+    </div>
+  </section>
+
+  @if (store.isLoading()) {
+    <div role="status" class="flex flex-col gap-3">
+      <span class="sr-only">Cargando productos</span>
+      @for (row of skeletonRows; track row) {
+        <app-skeleton class="h-24 w-full" />
+      }
+    </div>
+  } @else if (store.errorMessage(); as errorMessage) {
+    <app-empty-state title="No pudimos cargar los productos" [description]="errorMessage">
+      <button appButton type="button" (click)="store.retry()">Reintentar</button>
+    </app-empty-state>
+  } @else if (isEmpty()) {
+    <app-empty-state
+      title="Ningún producto coincide"
+      description="Prueba con otra búsqueda o cambia los filtros."
+    />
+  } @else {
+    <app-admin-product-list
+      [products]="store.pageProducts()"
+      [pendingProductIds]="store.pendingProductIds()"
+      (hiddenChange)="changeHidden($event)"
+      (featuredChange)="changeFeatured($event)"
+    />
+    <app-pagination
+      label="Páginas de productos"
+      [page]="store.page()"
+      [totalPages]="store.totalPages()"
+      (pageChange)="store.goToPage($event)"
+    />
+  }
+</div>

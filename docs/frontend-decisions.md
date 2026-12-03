@@ -154,7 +154,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 ## Fase 4: Admin, acceso y layout
 
 - **Estado:** completa con pendientes.
-- **Commit:** se anota en el commit de la fase siguiente.
+- **Commit:** `7aa2bda`.
 
 **Decisiones**
 
@@ -180,6 +180,38 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 **Bloqueos y cambios de API sugeridos**
 
 - **La cuenta de prueba local no entra:** `POST /api/auth/login` con las credenciales indicadas responde 401 `InvalidCredentials` (probado por el proxy y directo a la API; el cuerpo JSON es correcto). La cuenta existe en `admin_users` y no está bloqueada. Me detuve tras dos intentos para no activar el bloqueo de Identity; esos dos intentos dejaron `access_failed_count = 2`, que se reinicia con el siguiente login correcto. Hay que confirmar la contraseña de la cuenta local. El flujo está cubierto con pruebas unitarias, pero no se probó de punta a punta.
+
+## Fase 5: Admin, productos y alertas
+
+- **Estado:** completa con pendientes.
+- **Commit:** se anota en el commit de la fase siguiente.
+
+**Decisiones**
+
+- La lista se pide una sola vez con `IncludeDiscontinued=true` y todo (búsqueda, marca, "solo ganancia baja", "incluir descontinuados" y páginas de 20) se resuelve en pantalla con `computed`: con ~1,000 productos filtrar es inmediato y no hay que esperar a la red en cada tecla, así que la búsqueda no lleva debounce.
+- La búsqueda ignora mayúsculas y acentos ("lancome" encuentra "Lancôme") y busca en marca + nombre.
+- El filtro de marca usa el nombre de la marca, sacado de los mismos productos, porque la API no expone las marcas con su id (ver bloqueos).
+- Los filtros del panel viven en el store, no en la URL (la regla de la URL es para el catálogo público). Única excepción: `?q=` abre la lista ya buscando; así enlazan las alertas a cada producto.
+- Ocultar/mostrar y destacar/quitar: actualización optimista sobre el valor del `httpResource`; si la API falla se revierte y sale el error en un toast. El toast de éxito ofrece "Deshacer" (8 s), que hace la acción contraria sin ofrecer otro deshacer. Mientras un producto espera a la API sus botones se deshabilitan y un segundo clic se ignora.
+- En celular cada producto es una tarjeta con botones de 44 px; desde `md` es una tabla. Ganancia baja en rojo y con "(baja)" para lectores de pantalla.
+- Estado: "Descontinuado", "Disponible" o "Sin existencias", más "Oculto" y "Destacado" cuando aplican.
+- "Crear regla para este perfume" abre `/admin/precios?perfume=<id>`. Las rutas y nombres de parámetros compartidos entre secciones del panel viven en `core/navigation/admin-links.ts` para no importar de una feature a otra.
+- El resumen tiene su propio `DashboardStore` y pide `/api/admin/pricing/alerts` para contar alertas (la misma llamada que alertas, duplicada a propósito para no cruzar features).
+- `formatPercentChange` en `shared/util` para el cambio de costo con signo (+12.5 %).
+
+**Desviaciones**
+
+- La lista no muestra la foto del producto que pide la spec (ver bloqueos).
+
+**Pendiente de revisar a ojo**
+
+- Fluidez con los ~1,000 productos reales al buscar y paginar, y que ocultar un perfume lo quite del catálogo público: no se pudo probar contra la API porque la cuenta local no entra (ver Fase 4). La lógica está probada con datos simulados.
+- Las tarjetas en el celular y la tabla en escritorio.
+
+**Bloqueos y cambios de API sugeridos**
+
+- **Foto en `AdminProductDto`:** la spec pide foto en la lista del panel, pero el DTO no trae ninguna URL de imagen. Sugerido: agregar `mainImageUrl` (nullable).
+- **Marcas con id para el panel:** `GET /api/admin/products` filtra por `BrandId`, pero ningún endpoint da los ids de las marcas, y `AdminProductDto` tampoco trae `brandId`. Hoy el filtro de marca se hace en pantalla por nombre. Afecta a la Fase 6 (las reglas por marca piden el id). Sugerido: agregar `brandId` a `AdminProductDto` o un `GET /api/admin/brands` con `{ id, name }`.
 
 ## Resumen para la revisión
 
