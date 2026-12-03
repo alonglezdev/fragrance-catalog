@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using FragranceCatalog.Api.Authentication;
+using FragranceCatalog.Api.Common;
 using FragranceCatalog.Infrastructure.Persistence;
 
 namespace FragranceCatalog.Api;
@@ -10,8 +11,12 @@ internal static class ApiServiceCollectionExtensions
     public static IServiceCollection AddApi(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddProblemDetails();
-        services.ConfigureHttpJsonOptions(json => json.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-        services.AddOpenApi();
+        services.ConfigureHttpJsonOptions(json =>
+        {
+            json.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+            json.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        });
+        services.AddOpenApi(openApi => openApi.AddDocumentTransformer<ApiErrorCodeDocumentTransformer>());
         services.AddFrontendCors(configuration);
         services.AddReverseProxySupport(configuration);
         services.AddHealthChecks().AddCatalogDatabaseCheck();

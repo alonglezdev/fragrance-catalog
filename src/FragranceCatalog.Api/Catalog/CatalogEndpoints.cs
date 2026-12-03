@@ -10,9 +10,9 @@ internal static class CatalogEndpoints
     public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var catalog = endpoints.MapGroup("/api/catalog").WithTags("Catalog").AllowAnonymous();
-        catalog.MapGet("/products", SearchProductsAsync);
+        catalog.MapGet("/products", SearchProductsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
         catalog.MapGet("/products/featured", ListFeaturedProductsAsync);
-        catalog.MapGet("/products/{slug}", GetProductAsync);
+        catalog.MapGet("/products/{slug}", GetProductAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
         catalog.MapGet("/brands", ListBrandsAsync);
         catalog.MapGet("/store", GetStoreInfoAsync);
         return endpoints;

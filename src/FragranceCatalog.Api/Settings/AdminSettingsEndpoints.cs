@@ -12,11 +12,11 @@ internal static class AdminSettingsEndpoints
     {
         var settings = admin.MapGroup("/settings").WithTags("Admin settings");
         settings.MapGet("/pricing", GetPricingSettingsAsync);
-        settings.MapPut("/pricing", UpdatePricingSettingsAsync);
+        settings.MapPut("/pricing", UpdatePricingSettingsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
         settings.MapGet("/sync", GetSyncSettingsAsync);
-        settings.MapPut("/sync", UpdateSyncSettingsAsync);
+        settings.MapPut("/sync", UpdateSyncSettingsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
         settings.MapGet("/store", GetStoreSettingsAsync);
-        settings.MapPut("/store", UpdateStoreSettingsAsync);
+        settings.MapPut("/store", UpdateStoreSettingsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
         return admin;
     }
 

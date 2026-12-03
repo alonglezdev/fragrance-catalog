@@ -4,7 +4,7 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="reader">Pricing data.</param>
 public sealed class GetPricingConfiguration(IPricingReader reader)
 {
-    /// <summary>Reads the settings, ranges and rules.</summary>
+    /// <summary>Reads the settings, ranges and rules, each rule with the name of its brand or product.</summary>
     /// <param name="cancellationToken">Stops the read.</param>
     public async Task<PricingConfigurationDto> ExecuteAsync(CancellationToken cancellationToken)
     {
@@ -13,6 +13,6 @@ public sealed class GetPricingConfiguration(IPricingReader reader)
         return new PricingConfigurationDto(
             PricingSettingsDto.From(configuration.Settings),
             configuration.Ranges.OrderBy(range => range.MinCost).Select(PriceRangeDto.From).ToList(),
-            configuration.Rules.Select(PricingRuleDto.From).ToList());
+            await PricingRuleDtos.FromAsync(reader, configuration.Rules, cancellationToken));
     }
 }

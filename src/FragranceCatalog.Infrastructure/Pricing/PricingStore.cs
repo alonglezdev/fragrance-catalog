@@ -32,6 +32,22 @@ internal sealed class PricingStore(FragranceCatalogDbContext dbContext) : IPrici
             .ToListAsync(cancellationToken);
 
     /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<Guid, string>> GetRuleTargetNamesAsync(IReadOnlyCollection<PricingRule> rules, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        var brandIds = rules.Where(rule => rule.BrandId is not null).Select(rule => rule.BrandId!.Value).Distinct().ToList();
+        var productIds = rules.Where(rule => rule.ProductId is not null).Select(rule => rule.ProductId!.Value).Distinct().ToList();
+        var brandNames = await dbContext.Brands.AsNoTracking()
+            .Where(brand => brandIds.Contains(brand.Id))
+            .ToDictionaryAsync(brand => brand.Id, brand => brand.Name, cancellationToken);
+        var productNames = await dbContext.Products.AsNoTracking()
+            .Where(product => productIds.Contains(product.Id))
+            .ToDictionaryAsync(product => product.Id, product => product.Name, cancellationToken);
+        return brandNames.Concat(productNames).ToDictionary();
+    }
+
+    /// <inheritdoc />
     public Task<PricingSettings> GetSettingsForUpdateAsync(CancellationToken cancellationToken) =>
         dbContext.PricingSettings.SingleAsync(cancellationToken);
 

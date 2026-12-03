@@ -89,6 +89,82 @@ public sealed class PreviewPricingChangeTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_ActivateInactiveRule_AppliesItToItsBrand()
+    {
+        var rule = InactiveBrandRule(1500m);
+
+        var result = await ExecuteAsync(new PreviewPricingChangeRequest(RuleActivation: new PricingRuleActivation(rule.Id, true)));
+
+        var item = result.Changes.ShouldHaveSingleItem();
+        item.ProductId.ShouldBe(_cheapProduct.ProductId);
+        item.CurrentPrice.ShouldBe(975m);
+        item.ProposedPrice.ShouldBe(1500m);
+        rule.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_DeactivateActiveRule_ReturnsToTheBasePrice()
+    {
+        var rule = PricingRule.ForBrand(_brandId, PriceAction.FixedPrice, 1500m, null, null, _now);
+        _store.Rules.Add(rule);
+
+        var result = await ExecuteAsync(new PreviewPricingChangeRequest(RuleActivation: new PricingRuleActivation(rule.Id, false)));
+
+        var item = result.Changes.ShouldHaveSingleItem();
+        item.CurrentPrice.ShouldBe(1500m);
+        item.ProposedPrice.ShouldBe(975m);
+        rule.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ChangeAndActivationOfTheSameRule_AppliesBoth()
+    {
+        var rule = InactiveBrandRule(1500m);
+        var request = new PreviewPricingChangeRequest(
+            RuleChange: new PricingRuleChange(rule.Id, PriceAction.FixedPrice, 1200m, null, null),
+            RuleActivation: new PricingRuleActivation(rule.Id, true));
+
+        var result = await ExecuteAsync(request);
+
+        result.Changes.ShouldHaveSingleItem().ProposedPrice.ShouldBe(1200m);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ActivateWithAnotherActiveRule_ReturnsDuplicateActiveRule()
+    {
+        var rule = InactiveBrandRule(1500m);
+        _store.Rules.Add(PricingRule.ForBrand(_brandId, PriceAction.AddAmount, 1m, null, null, _now));
+
+        var result = await CreateUseCase().ExecuteAsync(new PreviewPricingChangeRequest(RuleActivation: new PricingRuleActivation(rule.Id, true)), Token);
+
+        result.Errors.ShouldHaveSingleItem().Code.ShouldBe(PricingErrors.DuplicateActiveRule);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ActivateAlreadyActiveRule_DoesNotCountItselfAsDuplicate()
+    {
+        var rule = PricingRule.ForBrand(_brandId, PriceAction.FixedPrice, 1500m, null, null, _now);
+        _store.Rules.Add(rule);
+
+        var result = await CreateUseCase().ExecuteAsync(new PreviewPricingChangeRequest(RuleActivation: new PricingRuleActivation(rule.Id, true)), Token);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ChangedCount.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ExecuteAsync_ActivationOfUnknownRule_ReturnsPricingRuleNotFound(bool isActive)
+    {
+        var request = new PreviewPricingChangeRequest(RuleActivation: new PricingRuleActivation(Guid.CreateVersion7(), isActive));
+
+        var result = await CreateUseCase().ExecuteAsync(request, Token);
+
+        result.Errors.ShouldHaveSingleItem().Code.ShouldBe(PricingErrors.PricingRuleNotFound);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_NothingProposed_ReportsNoChanges()
     {
         var result = await ExecuteAsync(new PreviewPricingChangeRequest());
@@ -164,6 +240,14 @@ public sealed class PreviewPricingChangeTests
     {
         var result = await CreateUseCase().ExecuteAsync(request, Token);
         return result.Value;
+    }
+
+    private PricingRule InactiveBrandRule(decimal fixedPrice)
+    {
+        var rule = PricingRule.ForBrand(_brandId, PriceAction.FixedPrice, fixedPrice, null, null, _now);
+        rule.Deactivate();
+        _store.Rules.Add(rule);
+        return rule;
     }
 
     private PreviewPricingChange CreateUseCase() => new(_store, _store, new FixedTimeProvider(_now));

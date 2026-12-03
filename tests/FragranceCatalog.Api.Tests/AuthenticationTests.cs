@@ -21,6 +21,7 @@ public sealed class AuthenticationTests(PostgresContainerFixture postgres) : IAs
     [Theory]
     [InlineData("/api/admin/settings/sync")]
     [InlineData("/api/admin/products")]
+    [InlineData("/api/admin/brands")]
     [InlineData("/api/admin/sync/runs")]
     [InlineData("/hangfire")]
     public async Task AdminEndpoint_WithoutSignIn_ReturnsUnauthorized(string path)
@@ -35,6 +36,7 @@ public sealed class AuthenticationTests(PostgresContainerFixture postgres) : IAs
     [Theory]
     [InlineData("/api/admin/settings/sync")]
     [InlineData("/api/admin/pricing")]
+    [InlineData("/api/admin/brands")]
     [InlineData("/api/admin/sync/runs")]
     [InlineData("/hangfire")]
     public async Task AdminEndpoint_SignedIn_ReturnsOk(string path)

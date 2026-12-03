@@ -294,17 +294,17 @@ public sealed class CatalogUseCaseTests
     {
         var info = await new GetStoreInfo(_store).ExecuteAsync(Token);
 
-        info.ShouldBe(new StoreInfoDto(StoreSettings.DefaultStoreName, false));
+        info.ShouldBe(new StoreInfoDto(StoreSettings.DefaultStoreName, false, null));
     }
 
     [Fact]
-    public async Task GetStoreInfo_WithNumber_ReportsWhatsApp()
+    public async Task GetStoreInfo_WithNumber_ReportsWhatsAppAndChatLink()
     {
         _store.Settings.Update("Mi Tienda", Number, "Hola");
 
         var info = await new GetStoreInfo(_store).ExecuteAsync(Token);
 
-        info.ShouldBe(new StoreInfoDto("Mi Tienda", true));
+        info.ShouldBe(new StoreInfoDto("Mi Tienda", true, $"https://wa.me/{Number}"));
     }
 
     private static CatalogProductRecord Record(string name, decimal cost, bool isOnSale = false) => new(

@@ -5,7 +5,8 @@ namespace FragranceCatalog.Application.Pricing;
 
 /// <summary>Changes what a rule does and when it applies. The target stays, so the rule keeps its place as the active rule of that target.</summary>
 /// <param name="store">Pricing data.</param>
-public sealed class UpdatePricingRule(IPricingStore store)
+/// <param name="reader">Names of the rule targets.</param>
+public sealed class UpdatePricingRule(IPricingStore store, IPricingReader reader)
 {
     /// <summary>Validates and saves the change; invalid values change nothing and are all reported together.</summary>
     /// <param name="change">The rule and its new behavior.</param>
@@ -27,8 +28,11 @@ public sealed class UpdatePricingRule(IPricingStore store)
         }
 
         rule.Update(change.Action, change.Value, change.StartsAt, change.EndsAt);
-        return await store.TrySaveRuleChangesAsync(cancellationToken)
-            ? Result.Success(PricingRuleDto.From(rule))
-            : Result.Failure<PricingRuleDto>([PricingErrors.DuplicateRule(rule.TargetId)]);
+        if (!await store.TrySaveRuleChangesAsync(cancellationToken))
+        {
+            return Result.Failure<PricingRuleDto>([PricingErrors.DuplicateRule(rule.TargetId)]);
+        }
+
+        return Result.Success(await PricingRuleDtos.FromAsync(reader, rule, cancellationToken));
     }
 }

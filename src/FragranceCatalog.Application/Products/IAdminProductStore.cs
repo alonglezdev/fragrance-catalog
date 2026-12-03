@@ -10,6 +10,10 @@ public interface IAdminProductStore
     /// <param name="cancellationToken">Stops the read.</param>
     Task<IReadOnlyList<AdminProductRecord>> ListAsync(AdminProductFilter filter, CancellationToken cancellationToken);
 
+    /// <summary>Reads every brand by name, with or without products customers can see.</summary>
+    /// <param name="cancellationToken">Stops the read.</param>
+    Task<IReadOnlyList<Brand>> ListBrandsAsync(CancellationToken cancellationToken);
+
     /// <summary>Loads a product to change it, or returns null if it does not exist.</summary>
     /// <param name="productId">Identifier of the product.</param>
     /// <param name="cancellationToken">Stops the operation.</param>

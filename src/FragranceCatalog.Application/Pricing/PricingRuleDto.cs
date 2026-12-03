@@ -6,6 +6,7 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="Id">Identifier of the rule.</param>
 /// <param name="Scope">Whether it targets a brand or a product.</param>
 /// <param name="TargetId">Targeted brand or product.</param>
+/// <param name="TargetName">Name of the targeted brand or product.</param>
 /// <param name="Action">How the cost becomes a price.</param>
 /// <param name="Value">Amount, percentage or fixed price.</param>
 /// <param name="StartsAt">Optional start.</param>
@@ -16,6 +17,7 @@ public sealed record PricingRuleDto(
     Guid Id,
     PricingRuleScope Scope,
     Guid TargetId,
+    string TargetName,
     PriceAction Action,
     decimal Value,
     DateTimeOffset? StartsAt,
@@ -23,12 +25,14 @@ public sealed record PricingRuleDto(
     bool IsActive,
     DateTimeOffset CreatedAt)
 {
-    /// <summary>Copies the rule entity.</summary>
+    /// <summary>Copies the rule entity and adds the name of what it targets.</summary>
     /// <param name="rule">The rule.</param>
-    public static PricingRuleDto From(PricingRule rule)
+    /// <param name="targetName">Name of the targeted brand or product.</param>
+    public static PricingRuleDto From(PricingRule rule, string targetName)
     {
         ArgumentNullException.ThrowIfNull(rule);
+        ArgumentNullException.ThrowIfNull(targetName);
 
-        return new PricingRuleDto(rule.Id, rule.Scope, rule.TargetId, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, rule.IsActive, rule.CreatedAt);
+        return new PricingRuleDto(rule.Id, rule.Scope, rule.TargetId, targetName, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, rule.IsActive, rule.CreatedAt);
     }
 }

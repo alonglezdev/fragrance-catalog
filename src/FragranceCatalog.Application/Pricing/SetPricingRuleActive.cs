@@ -5,7 +5,8 @@ namespace FragranceCatalog.Application.Pricing;
 
 /// <summary>Switches a rule on or off without deleting it. Switching on is refused if its target already has an active rule.</summary>
 /// <param name="store">Pricing data.</param>
-public sealed class SetPricingRuleActive(IPricingStore store)
+/// <param name="reader">Names of the rule targets.</param>
+public sealed class SetPricingRuleActive(IPricingStore store, IPricingReader reader)
 {
     /// <summary>Changes whether the rule is active.</summary>
     /// <param name="ruleId">Rule to change.</param>
@@ -14,20 +15,19 @@ public sealed class SetPricingRuleActive(IPricingStore store)
     public async Task<Result<PricingRuleDto>> ExecuteAsync(Guid ruleId, bool isActive, CancellationToken cancellationToken)
     {
         var rule = await store.FindRuleForUpdateAsync(ruleId, cancellationToken);
-        if (rule is null)
+        var errors = await PricingRuleActivationChecks.FindErrorsAsync(store, rule, new PricingRuleActivation(ruleId, isActive), cancellationToken);
+        if (rule is null || errors.Count > 0)
         {
-            return Result.Failure<PricingRuleDto>([PricingErrors.RuleNotFound(ruleId)]);
+            return Result.Failure<PricingRuleDto>(errors);
         }
 
-        if (isActive && await store.HasOtherActiveRuleAsync(rule.Scope, rule.TargetId, rule.Id, cancellationToken))
+        SetActiveState(rule, isActive);
+        if (!await store.TrySaveRuleChangesAsync(cancellationToken))
         {
             return Result.Failure<PricingRuleDto>([PricingErrors.DuplicateRule(rule.TargetId)]);
         }
 
-        SetActiveState(rule, isActive);
-        return await store.TrySaveRuleChangesAsync(cancellationToken)
-            ? Result.Success(PricingRuleDto.From(rule))
-            : Result.Failure<PricingRuleDto>([PricingErrors.DuplicateRule(rule.TargetId)]);
+        return Result.Success(await PricingRuleDtos.FromAsync(reader, rule, cancellationToken));
     }
 
     private static void SetActiveState(PricingRule rule, bool isActive)

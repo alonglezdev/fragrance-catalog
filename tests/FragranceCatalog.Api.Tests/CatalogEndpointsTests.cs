@@ -39,6 +39,7 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
 
         store.GetProperty("storeName").GetString().ShouldBe("Noreli");
         store.TryGetProperty("whatsAppMessageTemplate", out _).ShouldBeFalse();
+        store.GetProperty("whatsAppUrl").ValueKind.ShouldBe(JsonValueKind.Null);
     }
 
     [Fact]

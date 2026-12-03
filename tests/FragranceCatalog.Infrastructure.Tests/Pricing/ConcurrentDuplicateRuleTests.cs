@@ -18,8 +18,9 @@ public sealed class ConcurrentDuplicateRuleTests(PostgresDatabaseFixture databas
     {
         var brand = await SaveBrandWithActiveRuleAsync();
         await using var context = database.CreateDbContext();
-        var store = new StoreThatMissesConcurrentRule(new PricingStore(context), brand.Id);
-        var useCase = new CreatePricingRule(store, TimeProvider.System);
+        var pricingStore = new PricingStore(context);
+        var store = new StoreThatMissesConcurrentRule(pricingStore, brand.Id);
+        var useCase = new CreatePricingRule(store, pricingStore, TimeProvider.System);
 
         var result = await useCase.ExecuteAsync(new NewPricingRule(PricingRuleScope.Brand, brand.Id, PriceAction.AddAmount, 2m, null, null), Token);
 
@@ -40,8 +41,9 @@ public sealed class ConcurrentDuplicateRuleTests(PostgresDatabaseFixture databas
         }
 
         await using var context = database.CreateDbContext();
-        var store = new StoreThatMissesConcurrentRule(new PricingStore(context), brand.Id);
-        var useCase = new SetPricingRuleActive(store);
+        var pricingStore = new PricingStore(context);
+        var store = new StoreThatMissesConcurrentRule(pricingStore, brand.Id);
+        var useCase = new SetPricingRuleActive(store, pricingStore);
 
         var result = await useCase.ExecuteAsync(inactiveRule.Id, true, Token);
 

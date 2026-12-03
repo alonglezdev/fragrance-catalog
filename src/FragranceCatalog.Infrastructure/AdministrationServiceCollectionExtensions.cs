@@ -40,6 +40,7 @@ public static class AdministrationServiceCollectionExtensions
         .AddScoped<SetPricingRuleActive>()
         .AddScoped<PreviewPricingChange>()
         .AddScoped<ListAdminProducts>()
+        .AddScoped<ListAdminBrands>()
         .AddScoped<SetProductVisibility>()
         .AddScoped<SetProductFeatured>()
         .AddScoped<GetPricingAlerts>()
