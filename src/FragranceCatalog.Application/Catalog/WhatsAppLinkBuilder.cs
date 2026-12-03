@@ -5,7 +5,7 @@ using FragranceCatalog.Domain.Store;
 namespace FragranceCatalog.Application.Catalog;
 
 /// <summary>
-/// Builds the link that opens WhatsApp with the store's pre-written message, so the frontend does not repeat this logic.
+/// Builds the links that open WhatsApp with the store, with or without the pre-written product message, so the frontend does not repeat this logic.
 /// Placeholders are replaced in a single pass, so a product name can never inject another placeholder.
 /// </summary>
 public static partial class WhatsAppLinkBuilder
@@ -31,8 +31,19 @@ public static partial class WhatsAppLinkBuilder
         }
 
         var message = FillPlaceholders(settings.WhatsAppMessageTemplate, product, price);
-        return $"{WhatsAppBaseUrl}/{settings.WhatsAppNumber}?text={Uri.EscapeDataString(message)}";
+        return $"{StoreChatUrl(settings)}?text={Uri.EscapeDataString(message)}";
     }
+
+    /// <summary>Returns the link that opens a chat with the store without any product message, or null when the store has no WhatsApp number.</summary>
+    /// <param name="settings">Store number.</param>
+    public static string? BuildStoreChat(StoreSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        return settings.HasWhatsAppNumber ? StoreChatUrl(settings) : null;
+    }
+
+    private static string StoreChatUrl(StoreSettings settings) => $"{WhatsAppBaseUrl}/{settings.WhatsAppNumber}";
 
     private static string FillPlaceholders(string template, WhatsAppProduct product, decimal price)
     {

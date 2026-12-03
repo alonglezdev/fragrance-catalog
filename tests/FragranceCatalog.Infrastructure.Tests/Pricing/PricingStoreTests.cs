@@ -158,6 +158,28 @@ public sealed class PricingStoreTests(PostgresDatabaseFixture database)
         (await store.TargetExistsAsync(PricingRuleScope.Product, brand.Id, Token)).ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task GetRuleTargetNamesAsync_BrandAndProductRules_NamesEachTarget()
+    {
+        var brand = NewBrand();
+        var product = NewProduct(brand, Unique("Asad"));
+        var brandRule = PricingRule.ForBrand(brand.Id, PriceAction.AddAmount, 1m, null, null, CapturedAt);
+        var productRule = PricingRule.ForProduct(product.Id, PriceAction.FixedPrice, 900m, null, null, CapturedAt);
+        await using (var setup = database.CreateDbContext())
+        {
+            setup.Brands.Add(brand);
+            setup.Products.Add(product);
+            await setup.SaveChangesAsync(Token);
+        }
+
+        await using var context = database.CreateDbContext();
+        var names = await new PricingStore(context).GetRuleTargetNamesAsync([brandRule, productRule], Token);
+
+        names.Count.ShouldBe(2);
+        names[brand.Id].ShouldBe(brand.Name);
+        names[product.Id].ShouldBe(product.Name);
+    }
+
     private async Task<(Brand Brand, PricingRule Rule)> SaveBrandWithRuleAsync()
     {
         var brand = NewBrand();

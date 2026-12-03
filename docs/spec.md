@@ -140,9 +140,10 @@ El precio de venta **no se guarda**: se calcula con `PriceCalculator` cada vez, 
 - El frontend y la API deben publicarse en el mismo sitio: el mismo dominio o subdominios del mismo dominio (por ejemplo `catalogo.ejemplo.com` y `api.ejemplo.com`). `SameSite` **no** se debe relajar a `None`: expondría los endpoints del admin a peticiones desde otros sitios (CSRF).
 - Casos de uso:
   - Leer y guardar `PricingSettings` (estrategia activa, porcentaje, redondeo, ganancia mínima, % de alerta de costo) y rangos.
-  - Crear, editar, activar/desactivar reglas por marca o producto.
-  - **Vista previa**: dado un cambio propuesto (settings, rangos o regla), devolver cuántos productos cambian y la lista con precio actual vs nuevo, sin guardar.
-  - Listar productos para admin: costo, precio, ganancia, regla aplicada, disponibilidad, oculto, destacado. Filtros: búsqueda, marca, solo ganancia baja, incluir descontinuados.
+  - Crear, editar, activar/desactivar reglas por marca o producto. Cada regla se devuelve con `TargetName`, el nombre de la marca o del perfume al que aplica.
+  - Listar todas las marcas (id, nombre y slug, ordenadas por nombre), tengan o no productos visibles, para crear reglas por marca y filtrar productos (`GET /api/admin/brands`).
+  - **Vista previa**: dado un cambio propuesto (settings, rangos, regla nueva, edición de una regla, o activar/desactivar una regla existente con `{ ruleId, isActive }`), devolver cuántos productos cambian y la lista con precio actual vs nuevo, sin guardar. Activar o desactivar en la vista previa pasa las mismas validaciones que hacerlo de verdad: la regla debe existir y, al activarla, su marca o producto no puede tener otra regla activa.
+  - Listar productos para admin: costo, precio, ganancia, regla aplicada, disponibilidad, oculto, destacado y foto principal (`MainImageUrl`, la primera foto o `null`). Filtros: búsqueda, marca, solo ganancia baja, incluir descontinuados.
   - Ocultar / mostrar y destacar / quitar destacado.
   - Disparar sync manual, ver historial de `SyncRun` y el detalle de uno.
   - Leer y guardar `SyncSettings` (sección 4.1).
@@ -190,6 +191,7 @@ Marcadores del mensaje:
 
 - El backend arma el enlace: `https://wa.me/{WhatsAppNumber}?text={mensaje codificado para URL}`. Así el frontend no repite la lógica y se puede probar.
 - Si `WhatsAppNumber` está vacío, el enlace es `null` y el frontend oculta el botón.
+- Para contactar a la tienda sin un perfume (por ejemplo, desde el pie del catálogo), el backend arma también el enlace al chat sin mensaje: `https://wa.me/{WhatsAppNumber}`, o `null` si no hay número.
 
 ## 5. Catálogo público
 
@@ -199,7 +201,7 @@ Marcadores del mensaje:
 - Listado y detalle incluyen `IsOnSale`: `true` cuando el precio actual del proveedor es de oferta. Es solo un indicador; no expone ningún costo.
 - Endpoints de marcas y destacados.
 - Cada producto (en listado y detalle) incluye `WhatsAppUrl` armado según la sección 4.2.
-- Endpoint de datos de la tienda: nombre y si hay WhatsApp configurado (sin exponer el template).
+- Endpoint de datos de la tienda: nombre, si hay WhatsApp configurado y `WhatsAppUrl`, el enlace al chat sin mensaje de la sección 4.2 (sin exponer el template).
 - **Nunca** exponer costo, ganancia, regla, URL o nombre del proveedor.
 - El filtro y orden por precio usan el precio calculado. Con unos cientos de productos se puede calcular en memoria; si crece se agrega una columna cacheada.
 

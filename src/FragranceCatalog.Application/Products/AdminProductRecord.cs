@@ -10,6 +10,7 @@ namespace FragranceCatalog.Application.Products;
 /// <param name="IsHidden">Whether the administrator hid it.</param>
 /// <param name="IsFeatured">Whether the administrator featured it.</param>
 /// <param name="IsDiscontinued">Whether it left the supplier catalog.</param>
+/// <param name="MainImageUrl">First photo of the product, or null when it has none.</param>
 public sealed record AdminProductRecord(
     Guid Id,
     string Name,
@@ -19,4 +20,5 @@ public sealed record AdminProductRecord(
     bool IsAvailable,
     bool IsHidden,
     bool IsFeatured,
-    bool IsDiscontinued);
+    bool IsDiscontinued,
+    string? MainImageUrl);

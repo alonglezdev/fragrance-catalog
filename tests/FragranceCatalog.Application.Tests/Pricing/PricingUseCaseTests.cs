@@ -17,6 +17,8 @@ public sealed class PricingUseCaseTests
     {
         _store.ExistingTargets.Add(_brandId);
         _store.ExistingTargets.Add(_productId);
+        _store.TargetNames[_brandId] = "Lattafa";
+        _store.TargetNames[_productId] = "Asad";
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -32,6 +34,17 @@ public sealed class PricingUseCaseTests
         configuration.Settings.BasePercent.ShouldBe(PricingSettings.DefaultBasePercent);
         configuration.Ranges.Select(range => range.MinCost).ShouldBe([0m, 1000m]);
         configuration.Rules.ShouldHaveSingleItem().TargetId.ShouldBe(_brandId);
+    }
+
+    [Fact]
+    public async Task GetPricingConfiguration_BrandAndProductRules_NamesEachTarget()
+    {
+        _store.Rules.Add(BrandRule(100m));
+        _store.Rules.Add(PricingRule.ForProduct(_productId, PriceAction.FixedPrice, 900m, null, null, _now));
+
+        var configuration = await new GetPricingConfiguration(_store).ExecuteAsync(Token);
+
+        configuration.Rules.Select(rule => (rule.TargetId, rule.TargetName)).ShouldBe([(_brandId, "Lattafa"), (_productId, "Asad")], ignoreOrder: true);
     }
 
     [Fact]
@@ -125,6 +138,7 @@ public sealed class PricingUseCaseTests
 
         result.Value.IsActive.ShouldBeTrue();
         result.Value.CreatedAt.ShouldBe(_now);
+        result.Value.TargetName.ShouldBe("Lattafa");
         _store.Rules.ShouldHaveSingleItem().BrandId.ShouldBe(_brandId);
     }
 
@@ -194,7 +208,7 @@ public sealed class PricingUseCaseTests
         _store.Rules.Add(rule);
         _store.IsRefusingRuleSaves = true;
 
-        var result = await new UpdatePricingRule(_store).ExecuteAsync(new PricingRuleChange(rule.Id, PriceAction.AddAmount, 1m, null, null), Token);
+        var result = await new UpdatePricingRule(_store, _store).ExecuteAsync(new PricingRuleChange(rule.Id, PriceAction.AddAmount, 1m, null, null), Token);
 
         ShouldBeDuplicateConflict(result);
     }
@@ -207,7 +221,7 @@ public sealed class PricingUseCaseTests
         _store.Rules.Add(rule);
         _store.IsRefusingRuleSaves = true;
 
-        var result = await new SetPricingRuleActive(_store).ExecuteAsync(rule.Id, true, Token);
+        var result = await new SetPricingRuleActive(_store, _store).ExecuteAsync(rule.Id, true, Token);
 
         ShouldBeDuplicateConflict(result);
     }
@@ -217,11 +231,12 @@ public sealed class PricingUseCaseTests
     {
         var rule = BrandRule(100m);
         _store.Rules.Add(rule);
-        var useCase = new UpdatePricingRule(_store);
+        var useCase = new UpdatePricingRule(_store, _store);
 
         var result = await useCase.ExecuteAsync(new PricingRuleChange(rule.Id, PriceAction.FixedPrice, 999m, null, null), Token);
 
         result.Value.Action.ShouldBe(PriceAction.FixedPrice);
+        result.Value.TargetName.ShouldBe("Lattafa");
         rule.Value.ShouldBe(999m);
         rule.BrandId.ShouldBe(_brandId);
         _store.SaveCount.ShouldBe(1);
@@ -230,7 +245,7 @@ public sealed class PricingUseCaseTests
     [Fact]
     public async Task UpdatePricingRule_RuleDoesNotExist_ReturnsPricingRuleNotFound()
     {
-        var useCase = new UpdatePricingRule(_store);
+        var useCase = new UpdatePricingRule(_store, _store);
 
         var result = await useCase.ExecuteAsync(new PricingRuleChange(Guid.CreateVersion7(), PriceAction.AddAmount, 1m, null, null), Token);
 
@@ -242,7 +257,7 @@ public sealed class PricingUseCaseTests
     {
         var rule = BrandRule(100m);
         _store.Rules.Add(rule);
-        var useCase = new UpdatePricingRule(_store);
+        var useCase = new UpdatePricingRule(_store, _store);
 
         var result = await useCase.ExecuteAsync(new PricingRuleChange(rule.Id, PriceAction.AddAmount, -1m, _now, _now), Token);
 
@@ -256,11 +271,12 @@ public sealed class PricingUseCaseTests
     {
         var rule = BrandRule(100m);
         _store.Rules.Add(rule);
-        var useCase = new SetPricingRuleActive(_store);
+        var useCase = new SetPricingRuleActive(_store, _store);
 
         var result = await useCase.ExecuteAsync(rule.Id, false, Token);
 
         result.Value.IsActive.ShouldBeFalse();
+        result.Value.TargetName.ShouldBe("Lattafa");
         rule.IsActive.ShouldBeFalse();
     }
 
@@ -271,7 +287,7 @@ public sealed class PricingUseCaseTests
         inactiveRule.Deactivate();
         _store.Rules.Add(inactiveRule);
         _store.Rules.Add(BrandRule(200m));
-        var useCase = new SetPricingRuleActive(_store);
+        var useCase = new SetPricingRuleActive(_store, _store);
 
         var result = await useCase.ExecuteAsync(inactiveRule.Id, true, Token);
 
@@ -285,7 +301,7 @@ public sealed class PricingUseCaseTests
     {
         var rule = BrandRule(100m);
         _store.Rules.Add(rule);
-        var useCase = new SetPricingRuleActive(_store);
+        var useCase = new SetPricingRuleActive(_store, _store);
 
         var result = await useCase.ExecuteAsync(rule.Id, true, Token);
 
@@ -295,7 +311,7 @@ public sealed class PricingUseCaseTests
     [Fact]
     public async Task SetPricingRuleActive_RuleDoesNotExist_ReturnsPricingRuleNotFound()
     {
-        var useCase = new SetPricingRuleActive(_store);
+        var useCase = new SetPricingRuleActive(_store, _store);
 
         var result = await useCase.ExecuteAsync(Guid.CreateVersion7(), true, Token);
 
@@ -313,7 +329,7 @@ public sealed class PricingUseCaseTests
 
     private NewPricingRule NewBrandRule() => NewRuleFor(_brandId);
 
-    private CreatePricingRule CreateRuleUseCase() => new(_store, new FixedTimeProvider(_now));
+    private CreatePricingRule CreateRuleUseCase() => new(_store, _store, new FixedTimeProvider(_now));
 
     private PricingRule BrandRule(decimal value) => PricingRule.ForBrand(_brandId, PriceAction.AddAmount, value, null, null, _now);
 }

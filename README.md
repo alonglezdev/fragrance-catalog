@@ -76,7 +76,7 @@ Queda en `https://localhost:59145`. Usa HTTPS: la cookie de sesión del admin es
 | `/api/catalog/...` | Catálogo público | Público |
 | `/api/auth/login`, `/api/auth/logout` | Sesión del admin | Público / sesión |
 | `/api/auth/me` | Cuenta de la sesión actual: `200` con `{ "email" }`, o `401` sin sesión | Sesión de admin |
-| `/api/admin/...` | Precios, productos, settings y sync | Sesión de admin |
+| `/api/admin/...` | Precios, productos, marcas, settings y sync | Sesión de admin |
 | `/hangfire` | Dashboard de jobs | Sesión de admin |
 
 > En Development el sync diario no se programa: `appsettings.Development.json` trae `Sync:ScheduleDailyJob` en `false`, así que una API corriendo en tu máquina no lee el sitio de Magna por su cuenta. El sync manual funciona igual. En los demás entornos el flag está en `true`, y el job corre a la hora de `SyncSettings` (por defecto 4:00, hora de Ciudad de México) mientras la administradora no lo apague desde el panel.

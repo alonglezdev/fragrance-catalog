@@ -35,6 +35,7 @@ internal static class WebApplicationExtensions
             .RequireAuthorization(AdminAuthorization.PolicyName)
             .MapAdminPricingEndpoints()
             .MapAdminProductEndpoints()
+            .MapAdminBrandEndpoints()
             .MapAdminSyncEndpoints()
             .MapAdminSettingsEndpoints();
         app.MapHealthChecks(HealthPath).AllowAnonymous();

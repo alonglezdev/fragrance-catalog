@@ -32,9 +32,14 @@ internal sealed class AdminProductStore(FragranceCatalogDbContext dbContext) : I
                 product.IsAvailable,
                 product.IsHidden,
                 product.IsFeatured,
-                product.IsDiscontinued))
+                product.IsDiscontinued,
+                product.Images.OrderBy(image => image.SortOrder).Select(image => image.Url).FirstOrDefault()))
             .ToListAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Brand>> ListBrandsAsync(CancellationToken cancellationToken) =>
+        await dbContext.Brands.AsNoTracking().OrderBy(brand => brand.Name).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
     public Task<Product?> FindForUpdateAsync(Guid productId, CancellationToken cancellationToken) =>
