@@ -1,0 +1,87 @@
+<form class="flex flex-col gap-4" novalidate (submit)="submit($event)">
+  <app-error-summary [errors]="shownErrors()" />
+
+  @if (isEditing()) {
+    <p class="text-body font-semibold">{{ targetLabel() }}</p>
+  } @else {
+    <fieldset class="flex flex-col gap-3">
+      <legend class="mb-1 text-small font-medium">Perfume</legend>
+      <p class="text-small text-muted">
+        Las reglas por marca se podrán crear cuando el panel tenga la lista de marcas.
+      </p>
+      @if (selectedProduct(); as product) {
+        <div
+          class="flex items-center justify-between gap-3 rounded-control border border-border p-3"
+        >
+          <p class="font-semibold" aria-live="polite">{{ productLabel(product) }}</p>
+          <button appButton type="button" variant="ghost" size="sm" (click)="changeProduct()">
+            Cambiar
+          </button>
+        </div>
+      } @else {
+        <app-text-field
+          type="search"
+          label="Buscar perfume"
+          placeholder="Nombre o marca"
+          [value]="productSearch()"
+          (valueChange)="productSearch.set($event)"
+        />
+        @if (productMatches().length > 0) {
+          <ul
+            class="flex flex-col divide-y divide-border rounded-control border border-border"
+            aria-label="Perfumes encontrados"
+          >
+            @for (product of productMatches(); track product.id) {
+              <li>
+                <button
+                  type="button"
+                  class="flex min-h-11 w-full items-center px-3 text-left text-small hover:bg-surface-sunken"
+                  (click)="chooseProduct(product)"
+                >
+                  {{ productLabel(product) }}
+                </button>
+              </li>
+            }
+          </ul>
+        } @else if (hasNoMatches()) {
+          <p class="text-small text-muted" aria-live="polite">Ningún perfume coincide.</p>
+        }
+      }
+    </fieldset>
+  }
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <app-select-field
+      label="Qué hace"
+      [options]="actionOptions"
+      [value]="action()"
+      (valueChange)="chooseAction($event)"
+    />
+    <app-number-field
+      label="Valor"
+      [min]="0"
+      [prefix]="valuePrefix()"
+      [suffix]="valueSuffix()"
+      [value]="value()"
+      (valueChange)="value.set($event)"
+    />
+    <app-text-field
+      type="date"
+      label="Desde (opcional)"
+      [value]="startDate()"
+      (valueChange)="startDate.set($event)"
+    />
+    <app-text-field
+      type="date"
+      label="Hasta (opcional)"
+      hint="Incluye todo ese día."
+      [value]="endDate()"
+      (valueChange)="endDate.set($event)"
+    />
+  </div>
+
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <button appButton type="button" variant="secondary" (click)="cancelled.emit()">Cancelar</button>
+    <button appButton type="submit" [loading]="isBusy()">Ver vista previa</button>
+  </div>
+</form>

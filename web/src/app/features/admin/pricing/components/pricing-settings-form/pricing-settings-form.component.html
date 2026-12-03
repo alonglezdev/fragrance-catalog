@@ -1,0 +1,50 @@
+<form class="flex flex-col gap-4" novalidate (submit)="submit($event)">
+  <app-error-summary [errors]="errors()" />
+  <div class="grid gap-4 md:grid-cols-2">
+    <app-select-field
+      label="Precio base"
+      hint="Cómo se calcula el precio cuando no hay una excepción."
+      [options]="strategyOptions"
+      [value]="draft().activeBaseStrategy"
+      (valueChange)="chooseStrategy($event)"
+    />
+    <app-number-field
+      label="Porcentaje general"
+      hint="Se usa con el precio base por porcentaje. Entre 0 y 500."
+      suffix="%"
+      [min]="0"
+      [max]="500"
+      [value]="draft().basePercent"
+      [error]="missingError(draft().basePercent)"
+      (valueChange)="setNumber('basePercent', $event)"
+    />
+    <app-select-field
+      label="Redondeo"
+      [options]="roundingOptions"
+      [value]="draft().roundingMode"
+      (valueChange)="chooseRounding($event)"
+    />
+    <app-number-field
+      label="Ganancia mínima"
+      hint="Debajo de esta ganancia el perfume aparece en Alertas."
+      prefix="$"
+      [min]="0"
+      [value]="draft().minProfit"
+      [error]="missingError(draft().minProfit)"
+      (valueChange)="setNumber('minProfit', $event)"
+    />
+    <app-number-field
+      label="Alerta por cambio de costo"
+      hint="Avisa cuando el costo cambia más que esto en un sync. Entre 1 y 100."
+      suffix="%"
+      [min]="1"
+      [max]="100"
+      [value]="draft().costChangeAlertPercent"
+      [error]="missingError(draft().costChangeAlertPercent)"
+      (valueChange)="setNumber('costChangeAlertPercent', $event)"
+    />
+  </div>
+  <div>
+    <button appButton type="submit" [loading]="isBusy()">Ver vista previa</button>
+  </div>
+</form>

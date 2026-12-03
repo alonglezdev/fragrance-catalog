@@ -1,4 +1,5 @@
 import { AdminProduct } from '../../../../core/api/api-models';
+import { searchableText } from '../../../../shared/util/searchable-text';
 
 /** What narrows the product list of the panel. */
 export interface ProductFilters {
@@ -22,15 +23,6 @@ export const emptyProductFilters: ProductFilters = {
   isLowProfitOnly: false,
   includeDiscontinued: false,
 };
-
-/** Lower case without accents, so "Lancome" finds "Lancôme". */
-export function searchableText(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
-}
 
 const matchesSearch = (product: AdminProduct, search: string): boolean =>
   search === '' || searchableText(`${product.brandName} ${product.name}`).includes(search);

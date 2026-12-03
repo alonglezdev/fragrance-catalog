@@ -184,7 +184,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 ## Fase 5: Admin, productos y alertas
 
 - **Estado:** completa con pendientes.
-- **Commit:** se anota en el commit de la fase siguiente.
+- **Commit:** `e134959`.
 
 **Decisiones**
 
@@ -212,6 +212,38 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 - **Foto en `AdminProductDto`:** la spec pide foto en la lista del panel, pero el DTO no trae ninguna URL de imagen. Sugerido: agregar `mainImageUrl` (nullable).
 - **Marcas con id para el panel:** `GET /api/admin/products` filtra por `BrandId`, pero ningún endpoint da los ids de las marcas, y `AdminProductDto` tampoco trae `brandId`. Hoy el filtro de marca se hace en pantalla por nombre. Afecta a la Fase 6 (las reglas por marca piden el id). Sugerido: agregar `brandId` a `AdminProductDto` o un `GET /api/admin/brands` con `{ id, name }`.
+
+## Fase 6: Admin, reglas de precio
+
+- **Estado:** completa con pendientes.
+- **Commit:** se anota en el commit de la fase siguiente.
+
+**Decisiones**
+
+- Todo cambio de precios es un `PricingChange` (configuración, rangos, regla nueva, edición de regla, activar o desactivar). Los formularios solo piden la vista previa; `PricingStore.confirmPreview()` es el único camino que guarda, y solo guarda el cambio que está en la vista previa. Cancelar la vista previa lo descarta.
+- La configuración general siempre pasa por la vista previa, aunque solo cambie la ganancia mínima o el % de alerta (que no mueven precios): un solo flujo, sin decidir qué campo mueve precios.
+- La vista previa no sabe "activar" ni "desactivar". Activar se previsualiza como crear la misma regla (`newRule`) y desactivar como la misma regla terminando ahora (`ruleChange` con `endsAt` = ahora, sin inicio). Guardar sí usa `/activate` y `/deactivate`.
+- Errores por formulario de origen: la API responde la vista previa con los mismos códigos que el guardado; los de `position` marcan su fila del editor de rangos (borde y fondo de error, `aria-invalid`, mensaje dentro del `fieldset`) y los demás van arriba de la tabla. Si el guardado falla, la vista previa se cierra y el error vuelve al formulario.
+- Revisiones locales antes de la vista previa solo para lo que la API no puede recibir (campos vacíos, fecha inválida, fin antes que inicio); sus textos están en `formMessages` de `core/errors`, junto al mapa de la API.
+- Editor de rangos: cada fila es un `fieldset` "Rango N" (tarjeta en celular, fila de 12 columnas en escritorio). "Agregar rango" empieza donde termina el último. Los rangos solo ofrecen monto o porcentaje (la API no acepta precio fijo ahí).
+- Fechas de regla con campos de fecha: "Desde" es la medianoche de ese día y "Hasta" incluye todo el día (se guarda la medianoche del día siguiente), en la zona horaria del navegador.
+- El formulario de regla vive en un diálogo; con `?perfume=<id>` (de "Crear regla para este perfume") la página abre una regla nueva con ese perfume ya elegido. El buscador de perfumes ignora acentos y muestra hasta 8 resultados.
+- La vista previa lista hasta 100 cambios con precio actual → nuevo y "Ganancia baja"; si hay más, dice cuántos faltan.
+- `searchableText` subió a `shared/util` porque lo usan productos y precios.
+
+**Desviaciones**
+
+- No se pueden crear reglas por marca (ver bloqueos). Las reglas de marca que ya existan se listan como "Marca", y se pueden editar, activar y desactivar.
+
+**Pendiente de revisar a ojo**
+
+- Crear un hueco entre rangos y un valor inválido en la tercera fila contra la API real: probado con respuestas simuladas, no contra la API (la cuenta local no entra, ver Fase 4).
+- El editor de rangos en el celular (cuatro campos por fila) y los dos diálogos encimados (regla + vista previa).
+
+**Bloqueos y cambios de API sugeridos**
+
+- **Reglas por marca:** `NewPricingRule` pide el id de la marca y ningún endpoint lo da (ver Fase 5). Además `PricingRuleDto` solo trae `targetId`, así que el panel no puede nombrar la marca de una regla. Sugerido: `GET /api/admin/brands` con `{ id, name }` (o `brandId` en `AdminProductDto`) y `targetName` en `PricingRuleDto`.
+- **Vista previa de activar/desactivar:** sugerido aceptar en `PreviewPricingChangeRequest` algo como `{ ruleId, isActive }`, para no simularlo con `newRule`/`endsAt`.
 
 ## Resumen para la revisión
 

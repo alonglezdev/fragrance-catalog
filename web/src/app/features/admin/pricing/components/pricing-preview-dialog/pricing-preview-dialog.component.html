@@ -1,0 +1,40 @@
+<app-dialog [(open)]="open" title="Vista previa de precios" [description]="summary()">
+  @if (listedChanges().length > 0) {
+    <ul
+      class="flex max-h-80 flex-col divide-y divide-border overflow-y-auto rounded-control border border-border"
+    >
+      @for (change of listedChanges(); track change.productId) {
+        <li class="flex flex-col gap-1 p-3">
+          <span class="text-caption text-muted">{{ change.brandName }}</span>
+          <span class="text-small font-semibold">{{ change.name }}</span>
+          <span class="flex flex-wrap items-center gap-2 text-small">
+            <span class="text-muted line-through">{{ change.currentPrice | price }}</span>
+            <span aria-hidden="true">→</span>
+            <span class="sr-only">pasa a</span>
+            <span class="font-semibold">{{ change.proposedPrice | price }}</span>
+            @if (change.isLowProfit) {
+              <app-badge tone="danger">Ganancia baja</app-badge>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+    @if (hiddenCount() > 0) {
+      <p class="text-small text-muted">{{ hiddenCountText() }}</p>
+    }
+  }
+  <div appDialogActions class="contents">
+    <button
+      appButton
+      type="button"
+      variant="secondary"
+      [disabled]="isSaving()"
+      (click)="open.set(false)"
+    >
+      Cancelar
+    </button>
+    <button appButton type="button" [loading]="isSaving()" (click)="confirmed.emit()">
+      Guardar cambios
+    </button>
+  </div>
+</app-dialog>

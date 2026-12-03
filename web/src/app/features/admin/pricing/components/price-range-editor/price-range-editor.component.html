@@ -1,0 +1,76 @@
+<form class="flex flex-col gap-4" novalidate (submit)="submit($event)">
+  <app-error-summary [errors]="tableErrors()" />
+  <ol class="flex flex-col gap-3">
+    @for (row of rows(); track row.key; let index = $index) {
+      <li>
+        <fieldset
+          [class]="rowClasses(index)"
+          [attr.aria-invalid]="hasRowErrors(index)"
+          [attr.aria-describedby]="rowDescribedBy(index)"
+        >
+          <legend class="sr-only">Rango {{ rowNumber(index) }}</legend>
+          <p class="text-small font-semibold md:col-span-12" aria-hidden="true">
+            Rango {{ rowNumber(index) }}
+          </p>
+          <app-number-field
+            class="md:col-span-3"
+            label="Costo desde"
+            prefix="$"
+            [min]="0"
+            [value]="row.minCost"
+            (valueChange)="updateRow(index, { minCost: $event })"
+          />
+          <app-number-field
+            class="md:col-span-3"
+            label="Costo hasta"
+            [hint]="maxCostHint(index)"
+            prefix="$"
+            [min]="0"
+            [value]="row.maxCost"
+            (valueChange)="updateRow(index, { maxCost: $event })"
+          />
+          <app-select-field
+            class="md:col-span-3"
+            label="Qué se suma"
+            [options]="actionOptions"
+            [value]="row.action"
+            (valueChange)="chooseAction(index, $event)"
+          />
+          <app-number-field
+            class="md:col-span-2"
+            label="Valor"
+            [min]="0"
+            [value]="row.value"
+            (valueChange)="updateRow(index, { value: $event })"
+          />
+          <div class="flex md:col-span-1 md:items-end md:justify-end md:self-stretch">
+            <button
+              appButton
+              type="button"
+              variant="ghost"
+              [fullWidth]="true"
+              [attr.aria-label]="'Quitar rango ' + rowNumber(index)"
+              (click)="removeRow(index)"
+            >
+              Quitar
+            </button>
+          </div>
+          @if (hasRowErrors(index)) {
+            <ul
+              [id]="rowErrorId(index)"
+              class="flex flex-col gap-1 text-small font-medium text-danger md:col-span-12"
+            >
+              @for (error of rowErrors(index); track $index) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </fieldset>
+      </li>
+    }
+  </ol>
+  <div class="flex flex-col gap-3 sm:flex-row">
+    <button appButton type="button" variant="secondary" (click)="addRow()">Agregar rango</button>
+    <button appButton type="submit" [loading]="isBusy()">Ver vista previa</button>
+  </div>
+</form>

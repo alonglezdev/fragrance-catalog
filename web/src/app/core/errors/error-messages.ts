@@ -109,6 +109,15 @@ const messagesByCode: Readonly<Record<ApiErrorCode, MessageTemplate>> = {
 };
 
 const genericMessage = 'Algo salió mal. Inténtalo de nuevo.';
+
+/** Messages of the checks the panel makes before calling the API, kept next to the API messages so all texts live here. */
+export const formMessages = {
+  requiredValue: 'Escribe un valor.',
+  requiredMinCost: 'Escribe el costo mínimo.',
+  requiredMaxCost: 'Escribe el costo máximo o deja vacío solo el último rango.',
+  previewRequired: 'Revisa la vista previa antes de guardar.',
+  invalidDate: 'Esa fecha no es válida.',
+} as const;
 const connectionMessage =
   'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
 
