@@ -1,0 +1,23 @@
+@if (runs().length === 0) {
+  <p class="rounded-card bg-surface-raised p-4 text-body text-muted">
+    Todavía no hay actualizaciones.
+  </p>
+} @else {
+  <ul class="flex flex-col divide-y divide-border rounded-card bg-surface-raised shadow-card">
+    @for (run of runs(); track run.id) {
+      <li>
+        <a
+          [routerLink]="runLink(run)"
+          class="flex min-h-11 flex-col gap-1 p-4 hover:bg-surface-sunken"
+        >
+          <span class="flex flex-wrap items-center gap-2">
+            <span class="font-semibold">{{ dateText(run) }}</span>
+            <app-badge [tone]="statusTone(run)">{{ statusLabel(run) }}</app-badge>
+            <span class="text-caption text-muted">{{ triggerLabel(run) }}</span>
+          </span>
+          <span class="text-small text-muted">{{ summary(run) }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+}

@@ -19,6 +19,16 @@ export class DashboardPage {
   protected readonly alertsPath = adminAlertsPath;
   protected readonly syncPath = adminSyncPath;
 
+  protected readonly currentSyncText = computed(() => {
+    const current = this.store.currentSync();
+    if (!current) {
+      return '';
+    }
+    return current.status === 'Queued'
+      ? 'Hay una actualización en cola.'
+      : `Actualizando: ${this.store.currentPercent()} %`;
+  });
+
   protected readonly alertSummary = computed(() => {
     const count = this.store.alertCount();
     if (count === null) {

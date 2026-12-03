@@ -1,0 +1,39 @@
+<div class="flex flex-col gap-3" aria-live="polite">
+  @if (isQueued()) {
+    <p class="text-body font-semibold">En cola: empezará en unos segundos.</p>
+  } @else {
+    <p class="text-body font-semibold">{{ stageLabel() }}</p>
+    <div
+      role="progressbar"
+      aria-label="Avance de la actualización"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="percent()"
+      class="h-3 w-full overflow-hidden rounded-pill bg-surface-sunken"
+    >
+      <span
+        class="block h-full rounded-pill bg-primary transition-all"
+        [style.width.%]="percent()"
+      ></span>
+    </div>
+    <dl class="flex flex-wrap gap-x-6 gap-y-1 text-small">
+      <div class="flex gap-1">
+        <dt class="sr-only">Avance</dt>
+        <dd class="font-semibold">{{ percent() }} %</dd>
+      </div>
+      @if (countText(); as count) {
+        <div class="flex gap-1">
+          <dt class="sr-only">Productos</dt>
+          <dd>{{ count }}</dd>
+        </div>
+      }
+      <div class="flex gap-1">
+        <dt class="sr-only">Errores</dt>
+        <dd>{{ errorText() }}</dd>
+      </div>
+    </dl>
+    @if (remainingText(); as remaining) {
+      <p class="text-small text-muted">{{ remaining }}</p>
+    }
+  }
+</div>

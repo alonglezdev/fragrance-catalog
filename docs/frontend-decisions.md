@@ -216,7 +216,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 ## Fase 6: Admin, reglas de precio
 
 - **Estado:** completa con pendientes.
-- **Commit:** se anota en el commit de la fase siguiente.
+- **Commit:** `865aa6f`.
 
 **Decisiones**
 
@@ -244,6 +244,40 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 - **Reglas por marca:** `NewPricingRule` pide el id de la marca y ningún endpoint lo da (ver Fase 5). Además `PricingRuleDto` solo trae `targetId`, así que el panel no puede nombrar la marca de una regla. Sugerido: `GET /api/admin/brands` con `{ id, name }` (o `brandId` en `AdminProductDto`) y `targetName` en `PricingRuleDto`.
 - **Vista previa de activar/desactivar:** sugerido aceptar en `PreviewPricingChangeRequest` algo como `{ ruleId, isActive }`, para no simularlo con `newRule`/`endsAt`.
+
+## Fase 7: Admin, sincronización y ajustes
+
+- **Estado:** completa con pendientes.
+- **Commit:** se anota en el commit de la fase siguiente.
+
+**Decisiones**
+
+- Polling en `SyncStore` con RxJS: `combineLatest` de la visibilidad de la pestaña (`visibilitychange`) y de "hay un sync en cola o corriendo"; solo con las dos en verdadero corre `timer(3000, 3000)` + `exhaustMap` (nunca dos consultas encimadas). `switchMap` lo corta al terminar el sync o al ocultar la pestaña, y `takeUntilDestroyed` al salir de la página. Al volver a la pestaña, la siguiente consulta sale a los 3 s.
+- `syncPollIntervalMs = 3000` es una constante del frontend (la pide así el plan); no es un ajuste de negocio.
+- Una consulta de `/current` al abrir la página decide si hay que seguir un sync; 204 = nada en curso. Si una consulta del polling falla, se ignora y se reintenta en la siguiente vuelta.
+- Al pasar de "en curso" a "nada en curso", se recarga el historial y sale un aviso "La actualización terminó".
+- "Actualizar ahora" se deshabilita hasta saber si hay un sync, mientras se envía y mientras hay uno en cola o corriendo; un segundo clic no manda otra petición. Con 202 se muestra "En cola" de inmediato y empieza el polling; con 409 sale el mensaje de `SyncAlreadyRunning` y se vuelve a consultar `/current` para mostrar el sync que ya corre.
+- Barra de progreso con `role="progressbar"` y `aria-valuenow`; su ancho va en `[style.width.%]` porque es un dato, no un token de diseño.
+- Historial paginado de 10 en 10; el detalle de cada run es una ruta propia (`/admin/sync/:runId`) con sus conteos y la lista de errores por URL.
+- El resumen (`/admin`) muestra el progreso del sync actual o el resultado del último, con una sola consulta al abrir (sin polling, para no repetir esa lógica fuera de la sección de sync).
+- Ajustes: dos formularios independientes (sync y tienda), cada uno con su guardado, sus errores y su toast. Los códigos de la API se asignan a su campo (`InvalidWhatsAppNumber` → número, `UnknownPlaceholder` → mensaje, etc.); los que no son de ningún campo van arriba del formulario.
+- Los rangos permitidos se ven en la ayuda de cada campo y en `min`/`max` de los números. La hora se edita como HH:mm y se envía con `:00`; la zona horaria es texto libre (la API la valida).
+- Vista previa del mensaje de WhatsApp con el perfume de ejemplo de la spec, reemplazando los cuatro marcadores en el navegador; es solo una muestra, el enlace real lo sigue armando el backend.
+- `src/testing/settle.ts`: espera a que termine una promesa del store antes de revisar la pantalla.
+
+**Desviaciones**
+
+- Ninguna.
+
+**Pendiente de revisar a ojo**
+
+- Iniciar un sync real y ver el progreso hasta el final: **no se hizo a propósito**, porque está prohibido disparar syncs reales. El polling, la pausa con la pestaña oculta, el 409 y el doble clic están cubiertos con pruebas y timers falsos.
+- En la pestaña de red del navegador, confirmar que no hay peticiones con la pestaña oculta.
+- Los formularios de ajustes contra la API real (la cuenta local no entra, ver Fase 4).
+
+**Bloqueos y cambios de API sugeridos**
+
+- Ninguno nuevo.
 
 ## Resumen para la revisión
 

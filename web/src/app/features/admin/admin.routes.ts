@@ -52,6 +52,12 @@ export const adminRoutes: Routes = [
           import('./sync/pages/sync-page.component').then((module) => module.SyncPage),
       },
       {
+        path: 'sync/:runId',
+        title: 'Detalle de sincronización · Panel',
+        loadComponent: () =>
+          import('./sync/pages/sync-run-page.component').then((module) => module.SyncRunPage),
+      },
+      {
         path: 'ajustes',
         title: 'Ajustes · Panel',
         loadComponent: () =>
