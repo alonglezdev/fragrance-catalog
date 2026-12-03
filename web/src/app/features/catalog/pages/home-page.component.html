@@ -1,7 +1,6 @@
 <section class="theme-inverse px-4 py-12 md:px-8 md:py-20">
   <div class="mx-auto flex max-w-5xl flex-col gap-6">
     <h1 class="font-display text-display">{{ heroTitle() }}</h1>
-    <p class="max-w-prose text-subtitle text-muted">{{ heroText() }}</p>
     <nav aria-label="Perfumes por género" class="flex flex-wrap gap-3">
       @for (shortcut of genderShortcuts; track shortcut.label) {
         <a appButton size="lg" routerLink="/perfumes" [queryParams]="shortcut.queryParams">{{

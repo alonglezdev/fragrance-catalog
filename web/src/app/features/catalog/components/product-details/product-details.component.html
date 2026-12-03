@@ -20,26 +20,23 @@
     </div>
     <div class="flex items-center gap-3">
       <p class="text-title font-semibold text-ink tabular-nums">{{ product().price | price }}</p>
-      @if (product().isOnSale) {
-        <app-badge tone="sale">En oferta</app-badge>
+      @if (product().compareAtPrice; as compareAtPrice) {
+        <span class="sr-only">Precio anterior</span>
+        <s class="text-body text-muted tabular-nums">{{ compareAtPrice | price }}</s>
+        <app-badge tone="sale">Oferta</app-badge>
       }
     </div>
     @if (product().whatsAppUrl; as whatsAppUrl) {
-      <div class="flex flex-col gap-2">
-        <a
-          appButton
-          size="lg"
-          [fullWidth]="true"
-          [href]="whatsAppUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Lo quiero
-        </a>
-        <p class="text-small text-muted">
-          Te llevamos a WhatsApp con un mensaje listo para enviar.
-        </p>
-      </div>
+      <a
+        appButton
+        size="lg"
+        [fullWidth]="true"
+        [href]="whatsAppUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Lo quiero
+      </a>
     }
     @if (product().description) {
       <div class="flex flex-col gap-2 border-t border-border pt-4">

@@ -37,7 +37,6 @@ const messagesByCode: Readonly<Record<ApiErrorCode, MessageTemplate>> = {
   UnknownPlaceholder: (placeholder) =>
     `El marcador ${placeholder} no existe. Usa {product}, {brand}, {size} o {price}.`,
   DailySyncTimeNotWholeMinute: 'La hora debe ser en minutos exactos, sin segundos.',
-  UnknownTimeZone: 'Esa zona horaria no existe. Usa un nombre como America/Mexico_City.',
   FailureThresholdPercentOutOfRange: 'El porcentaje de fallas debe estar entre 1 y 100.',
   DelayBetweenRequestsOutOfRange: 'La pausa entre peticiones debe estar entre 250 y 10,000 ms.',
   RequestTimeoutOutOfRange: 'El tiempo de espera debe estar entre 5 y 120 segundos.',

@@ -21,7 +21,14 @@
       [value]="store.filters().brandName"
       (valueChange)="store.setBrand($event)"
     />
-    <div class="flex flex-col justify-end gap-2 lg:col-span-2 lg:flex-row lg:items-end lg:gap-6">
+    <app-select-field
+      label="Género"
+      emptyOptionLabel="Todos los géneros"
+      [options]="genderOptions"
+      [value]="store.filters().gender"
+      (valueChange)="store.setGender($event)"
+    />
+    <div class="flex flex-col justify-end gap-2">
       <app-checkbox
         label="Solo ganancia baja"
         [checked]="store.filters().isLowProfitOnly"

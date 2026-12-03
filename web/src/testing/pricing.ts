@@ -10,6 +10,7 @@ export function pricingRule(overrides: Partial<PricingRule> = {}): PricingRule {
     value: 20,
     startsAt: null,
     endsAt: null,
+    showAsOffer: false,
     isActive: true,
     createdAt: '2026-11-01T00:00:00Z',
     ...overrides,

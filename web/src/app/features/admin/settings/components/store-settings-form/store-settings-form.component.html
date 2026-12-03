@@ -21,7 +21,6 @@
     <app-text-field
       type="tel"
       label="Número de WhatsApp"
-      hint="Con la lada del país, solo dígitos (523312345678). Vacío oculta el botón “Lo quiero”."
       [value]="draft().whatsAppNumber"
       [error]="errorOf('whatsAppNumber')"
       (valueChange)="change({ whatsAppNumber: $event })"

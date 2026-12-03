@@ -17,8 +17,9 @@ const product: CatalogProductDetail = {
     'https://cdn.example.com/stencil/1280w/products/1/1/a.jpg',
     'https://cdn.example.com/stencil/1280w/products/1/2/b.jpg',
   ],
+  compareAtPrice: null,
   price: 1390,
-  isOnSale: true,
+  isOnSale: false,
   whatsAppUrl: 'https://wa.me/523312345678?text=Hola',
 };
 
@@ -35,13 +36,21 @@ describe('ProductDetailsComponent', () => {
     expect(screen.getByRole('heading', { level: 1, name: product.name })).toBeTruthy();
     expect(screen.getByText('$1,390')).toBeTruthy();
     expect(screen.getByText('Unisex · 100 ml')).toBeTruthy();
-    expect(screen.getByText('En oferta')).toBeTruthy();
+    expect(screen.queryByText('Oferta')).toBeNull();
     expect(screen.getByText('Una fragancia dulce y especiada.')).toBeTruthy();
     expect(
       screen.getByRole('img', {
         name: 'Rasasi Hawas Private Dulce Extrait de Parfum 100ml Unisex, foto 2 de 2',
       }),
     ).toBeTruthy();
+  });
+
+  it('shows a store offer with the label and the previous price struck through', async () => {
+    await renderDetails({ compareAtPrice: 1590, isOnSale: true });
+
+    expect(screen.getByText('Oferta')).toBeTruthy();
+    expect(screen.getByText('$1,590').tagName).toBe('S');
+    expect(screen.getByText('Precio anterior')).toBeTruthy();
   });
 
   it('opens WhatsApp in a new tab from the "Lo quiero" button', async () => {

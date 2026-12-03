@@ -19,7 +19,7 @@ export interface paths {
                     MinPrice?: number;
                     /** @description Highest sale price, inclusive, or null for no limit. */
                     MaxPrice?: number;
-                    /** @description Only products with a current offer. */
+                    /** @description Only products the store has on offer, that is, with a crossed-out price. */
                     IsOnSaleOnly?: boolean;
                     /** @description Order of the results. */
                     Sort?: components["schemas"]["CatalogSort"];
@@ -601,7 +601,44 @@ export interface paths {
             };
         };
         post?: never;
-        delete?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ruleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -1660,6 +1697,13 @@ export interface components {
             name: string;
             /** @description Brand name. */
             brandName: string;
+            /** @description Audience of the fragrance. */
+            gender: components["schemas"]["Gender"];
+            /**
+             * Format: int32
+             * @description Bottle size in milliliters, or null when unknown.
+             */
+            sizeMl: null | number;
             /**
              * Format: double
              * @description Current supplier cost.
@@ -1670,6 +1714,11 @@ export interface components {
              * @description Calculated sale price.
              */
             salePrice: number;
+            /**
+             * Format: double
+             * @description Crossed-out price customers see when the applied rule is an offer, or null.
+             */
+            compareAtPrice: null | number;
             /**
              * Format: double
              * @description Sale price minus cost.
@@ -1699,7 +1748,7 @@ export interface components {
          * @description Stable name of a business error; the panel shows a message for each one.
          * @enum {string}
          */
-        ApiErrorCode: "BasePercentOutOfRange" | "BrandNotFound" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort" | "UnknownTimeZone";
+        ApiErrorCode: "BasePercentOutOfRange" | "BrandNotFound" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort";
         /**
          * @description Shape of every error response, as the OpenAPI document describes it so the frontend can generate its types.
          *     The API writes it through ProblemDetails; this type exists only to document it.
@@ -1790,7 +1839,12 @@ export interface components {
              * @description Final price for the customer.
              */
             price: number;
-            /** @description Whether the supplier currently has this product on offer; tells the customer there is a deal without revealing any cost. */
+            /**
+             * Format: double
+             * @description Price before the store's offer, shown crossed out; null when the product has no offer.
+             */
+            compareAtPrice: null | number;
+            /** @description Whether the store has this product on offer, which is the same as having CompareAtPrice; supplier discounts do not count. */
             isOnSale: boolean;
             /** @description Link to buy through WhatsApp, or null to hide the button. */
             whatsAppUrl: null | string;
@@ -1817,7 +1871,12 @@ export interface components {
              * @description Final price for the customer.
              */
             price: number;
-            /** @description Whether the supplier currently has this product on offer; tells the customer there is a deal without revealing any cost. */
+            /**
+             * Format: double
+             * @description Price before the store's offer, shown crossed out; null when the product has no offer.
+             */
+            compareAtPrice: null | number;
+            /** @description Whether the store has this product on offer, which is the same as having CompareAtPrice; supplier discounts do not count. */
             isOnSale: boolean;
             /** @description Main photo, or null when it has none. */
             mainImageUrl: null | string;
@@ -1860,6 +1919,8 @@ export interface components {
         CurrentAdminResponse: {
             /** @description Email of the signed-in account. */
             email: string;
+            /** @description Name to greet the administrator with, or null when the account has none configured. */
+            name: null | string;
         };
         /** @description The sync in progress as the admin panel shows it, for example in a progress bar. A queued sync carries only its status. */
         CurrentSyncDto: {
@@ -1977,6 +2038,11 @@ export interface components {
              * @description Optional end.
              */
             endsAt: null | string;
+            /**
+             * @description Whether customers see the rule as an offer, with the price without it crossed out.
+             * @default false
+             */
+            showAsOffer: boolean;
         };
         /** @description A pricing change to try out. Any combination of parts can be proposed; what is left null stays as it is now. */
         PreviewPricingChangeRequest: {
@@ -1986,6 +2052,7 @@ export interface components {
             newRule?: null | components["schemas"]["NewPricingRule"];
             ruleChange?: null | components["schemas"]["PricingRuleChange"];
             ruleActivation?: null | components["schemas"]["PricingRuleActivation"];
+            ruleRemoval?: null | components["schemas"]["PricingRuleRemoval"];
         };
         /**
          * @description What a price range or pricing rule does to the supplier cost to obtain the sale price.
@@ -2136,6 +2203,11 @@ export interface components {
              * @description Optional end.
              */
             endsAt: null | string;
+            /**
+             * @description Whether customers see the rule as an offer, with the price without it crossed out.
+             * @default false
+             */
+            showAsOffer: boolean;
         };
         /** @description Body of the request that edits a rule; the rule comes from the URL and its target cannot change. */
         PricingRuleChangeRequest: {
@@ -2156,6 +2228,11 @@ export interface components {
              * @description Optional end, UTC.
              */
             endsAt: null | string;
+            /**
+             * @description Whether customers see the rule as an offer, with the price without it crossed out.
+             * @default false
+             */
+            showAsOffer: boolean;
         };
         /** @description A pricing exception as the admin panel shows it. */
         PricingRuleDto: {
@@ -2190,6 +2267,8 @@ export interface components {
              * @description Optional end.
              */
             endsAt: null | string;
+            /** @description Whether customers see the rule as an offer. */
+            showAsOffer: boolean;
             /** @description Whether the administrator has it switched on. */
             isActive: boolean;
             /**
@@ -2197,6 +2276,14 @@ export interface components {
              * @description Creation instant.
              */
             createdAt: string;
+        };
+        /** @description Deleting an existing rule, as proposed in a preview before deleting it for real. */
+        PricingRuleRemoval: {
+            /**
+             * Format: uuid
+             * @description Rule to delete.
+             */
+            ruleId: string;
         };
         /**
          * @description What a pricing exception targets; product rules win over brand rules.
@@ -2394,11 +2481,9 @@ export interface components {
             isDailySyncEnabled: boolean;
             /**
              * Format: time
-             * @description Local time of the daily sync.
+             * @description Local time of the daily sync, always in Mexico City time.
              */
             dailySyncTime: string;
-            /** @description IANA time zone of that time. */
-            timeZoneId: string;
             /**
              * Format: int32
              * @description Failure percentage that cancels a sync.
@@ -2421,11 +2506,9 @@ export interface components {
             isDailySyncEnabled: boolean;
             /**
              * Format: time
-             * @description Local time of the daily sync, in whole minutes.
+             * @description Local time of the daily sync in Mexico City, in whole minutes.
              */
             dailySyncTime: string;
-            /** @description IANA time zone of that time. */
-            timeZoneId: string;
             /**
              * Format: int32
              * @description Failure percentage that cancels a sync.

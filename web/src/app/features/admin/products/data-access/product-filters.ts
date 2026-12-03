@@ -1,4 +1,4 @@
-import { AdminProduct } from '../../../../core/api/api-models';
+import { AdminProduct, Gender } from '../../../../core/api/api-models';
 import { searchableText } from '../../../../shared/util/searchable-text';
 
 /** What narrows the product list of the panel. */
@@ -7,6 +7,8 @@ export interface ProductFilters {
   readonly search: string;
   /** Only this brand, or an empty string for all. */
   readonly brandName: string;
+  /** Only this audience, or an empty string for all. */
+  readonly gender: Gender | '';
   /** Only products earning less than the minimum. */
   readonly isLowProfitOnly: boolean;
   /** Whether products that left the supplier catalog are listed too. */
@@ -20,6 +22,7 @@ export const productsPageSize = 20;
 export const emptyProductFilters: ProductFilters = {
   search: '',
   brandName: '',
+  gender: '',
   isLowProfitOnly: false,
   includeDiscontinued: false,
 };
@@ -37,6 +40,7 @@ export function filterProducts(
     (product) =>
       matchesSearch(product, search) &&
       (filters.brandName === '' || product.brandName === filters.brandName) &&
+      (filters.gender === '' || product.gender === filters.gender) &&
       (!filters.isLowProfitOnly || product.isLowProfit) &&
       (filters.includeDiscontinued || !product.isDiscontinued),
   );

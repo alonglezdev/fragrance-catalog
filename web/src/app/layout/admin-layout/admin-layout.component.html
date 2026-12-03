@@ -38,7 +38,9 @@
     class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface-raised px-4 py-2 md:px-8"
   >
     <p class="truncate text-small text-muted">
-      @if (session.email(); as email) {
+      @if (session.name(); as name) {
+        Hola, {{ name }}
+      } @else if (session.email(); as email) {
         {{ email }}
       }
     </p>

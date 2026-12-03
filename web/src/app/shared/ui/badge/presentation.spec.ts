@@ -6,9 +6,9 @@ import { BadgeComponent } from './badge.component';
 
 describe('presentation components', () => {
   it('shows the text of a badge', async () => {
-    await render(`<app-badge tone="sale">En oferta</app-badge>`, { imports: [BadgeComponent] });
+    await render(`<app-badge tone="sale">Oferta</app-badge>`, { imports: [BadgeComponent] });
 
-    expect(screen.getByText('En oferta')).toBeTruthy();
+    expect(screen.getByText('Oferta')).toBeTruthy();
   });
 
   it('shows the title, description and action of an empty state', async () => {

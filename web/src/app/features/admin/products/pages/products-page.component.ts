@@ -13,7 +13,7 @@ import {
   AdminProductListComponent,
   ProductFlagChange,
 } from '../components/admin-product-list/admin-product-list.component';
-import { productCountLabel } from '../data-access/products-labels';
+import { productCountLabel, productGenderOptions } from '../data-access/products-labels';
 import { ProductsStore } from '../data-access/products.store';
 
 const skeletonRowCount = 6;
@@ -37,6 +37,7 @@ const skeletonRowCount = 6;
 })
 export class ProductsPage {
   protected readonly store = inject(ProductsStore);
+  protected readonly genderOptions: SelectOption[] = [...productGenderOptions];
   protected readonly skeletonRows = Array.from({ length: skeletonRowCount }, (_, index) => index);
 
   protected readonly brandOptions = computed<SelectOption[]>(() =>

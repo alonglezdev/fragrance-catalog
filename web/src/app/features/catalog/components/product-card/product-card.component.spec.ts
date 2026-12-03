@@ -12,6 +12,7 @@ const product: CatalogProduct = {
   brandSlug: 'lattafa',
   gender: 'Unisex',
   sizeMl: 100,
+  compareAtPrice: null,
   price: 1197.9,
   isOnSale: false,
   mainImageUrl: 'https://cdn.example.com/stencil/1280w/products/1/2/khamrah.jpg',
@@ -37,13 +38,19 @@ describe('ProductCardComponent', () => {
     );
   });
 
-  it('shows the sale label only for perfumes on sale', async () => {
-    const { rerender } = await renderCard();
-    expect(screen.queryByText('En oferta')).toBeNull();
+  it('shows no offer when the perfume has no price to compare with', async () => {
+    await renderCard();
 
-    await rerender({ inputs: { product: { ...product, isOnSale: true } } });
+    expect(screen.queryByText('Oferta')).toBeNull();
+    expect(screen.queryByText('Precio anterior')).toBeNull();
+  });
 
-    expect(screen.getByText('En oferta')).toBeTruthy();
+  it('shows a store offer with the label and the previous price struck through', async () => {
+    await renderCard({ compareAtPrice: 1390, isOnSale: true });
+
+    expect(screen.getByText('Oferta')).toBeTruthy();
+    expect(screen.getByText('$1,390').tagName).toBe('S');
+    expect(screen.getByText('Precio anterior')).toBeTruthy();
   });
 
   it('says there is no photo when the perfume has none', async () => {

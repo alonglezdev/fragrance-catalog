@@ -45,8 +45,6 @@ export const catalogPageTexts = {
   homeDescription:
     'Perfumes para dama, caballero y unisex de las mejores marcas, con precios claros.',
   homeHeroFallbackTitle: 'Perfumes',
-  homeHeroWithWhatsApp: 'Encuentra tu próximo perfume y pídelo por WhatsApp en un mensaje.',
-  homeHeroWithoutWhatsApp: 'Encuentra tu próximo perfume entre cientos de fragancias.',
   listingTitle: 'Perfumes',
   listingDescription:
     'Busca y filtra perfumes por marca, género y precio. Elige el tuyo y pídelo en un mensaje.',
