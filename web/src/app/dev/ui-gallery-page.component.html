@@ -1,0 +1,178 @@
+<main class="flex flex-col">
+  <section class="flex flex-col gap-8 px-4 py-10 md:px-8">
+    <h1 class="font-display text-display">Sistema de diseño</h1>
+    <p class="max-w-prose text-body text-muted">
+      Todos los componentes de shared/ui, sobre fondo claro y oscuro.
+    </p>
+    <ng-container [ngTemplateOutlet]="gallery" />
+  </section>
+  <section class="theme-inverse flex flex-col gap-8 px-4 py-10 md:px-8" aria-label="Fondo oscuro">
+    <h2 class="font-display text-title">Fondo oscuro</h2>
+    <ng-container [ngTemplateOutlet]="gallery" />
+  </section>
+</main>
+
+<ng-template #gallery>
+  <div class="grid gap-8">
+    <div class="flex flex-col gap-3">
+      <h3 class="font-display text-subtitle">Botones</h3>
+      <div class="flex flex-wrap items-center gap-3">
+        <button appButton type="button">Primario</button>
+        <button appButton type="button" variant="secondary">Secundario</button>
+        <button appButton type="button" variant="ghost">Fantasma</button>
+        <button appButton type="button" variant="danger">Eliminar</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button appButton type="button" size="sm">Chico</button>
+        <button appButton type="button" size="md">Mediano</button>
+        <button appButton type="button" size="lg">Grande</button>
+        <button appButton type="button" [loading]="true">Guardando</button>
+        <button appButton type="button" [disabled]="true">Deshabilitado</button>
+        <a appButton href="#" variant="secondary">Enlace</a>
+        <a appButton href="#" variant="secondary" [disabled]="true">Enlace deshabilitado</a>
+      </div>
+      <button appButton type="button" size="lg" [fullWidth]="true">Lo quiero</button>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h3 class="font-display text-subtitle">Campos</h3>
+      <div class="grid gap-4 md:grid-cols-2">
+        <app-text-field
+          label="Correo"
+          type="email"
+          autocomplete="email"
+          hint="Toca fuera del campo para ver la validación."
+          [formField]="galleryForm.email"
+        />
+        <app-number-field
+          label="Porcentaje"
+          suffix="%"
+          hint="Entre 0 y 500."
+          [formField]="galleryForm.percent"
+        />
+        <app-select-field
+          label="Género"
+          emptyOptionLabel="Todos"
+          [options]="genderOptions"
+          [formField]="galleryForm.gender"
+        />
+        <app-text-field
+          label="Con error de la API"
+          error="El número de WhatsApp debe tener entre 10 y 15 dígitos."
+        />
+        <app-text-field label="Deshabilitado" [disabled]="true" value="No se puede editar" />
+        <app-number-field label="Precio" prefix="$" [value]="1390" />
+      </div>
+      <app-textarea-field label="Mensaje de WhatsApp" [formField]="galleryForm.message" />
+      <app-checkbox label="Incluir descontinuados" [formField]="galleryForm.acceptsTerms" />
+      <app-checkbox label="Con error" error="Marca esta casilla para continuar." />
+      <app-toggle
+        label="Sync automático"
+        hint="Corre todos los días a la hora configurada."
+        [formField]="galleryForm.isEnabled"
+      />
+      <app-toggle label="Apagado y deshabilitado" [disabled]="true" />
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <h3 class="font-display text-subtitle">Tarjetas e insignias</h3>
+      <div class="grid gap-4 md:grid-cols-3">
+        <app-card>
+          <p class="text-caption uppercase tracking-wide text-muted">Lattafa</p>
+          <p class="font-display text-subtitle">Khamrah EDP 100ml</p>
+          <p class="text-body font-semibold">$1,390</p>
+        </app-card>
+        <app-card padding="compact">
+          <div class="flex flex-wrap gap-2">
+            <app-badge>Neutral</app-badge>
+            <app-badge tone="success">Disponible</app-badge>
+            <app-badge tone="warning">Ganancia baja</app-badge>
+            <app-badge tone="danger">Descontinuado</app-badge>
+            <app-badge tone="sale">En oferta</app-badge>
+          </div>
+        </app-card>
+        <app-card>
+          <div class="flex items-center gap-4">
+            <app-spinner size="sm" />
+            <app-spinner />
+            <app-spinner size="lg" />
+          </div>
+        </app-card>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <h3 class="font-display text-subtitle">Cargando</h3>
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+          <div class="flex flex-col gap-2">
+            <app-skeleton class="aspect-square w-full rounded-card" />
+            <app-skeleton class="h-3 w-1/2" />
+            <app-skeleton class="h-4 w-4/5" />
+          </div>
+        }
+      </div>
+    </div>
+
+    <app-card>
+      <app-empty-state
+        title="No encontramos perfumes"
+        description="Prueba con otra búsqueda o quita algún filtro."
+      >
+        <button appButton type="button" variant="secondary">Limpiar filtros</button>
+      </app-empty-state>
+    </app-card>
+
+    <div class="flex flex-col gap-3">
+      <h3 class="font-display text-subtitle">Paginación</h3>
+      <app-pagination
+        [page]="currentPage()"
+        [totalPages]="totalPages"
+        (pageChange)="currentPage.set($event)"
+      />
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <h3 class="font-display text-subtitle">Diálogos y avisos</h3>
+      <div class="flex flex-wrap gap-3">
+        <button appButton type="button" variant="secondary" (click)="isDialogOpen.set(true)">
+          Abrir diálogo
+        </button>
+        <button appButton type="button" variant="secondary" (click)="isConfirmOpen.set(true)">
+          Pedir confirmación
+        </button>
+        <button appButton type="button" variant="ghost" (click)="showSuccessToast()">
+          Aviso de éxito
+        </button>
+        <button appButton type="button" variant="ghost" (click)="showUndoToast()">
+          Aviso con deshacer
+        </button>
+        <button appButton type="button" variant="ghost" (click)="showErrorToast()">
+          Aviso de error
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<app-dialog
+  [(open)]="isDialogOpen"
+  title="Detalle del sync"
+  description="Errores por URL de la última actualización."
+>
+  <p class="text-body">
+    Esc o el botón de cerrar lo cierran, y el foco regresa al botón que lo abrió.
+  </p>
+  <div appDialogActions>
+    <button appButton type="button" (click)="isDialogOpen.set(false)">Entendido</button>
+  </div>
+</app-dialog>
+
+<app-confirm-dialog
+  [(open)]="isConfirmOpen"
+  title="¿Guardar los nuevos precios?"
+  message="Cambian 128 perfumes del catálogo público."
+  confirmLabel="Guardar precios"
+  [loading]="isConfirming()"
+  (confirmed)="confirm()"
+/>

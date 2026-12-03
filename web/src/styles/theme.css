@@ -1,0 +1,134 @@
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-primary: #6b1e2e;
+  --color-primary-strong: #521624;
+  --color-on-primary: #f7f3ef;
+
+  --color-surface-dark: #141112;
+  --color-surface-dark-raised: #241e20;
+  --color-surface-light: #f7f3ef;
+  --color-surface-raised: #fffdfb;
+  --color-surface-sunken: #ece5df;
+
+  --color-ink: #1c1718;
+  --color-ink-inverse: #f7f3ef;
+  --color-muted: #5e5456;
+  --color-muted-inverse: #b9b0b2;
+
+  --color-accent: #b8b8bc;
+  --color-border: #d9d2cd;
+  --color-border-strong: #8c8285;
+  --color-focus: #6b1e2e;
+  --color-backdrop: #141112b3;
+
+  --color-danger: #a3242c;
+  --color-danger-soft: #f8e5e6;
+  --color-success: #23683f;
+  --color-success-soft: #e3f1e8;
+  --color-warning: #8a5300;
+  --color-warning-soft: #f9ecd6;
+  --color-sale: #6b1e2e;
+  --color-sale-soft: #f3e3e6;
+
+  --font-display:
+    'Didot', 'Bodoni 72', 'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman',
+    serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.1;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-subtitle: 1.25rem;
+  --text-subtitle--line-height: 1.3;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+
+  --spacing: 0.25rem;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 1px 2px #1c171814, 0 4px 16px #1c171810;
+  --shadow-overlay: 0 12px 40px #1c171840;
+
+  --animate-skeleton: skeleton-pulse 1.6s ease-in-out infinite;
+  --animate-spin: spin 0.8s linear infinite;
+
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-display: 3.5rem;
+    --text-title: 2.125rem;
+    --text-subtitle: 1.375rem;
+  }
+}
+
+@utility theme-inverse {
+  --color-ink: #f7f3ef;
+  --color-muted: #b9b0b2;
+  --color-surface-raised: #241e20;
+  --color-surface-sunken: #0b0909;
+  --color-border: #4a4144;
+  --color-border-strong: #8c8285;
+  --color-primary: #e9d3d8;
+  --color-primary-strong: #f7f3ef;
+  --color-on-primary: #3d0f19;
+  --color-focus: #e9d3d8;
+  --color-danger: #f2a7ab;
+  --color-danger-soft: #3a1518;
+  --color-success: #9fd8b4;
+  --color-success-soft: #102a1b;
+  --color-warning: #f0c47a;
+  --color-warning-soft: #2e2007;
+  --color-sale: #e9d3d8;
+  --color-sale-soft: #3d0f19;
+  background-color: #141112;
+  color: #f7f3ef;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

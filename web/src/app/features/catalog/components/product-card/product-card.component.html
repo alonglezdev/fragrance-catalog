@@ -1,0 +1,34 @@
+<a
+  [routerLink]="link()"
+  class="group flex h-full flex-col gap-3 rounded-card bg-surface-raised p-3 shadow-card transition-shadow hover:shadow-overlay"
+>
+  <div class="relative aspect-square overflow-hidden rounded-control bg-surface-raised">
+    @if (product().mainImageUrl; as imageUrl) {
+      <img
+        [ngSrc]="imageUrl"
+        fill
+        [priority]="isPriority()"
+        sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
+        [alt]="alt()"
+        class="object-contain transition-transform duration-300 group-hover:scale-105"
+      />
+    } @else {
+      <div class="flex h-full items-center justify-center text-small text-muted">Sin foto</div>
+    }
+    @if (product().isOnSale) {
+      <app-badge tone="sale" class="absolute top-2 left-2">En oferta</app-badge>
+    }
+  </div>
+  <div class="flex flex-1 flex-col gap-1">
+    <p class="text-caption font-semibold tracking-wide text-muted uppercase">
+      {{ product().brandName }}
+    </p>
+    <p class="text-small font-medium text-ink">{{ product().name }}</p>
+    @if (size()) {
+      <p class="text-caption text-muted">{{ size() }}</p>
+    }
+    <p class="mt-auto pt-1 text-body font-semibold text-ink tabular-nums">
+      {{ product().price | price }}
+    </p>
+  </div>
+</a>

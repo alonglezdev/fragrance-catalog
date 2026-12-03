@@ -1,0 +1,46 @@
+@if (isEmpty()) {
+  <p class="rounded-card bg-surface-raised p-4 text-body text-muted">
+    No hay excepciones: todos los precios salen del precio base.
+  </p>
+} @else {
+  <ul class="flex flex-col gap-3">
+    @for (rule of rules(); track rule.id) {
+      <li
+        class="flex flex-col gap-3 rounded-card bg-surface-raised p-4 shadow-card md:flex-row md:items-center md:justify-between"
+      >
+        <div class="flex flex-col gap-1">
+          <p class="text-caption font-medium tracking-wide text-muted uppercase">
+            {{ scopeLabel(rule) }}
+          </p>
+          <p class="font-semibold">{{ rule.targetName }}</p>
+          <p class="text-small">
+            {{ actionText(rule) }} · <span class="text-muted">{{ periodText(rule) }}</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <app-badge [tone]="statusTone(rule)">{{ statusLabel(rule) }}</app-badge>
+          <button
+            appButton
+            type="button"
+            variant="secondary"
+            [disabled]="isBusy()"
+            [attr.aria-label]="'Editar regla de ' + rule.targetName"
+            (click)="editRequested.emit(rule)"
+          >
+            Editar
+          </button>
+          <button
+            appButton
+            type="button"
+            variant="ghost"
+            [disabled]="isBusy()"
+            [attr.aria-label]="toggleLabel(rule) + ' regla de ' + rule.targetName"
+            (click)="toggleRequested.emit(rule)"
+          >
+            {{ toggleLabel(rule) }}
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+}

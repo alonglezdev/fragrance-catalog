@@ -1,0 +1,135 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { adminProduct } from '../../../../../testing/admin-products';
+import { waitForRequest } from '../../../../../testing/wait-for-request';
+import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
+import { ToastService } from '../../../../core/toast/toast.service';
+import { productsPageSize } from './product-filters';
+import { ProductsStore } from './products.store';
+
+describe('ProductsStore', () => {
+  let store: ProductsStore;
+  let backend: HttpTestingController;
+  let toastService: ToastService;
+
+  const setUp = (queryParams: Record<string, string> = {}) => {
+    TestBed.configureTestingModule({
+      providers: [
+        ProductsStore,
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+        },
+      ],
+    });
+    store = TestBed.inject(ProductsStore);
+    backend = TestBed.inject(HttpTestingController);
+    toastService = TestBed.inject(ToastService);
+  };
+
+  const loadProducts = async (count = 3) => {
+    TestBed.tick();
+    const request = backend.expectOne((candidate) => candidate.url === '/api/admin/products');
+    expect(request.request.params.get('IncludeDiscontinued')).toBe('true');
+    request.flush(
+      Array.from({ length: count }, (_, index) =>
+        adminProduct({
+          id: `p-${index}`,
+          name: `Perfume ${index}`,
+          brandName: index % 2 ? 'Rasasi' : 'Lattafa',
+        }),
+      ),
+    );
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+  };
+
+  const productById = (id: string) => store.filteredProducts().find((product) => product.id === id);
+
+  it('opens already searching when the address carries a search', async () => {
+    setUp({ q: 'Perfume 2' });
+    await loadProducts();
+
+    expect(store.filters().search).toBe('Perfume 2');
+    expect(store.filteredProducts().map((product) => product.id)).toEqual(['p-2']);
+  });
+
+  it('paginates on screen and goes back to the first page when a filter changes', async () => {
+    setUp();
+    await loadProducts(productsPageSize * 2 + 5);
+    store.goToPage(3);
+    expect(store.pageProducts()).toHaveLength(5);
+
+    store.setBrand('Rasasi');
+
+    expect(store.page()).toBe(1);
+    expect(store.totalCount()).toBe(productsPageSize + 2);
+    expect(store.pageProducts().every((product) => product.brandName === 'Rasasi')).toBe(true);
+  });
+
+  it('hides a product right away and offers to undo it', async () => {
+    setUp();
+    await loadProducts();
+
+    const hiding = store.setHidden(productById('p-1')!, true);
+
+    expect(productById('p-1')?.isHidden).toBe(true);
+    expect(store.pendingProductIds().has('p-1')).toBe(true);
+    (await waitForRequest(backend, '/api/admin/products/p-1/hide')).flush(null, {
+      status: 204,
+      statusText: 'No Content',
+    });
+    await hiding;
+    expect(store.pendingProductIds().has('p-1')).toBe(false);
+    const toast = toastService.toasts()[0]!;
+    expect(toast.message).toBe('Ocultaste Perfume 1 del catálogo.');
+    expect(toast.actionLabel).toBe('Deshacer');
+
+    toastService.runAction(toast.id);
+
+    expect(productById('p-1')?.isHidden).toBe(false);
+    (await waitForRequest(backend, '/api/admin/products/p-1/show')).flush(null, {
+      status: 204,
+      statusText: 'No Content',
+    });
+  });
+
+  it('puts the product back and shows the error when the API fails', async () => {
+    setUp();
+    await loadProducts();
+
+    const featuring = store.setFeatured(productById('p-0')!, true);
+    expect(productById('p-0')?.isFeatured).toBe(true);
+    (await waitForRequest(backend, '/api/admin/products/p-0/feature')).flush(
+      { status: 404, errors: [{ code: 'ProductNotFound', value: null, position: null }] },
+      { status: 404, statusText: 'Not Found' },
+    );
+    await featuring;
+
+    expect(productById('p-0')?.isFeatured).toBe(false);
+    expect(toastService.toasts()[0]).toMatchObject({
+      tone: 'error',
+      message: 'No encontramos ese perfume.',
+    });
+  });
+
+  it('ignores a second change while the first one is still on its way', async () => {
+    setUp();
+    await loadProducts();
+
+    const first = store.setHidden(productById('p-0')!, true);
+    await store.setHidden(productById('p-0')!, false);
+
+    expect(productById('p-0')?.isHidden).toBe(true);
+    (await waitForRequest(backend, '/api/admin/products/p-0/hide')).flush(null, {
+      status: 204,
+      statusText: 'No Content',
+    });
+    await first;
+    backend.expectNone('/api/admin/products/p-0/show');
+  });
+});

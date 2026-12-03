@@ -1,0 +1,6 @@
+dist
+.angular
+node_modules
+coverage
+src/app/core/api/api-types.ts
+package-lock.json

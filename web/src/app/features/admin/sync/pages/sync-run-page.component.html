@@ -1,0 +1,54 @@
+<div class="mx-auto flex max-w-4xl flex-col gap-6">
+  <a
+    [routerLink]="syncPath"
+    class="inline-flex min-h-11 items-center text-small font-medium text-primary underline-offset-4 hover:underline"
+  >
+    Volver a sincronización
+  </a>
+
+  @if (store.isLoading()) {
+    <div role="status" class="flex flex-col gap-3">
+      <span class="sr-only">Cargando la actualización</span>
+      <app-skeleton class="h-10 w-2/3" />
+      <app-skeleton class="h-48 w-full" />
+    </div>
+  } @else if (store.errorMessage(); as message) {
+    <app-empty-state title="No pudimos cargar esta actualización" [description]="message">
+      <button appButton type="button" (click)="store.retry()">Reintentar</button>
+    </app-empty-state>
+  } @else {
+    <header class="flex flex-wrap items-center gap-3">
+      <h1 class="font-display text-title">{{ store.title() }}</h1>
+      @if (store.status(); as status) {
+        <app-badge [tone]="status.tone">{{ status.label }}</app-badge>
+      }
+    </header>
+
+    <app-card>
+      <dl class="grid gap-4 sm:grid-cols-2">
+        @for (detail of store.facts(); track detail.label) {
+          <div>
+            <dt class="text-small text-muted">{{ detail.label }}</dt>
+            <dd class="font-semibold">{{ detail.value }}</dd>
+          </div>
+        }
+      </dl>
+    </app-card>
+
+    <section aria-labelledby="errores" class="flex flex-col gap-3">
+      <h2 id="errores" class="font-display text-subtitle">Errores ({{ store.errors().length }})</h2>
+      @if (!store.hasErrors()) {
+        <p class="text-body text-muted">Esta actualización no tuvo errores.</p>
+      } @else {
+        <ul class="flex flex-col divide-y divide-border rounded-card bg-surface-raised shadow-card">
+          @for (error of store.errors(); track $index) {
+            <li class="flex flex-col gap-1 p-4">
+              <span class="text-small break-all text-muted">{{ error.url }}</span>
+              <span class="text-small">{{ error.message }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

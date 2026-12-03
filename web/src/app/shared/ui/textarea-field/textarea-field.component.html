@@ -1,0 +1,25 @@
+<app-field-label [text]="label()" [controlId]="controlId" [required]="required()" />
+<textarea
+  [id]="controlId"
+  [value]="value()"
+  [rows]="rows()"
+  [disabled]="disabled()"
+  [readOnly]="readonly()"
+  [required]="required()"
+  [attr.name]="name() || null"
+  [attr.maxlength]="maxLength() ?? null"
+  [attr.aria-invalid]="ariaInvalid()"
+  [attr.aria-describedby]="describedBy()"
+  [class]="classes"
+  (input)="updateValue($event)"
+  (blur)="touch.emit()"
+></textarea>
+@if (characterCount()) {
+  <p class="self-end text-caption text-muted tabular-nums">{{ characterCount() }}</p>
+}
+<app-field-messages
+  [hint]="hint()"
+  [hintId]="hintId"
+  [error]="displayedError()"
+  [errorId]="errorId"
+/>

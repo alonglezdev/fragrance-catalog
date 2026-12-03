@@ -1,0 +1,34 @@
+@if (isEmpty()) {
+  <p class="rounded-card bg-surface-raised p-4 text-body text-muted">
+    Ningún costo cambió de más en el último sync.
+  </p>
+} @else {
+  <ul class="flex flex-col divide-y divide-border rounded-card bg-surface-raised shadow-card">
+    @for (alert of alerts(); track alert.productId) {
+      <li class="flex flex-col gap-2 p-4 md:flex-row md:items-center md:justify-between">
+        <a
+          class="flex min-h-11 flex-col justify-center underline-offset-4 hover:underline"
+          [routerLink]="productsPath"
+          [queryParams]="productQueryParams(alert)"
+        >
+          <span class="text-caption text-muted">{{ alert.brandName }}</span>
+          <span class="font-semibold text-ink">{{ alert.name }}</span>
+        </a>
+        <dl class="grid grid-cols-3 gap-3 text-small md:gap-6">
+          <div>
+            <dt class="text-muted">Antes</dt>
+            <dd>{{ alert.previousCost | price }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">Ahora</dt>
+            <dd>{{ alert.currentCost | price }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">Cambio</dt>
+            <dd [class]="changeClass(alert)">{{ changeText(alert) }}</dd>
+          </div>
+        </dl>
+      </li>
+    }
+  </ul>
+}

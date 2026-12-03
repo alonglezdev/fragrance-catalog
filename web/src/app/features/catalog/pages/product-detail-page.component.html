@@ -1,0 +1,31 @@
+<div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+  @if (store.isNotFound()) {
+    <app-not-found-content />
+  } @else {
+    <a
+      routerLink="/perfumes"
+      class="self-start text-small font-medium text-muted underline-offset-4 hover:underline"
+    >
+      Ver todos los perfumes
+    </a>
+    @if (store.isLoading()) {
+      <div class="grid gap-6 md:grid-cols-2 md:gap-10" aria-hidden="true">
+        <app-skeleton class="aspect-square w-full rounded-card" />
+        <div class="flex flex-col gap-4">
+          <app-skeleton class="h-4 w-1/3" />
+          <app-skeleton class="h-9 w-4/5" />
+          <app-skeleton class="h-8 w-1/4" />
+          <app-skeleton class="h-13 w-full" />
+          <app-skeleton class="h-24 w-full" />
+        </div>
+      </div>
+      <p class="sr-only" role="status">Cargando perfume</p>
+    } @else if (store.errorMessage(); as errorMessage) {
+      <app-empty-state title="No pudimos cargar este perfume" [description]="errorMessage">
+        <button appButton type="button" (click)="store.retry()">Reintentar</button>
+      </app-empty-state>
+    } @else if (store.product(); as product) {
+      <app-product-details [product]="product" />
+    }
+  }
+</div>

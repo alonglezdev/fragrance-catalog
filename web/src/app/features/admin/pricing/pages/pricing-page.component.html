@@ -1,0 +1,103 @@
+<div class="mx-auto flex max-w-4xl flex-col gap-8">
+  <header class="flex flex-col gap-1">
+    <h1 class="font-display text-title">Precios</h1>
+    <p class="text-small text-muted">
+      Antes de guardar, cada cambio muestra cuántos precios cambian.
+    </p>
+  </header>
+
+  @if (store.isLoading()) {
+    <div role="status" class="flex flex-col gap-4">
+      <span class="sr-only">Cargando precios</span>
+      <app-skeleton class="h-48 w-full" />
+      <app-skeleton class="h-64 w-full" />
+    </div>
+  } @else if (store.errorMessage(); as errorMessage) {
+    <app-empty-state title="No pudimos cargar los precios" [description]="errorMessage">
+      <button appButton type="button" (click)="store.retry()">Reintentar</button>
+    </app-empty-state>
+  } @else {
+    @if (store.settings(); as settings) {
+      <section aria-labelledby="configuracion-general" class="flex flex-col gap-4">
+        <h2 id="configuracion-general" class="font-display text-subtitle">Configuración general</h2>
+        <app-card>
+          <app-pricing-settings-form
+            [settings]="settings"
+            [errors]="settingsErrors()"
+            [isBusy]="store.isBusy()"
+            (previewRequested)="previewSettings($event)"
+          />
+        </app-card>
+      </section>
+    }
+
+    <section aria-labelledby="rangos" class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1">
+        <h2 id="rangos" class="font-display text-subtitle">Rangos de costo</h2>
+        <p class="text-small text-muted">
+          Con el precio base por rangos, cada costo cae en un rango. Cada rango empieza donde
+          termina el anterior; el último queda sin límite.
+        </p>
+      </div>
+      <app-price-range-editor
+        [ranges]="store.ranges()"
+        [errors]="rangeErrors()"
+        [isBusy]="store.isBusy()"
+        (previewRequested)="previewRanges($event)"
+      />
+    </section>
+
+    <section aria-labelledby="excepciones" class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="excepciones" class="font-display text-subtitle">Excepciones</h2>
+        <button
+          appButton
+          type="button"
+          variant="secondary"
+          [disabled]="store.isBusy()"
+          (click)="openNewRule()"
+        >
+          Nueva regla
+        </button>
+      </div>
+      @if (!isRuleFormOpen()) {
+        <app-error-summary [errors]="ruleErrors()" />
+      }
+      <app-pricing-rule-list
+        [rules]="store.rules()"
+        [isBusy]="store.isBusy()"
+        (editRequested)="openRule($event)"
+        (toggleRequested)="toggleRule($event)"
+      />
+    </section>
+  }
+</div>
+
+<app-dialog
+  [open]="isRuleFormOpen()"
+  [title]="ruleFormTitle()"
+  (openChange)="changeRuleFormOpen($event)"
+>
+  @if (isRuleFormOpen()) {
+    <app-pricing-rule-form
+      [rule]="editedRule()"
+      [products]="store.products()"
+      [brands]="store.brands()"
+      [preselectedProductId]="preselectedProductId()"
+      [errors]="ruleErrors()"
+      [isBusy]="store.isBusy()"
+      (previewRequested)="preview($event)"
+      (cancelled)="changeRuleFormOpen(false)"
+    />
+  }
+</app-dialog>
+
+@if (store.preview(); as preview) {
+  <app-pricing-preview-dialog
+    [open]="isPreviewOpen()"
+    [preview]="preview"
+    [isSaving]="store.isSaving()"
+    (openChange)="changePreviewOpen($event)"
+    (confirmed)="confirmPreview()"
+  />
+}

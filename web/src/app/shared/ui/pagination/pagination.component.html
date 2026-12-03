@@ -1,0 +1,39 @@
+@if (hasSeveralPages()) {
+  <nav [attr.aria-label]="label()" class="flex items-center justify-center gap-1">
+    <button
+      type="button"
+      class="min-h-11 rounded-control px-3 text-small font-medium text-ink hover:bg-surface-sunken disabled:opacity-40"
+      [disabled]="isFirstPage()"
+      (click)="goToPrevious()"
+    >
+      Anterior
+    </button>
+    <ul class="flex items-center gap-1">
+      @for (item of items(); track item.key) {
+        <li>
+          @if (item.kind === 'page') {
+            <button
+              type="button"
+              [class]="pageButtonClasses(item.page)"
+              [attr.aria-current]="ariaCurrentOf(item.page)"
+              [attr.aria-label]="accessibleLabelOf(item.page)"
+              (click)="goTo(item.page)"
+            >
+              {{ item.page }}
+            </button>
+          } @else {
+            <span class="px-1 text-muted" aria-hidden="true">…</span>
+          }
+        </li>
+      }
+    </ul>
+    <button
+      type="button"
+      class="min-h-11 rounded-control px-3 text-small font-medium text-ink hover:bg-surface-sunken disabled:opacity-40"
+      [disabled]="isLastPage()"
+      (click)="goToNext()"
+    >
+      Siguiente
+    </button>
+  </nav>
+}

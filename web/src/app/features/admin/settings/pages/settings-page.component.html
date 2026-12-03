@@ -1,0 +1,42 @@
+<div class="mx-auto flex max-w-4xl flex-col gap-8">
+  <h1 class="font-display text-title">Ajustes</h1>
+
+  @if (store.isLoading()) {
+    <div role="status" class="flex flex-col gap-4">
+      <span class="sr-only">Cargando ajustes</span>
+      <app-skeleton class="h-64 w-full" />
+      <app-skeleton class="h-64 w-full" />
+    </div>
+  } @else if (store.errorMessage(); as errorMessage) {
+    <app-empty-state title="No pudimos cargar los ajustes" [description]="errorMessage">
+      <button appButton type="button" (click)="store.retry()">Reintentar</button>
+    </app-empty-state>
+  } @else {
+    @if (store.syncSettings(); as syncSettings) {
+      <section aria-labelledby="ajustes-sync" class="flex flex-col gap-4">
+        <h2 id="ajustes-sync" class="font-display text-subtitle">Sincronización</h2>
+        <app-card>
+          <app-sync-settings-form
+            [settings]="syncSettings"
+            [errors]="store.errorsOf('sync')"
+            [isSaving]="store.isSaving('sync')"
+            (saveRequested)="saveSync($event)"
+          />
+        </app-card>
+      </section>
+    }
+    @if (store.storeSettings(); as storeSettings) {
+      <section aria-labelledby="ajustes-tienda" class="flex flex-col gap-4">
+        <h2 id="ajustes-tienda" class="font-display text-subtitle">Tienda</h2>
+        <app-card>
+          <app-store-settings-form
+            [settings]="storeSettings"
+            [errors]="store.errorsOf('store')"
+            [isSaving]="store.isSaving('store')"
+            (saveRequested)="saveStore($event)"
+          />
+        </app-card>
+      </section>
+    }
+  }
+</div>

@@ -1,0 +1,97 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { fireEvent, render, screen, within } from '@testing-library/angular';
+import { settle } from '../../../../../testing/settle';
+import { waitForRequest } from '../../../../../testing/wait-for-request';
+import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
+import { SettingsPage } from './settings-page.component';
+
+const syncSettings = {
+  isDailySyncEnabled: true,
+  dailySyncTime: '03:00:00',
+  timeZoneId: 'America/Mexico_City',
+  failureThresholdPercent: 20,
+  delayBetweenRequestsMs: 1000,
+  requestTimeoutSeconds: 30,
+};
+
+const storeSettings = {
+  storeName: 'Tienda de prueba',
+  whatsAppNumber: '523312345678',
+  whatsAppMessageTemplate: 'Hola, me interesa el {product} ({price})',
+};
+
+describe('SettingsPage', () => {
+  const renderPage = async () => {
+    const result = await render(SettingsPage, {
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    const backend = TestBed.inject(HttpTestingController);
+    TestBed.tick();
+    backend.expectOne('/api/admin/settings/sync').flush(syncSettings);
+    backend.expectOne('/api/admin/settings/store').flush(storeSettings);
+    await result.fixture.whenStable();
+    return { ...result, backend };
+  };
+
+  it('shows the allowed range of each sync setting', async () => {
+    await renderPage();
+
+    expect(screen.getByText('Entre 1 y 100 %.')).toBeTruthy();
+    expect(screen.getByText('Entre 250 y 10,000 ms.')).toBeTruthy();
+    expect(screen.getByText('Entre 5 y 120 segundos.')).toBeTruthy();
+  });
+
+  it('previews the WhatsApp message with an example perfume', async () => {
+    await renderPage();
+
+    expect(
+      screen.getByText(
+        'Hola, me interesa el Rasasi Hawas Private Dulce Extrait de Parfum 100ml Unisex ($1,390)',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('marks the fields the API rejects', async () => {
+    const { backend, fixture } = await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de la tienda' }));
+    const save = await waitForRequest(backend, '/api/admin/settings/store');
+    expect(save.request.method).toBe('PUT');
+    save.flush(
+      {
+        status: 400,
+        errors: [
+          { code: 'InvalidWhatsAppNumber', value: null, position: null },
+          { code: 'UnknownPlaceholder', value: '{color}', position: null },
+        ],
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await settle(fixture);
+
+    expect(screen.getByText(/El número de WhatsApp debe tener entre 10 y 15 dígitos/)).toBeTruthy();
+    expect(
+      screen.getByText('El marcador {color} no existe. Usa {product}, {brand}, {size} o {price}.'),
+    ).toBeTruthy();
+  });
+
+  it('sends the sync time in whole minutes and shows errors that belong to no field above the form', async () => {
+    const { backend, fixture } = await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes del sync' }));
+    const save = await waitForRequest(backend, '/api/admin/settings/sync');
+    expect(save.request.body).toEqual(syncSettings);
+    save.flush({ status: 409, title: 'Conflict' }, { status: 409, statusText: 'Conflict' });
+    await settle(fixture);
+
+    const section = screen.getByRole('region', { name: 'Sincronización' });
+    expect(within(section).getByRole('alert').textContent).toContain(
+      'Alguien más cambió esto. Recarga la página.',
+    );
+  });
+});

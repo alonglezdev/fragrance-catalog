@@ -107,6 +107,10 @@ Organiza Application e Infrastructure **por feature** (`Pricing/`, `Sync/`, `Cat
 
 - La API pública **nunca** devuelve costo del proveedor, ganancia, URL del proveedor ni el nombre del proveedor. Usa DTOs separados para público y admin; nunca serialices entidades directamente.
 
+## Frontend
+
+El frontend (Angular) vive en `web/`. Sus reglas, stack y comandos están en `web/CLAUDE.md`; las de este archivo aplican al backend.
+
 ## Comandos
 
 ```

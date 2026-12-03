@@ -1,0 +1,35 @@
+<div class="mx-auto flex max-w-4xl flex-col gap-8">
+  <h1 class="font-display text-title">Alertas</h1>
+
+  @if (store.isLoading()) {
+    <div role="status" class="flex flex-col gap-3">
+      <span class="sr-only">Cargando alertas</span>
+      <app-skeleton class="h-20 w-full" />
+      <app-skeleton class="h-20 w-full" />
+    </div>
+  } @else if (store.errorMessage(); as errorMessage) {
+    <app-empty-state title="No pudimos cargar las alertas" [description]="errorMessage">
+      <button appButton type="button" (click)="store.retry()">Reintentar</button>
+    </app-empty-state>
+  } @else {
+    <section aria-labelledby="ganancia-baja" class="flex flex-col gap-3">
+      <h2 id="ganancia-baja" class="font-display text-subtitle">
+        Ganancia baja <span class="text-muted">({{ store.lowProfit().length }})</span>
+      </h2>
+      <p class="text-small text-muted">
+        Perfumes que dejan menos que la ganancia mínima configurada en Precios.
+      </p>
+      <app-low-profit-alert-list [alerts]="store.lowProfit()" />
+    </section>
+
+    <section aria-labelledby="cambios-de-costo" class="flex flex-col gap-3">
+      <h2 id="cambios-de-costo" class="font-display text-subtitle">
+        Cambios de costo <span class="text-muted">({{ store.costChanges().length }})</span>
+      </h2>
+      <p class="text-small text-muted">
+        Perfumes cuyo costo cambió más del porcentaje configurado en el último sync.
+      </p>
+      <app-cost-change-alert-list [alerts]="store.costChanges()" />
+    </section>
+  }
+</div>

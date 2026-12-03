@@ -1,0 +1,66 @@
+<form class="flex flex-col gap-4" novalidate (submit)="submit($event)">
+  @if (hasTopErrors()) {
+    <ul
+      role="alert"
+      class="flex flex-col gap-1 rounded-control bg-danger-soft px-3 py-2 text-small font-medium text-danger"
+    >
+      @for (error of topErrors(); track $index) {
+        <li>{{ error.message }}</li>
+      }
+    </ul>
+  }
+  <div class="grid gap-4 md:grid-cols-2">
+    <app-text-field
+      label="Nombre de la tienda"
+      autocomplete="organization"
+      [maxLength]="limits.storeNameMaxLength"
+      [value]="draft().storeName"
+      [error]="errorOf('storeName')"
+      (valueChange)="change({ storeName: $event })"
+    />
+    <app-text-field
+      type="tel"
+      label="Número de WhatsApp"
+      hint="Con la lada del país, solo dígitos (523312345678). Vacío oculta el botón “Lo quiero”."
+      [value]="draft().whatsAppNumber"
+      [error]="errorOf('whatsAppNumber')"
+      (valueChange)="change({ whatsAppNumber: $event })"
+    />
+  </div>
+  <app-textarea-field
+    label="Mensaje de WhatsApp"
+    [rows]="templateRows"
+    [maxLength]="limits.messageTemplateMaxLength"
+    [value]="draft().whatsAppMessageTemplate"
+    [error]="errorOf('whatsAppMessageTemplate')"
+    (valueChange)="change({ whatsAppMessageTemplate: $event })"
+  />
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="flex flex-col gap-2">
+      <h3 class="text-small font-semibold">Marcadores</h3>
+      <dl class="flex flex-col gap-1 text-small">
+        @for (item of placeholders; track item.placeholder) {
+          <div class="flex gap-2">
+            <dt class="font-semibold">{{ item.placeholder }}</dt>
+            <dd class="text-muted">{{ item.meaning }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+    <div class="flex flex-col gap-2">
+      <h3 id="vista-previa-mensaje" class="text-small font-semibold">
+        Así se verá con un perfume de ejemplo
+      </h3>
+      <p
+        aria-labelledby="vista-previa-mensaje"
+        aria-live="polite"
+        class="rounded-card bg-success-soft p-3 text-small whitespace-pre-wrap text-ink"
+      >
+        {{ messagePreview() }}
+      </p>
+    </div>
+  </div>
+  <div>
+    <button appButton type="submit" [loading]="isSaving()">Guardar datos de la tienda</button>
+  </div>
+</form>

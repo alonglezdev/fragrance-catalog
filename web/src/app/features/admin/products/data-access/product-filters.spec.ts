@@ -1,0 +1,44 @@
+import { adminProduct } from '../../../../../testing/admin-products';
+import { brandNamesOf, emptyProductFilters, filterProducts } from './product-filters';
+
+const products = [
+  adminProduct({ id: 'khamrah', name: 'Khamrah', brandName: 'Lattafa' }),
+  adminProduct({ id: 'idole', name: 'Idôle', brandName: 'Lancôme', isLowProfit: true }),
+  adminProduct({ id: 'old', name: 'Asad', brandName: 'Lattafa', isDiscontinued: true }),
+];
+
+const idsOf = (list: readonly { id: string }[]) => list.map((product) => product.id);
+
+describe('product filters', () => {
+  it('leaves out discontinued products unless asked for them', () => {
+    expect(idsOf(filterProducts(products, emptyProductFilters))).toEqual(['khamrah', 'idole']);
+    expect(
+      idsOf(filterProducts(products, { ...emptyProductFilters, includeDiscontinued: true })),
+    ).toEqual(['khamrah', 'idole', 'old']);
+  });
+
+  it('searches the name and the brand ignoring case and accents', () => {
+    expect(idsOf(filterProducts(products, { ...emptyProductFilters, search: 'IDOLE' }))).toEqual([
+      'idole',
+    ]);
+    expect(
+      idsOf(filterProducts(products, { ...emptyProductFilters, search: ' lancome ' })),
+    ).toEqual(['idole']);
+    expect(
+      idsOf(filterProducts(products, { ...emptyProductFilters, search: 'lattafa kham' })),
+    ).toEqual(['khamrah']);
+  });
+
+  it('filters by brand and by low profit', () => {
+    expect(
+      idsOf(filterProducts(products, { ...emptyProductFilters, brandName: 'Lattafa' })),
+    ).toEqual(['khamrah']);
+    expect(
+      idsOf(filterProducts(products, { ...emptyProductFilters, isLowProfitOnly: true })),
+    ).toEqual(['idole']);
+  });
+
+  it('lists each brand once, in alphabetical order', () => {
+    expect(brandNamesOf(products)).toEqual(['Lancôme', 'Lattafa']);
+  });
+});

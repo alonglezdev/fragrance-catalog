@@ -1,0 +1,83 @@
+<div class="mx-auto flex max-w-4xl flex-col gap-6">
+  <h1 class="font-display text-title">Resumen</h1>
+  <div class="grid gap-4 md:grid-cols-2">
+    <app-card>
+      <h2 class="font-display text-subtitle">Sincronización</h2>
+      @if (store.isLoadingSync()) {
+        <div role="status" class="mt-2">
+          <span class="sr-only">Cargando el estado del sync</span>
+          <app-skeleton class="h-8 w-48" />
+        </div>
+      } @else if (store.hasSyncError()) {
+        <p class="mt-2 text-body text-muted">No pudimos leer el estado del sync.</p>
+        <button
+          appButton
+          type="button"
+          variant="secondary"
+          size="sm"
+          class="mt-3"
+          (click)="store.retrySync()"
+        >
+          Reintentar
+        </button>
+      } @else if (store.currentSync()) {
+        <p class="mt-2 text-body font-semibold">{{ currentSyncText() }}</p>
+        <div
+          role="progressbar"
+          aria-label="Avance de la actualización"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="store.currentPercent()"
+          class="mt-3 h-2 w-full overflow-hidden rounded-pill bg-surface-sunken"
+        >
+          <span
+            class="block h-full rounded-pill bg-primary"
+            [style.width.%]="store.currentPercent()"
+          ></span>
+        </div>
+      } @else if (store.latestSyncSummary(); as summary) {
+        <p class="mt-2 text-body"><span class="text-muted">Último sync:</span> {{ summary }}</p>
+      } @else {
+        <p class="mt-2 text-body text-muted">Todavía no hay actualizaciones.</p>
+      }
+      <a
+        [routerLink]="syncPath"
+        class="mt-4 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+      >
+        Ir a sincronización
+      </a>
+    </app-card>
+    <app-card>
+      <h2 class="font-display text-subtitle">Alertas</h2>
+      @if (store.isLoadingAlerts()) {
+        <div role="status" class="mt-2">
+          <span class="sr-only">Cargando alertas</span>
+          <app-skeleton class="h-8 w-40" />
+        </div>
+      } @else if (store.hasAlertsError()) {
+        <p class="mt-2 text-body text-muted">No pudimos contar las alertas.</p>
+        <button
+          appButton
+          type="button"
+          variant="secondary"
+          size="sm"
+          class="mt-3"
+          (click)="store.retryAlerts()"
+        >
+          Reintentar
+        </button>
+      } @else {
+        <p class="mt-2 font-display text-display leading-none" aria-hidden="true">
+          {{ store.alertCount() }}
+        </p>
+        <p class="mt-1 text-body text-muted">{{ alertSummary() }}</p>
+      }
+      <a
+        [routerLink]="alertsPath"
+        class="mt-4 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+      >
+        Ver alertas
+      </a>
+    </app-card>
+  </div>
+</div>

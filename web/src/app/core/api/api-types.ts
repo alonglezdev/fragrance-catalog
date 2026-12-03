@@ -1,0 +1,2465 @@
+export interface paths {
+    "/api/catalog/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Text to find in the product or brand name, since many supplier names omit the brand; null for all. */
+                    Search?: string;
+                    /** @description Only this brand, or null for all. */
+                    BrandSlug?: string;
+                    /** @description Only this audience, or null for all. */
+                    Gender?: components["schemas"]["Gender"];
+                    /** @description Lowest sale price, inclusive, or null for no limit. */
+                    MinPrice?: number;
+                    /** @description Highest sale price, inclusive, or null for no limit. */
+                    MaxPrice?: number;
+                    /** @description Only products with a current offer. */
+                    IsOnSaleOnly?: boolean;
+                    /** @description Order of the results. */
+                    Sort?: components["schemas"]["CatalogSort"];
+                    /** @description Page to return, starting at 1. */
+                    Page?: number;
+                    /** @description Products per page. */
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CatalogPageDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/products/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CatalogProductDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CatalogProductDetailDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CatalogBrandDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StoreInfoDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LoginRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CurrentAdminResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pricing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PricingConfigurationDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pricing/ranges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PriceRangeDefinition"][];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PriceRangeDto"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pricing/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NewPricingRule"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PricingRuleDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pricing/rules/{ruleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ruleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PricingRuleChangeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PricingRuleDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pricing/rules/{ruleId}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ruleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PricingRuleDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pricing/rules/{ruleId}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ruleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PricingRuleDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pricing/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PreviewPricingChangeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PricingPreviewDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pricing/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PricingAlertsDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Text to find in the product or brand name, or null for all. */
+                    Search?: string;
+                    /** @description Only this brand, or null for all. */
+                    BrandId?: string;
+                    /** @description Only products with a profit below the minimum. */
+                    IsLowProfitOnly?: boolean;
+                    /** @description Also show products that left the supplier catalog. */
+                    IncludeDiscontinued?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminProductDto"][];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/products/{productId}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/products/{productId}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/products/{productId}/feature": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/products/{productId}/unfeature": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminBrandDto"][];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/sync/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CurrentSyncDto"];
+                    };
+                };
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/sync/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Page to return, starting at 1. */
+                    Page?: number;
+                    /** @description Runs per page. */
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncRunPageDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/sync/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncRunDetailDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/pricing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PricingSettingsDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PricingSettingsValues"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PricingSettingsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncSettingsDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SyncSettingsValues"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncSettingsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StoreSettingsDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StoreSettingsValues"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StoreSettingsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        /** @description A brand the administrator can target with a pricing rule, whether or not customers currently see any of its products. */
+        AdminBrandDto: {
+            /**
+             * Format: uuid
+             * @description Identifier the pricing rules use.
+             */
+            id: string;
+            /** @description Brand name. */
+            name: string;
+            /** @description Public URL identifier, the same one the catalog filters by. */
+            slug: string;
+        };
+        /** @description A product as the admin panel lists it, with internal data that must never reach the public catalog. */
+        AdminProductDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the product.
+             */
+            id: string;
+            /** @description Product name. */
+            name: string;
+            /** @description Brand name. */
+            brandName: string;
+            /**
+             * Format: double
+             * @description Current supplier cost.
+             */
+            cost: number;
+            /**
+             * Format: double
+             * @description Calculated sale price.
+             */
+            salePrice: number;
+            /**
+             * Format: double
+             * @description Sale price minus cost.
+             */
+            profit: number;
+            /** @description Whether the profit is below the minimum. */
+            isLowProfit: boolean;
+            /** @description Kind of rule that produced the price. */
+            appliedRuleType: components["schemas"]["AppliedRuleType"];
+            /**
+             * Format: uuid
+             * @description Identifier of that rule or range; null for the global percentage.
+             */
+            appliedRuleId: null | string;
+            /** @description Whether the supplier has stock. */
+            isAvailable: boolean;
+            /** @description Whether the administrator hid it. */
+            isHidden: boolean;
+            /** @description Whether the administrator featured it. */
+            isFeatured: boolean;
+            /** @description Whether it left the supplier catalog. */
+            isDiscontinued: boolean;
+            /** @description First photo of the product, or null when it has none. */
+            mainImageUrl: null | string;
+        };
+        /**
+         * @description Stable name of a business error; the panel shows a message for each one.
+         * @enum {string}
+         */
+        ApiErrorCode: "BasePercentOutOfRange" | "BrandNotFound" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort" | "UnknownTimeZone";
+        /**
+         * @description Shape of every error response, as the OpenAPI document describes it so the frontend can generate its types.
+         *     The API writes it through ProblemDetails; this type exists only to document it.
+         */
+        ApiProblemDetails: {
+            /** @description Link to the description of the HTTP status. */
+            type: null | string;
+            /** @description Short summary of the status. */
+            title: null | string;
+            /**
+             * Format: int32
+             * @description HTTP status code.
+             */
+            status: number;
+            /**
+             * @description Every business error found, each with its code. Absent when the response does not come from the API's own checks,
+             *     such as a missing session or a body that is not valid JSON.
+             */
+            errors?: null | components["schemas"]["ProblemError"][];
+            /** @description Identifier of the request in the logs. */
+            traceId?: null | string;
+        };
+        /**
+         * @description Which part of the pricing configuration produced a sale price, so the admin can see why a product costs what it costs.
+         * @enum {unknown}
+         */
+        AppliedRuleType: "ProductRule" | "BrandRule" | "BaseRange" | "BasePercent";
+        /**
+         * @description How the sale price is built when no brand or product exception applies.
+         * @enum {unknown}
+         */
+        BaseStrategy: "Ranges" | "Percent";
+        /** @description A brand in the public list. */
+        CatalogBrandDto: {
+            /** @description Public URL identifier. */
+            slug: string;
+            /** @description Brand name. */
+            name: string;
+        };
+        /** @description One page of the public product list. */
+        CatalogPageDto: {
+            /** @description Products of this page. */
+            items: components["schemas"]["CatalogProductDto"][];
+            /**
+             * Format: int32
+             * @description Products matching the search across all pages.
+             */
+            totalCount: number;
+            /**
+             * Format: int32
+             * @description This page, starting at 1.
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @description Products per page.
+             */
+            pageSize: number;
+            /**
+             * Format: int32
+             * @description Pages available.
+             */
+            totalPages: number;
+        };
+        /** @description A product's public page. Public: it must never carry cost, profit, rules or supplier data. */
+        CatalogProductDetailDto: {
+            /** @description Public URL identifier. */
+            slug: string;
+            /** @description Product name. */
+            name: string;
+            /** @description Brand name. */
+            brandName: string;
+            /** @description Public URL identifier of the brand. */
+            brandSlug: string;
+            /** @description Audience of the fragrance. */
+            gender: components["schemas"]["Gender"];
+            /**
+             * Format: int32
+             * @description Bottle size in milliliters, or null when unknown.
+             */
+            sizeMl: null | number;
+            /** @description Plain-text description; may be empty. */
+            description: string;
+            /** @description Photos in display order. */
+            imageUrls: string[];
+            /**
+             * Format: double
+             * @description Final price for the customer.
+             */
+            price: number;
+            /** @description Whether the supplier currently has this product on offer; tells the customer there is a deal without revealing any cost. */
+            isOnSale: boolean;
+            /** @description Link to buy through WhatsApp, or null to hide the button. */
+            whatsAppUrl: null | string;
+        };
+        /** @description A product in a public list. Public: it must never carry cost, profit, rules or supplier data. */
+        CatalogProductDto: {
+            /** @description Public URL identifier. */
+            slug: string;
+            /** @description Product name. */
+            name: string;
+            /** @description Brand name. */
+            brandName: string;
+            /** @description Public URL identifier of the brand. */
+            brandSlug: string;
+            /** @description Audience of the fragrance. */
+            gender: components["schemas"]["Gender"];
+            /**
+             * Format: int32
+             * @description Bottle size in milliliters, or null when unknown.
+             */
+            sizeMl: null | number;
+            /**
+             * Format: double
+             * @description Final price for the customer.
+             */
+            price: number;
+            /** @description Whether the supplier currently has this product on offer; tells the customer there is a deal without revealing any cost. */
+            isOnSale: boolean;
+            /** @description Main photo, or null when it has none. */
+            mainImageUrl: null | string;
+            /** @description Link to buy through WhatsApp, or null to hide the button. */
+            whatsAppUrl: null | string;
+        };
+        /**
+         * @description Order of the public product list.
+         * @enum {unknown}
+         */
+        CatalogSort: "Name" | "PriceAscending" | "PriceDescending";
+        /** @description A product whose cost moved more than the configured percentage in the last sync. */
+        CostChangeAlertDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the product.
+             */
+            productId: string;
+            /** @description Product name. */
+            name: string;
+            /** @description Brand name. */
+            brandName: string;
+            /**
+             * Format: double
+             * @description Cost before that sync.
+             */
+            previousCost: number;
+            /**
+             * Format: double
+             * @description Cost after that sync.
+             */
+            currentCost: number;
+            /**
+             * Format: double
+             * @description Signed change, to 2 decimals; negative when the cost went down.
+             */
+            changePercent: number;
+        };
+        /** @description The administrator behind the current session, so the panel can tell whether it is signed in and who is. */
+        CurrentAdminResponse: {
+            /** @description Email of the signed-in account. */
+            email: string;
+        };
+        /** @description The sync in progress as the admin panel shows it, for example in a progress bar. A queued sync carries only its status. */
+        CurrentSyncDto: {
+            /** @description Queued or running. */
+            status: components["schemas"]["CurrentSyncStatus"];
+            /**
+             * Format: uuid
+             * @description Run to open in the history, or null while queued.
+             */
+            runId: null | string;
+            stage: null | components["schemas"]["SyncStage"];
+            /**
+             * Format: int32
+             * @description Product pages the supplier lists, or null until the sitemap is read.
+             */
+            totalProductCount: null | number;
+            /**
+             * Format: int32
+             * @description Product pages handled so far, or null while queued.
+             */
+            processedProductCount: null | number;
+            /**
+             * Format: int32
+             * @description Pages or steps that failed so far, or null while queued.
+             */
+            errorCount: null | number;
+            /**
+             * Format: double
+             * @description Share of product pages handled, or null until the sitemap is read.
+             */
+            percentComplete: null | number;
+            /**
+             * Format: date-time
+             * @description UTC start of the run, or null while queued.
+             */
+            startedAt: null | string;
+            /**
+             * Format: int32
+             * @description Seconds the remaining downloads should take, or null without a reliable pace.
+             */
+            estimatedRemainingSeconds: null | number;
+        };
+        /**
+         * @description Whether the sync the panel follows is still waiting for the job server or already working.
+         * @enum {unknown}
+         */
+        CurrentSyncStatus: "Queued" | "Running";
+        /**
+         * @description Audience a fragrance is marketed to, inferred from the supplier's product name.
+         * @enum {unknown}
+         */
+        Gender: "Unspecified" | "Women" | "Men" | "Unisex";
+        /** @description Credentials of an administrator. */
+        LoginRequest: {
+            /** @description Account email. */
+            email: null | string;
+            /** @description Account password. */
+            password: null | string;
+            /**
+             * @description True keeps the session across browser restarts for 30 days, renewed while the panel is used; false ends it when the browser closes.
+             * @default false
+             */
+            rememberMe: boolean;
+        };
+        /** @description A product earning less than the configured minimum. */
+        LowProfitAlertDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the product.
+             */
+            productId: string;
+            /** @description Product name. */
+            name: string;
+            /** @description Brand name. */
+            brandName: string;
+            /**
+             * Format: double
+             * @description Current supplier cost.
+             */
+            cost: number;
+            /**
+             * Format: double
+             * @description Calculated sale price.
+             */
+            salePrice: number;
+            /**
+             * Format: double
+             * @description Sale price minus cost; may be negative.
+             */
+            profit: number;
+        };
+        /** @description A rule the administrator wants to create. */
+        NewPricingRule: {
+            /** @description Whether it targets a brand or a product. */
+            scope: components["schemas"]["PricingRuleScope"];
+            /**
+             * Format: uuid
+             * @description Targeted brand or product.
+             */
+            targetId: string;
+            /** @description How the cost becomes a price. */
+            action: components["schemas"]["PriceAction"];
+            /**
+             * Format: double
+             * @description Amount, percentage or fixed price.
+             */
+            value: number;
+            /**
+             * Format: date-time
+             * @description Optional start.
+             */
+            startsAt: null | string;
+            /**
+             * Format: date-time
+             * @description Optional end.
+             */
+            endsAt: null | string;
+        };
+        /** @description A pricing change to try out. Any combination of parts can be proposed; what is left null stays as it is now. */
+        PreviewPricingChangeRequest: {
+            settings?: null | components["schemas"]["PricingSettingsValues"];
+            /** @description Proposed complete table of ranges. */
+            ranges?: null | components["schemas"]["PriceRangeDefinition"][];
+            newRule?: null | components["schemas"]["NewPricingRule"];
+            ruleChange?: null | components["schemas"]["PricingRuleChange"];
+            ruleActivation?: null | components["schemas"]["PricingRuleActivation"];
+        };
+        /**
+         * @description What a price range or pricing rule does to the supplier cost to obtain the sale price.
+         * @enum {unknown}
+         */
+        PriceAction: "AddAmount" | "AddPercent" | "FixedPrice";
+        /** @description The values of a price range before it exists, so a whole table can be checked without creating any range. */
+        PriceRangeDefinition: {
+            /**
+             * Format: double
+             * @description Lowest cost covered, inclusive.
+             */
+            minCost: number;
+            /**
+             * Format: double
+             * @description First cost not covered, exclusive, or null for no limit.
+             */
+            maxCost: null | number;
+            /** @description Markup kind. */
+            action: components["schemas"]["PriceAction"];
+            /**
+             * Format: double
+             * @description Amount in MXN or percentage added to the cost.
+             */
+            value: number;
+        };
+        /** @description One step of the base pricing table as the admin panel shows it. */
+        PriceRangeDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the range.
+             */
+            id: string;
+            /**
+             * Format: double
+             * @description Lowest cost covered, inclusive.
+             */
+            minCost: number;
+            /**
+             * Format: double
+             * @description First cost not covered, exclusive, or null for no limit.
+             */
+            maxCost: null | number;
+            /** @description Markup kind. */
+            action: components["schemas"]["PriceAction"];
+            /**
+             * Format: double
+             * @description Amount in MXN or percentage added to the cost.
+             */
+            value: number;
+        };
+        /** @description Everything that needs the administrator's attention about prices. */
+        PricingAlertsDto: {
+            /** @description Products earning less than the minimum. */
+            lowProfit: components["schemas"]["LowProfitAlertDto"][];
+            /** @description Products whose cost moved more than the alert percentage in the last sync. */
+            costChanges: components["schemas"]["CostChangeAlertDto"][];
+        };
+        /** @description The whole pricing configuration as the admin panel shows it. */
+        PricingConfigurationDto: {
+            /** @description Store-wide settings. */
+            settings: components["schemas"]["PricingSettingsDto"];
+            /** @description Base price ranges, cheapest first. */
+            ranges: components["schemas"]["PriceRangeDto"][];
+            /** @description Brand and product exceptions, active or not. */
+            rules: components["schemas"]["PricingRuleDto"][];
+        };
+        /** @description What a pricing change would do, before saving it. */
+        PricingPreviewDto: {
+            /**
+             * Format: int32
+             * @description Products considered: all those not discontinued.
+             */
+            productCount: number;
+            /**
+             * Format: int32
+             * @description Products whose price would change.
+             */
+            changedCount: number;
+            /** @description Those products with their current and proposed prices. */
+            changes: components["schemas"]["PricingPreviewItemDto"][];
+        };
+        /** @description A product whose price would change. */
+        PricingPreviewItemDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the product.
+             */
+            productId: string;
+            /** @description Product name. */
+            name: string;
+            /** @description Brand name. */
+            brandName: string;
+            /**
+             * Format: double
+             * @description Current supplier cost.
+             */
+            cost: number;
+            /**
+             * Format: double
+             * @description Sale price today.
+             */
+            currentPrice: number;
+            /**
+             * Format: double
+             * @description Sale price with the change.
+             */
+            proposedPrice: number;
+            /**
+             * Format: double
+             * @description Profit with the change.
+             */
+            proposedProfit: number;
+            /** @description Whether the change would leave the profit below the minimum. */
+            isLowProfit: boolean;
+        };
+        /** @description Switching an existing rule on or off, without changing what it does. */
+        PricingRuleActivation: {
+            /**
+             * Format: uuid
+             * @description Rule to switch.
+             */
+            ruleId: string;
+            /** @description Whether it should be active. */
+            isActive: boolean;
+        };
+        /** @description New behavior for an existing rule; its target cannot change. */
+        PricingRuleChange: {
+            /**
+             * Format: uuid
+             * @description Rule to change.
+             */
+            ruleId: string;
+            /** @description How the cost becomes a price. */
+            action: components["schemas"]["PriceAction"];
+            /**
+             * Format: double
+             * @description Amount, percentage or fixed price.
+             */
+            value: number;
+            /**
+             * Format: date-time
+             * @description Optional start.
+             */
+            startsAt: null | string;
+            /**
+             * Format: date-time
+             * @description Optional end.
+             */
+            endsAt: null | string;
+        };
+        /** @description Body of the request that edits a rule; the rule comes from the URL and its target cannot change. */
+        PricingRuleChangeRequest: {
+            /** @description How the cost becomes a price. */
+            action: components["schemas"]["PriceAction"];
+            /**
+             * Format: double
+             * @description Amount, percentage or fixed price.
+             */
+            value: number;
+            /**
+             * Format: date-time
+             * @description Optional start, UTC.
+             */
+            startsAt: null | string;
+            /**
+             * Format: date-time
+             * @description Optional end, UTC.
+             */
+            endsAt: null | string;
+        };
+        /** @description A pricing exception as the admin panel shows it. */
+        PricingRuleDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the rule.
+             */
+            id: string;
+            /** @description Whether it targets a brand or a product. */
+            scope: components["schemas"]["PricingRuleScope"];
+            /**
+             * Format: uuid
+             * @description Targeted brand or product.
+             */
+            targetId: string;
+            /** @description Name of the targeted brand or product. */
+            targetName: string;
+            /** @description How the cost becomes a price. */
+            action: components["schemas"]["PriceAction"];
+            /**
+             * Format: double
+             * @description Amount, percentage or fixed price.
+             */
+            value: number;
+            /**
+             * Format: date-time
+             * @description Optional start.
+             */
+            startsAt: null | string;
+            /**
+             * Format: date-time
+             * @description Optional end.
+             */
+            endsAt: null | string;
+            /** @description Whether the administrator has it switched on. */
+            isActive: boolean;
+            /**
+             * Format: date-time
+             * @description Creation instant.
+             */
+            createdAt: string;
+        };
+        /**
+         * @description What a pricing exception targets; product rules win over brand rules.
+         * @enum {unknown}
+         */
+        PricingRuleScope: "Brand" | "Product";
+        /** @description Pricing settings as the admin panel shows them. */
+        PricingSettingsDto: {
+            /** @description Strategy used when no rule applies. */
+            activeBaseStrategy: components["schemas"]["BaseStrategy"];
+            /**
+             * Format: double
+             * @description Global markup percentage.
+             */
+            basePercent: number;
+            /** @description Rounding applied to calculated prices. */
+            roundingMode: components["schemas"]["RoundingMode"];
+            /**
+             * Format: double
+             * @description Low profit threshold in MXN.
+             */
+            minProfit: number;
+            /**
+             * Format: int32
+             * @description Cost alert threshold.
+             */
+            costChangeAlertPercent: number;
+        };
+        /** @description Pricing settings proposed by the administrator. */
+        PricingSettingsValues: {
+            /** @description Strategy used when no rule applies. */
+            activeBaseStrategy: components["schemas"]["BaseStrategy"];
+            /**
+             * Format: double
+             * @description Global markup percentage.
+             */
+            basePercent: number;
+            /** @description Rounding applied to calculated prices. */
+            roundingMode: components["schemas"]["RoundingMode"];
+            /**
+             * Format: double
+             * @description Low profit threshold in MXN.
+             */
+            minProfit: number;
+            /**
+             * Format: int32
+             * @description Cost alert threshold.
+             */
+            costChangeAlertPercent: number;
+        };
+        /** @description One error inside a ProblemDetails response, so the panel can show each problem next to its field or row. */
+        ProblemError: {
+            code: components["schemas"]["ApiErrorCode"];
+            /** @description The value that caused it, when there is one. */
+            value: null | string;
+            /**
+             * Format: int32
+             * @description Zero-based row of a submitted list the error belongs to, or null.
+             */
+            position: null | number;
+        };
+        /**
+         * @description Cosmetic adjustment applied to the calculated price so it looks like a retail price.
+         * @enum {unknown}
+         */
+        RoundingMode: "None" | "UpToNearestTen" | "EndsInNine";
+        /** @description Public data of the store. The message template stays out on purpose. */
+        StoreInfoDto: {
+            /** @description Store name. */
+            storeName: string;
+            /** @description Whether customers can buy through WhatsApp. */
+            hasWhatsApp: boolean;
+            /** @description Link to a chat with the store without a product message, for the footer; null when there is no number. */
+            whatsAppUrl: null | string;
+        };
+        /** @description Store settings as the admin panel shows them, including the template the public endpoint must not expose. */
+        StoreSettingsDto: {
+            /** @description Store name. */
+            storeName: string;
+            /** @description Digits only, or empty when not configured. */
+            whatsAppNumber: string;
+            /** @description Message with placeholders. */
+            whatsAppMessageTemplate: string;
+        };
+        /** @description Store settings proposed by the administrator. */
+        StoreSettingsValues: {
+            /** @description Store name. */
+            storeName: string;
+            /** @description Number as typed, or empty to hide the buy button. */
+            whatsAppNumber: string;
+            /** @description Message with placeholders. */
+            whatsAppMessageTemplate: string;
+        };
+        /** @description One sync with the reason of every failure, for the admin detail page. */
+        SyncRunDetailDto: {
+            /** @description Outcome and counts. */
+            run: components["schemas"]["SyncRunDto"];
+            /** @description Failed pages and steps, in the order they happened. */
+            errors: components["schemas"]["SyncRunErrorDto"][];
+        };
+        /** @description One sync in the admin history list. */
+        SyncRunDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the run.
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description UTC start.
+             */
+            startedAt: string;
+            /**
+             * Format: date-time
+             * @description UTC end, or null while it is running.
+             */
+            finishedAt: null | string;
+            /** @description Whether it was scheduled or started by hand. */
+            trigger: components["schemas"]["SyncTrigger"];
+            /** @description Running, succeeded or failed. */
+            status: components["schemas"]["SyncStatus"];
+            /**
+             * Format: int32
+             * @description Products imported for the first time.
+             */
+            createdCount: number;
+            /**
+             * Format: int32
+             * @description Products whose supplier price changed.
+             */
+            priceChangedCount: number;
+            /**
+             * Format: int32
+             * @description Products marked as discontinued.
+             */
+            discontinuedCount: number;
+            /**
+             * Format: int32
+             * @description Discontinued products that came back.
+             */
+            reactivatedCount: number;
+            /**
+             * Format: int32
+             * @description Pages or steps that failed.
+             */
+            errorCount: number;
+            /** @description Step the run reached, or the one it ended in. */
+            stage: components["schemas"]["SyncStage"];
+            /**
+             * Format: int32
+             * @description Product pages the supplier listed, or null if the sitemap was never read.
+             */
+            totalProductCount: null | number;
+            /**
+             * Format: int32
+             * @description Product pages handled, read or failed.
+             */
+            processedProductCount: number;
+        };
+        /** @description A supplier page that failed during a sync, as the admin panel shows it. */
+        SyncRunErrorDto: {
+            /** @description Supplier page, or "sitemap" or "sync" for problems of the whole run. */
+            url: string;
+            /** @description Why it failed. */
+            message: string;
+        };
+        /** @description One page of the sync history. */
+        SyncRunPageDto: {
+            /** @description Runs of this page, most recent first. */
+            items: components["schemas"]["SyncRunDto"][];
+            /**
+             * Format: int32
+             * @description Runs in the whole history.
+             */
+            totalCount: number;
+            /**
+             * Format: int32
+             * @description Number of this page, starting at 1.
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @description Runs per page.
+             */
+            pageSize: number;
+            /**
+             * Format: int32
+             * @description Pages in the whole history; zero when there are no runs.
+             */
+            totalPages: number;
+        };
+        /** @description Sync settings as the admin panel shows them. */
+        SyncSettingsDto: {
+            /** @description Whether the daily sync is scheduled. */
+            isDailySyncEnabled: boolean;
+            /**
+             * Format: time
+             * @description Local time of the daily sync.
+             */
+            dailySyncTime: string;
+            /** @description IANA time zone of that time. */
+            timeZoneId: string;
+            /**
+             * Format: int32
+             * @description Failure percentage that cancels a sync.
+             */
+            failureThresholdPercent: number;
+            /**
+             * Format: int32
+             * @description Pause between supplier requests in milliseconds.
+             */
+            delayBetweenRequestsMs: number;
+            /**
+             * Format: int32
+             * @description Timeout per supplier page in seconds.
+             */
+            requestTimeoutSeconds: number;
+        };
+        /** @description Sync settings proposed by the administrator. */
+        SyncSettingsValues: {
+            /** @description Whether the daily sync is scheduled. */
+            isDailySyncEnabled: boolean;
+            /**
+             * Format: time
+             * @description Local time of the daily sync, in whole minutes.
+             */
+            dailySyncTime: string;
+            /** @description IANA time zone of that time. */
+            timeZoneId: string;
+            /**
+             * Format: int32
+             * @description Failure percentage that cancels a sync.
+             */
+            failureThresholdPercent: number;
+            /**
+             * Format: int32
+             * @description Pause between supplier requests in milliseconds.
+             */
+            delayBetweenRequestsMs: number;
+            /**
+             * Format: int32
+             * @description Timeout per supplier page in seconds.
+             */
+            requestTimeoutSeconds: number;
+        };
+        /** @enum {unknown} */
+        SyncStage: "ReadingSitemap" | "DownloadingProducts" | "ApplyingChanges" | null;
+        /**
+         * @description Outcome of a catalog sync.
+         * @enum {unknown}
+         */
+        SyncStatus: "Running" | "Succeeded" | "Failed";
+        /**
+         * @description What started a catalog sync.
+         * @enum {unknown}
+         */
+        SyncTrigger: "Scheduled" | "Manual";
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export type operations = Record<string, never>;

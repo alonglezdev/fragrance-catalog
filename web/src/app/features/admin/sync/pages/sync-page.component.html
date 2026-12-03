@@ -1,0 +1,52 @@
+<div class="mx-auto flex max-w-4xl flex-col gap-8">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-1">
+      <h1 class="font-display text-title">Sincronización</h1>
+      <p class="text-small text-muted">
+        Trae los productos, costos y existencias del catálogo de origen.
+      </p>
+    </div>
+    <button
+      appButton
+      type="button"
+      size="lg"
+      [disabled]="!store.canStart()"
+      [loading]="store.isStarting()"
+      (click)="store.start()"
+    >
+      Actualizar ahora
+    </button>
+  </header>
+
+  @if (store.current(); as current) {
+    <section aria-labelledby="sync-actual">
+      <app-card>
+        <h2 id="sync-actual" class="mb-3 font-display text-subtitle">Actualización en curso</h2>
+        <app-sync-progress [sync]="current" />
+      </app-card>
+    </section>
+  }
+
+  <section aria-labelledby="historial" class="flex flex-col gap-4">
+    <h2 id="historial" class="font-display text-subtitle">Historial</h2>
+    @if (store.isLoadingRuns()) {
+      <div role="status" class="flex flex-col gap-3">
+        <span class="sr-only">Cargando historial</span>
+        <app-skeleton class="h-16 w-full" />
+        <app-skeleton class="h-16 w-full" />
+      </div>
+    } @else if (store.runsErrorMessage(); as errorMessage) {
+      <app-empty-state title="No pudimos cargar el historial" [description]="errorMessage">
+        <button appButton type="button" (click)="store.retryRuns()">Reintentar</button>
+      </app-empty-state>
+    } @else {
+      <app-sync-run-list [runs]="store.runs()" />
+      <app-pagination
+        label="Páginas del historial"
+        [page]="store.page()"
+        [totalPages]="store.totalPages()"
+        (pageChange)="store.goToPage($event)"
+      />
+    }
+  </section>
+</div>
