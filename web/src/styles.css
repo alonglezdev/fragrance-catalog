@@ -6,3 +6,11 @@
     @apply bg-surface-light font-body text-ink antialiased;
   }
 }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

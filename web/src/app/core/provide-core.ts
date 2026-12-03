@@ -1,4 +1,4 @@
-import { IMAGE_LOADER } from '@angular/common';
+import { IMAGE_CONFIG, IMAGE_LOADER } from '@angular/common';
 import {
   HttpBackend,
   HttpRequest,
@@ -15,6 +15,9 @@ import { apiErrorInterceptor } from './http/api-error.interceptor';
 import { credentialsInterceptor } from './http/credentials.interceptor';
 
 const publicApiPath = '/api/catalog/';
+
+/** Widths asked of the photo CDN for each srcset; the originals are 1280 px wide, so nothing larger is requested. */
+export const productPhotoWidths = [320, 480, 640, 800, 960, 1280];
 
 /** Only public catalog responses travel from the server render to the browser; admin data never does. */
 export const isTransferableRequest = (request: HttpRequest<unknown>): boolean =>
@@ -36,5 +39,6 @@ export function provideCore(): (Provider | EnvironmentProviders)[] {
     { provide: HttpBackend, useClass: ApiBaseUrlBackend },
     provideAppLocale(),
     { provide: IMAGE_LOADER, useValue: cdnImageLoader },
+    { provide: IMAGE_CONFIG, useValue: { breakpoints: productPhotoWidths } },
   ];
 }

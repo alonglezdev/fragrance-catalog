@@ -1,0 +1,44 @@
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+  <app-select-field
+    label="Ordenar por"
+    [options]="sortOptions"
+    [value]="filters().sort"
+    (valueChange)="chooseSort($event)"
+  />
+  <app-select-field
+    label="Marca"
+    emptyOptionLabel="Todas las marcas"
+    [options]="brandOptions()"
+    [value]="selectedBrand()"
+    (valueChange)="chooseBrand($event)"
+  />
+  <app-select-field
+    label="Para"
+    emptyOptionLabel="Todos"
+    [options]="genderOptions"
+    [value]="selectedGender()"
+    (valueChange)="chooseGender($event)"
+  />
+  <fieldset class="grid grid-cols-2 gap-3">
+    <legend class="mb-1.5 text-small font-medium text-ink">Precio</legend>
+    <app-number-field
+      label="Desde"
+      prefix="$"
+      [min]="0"
+      [value]="filters().minPrice"
+      (valueChange)="typeMinPrice($event)"
+    />
+    <app-number-field
+      label="Hasta"
+      prefix="$"
+      [min]="0"
+      [value]="filters().maxPrice"
+      (valueChange)="typeMaxPrice($event)"
+    />
+  </fieldset>
+  <app-checkbox
+    label="Solo en oferta"
+    [checked]="filters().isOnSaleOnly"
+    (checkedChange)="saleOnlyChange.emit($event)"
+  />
+</div>

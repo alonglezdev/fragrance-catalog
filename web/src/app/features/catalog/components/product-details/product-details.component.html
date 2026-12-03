@@ -1,0 +1,51 @@
+<article class="grid gap-6 md:grid-cols-2 md:gap-10">
+  <app-product-gallery
+    [imageUrls]="product().imageUrls"
+    [brandName]="product().brandName"
+    [productName]="product().name"
+  />
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <a
+        routerLink="/perfumes"
+        [queryParams]="brandQueryParams()"
+        class="self-start text-small font-semibold tracking-wide text-muted uppercase underline-offset-4 hover:underline"
+      >
+        {{ product().brandName }}
+      </a>
+      <h1 class="font-display text-title text-ink">{{ product().name }}</h1>
+      @if (details()) {
+        <p class="text-body text-muted">{{ details() }}</p>
+      }
+    </div>
+    <div class="flex items-center gap-3">
+      <p class="text-title font-semibold text-ink tabular-nums">{{ product().price | price }}</p>
+      @if (product().isOnSale) {
+        <app-badge tone="sale">En oferta</app-badge>
+      }
+    </div>
+    @if (product().whatsAppUrl; as whatsAppUrl) {
+      <div class="flex flex-col gap-2">
+        <a
+          appButton
+          size="lg"
+          [fullWidth]="true"
+          [href]="whatsAppUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Lo quiero
+        </a>
+        <p class="text-small text-muted">
+          Te llevamos a WhatsApp con un mensaje listo para enviar.
+        </p>
+      </div>
+    }
+    @if (product().description) {
+      <div class="flex flex-col gap-2 border-t border-border pt-4">
+        <h2 class="font-display text-subtitle text-ink">Descripción</h2>
+        <p class="text-body whitespace-pre-line text-ink">{{ product().description }}</p>
+      </div>
+    }
+  </div>
+</article>

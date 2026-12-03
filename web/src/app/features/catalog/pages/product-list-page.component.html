@@ -1,0 +1,89 @@
+<div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 md:px-8">
+  <header class="flex flex-col gap-4">
+    <div class="flex items-baseline justify-between gap-4">
+      <h1 class="font-display text-title">Perfumes</h1>
+      @if (!store.isLoading() && !store.errorMessage()) {
+        <p class="text-small text-muted" aria-live="polite">{{ resultCount() }}</p>
+      }
+    </div>
+    <app-text-field
+      type="search"
+      label="Buscar por perfume o marca"
+      placeholder="Ej. Khamrah, Lattafa"
+      [value]="searchText()"
+      (valueChange)="typeSearch($event)"
+    />
+    <button
+      appButton
+      type="button"
+      variant="secondary"
+      class="lg:hidden"
+      aria-controls="catalog-filters"
+      [attr.aria-expanded]="areFiltersOpen()"
+      (click)="toggleFilters()"
+    >
+      Filtros y orden
+    </button>
+  </header>
+
+  <div class="grid gap-6 lg:grid-cols-4 lg:gap-8">
+    <aside
+      id="catalog-filters"
+      aria-label="Filtros"
+      class="lg:col-span-1"
+      [class]="filtersPanelClasses()"
+    >
+      <app-catalog-filters
+        [filters]="store.filters()"
+        [brands]="store.brands()"
+        (brandChange)="store.setBrand($event)"
+        (genderChange)="store.setGender($event)"
+        (sortChange)="store.setSort($event)"
+        (saleOnlyChange)="store.setOnSaleOnly($event)"
+        (priceRangeChange)="changePriceRange($event)"
+      />
+      @if (store.hasActiveFilters()) {
+        <button appButton type="button" variant="ghost" class="mt-4" (click)="store.clearFilters()">
+          Limpiar filtros
+        </button>
+      }
+    </aside>
+
+    <section aria-label="Resultados" class="flex flex-col gap-6 lg:col-span-3">
+      @if (store.isLoading()) {
+        <app-product-grid-skeleton />
+      } @else if (store.errorMessage(); as errorMessage) {
+        <app-empty-state title="No pudimos cargar los perfumes" [description]="errorMessage">
+          <button appButton type="button" (click)="store.retry()">Reintentar</button>
+          @if (store.hasActiveFilters()) {
+            <button appButton type="button" variant="secondary" (click)="store.clearFilters()">
+              Limpiar filtros
+            </button>
+          }
+        </app-empty-state>
+      } @else if (store.isEmpty()) {
+        <app-empty-state
+          title="No encontramos perfumes"
+          description="Prueba con otra búsqueda o quita algún filtro."
+        >
+          @if (store.hasActiveFilters()) {
+            <button appButton type="button" variant="secondary" (click)="store.clearFilters()">
+              Limpiar filtros
+            </button>
+          }
+        </app-empty-state>
+      } @else {
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 lg:gap-5">
+          @for (product of store.products(); track product.slug; let isFirst = $first) {
+            <li><app-product-card [product]="product" [isPriority]="isFirst" /></li>
+          }
+        </ul>
+        <app-pagination
+          [page]="store.filters().page"
+          [totalPages]="store.totalPages()"
+          (pageChange)="store.goToPage($event)"
+        />
+      }
+    </section>
+  </div>
+</div>

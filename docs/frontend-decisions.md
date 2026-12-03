@@ -81,7 +81,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 ## Fase 2: Sistema de diseño
 
 - **Estado:** completa con pendientes.
-- **Commit:** se anota en el commit de la fase siguiente.
+- **Commit:** `9f7da93`.
 
 **Decisiones**
 
@@ -112,6 +112,44 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 **Bloqueos y cambios de API sugeridos**
 
 - Ninguno.
+
+## Fase 3: Catálogo público
+
+- **Estado:** completa con pendientes.
+- **Commit:** se anota en el commit de la fase siguiente.
+
+**Decisiones**
+
+- La URL es la fuente de verdad del listado: `CatalogStore` lee los query params (`toSignal`) y cada cambio navega. El mapeo URL ⇄ filtros ⇄ API vive solo en `listing-filters.ts`. Valores que no entiende (`genero=niños`, `pagina=dos`, precio negativo) se ignoran en vez de fallar.
+- Valores en la URL: `genero=dama|caballero|unisex`, `orden=nombre|precio-asc|precio-desc`, `oferta=si`; los valores por defecto no se escriben (orden por nombre, página 1).
+- Búsqueda y rango de precio con `debounceTime` de 400 ms (`typingDebounceMs`); marca, género, orden y oferta se aplican al momento. Cada cambio agrega una entrada al historial, así Atrás regresa al filtro anterior.
+- Un store por página (`HomeStore`, `CatalogStore` para el listado, `ProductDetailStore`), provistos en cada página, en lugar de un solo `catalog.store.ts`: cada página carga y falla por su cuenta.
+- Lecturas con `httpResource` en `catalog.api.ts`. Durante SSR el servidor espera a los recursos y su respuesta viaja en la caché de transferencia (comprobado: las claves usan la URL relativa, así que el navegador no repite la petición).
+- 404 en SSR con `RESPONSE_INIT` desde `SeoService.markAsNotFound()`, en el detalle (cuando la API responde 404) y en la ruta comodín. Comprobado con el servidor de producción: `/perfumes/no-existe` y `/otra-cosa` responden 404; además llevan `robots: noindex`.
+- SEO en `core/seo/SeoService`: título `<página> | <tienda>`, descripción recortada a 160 caracteres, canonical absoluta (origen de la petición + ruta, sin query: todas las variantes del listado apuntan a `/perfumes`), Open Graph y Twitter Card con la primera foto en el detalle.
+- El nombre y "hay WhatsApp" de la tienda viven en `core/store-info` (los usan el layout y el SEO de varias páginas).
+- `srcset` con anchos 320–1280 (`IMAGE_CONFIG`), porque las fotos originales son de 1280 px; `preconnect` al CDN de fotos en `index.html`. Primera tarjeta y primera foto del detalle con `priority`.
+- Galería: carrusel nativo con `scroll-snap` (se desliza con el dedo, sin librería) y puntos para saltar entre fotos.
+- En celular los filtros se abren con un botón "Filtros y orden"; desde `lg` quedan fijos en una columna.
+- El layout público importa una constante de `features/catalog` (el nombre del parámetro `q`) para el buscador del encabezado; `layout/` no es una feature, así que no rompe la regla de dependencias entre features.
+- `withInMemoryScrolling`: al navegar se sube al inicio y Atrás restaura la posición.
+- `security.allowedHosts` de Angular 22 (protección SSRF) quedó con `localhost`; en producción se configura con la variable `NG_ALLOWED_HOSTS`.
+
+**Desviaciones**
+
+- El pie no tiene enlace de contacto por WhatsApp (ver bloqueos).
+
+**Pendiente de revisar a ojo**
+
+- Filtrar, copiar la URL en otra pestaña y usar Atrás en un navegador real: la lógica está probada (mapeo y navegación), pero no se pudo abrir un navegador (extensión de Chrome desconectada).
+- Galería deslizable en un celular real y la sensación general del inicio, listado y detalle.
+- Las fotos se muestran con `object-contain` sobre fondo claro; con fotos de fondo blanco se ve bien, pero conviene revisarlo con varias.
+- La canonical usa el origen de la petición; detrás de un proxy hay que confirmar que llegue el dominio público.
+
+**Bloqueos y cambios de API sugeridos**
+
+- **Enlace de WhatsApp en el pie:** `GET /api/catalog/store` solo dice `hasWhatsApp`, sin número ni enlace, así que el frontend no puede armar el contacto del pie. Sugerido: agregar `whatsAppUrl` (con un mensaje genérico, armado en el backend como el de los productos) a `StoreInfoDto`. Hoy el pie no lo muestra.
+- Verificado en la base local: ninguna descripción ni nombre menciona al proveedor; las URLs de las fotos sí apuntan a su CDN (no es texto visible).
 
 ## Resumen para la revisión
 

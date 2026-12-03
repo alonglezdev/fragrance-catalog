@@ -1,17 +1,21 @@
 import { Routes } from '@angular/router';
 import { devRoutes } from './dev/dev.routes';
 
-/** Public catalog routes render on the server; the admin panel is lazy loaded and client only. */
+/** Admin and development pages first; everything else is the public catalog inside its layout. */
 export const routes: Routes = [
-  {
-    path: '',
-    loadComponent: () =>
-      import('./features/catalog/pages/home-page.component').then((module) => module.HomePage),
-  },
   {
     path: 'admin',
     loadChildren: () =>
       import('./features/admin/admin.routes').then((module) => module.adminRoutes),
   },
   ...devRoutes,
+  {
+    path: '',
+    loadComponent: () =>
+      import('./layout/public-layout/public-layout.component').then(
+        (module) => module.PublicLayoutComponent,
+      ),
+    loadChildren: () =>
+      import('./features/catalog/catalog.routes').then((module) => module.catalogRoutes),
+  },
 ];

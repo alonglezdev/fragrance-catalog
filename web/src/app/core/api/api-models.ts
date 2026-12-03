@@ -1,4 +1,4 @@
-import { components } from './api-types';
+import { components, paths } from './api-types';
 
 type Schemas = components['schemas'];
 
@@ -94,3 +94,8 @@ export type SyncSettingsValues = Schemas['SyncSettingsValues'];
 export type StoreSettings = Schemas['StoreSettingsDto'];
 /** Name of the store and its WhatsApp setup as sent to be saved. */
 export type StoreSettingsValues = Schemas['StoreSettingsValues'];
+
+/** Query parameters of the public listing, as the API names them. */
+export type CatalogProductsQuery = NonNullable<
+  paths['/api/catalog/products']['get']['parameters']['query']
+>;
