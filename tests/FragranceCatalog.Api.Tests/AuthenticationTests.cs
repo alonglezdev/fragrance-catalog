@@ -133,6 +133,29 @@ public sealed class AuthenticationTests(PostgresContainerFixture postgres) : IAs
     }
 
     [Fact]
+    public async Task Me_SignedIn_ReturnsEmailOfTheAccount()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.GetAsync("/api/auth/me", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        body.GetProperty("email").GetString().ShouldBe(CatalogApiFactory.AdminEmail);
+        body.EnumerateObject().Count().ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Me_WithoutSignIn_ReturnsUnauthorized()
+    {
+        using var client = _api.CreateHttpsClient();
+
+        var response = await client.GetAsync("/api/auth/me", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Startup_ConfiguredAccount_IsSeeded()
     {
         using var client = _api.CreateHttpsClient();

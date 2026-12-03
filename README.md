@@ -75,6 +75,7 @@ Queda en `https://localhost:59145`. Usa HTTPS: la cookie de sesión del admin es
 | `/health` | Estado de la API y de PostgreSQL | Público |
 | `/api/catalog/...` | Catálogo público | Público |
 | `/api/auth/login`, `/api/auth/logout` | Sesión del admin | Público / sesión |
+| `/api/auth/me` | Cuenta de la sesión actual: `200` con `{ "email" }`, o `401` sin sesión | Sesión de admin |
 | `/api/admin/...` | Precios, productos, settings y sync | Sesión de admin |
 | `/hangfire` | Dashboard de jobs | Sesión de admin |
 
