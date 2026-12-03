@@ -5,7 +5,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 ## Fase 0: Esqueleto
 
 - **Estado:** completa con pendientes.
-- **Commit:** se anota en el commit de la fase siguiente (un commit no puede contener su propio hash).
+- **Commit:** `3514af8`.
 
 **Decisiones**
 
@@ -34,6 +34,49 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 **Bloqueos y cambios de API sugeridos**
 
 - Ninguno.
+
+## Fase 1: Core
+
+- **Estado:** completa.
+- **Commit:** se anota en el commit de la fase siguiente (un commit no puede contener su propio hash; así en todas las fases).
+
+**Decisiones**
+
+- `httpResource` y Signal Forms son `@publicApi 22.0` (estables) en Angular 22.3: se usan los dos, como permite `web/CLAUDE.md`.
+- `npm run api:types` corre `tools/generate-api-types.mjs` (la API de Node de `openapi-typescript`) en vez del CLI. El OpenAPI de .NET describe cada número como `number | string` (por `AllowReadingFromString`), pero la API responde números reales; el script los genera como `number` (y `number | null`). Lee el OpenAPI por el puerto HTTP de la API (`http://localhost:59146`) para no lidiar con el certificado de desarrollo; se puede cambiar con `API_OPENAPI_URL`.
+- Alias legibles para todos los DTOs en `core/api/api-models.ts` (`CatalogProduct`, `AdminProduct`, `SyncRun`...).
+- La URL base de la API no se aplica en un interceptor sino en un `HttpBackend` (`ApiBaseUrlBackend`, envuelve a `FetchBackend`): la caché de transferencia de SSR corre después de los interceptores y arma su clave con la URL, así que reescribirla antes haría que la clave del servidor (absoluta) no coincidiera con la del navegador (relativa).
+- En el navegador la URL base es vacía (mismo sitio). En SSR sale de la variable `API_BASE_URL` del proceso; en desarrollo, por defecto `http://localhost:59146`. Archivos de entorno con `fileReplacements` para la configuración `development`.
+- La caché de transferencia solo guarda peticiones a `/api/catalog/`; nada del admin viaja en el HTML.
+- Interceptores, en orden: errores (más externo, ve todo) y credenciales. El de credenciales compara la ruta (`/api/admin/`, `/api/auth/`) aunque la URL sea absoluta.
+- `ApiError` es una clase (para usar `instanceof`); los items sin `code` se descartan. Las respuestas sin lista de errores se traducen por status (401, 404, 409, 429; status 0 = sin conexión).
+- El precio se formatea con `Intl.NumberFormat('es-MX', MXN)` en una función pura (`formatPrice`) que usa el pipe `price`, redondeando antes a centavos (1197.999 -> `$1,198`; -50 -> `-$50`).
+- Locale `es-MX` registrado y como `LOCALE_ID`.
+- El loader de imágenes solo reemplaza el primer segmento `/{número}w/` y deja igual la URL si no se pide ancho.
+
+**Códigos de error encontrados en el backend (46)**
+
+- Rangos: `NoRanges`, `RangesDoNotStartAtZero`, `RangesHaveGap`, `RangesOverlap`, `OpenRangeNotLast`, `LastRangeNotOpen`, `NegativeMinCost`, `MaxCostNotAboveMinCost`, `FixedPriceNotAllowedInRange`, `UnknownPriceAction`, `NegativeAmount`, `PercentOutOfRange`.
+- Reglas: `UnknownRuleScope`, `RuleTargetRequired`, `FixedPriceNotAboveZero`, `EndsNotAfterStart`, `PricingRuleNotFound`, `BrandNotFound`, `ProductNotFound`, `DuplicateActiveRule`.
+- Ajustes de precio: `UnknownBaseStrategy`, `BasePercentOutOfRange`, `UnknownRoundingMode`, `NegativeMinProfit`, `CostChangeAlertPercentOutOfRange`.
+- Tienda: `StoreNameRequired`, `StoreNameTooLong`, `InvalidWhatsAppNumber`, `MessageTemplateRequired`, `MessageTemplateTooLong`, `UnknownPlaceholder`.
+- Sync: `DailySyncTimeNotWholeMinute`, `UnknownTimeZone`, `FailureThresholdPercentOutOfRange`, `DelayBetweenRequestsOutOfRange`, `RequestTimeoutOutOfRange`, `SyncAlreadyRunning`, `SyncRunNotFound`.
+- Catálogo y paginación: `InvalidPage`, `InvalidPageSize`, `InvalidPriceRange`, `InvalidBrandSlug`, `UnknownGender`, `UnknownSort`.
+- Acceso: `InvalidCredentials`, `TooManyLoginAttempts`.
+
+**Desviaciones**
+
+- `ApiErrorDetail` (`{ code, value, position }`) está escrito a mano: el OpenAPI no describe el cuerpo ProblemDetails ni su lista `errors`, así que no hay tipo generado. Es el único tipo de la API que no sale de `api-types.ts`.
+- `openapi-typescript` 7.13 declara `typescript ^5` como peer y el proyecto usa TypeScript 6 (el del CLI). Se resolvió con un `overrides` de npm acotado a ese paquete, no con `--legacy-peer-deps`. Genera bien.
+
+**Pendiente de revisar a ojo**
+
+- Nada visual en esta fase.
+
+**Bloqueos y cambios de API sugeridos**
+
+- Sugerido: documentar en el OpenAPI las respuestas ProblemDetails con `errors: ProblemError[]`, para generar ese tipo en vez de escribirlo.
+- Sugerido: `JsonNumberHandling.Strict` en la serialización (o un transformer de esquema), para que el OpenAPI describa los números como números y no haga falta el script de transformación.
 
 ## Resumen para la revisión
 

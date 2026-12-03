@@ -1,0 +1,96 @@
+import { components } from './api-types';
+
+type Schemas = components['schemas'];
+
+/** A perfume as listed in the public catalog. */
+export type CatalogProduct = Schemas['CatalogProductDto'];
+/** A perfume with everything its public page shows. */
+export type CatalogProductDetail = Schemas['CatalogProductDetailDto'];
+/** One page of the public listing. */
+export type CatalogPage = Schemas['CatalogPageDto'];
+/** A brand that has at least one visible perfume. */
+export type CatalogBrand = Schemas['CatalogBrandDto'];
+/** Order of the public listing. */
+export type CatalogSort = Schemas['CatalogSort'];
+/** Name of the store and whether it takes orders by WhatsApp. */
+export type StoreInfo = Schemas['StoreInfoDto'];
+/** Who a perfume is meant for. */
+export type Gender = Schemas['Gender'];
+
+/** Credentials sent to sign in to the panel. */
+export type LoginRequest = Schemas['LoginRequest'];
+/** The administrator behind the current session. */
+export type CurrentAdmin = Schemas['CurrentAdminResponse'];
+
+/** A perfume as the panel sees it, with cost, price, profit and the rule that sets the price. */
+export type AdminProduct = Schemas['AdminProductDto'];
+/** Which kind of rule decided the price of a perfume. */
+export type AppliedRuleType = Schemas['AppliedRuleType'];
+
+/** The whole pricing setup: settings, base ranges and exceptions. */
+export type PricingConfiguration = Schemas['PricingConfigurationDto'];
+/** General pricing settings as stored. */
+export type PricingSettings = Schemas['PricingSettingsDto'];
+/** General pricing settings as sent to be saved or previewed. */
+export type PricingSettingsValues = Schemas['PricingSettingsValues'];
+/** Whether the base price comes from cost ranges or from one percent. */
+export type BaseStrategy = Schemas['BaseStrategy'];
+/** How the final price is rounded. */
+export type RoundingMode = Schemas['RoundingMode'];
+/** What a rule or range does to the cost. */
+export type PriceAction = Schemas['PriceAction'];
+/** A stored cost range of the base strategy. */
+export type PriceRange = Schemas['PriceRangeDto'];
+/** A cost range as sent to be saved or previewed. */
+export type PriceRangeDefinition = Schemas['PriceRangeDefinition'];
+/** An exception for a brand or a perfume. */
+export type PricingRule = Schemas['PricingRuleDto'];
+/** Whether an exception applies to a brand or to a perfume. */
+export type PricingRuleScope = Schemas['PricingRuleScope'];
+/** A new exception to create or preview. */
+export type NewPricingRule = Schemas['NewPricingRule'];
+/** A change to an existing exception, as sent to be saved. */
+export type PricingRuleChangeRequest = Schemas['PricingRuleChangeRequest'];
+/** A change to an existing exception, as sent to be previewed. */
+export type PricingRuleChange = Schemas['PricingRuleChange'];
+/** A proposed pricing change to preview before saving it. */
+export type PricingPreviewRequest = Schemas['PreviewPricingChangeRequest'];
+/** How many prices a proposed change moves, and which ones. */
+export type PricingPreview = Schemas['PricingPreviewDto'];
+/** One perfume whose price a proposed change moves. */
+export type PricingPreviewItem = Schemas['PricingPreviewItemDto'];
+
+/** Perfumes with low profit and perfumes whose cost moved too much in the last sync. */
+export type PricingAlerts = Schemas['PricingAlertsDto'];
+/** A perfume whose profit is under the configured minimum. */
+export type LowProfitAlert = Schemas['LowProfitAlertDto'];
+/** A perfume whose cost moved more than the configured percent in the last sync. */
+export type CostChangeAlert = Schemas['CostChangeAlertDto'];
+
+/** The sync waiting in the queue or running right now. */
+export type CurrentSync = Schemas['CurrentSyncDto'];
+/** Whether the current sync is waiting or running. */
+export type CurrentSyncStatus = Schemas['CurrentSyncStatus'];
+/** Step a sync is on. */
+export type SyncStage = Schemas['SyncStage'];
+/** A finished or running sync in the history. */
+export type SyncRun = Schemas['SyncRunDto'];
+/** One page of the sync history. */
+export type SyncRunPage = Schemas['SyncRunPageDto'];
+/** A sync with the list of pages that failed. */
+export type SyncRunDetail = Schemas['SyncRunDetailDto'];
+/** A page that failed during a sync. */
+export type SyncRunError = Schemas['SyncRunErrorDto'];
+/** Outcome of a sync. */
+export type SyncStatus = Schemas['SyncStatus'];
+/** Whether a sync ran on schedule or by hand. */
+export type SyncTrigger = Schemas['SyncTrigger'];
+
+/** Settings of the daily sync as stored. */
+export type SyncSettings = Schemas['SyncSettingsDto'];
+/** Settings of the daily sync as sent to be saved. */
+export type SyncSettingsValues = Schemas['SyncSettingsValues'];
+/** Name of the store and its WhatsApp setup as stored. */
+export type StoreSettings = Schemas['StoreSettingsDto'];
+/** Name of the store and its WhatsApp setup as sent to be saved. */
+export type StoreSettingsValues = Schemas['StoreSettingsValues'];

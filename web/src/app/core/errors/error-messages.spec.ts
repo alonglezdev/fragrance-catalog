@@ -1,0 +1,51 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ApiError } from './api-error';
+import { apiErrorCodes, errorMessagesOf, messageForCode, messageForStatus } from './error-messages';
+
+const genericMessage = messageForCode('SomethingNew');
+
+describe('error messages', () => {
+  it.each(apiErrorCodes)('has its own Spanish message for %s', (code) => {
+    expect(messageForCode(code)).not.toBe(genericMessage);
+  });
+
+  it('gives the generic message to an unknown code', () => {
+    expect(genericMessage).toBe('Algo salió mal. Inténtalo de nuevo.');
+  });
+
+  it('names the unknown placeholder in its message', () => {
+    expect(messageForCode('UnknownPlaceholder', '{color}')).toContain('{color}');
+  });
+
+  it('keeps the row of each error and translates it', () => {
+    const error = new ApiError(400, [
+      { code: 'RangesHaveGap', value: null, position: null },
+      { code: 'NegativeAmount', value: '-5', position: 2 },
+    ]);
+
+    expect(errorMessagesOf(error)).toEqual([
+      { code: 'RangesHaveGap', message: messageForCode('RangesHaveGap'), position: null },
+      { code: 'NegativeAmount', message: 'El monto no puede ser negativo.', position: 2 },
+    ]);
+  });
+
+  it('uses the status when the API sent no error codes', () => {
+    expect(errorMessagesOf(new ApiError(404, []))).toEqual([
+      { code: null, message: 'No encontramos lo que buscas.', position: null },
+    ]);
+  });
+
+  it('explains a failed connection', () => {
+    const offline = new HttpErrorResponse({ status: 0 });
+
+    expect(errorMessagesOf(offline)[0]?.message).toBe(messageForStatus(0));
+    expect(messageForStatus(0)).toContain('conexión');
+  });
+
+  it('gives the generic message to a status without its own text and to anything that is not an HTTP error', () => {
+    expect(messageForStatus(503)).toBe(genericMessage);
+    expect(errorMessagesOf(new Error('boom'))).toEqual([
+      { code: null, message: genericMessage, position: null },
+    ]);
+  });
+});

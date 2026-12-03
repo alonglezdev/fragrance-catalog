@@ -10,7 +10,8 @@
     "lint": "ng lint && node tools/check-source-rules.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "serve:ssr": "node dist/web/server/server.mjs"
+    "serve:ssr": "node dist/web/server/server.mjs",
+    "api:types": "node tools/generate-api-types.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.0",
@@ -41,11 +42,17 @@
     "eslint": "^10.14.0",
     "eslint-plugin-jsdoc": "^65.6.3",
     "jsdom": "^31.0.0",
+    "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.3",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.1.12",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }
