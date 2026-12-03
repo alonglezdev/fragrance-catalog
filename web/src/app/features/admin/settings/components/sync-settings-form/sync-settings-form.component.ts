@@ -15,17 +15,14 @@ import { ToggleComponent } from '../../../../../shared/ui/toggle/toggle.componen
 import { FieldCodes, fieldError, formLevelErrors } from '../../data-access/field-errors';
 import { syncSettingLimits } from '../../data-access/settings-limits';
 
-type SyncField =
-  | 'dailySyncTime'
-  | 'timeZoneId'
-  | 'failureThresholdPercent'
-  | 'delayBetweenRequestsMs'
-  | 'requestTimeoutSeconds';
+type AdvancedSyncField =
+  'failureThresholdPercent' | 'delayBetweenRequestsMs' | 'requestTimeoutSeconds';
+
+type SyncField = 'dailySyncTime' | AdvancedSyncField;
 
 interface SyncDraft {
   readonly isDailySyncEnabled: boolean;
   readonly dailySyncTime: string;
-  readonly timeZoneId: string;
   readonly failureThresholdPercent: number | null;
   readonly delayBetweenRequestsMs: number | null;
   readonly requestTimeoutSeconds: number | null;
@@ -33,16 +30,23 @@ interface SyncDraft {
 
 const syncFieldCodes: FieldCodes<SyncField> = {
   dailySyncTime: ['DailySyncTimeNotWholeMinute'],
-  timeZoneId: ['UnknownTimeZone'],
   failureThresholdPercent: ['FailureThresholdPercentOutOfRange'],
   delayBetweenRequestsMs: ['DelayBetweenRequestsOutOfRange'],
   requestTimeoutSeconds: ['RequestTimeoutOutOfRange'],
 };
 
+const advancedFields: readonly AdvancedSyncField[] = [
+  'failureThresholdPercent',
+  'delayBetweenRequestsMs',
+  'requestTimeoutSeconds',
+];
 const hoursAndMinutesLength = 5;
 const zeroSeconds = ':00';
 
-/** Settings of the daily sync: whether it runs, when, and how gently it reads the supplier. */
+/**
+ * Settings of the daily sync: whether it runs and at what time of Mexico City. How gently it reads the supplier lives in
+ * an "Avanzado" section, closed until the administrator opens it or one of its fields has a problem.
+ */
 @Component({
   selector: 'app-sync-settings-form',
   imports: [ButtonComponent, NumberFieldComponent, TextFieldComponent, ToggleComponent],
@@ -68,11 +72,19 @@ export class SyncSettingsFormComponent {
     source: this.settings,
     computation: () => false,
   });
+  private readonly hasAdvancedApiErrors = computed(() =>
+    advancedFields.some((field) => fieldError(this.errors(), syncFieldCodes, field) !== null),
+  );
+  protected readonly isAdvancedOpen = linkedSignal(() => this.hasAdvancedApiErrors());
   protected readonly topErrors = computed(() => formLevelErrors(this.errors(), syncFieldCodes));
   protected readonly hasTopErrors = computed(() => this.topErrors().length > 0);
 
   protected change(change: Partial<SyncDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...change }));
+  }
+
+  protected changeAdvancedOpen(event: Event): void {
+    this.isAdvancedOpen.set((event.target as HTMLDetailsElement).open);
   }
 
   protected errorOf(field: SyncField): string | null {
@@ -91,16 +103,17 @@ export class SyncSettingsFormComponent {
     if (
       failureThresholdPercent === null ||
       delayBetweenRequestsMs === null ||
-      requestTimeoutSeconds === null ||
-      draft.dailySyncTime === '' ||
-      draft.timeZoneId.trim() === ''
+      requestTimeoutSeconds === null
     ) {
+      this.isAdvancedOpen.set(true);
+      return;
+    }
+    if (draft.dailySyncTime === '') {
       return;
     }
     this.saveRequested.emit({
       isDailySyncEnabled: draft.isDailySyncEnabled,
       dailySyncTime: `${draft.dailySyncTime}${zeroSeconds}`,
-      timeZoneId: draft.timeZoneId.trim(),
       failureThresholdPercent,
       delayBetweenRequestsMs,
       requestTimeoutSeconds,

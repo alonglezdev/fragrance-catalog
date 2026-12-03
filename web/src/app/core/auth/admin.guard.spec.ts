@@ -39,7 +39,7 @@ describe('admin guards', () => {
   const answerCurrentAdmin = async (status: 200 | 401): Promise<void> => {
     const request = await waitForRequest(backend, '/api/auth/me');
     if (status === 200) {
-      request.flush({ email: 'dueña@example.com' });
+      request.flush({ email: 'dueña@example.com', name: null });
     } else {
       request.flush(
         { status: 401, title: 'Unauthorized' },

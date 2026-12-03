@@ -192,7 +192,7 @@ export class PricingRuleFormComponent {
       ? {
           kind: 'ruleChange',
           ruleId: rule.id,
-          change: { action: this.action(), value, startsAt, endsAt },
+          change: { action: this.action(), value, startsAt, endsAt, showAsOffer: rule.showAsOffer },
         }
       : {
           kind: 'newRule',
@@ -203,6 +203,7 @@ export class PricingRuleFormComponent {
             value,
             startsAt,
             endsAt,
+            showAsOffer: false,
           },
         };
     this.previewRequested.emit(change);

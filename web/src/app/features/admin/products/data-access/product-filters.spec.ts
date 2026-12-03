@@ -2,8 +2,14 @@ import { adminProduct } from '../../../../../testing/admin-products';
 import { brandNamesOf, emptyProductFilters, filterProducts } from './product-filters';
 
 const products = [
-  adminProduct({ id: 'khamrah', name: 'Khamrah', brandName: 'Lattafa' }),
-  adminProduct({ id: 'idole', name: 'Idôle', brandName: 'Lancôme', isLowProfit: true }),
+  adminProduct({ id: 'khamrah', name: 'Khamrah', brandName: 'Lattafa', gender: 'Unisex' }),
+  adminProduct({
+    id: 'idole',
+    name: 'Idôle',
+    brandName: 'Lancôme',
+    gender: 'Women',
+    isLowProfit: true,
+  }),
   adminProduct({ id: 'old', name: 'Asad', brandName: 'Lattafa', isDiscontinued: true }),
 ];
 
@@ -36,6 +42,13 @@ describe('product filters', () => {
     expect(
       idsOf(filterProducts(products, { ...emptyProductFilters, isLowProfitOnly: true })),
     ).toEqual(['idole']);
+  });
+
+  it('filters by gender', () => {
+    expect(idsOf(filterProducts(products, { ...emptyProductFilters, gender: 'Women' }))).toEqual([
+      'idole',
+    ]);
+    expect(idsOf(filterProducts(products, { ...emptyProductFilters, gender: 'Men' }))).toEqual([]);
   });
 
   it('lists each brand once, in alphabetical order', () => {

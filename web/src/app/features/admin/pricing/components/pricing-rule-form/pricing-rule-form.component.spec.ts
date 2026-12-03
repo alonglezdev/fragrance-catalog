@@ -34,6 +34,7 @@ describe('PricingRuleFormComponent', () => {
         value: 15,
         startsAt: null,
         endsAt: endsAtOf('2026-12-31'),
+        showAsOffer: false,
       },
     });
   });
@@ -58,6 +59,7 @@ describe('PricingRuleFormComponent', () => {
         value: 10,
         startsAt: null,
         endsAt: null,
+        showAsOffer: false,
       },
     });
   });
@@ -87,7 +89,7 @@ describe('PricingRuleFormComponent', () => {
     expect(previewRequested).toHaveBeenCalledWith({
       kind: 'ruleChange',
       ruleId: 'rule-1',
-      change: { action: 'AddPercent', value: 20, startsAt: null, endsAt: null },
+      change: { action: 'AddPercent', value: 20, startsAt: null, endsAt: null, showAsOffer: false },
     });
   });
 });

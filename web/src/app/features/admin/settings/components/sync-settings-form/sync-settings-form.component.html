@@ -19,51 +19,56 @@
     <app-text-field
       type="time"
       label="Hora"
+      hint="Hora de Ciudad de México."
       [value]="draft().dailySyncTime"
       [error]="errorOf('dailySyncTime')"
       (valueChange)="change({ dailySyncTime: $event })"
     />
-    <app-text-field
-      label="Zona horaria"
-      hint="Por ejemplo America/Mexico_City."
-      [value]="draft().timeZoneId"
-      [error]="errorOf('timeZoneId')"
-      (valueChange)="change({ timeZoneId: $event })"
-    />
-    <app-number-field
-      label="Fallas que cancelan el sync"
-      hint="Entre 1 y 100 %."
-      suffix="%"
-      [min]="limits.failureThresholdPercent.min"
-      [max]="limits.failureThresholdPercent.max"
-      [step]="1"
-      [value]="draft().failureThresholdPercent"
-      [error]="errorOf('failureThresholdPercent')"
-      (valueChange)="change({ failureThresholdPercent: $event })"
-    />
-    <app-number-field
-      label="Pausa entre peticiones"
-      hint="Entre 250 y 10,000 ms."
-      suffix="ms"
-      [min]="limits.delayBetweenRequestsMs.min"
-      [max]="limits.delayBetweenRequestsMs.max"
-      [step]="1"
-      [value]="draft().delayBetweenRequestsMs"
-      [error]="errorOf('delayBetweenRequestsMs')"
-      (valueChange)="change({ delayBetweenRequestsMs: $event })"
-    />
-    <app-number-field
-      label="Tiempo de espera por página"
-      hint="Entre 5 y 120 segundos."
-      suffix="s"
-      [min]="limits.requestTimeoutSeconds.min"
-      [max]="limits.requestTimeoutSeconds.max"
-      [step]="1"
-      [value]="draft().requestTimeoutSeconds"
-      [error]="errorOf('requestTimeoutSeconds')"
-      (valueChange)="change({ requestTimeoutSeconds: $event })"
-    />
   </div>
+  <details
+    class="rounded-control border border-border"
+    [open]="isAdvancedOpen()"
+    (toggle)="changeAdvancedOpen($event)"
+  >
+    <summary class="flex min-h-11 cursor-pointer items-center px-3 text-small font-medium">
+      Avanzado
+    </summary>
+    <div class="grid gap-4 border-t border-border p-3 md:grid-cols-2">
+      <app-number-field
+        label="Fallas que cancelan el sync"
+        hint="Entre 1 y 100 %."
+        suffix="%"
+        [min]="limits.failureThresholdPercent.min"
+        [max]="limits.failureThresholdPercent.max"
+        [step]="1"
+        [value]="draft().failureThresholdPercent"
+        [error]="errorOf('failureThresholdPercent')"
+        (valueChange)="change({ failureThresholdPercent: $event })"
+      />
+      <app-number-field
+        label="Pausa entre peticiones"
+        hint="Entre 250 y 10,000 ms."
+        suffix="ms"
+        [min]="limits.delayBetweenRequestsMs.min"
+        [max]="limits.delayBetweenRequestsMs.max"
+        [step]="1"
+        [value]="draft().delayBetweenRequestsMs"
+        [error]="errorOf('delayBetweenRequestsMs')"
+        (valueChange)="change({ delayBetweenRequestsMs: $event })"
+      />
+      <app-number-field
+        label="Tiempo de espera por página"
+        hint="Entre 5 y 120 segundos."
+        suffix="s"
+        [min]="limits.requestTimeoutSeconds.min"
+        [max]="limits.requestTimeoutSeconds.max"
+        [step]="1"
+        [value]="draft().requestTimeoutSeconds"
+        [error]="errorOf('requestTimeoutSeconds')"
+        (valueChange)="change({ requestTimeoutSeconds: $event })"
+      />
+    </div>
+  </details>
   <div>
     <button appButton type="submit" [loading]="isSaving()">Guardar ajustes del sync</button>
   </div>

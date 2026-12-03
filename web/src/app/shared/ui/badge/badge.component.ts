@@ -11,7 +11,7 @@ const toneClasses: Readonly<Record<BadgeTone, string>> = {
   sale: 'bg-sale-soft text-sale',
 };
 
-/** Short label for a state, such as "En oferta" or "Oculto". */
+/** Short label for a state, such as "Oferta" or "Oculto". */
 @Component({
   selector: 'app-badge',
   template: '<ng-content />',

@@ -15,8 +15,8 @@
     } @else {
       <div class="flex h-full items-center justify-center text-small text-muted">Sin foto</div>
     }
-    @if (product().isOnSale) {
-      <app-badge tone="sale" class="absolute top-2 left-2">En oferta</app-badge>
+    @if (product().compareAtPrice !== null) {
+      <app-badge tone="sale" class="absolute top-2 left-2">Oferta</app-badge>
     }
   </div>
   <div class="flex flex-1 flex-col gap-1">
@@ -27,8 +27,12 @@
     @if (size()) {
       <p class="text-caption text-muted">{{ size() }}</p>
     }
-    <p class="mt-auto pt-1 text-body font-semibold text-ink tabular-nums">
-      {{ product().price | price }}
+    <p class="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1 tabular-nums">
+      <span class="text-body font-semibold text-ink">{{ product().price | price }}</span>
+      @if (product().compareAtPrice; as compareAtPrice) {
+        <span class="sr-only">Precio anterior</span>
+        <s class="text-small text-muted">{{ compareAtPrice | price }}</s>
+      }
     </p>
   </div>
 </a>

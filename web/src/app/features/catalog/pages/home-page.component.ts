@@ -47,11 +47,6 @@ export class HomePage {
   protected readonly heroTitle = computed(
     () => this.storeInfo.storeName() || catalogPageTexts.homeHeroFallbackTitle,
   );
-  protected readonly heroText = computed(() =>
-    this.storeInfo.hasWhatsApp()
-      ? catalogPageTexts.homeHeroWithWhatsApp
-      : catalogPageTexts.homeHeroWithoutWhatsApp,
-  );
 
   constructor() {
     effect(() =>

@@ -8,7 +8,10 @@ import {
 } from '@angular/core';
 import { SpinnerComponent } from '../spinner/spinner.component';
 
-/** Visual weight of a button: one primary action per view, the rest secondary or ghost, danger for destructive ones. */
+/**
+ * Visual weight of a button: one primary action per view, secondary for the other real actions, danger for destructive
+ * ones. Ghost has no border, so it is only for icon buttons and tertiary actions that must not compete with the rest.
+ */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 /** Size of a button; large is meant for the main action on a phone. */
@@ -20,7 +23,7 @@ const baseClasses =
 
 const variantClasses: Readonly<Record<ButtonVariant, string>> = {
   primary: 'bg-primary text-on-primary hover:bg-primary-strong',
-  secondary: 'border border-border-strong bg-surface-raised text-ink hover:bg-surface-sunken',
+  secondary: 'border border-muted bg-surface-raised text-ink hover:bg-surface-sunken',
   ghost: 'text-ink hover:bg-surface-sunken',
   danger: 'bg-danger text-surface-raised hover:opacity-90',
 };

@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { LoginRequest } from '../api/api-models';
+import { CurrentAdmin, LoginRequest } from '../api/api-models';
 import { isUnauthorized } from '../errors/api-error';
 import { AuthApi } from './auth.api';
 
@@ -14,13 +14,15 @@ export type SessionStatus = 'unknown' | 'authenticated' | 'anonymous';
 export class SessionService {
   private readonly authApi = inject(AuthApi);
   private readonly currentStatus = signal<SessionStatus>('unknown');
-  private readonly currentEmail = signal<string | null>(null);
+  private readonly currentAdmin = signal<CurrentAdmin | null>(null);
   private pendingCheck: Promise<boolean> | null = null;
 
   /** Whether there is a session, as far as the panel knows. */
   readonly status = this.currentStatus.asReadonly();
   /** Email of the signed-in administrator, or null. */
-  readonly email = this.currentEmail.asReadonly();
+  readonly email = computed(() => this.currentAdmin()?.email ?? null);
+  /** Name the panel greets the signed-in administrator with, or null when the account has none. */
+  readonly name = computed(() => this.currentAdmin()?.name ?? null);
   /** Whether an administrator is signed in. */
   readonly isAuthenticated = computed(() => this.currentStatus() === 'authenticated');
 
@@ -37,7 +39,6 @@ export class SessionService {
   async login(credentials: LoginRequest): Promise<void> {
     await this.authApi.login(credentials);
     this.currentStatus.set('authenticated');
-    this.currentEmail.set(credentials.email);
     await this.loadCurrentAdmin();
   }
 
@@ -53,14 +54,14 @@ export class SessionService {
   /** Forgets the session, as after a 401 from the API. */
   clear(): void {
     this.currentStatus.set('anonymous');
-    this.currentEmail.set(null);
+    this.currentAdmin.set(null);
   }
 
   private async loadCurrentAdmin(): Promise<boolean> {
     try {
       const admin = await this.authApi.currentAdmin();
       this.currentStatus.set('authenticated');
-      this.currentEmail.set(admin.email);
+      this.currentAdmin.set(admin);
       return true;
     } catch (error: unknown) {
       if (!isUnauthorized(error)) {

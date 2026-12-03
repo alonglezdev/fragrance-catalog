@@ -6,7 +6,10 @@ import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { PricePipe } from '../../../../shared/util/price.pipe';
 import { photoAlt, sizeLabel } from '../../data-access/catalog-labels';
 
-/** Card of a perfume in a list: photo, brand, name, size, price and the sale label. The whole card opens the perfume. */
+/**
+ * Card of a perfume in a list: photo, brand, name, size and price. A store offer adds the "Oferta" label and the price
+ * before the offer, struck through. The whole card opens the perfume.
+ */
 @Component({
   selector: 'app-product-card',
   imports: [NgOptimizedImage, RouterLink, BadgeComponent, PricePipe],

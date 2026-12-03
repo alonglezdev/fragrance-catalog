@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { AdminProduct } from '../../../../core/api/api-models';
+import { AdminProduct, Gender } from '../../../../core/api/api-models';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import { productSearchParam } from '../../../../core/navigation/admin-links';
 import { ToastService } from '../../../../core/toast/toast.service';
@@ -11,10 +11,13 @@ import {
   ProductFilters,
   productsPageSize,
 } from './product-filters';
-import { productToastLabels } from './products-labels';
+import { productGenderOptions, productToastLabels } from './products-labels';
 import { ProductsApi } from './products.api';
 
 type ProductFlag = 'isHidden' | 'isFeatured';
+
+const isFilterGender = (value: string): value is Gender =>
+  productGenderOptions.some((option) => option.value === value);
 
 /**
  * State of the product list of the panel. The whole list is loaded once and filtered on screen. Hiding and featuring
@@ -70,6 +73,11 @@ export class ProductsStore {
   /** Lists only one brand, or all with an empty name. */
   setBrand(brandName: string): void {
     this.changeFilters({ brandName });
+  }
+
+  /** Lists only one audience, or all with an empty value. */
+  setGender(gender: string): void {
+    this.changeFilters({ gender: isFilterGender(gender) ? gender : '' });
   }
 
   /** Lists only products earning less than the minimum, or all. */

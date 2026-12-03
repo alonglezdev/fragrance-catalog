@@ -1,4 +1,13 @@
+import { Gender } from '../../../../core/api/api-models';
+
 const countFormat = new Intl.NumberFormat('es-MX');
+
+/** Audiences offered in the gender filter, with their names, in the order they are shown. */
+export const productGenderOptions: readonly { readonly value: Gender; readonly label: string }[] = [
+  { value: 'Women', label: 'Dama' },
+  { value: 'Men', label: 'Caballero' },
+  { value: 'Unisex', label: 'Unisex' },
+];
 
 /** Texts of the toasts that confirm hiding or featuring a perfume, and of undoing it. */
 export const productToastLabels = {

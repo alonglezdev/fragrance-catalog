@@ -10,7 +10,6 @@ import { SettingsPage } from './settings-page.component';
 const syncSettings = {
   isDailySyncEnabled: true,
   dailySyncTime: '03:00:00',
-  timeZoneId: 'America/Mexico_City',
   failureThresholdPercent: 20,
   delayBetweenRequestsMs: 1000,
   requestTimeoutSeconds: 30,
@@ -44,6 +43,34 @@ describe('SettingsPage', () => {
     expect(screen.getByText('Entre 1 y 100 %.')).toBeTruthy();
     expect(screen.getByText('Entre 250 y 10,000 ms.')).toBeTruthy();
     expect(screen.getByText('Entre 5 y 120 segundos.')).toBeTruthy();
+  });
+
+  it('keeps the advanced sync settings closed until the administrator opens them', async () => {
+    const { container } = await renderPage();
+
+    const advanced = container.querySelector('details');
+
+    expect(advanced?.open).toBe(false);
+    expect(screen.queryByLabelText('Zona horaria')).toBeNull();
+    expect(screen.getByText('Hora de Ciudad de México.')).toBeTruthy();
+  });
+
+  it('opens the advanced sync settings when the API rejects one of them', async () => {
+    const { backend, fixture, container } = await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes del sync' }));
+    const save = await waitForRequest(backend, '/api/admin/settings/sync');
+    save.flush(
+      {
+        status: 400,
+        errors: [{ code: 'FailureThresholdPercentOutOfRange', value: '0', position: null }],
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await settle(fixture);
+
+    expect(container.querySelector('details')?.open).toBe(true);
+    expect(screen.getByText('El porcentaje de fallas debe estar entre 1 y 100.')).toBeTruthy();
   });
 
   it('previews the WhatsApp message with an example perfume', async () => {
