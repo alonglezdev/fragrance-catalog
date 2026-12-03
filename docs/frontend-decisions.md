@@ -38,7 +38,7 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 ## Fase 1: Core
 
 - **Estado:** completa.
-- **Commit:** se anota en el commit de la fase siguiente (un commit no puede contener su propio hash; así en todas las fases).
+- **Commit:** `0287f7f`.
 
 **Decisiones**
 
@@ -77,6 +77,41 @@ Registro de lo que se decidió al construir `web/` sin supervisión: decisiones 
 
 - Sugerido: documentar en el OpenAPI las respuestas ProblemDetails con `errors: ProblemError[]`, para generar ese tipo en vez de escribirlo.
 - Sugerido: `JsonNumberHandling.Strict` en la serialización (o un transformer de esquema), para que el OpenAPI describa los números como números y no haga falta el script de transformación.
+
+## Fase 2: Sistema de diseño
+
+- **Estado:** completa con pendientes.
+- **Commit:** se anota en el commit de la fase siguiente.
+
+**Decisiones**
+
+- El tema define, además de colores, la escala tipográfica semántica (`text-display`, `title`, `subtitle`, `body`, `small`, `caption`; los títulos crecen desde `md`), radios (`control`, `card`, `pill`), sombras (`card`, `overlay`) y animaciones. También anula las escalas por defecto de Tailwind de texto, radios y sombras, para que nada fuera del tema se cuele.
+- Fondo oscuro con una utilidad `theme-inverse` en el archivo de tema: redefine las variables semánticas (`ink`, `muted`, `surface-raised`, `border`, `primary`...) dentro de la sección, así que los mismos componentes sirven sobre claro y oscuro sin variantes. En oscuro el `primary` es un vino muy claro con texto vino oscuro, porque el vino original casi no se distingue sobre `#141112` (1.5:1).
+- Contrastes calculados (WCAG): texto entre 5.4:1 y 17:1 en todos los pares de claro y oscuro; bordes de controles 3.7:1.
+- Foco visible global con `:focus-visible` (contorno de 2 px en `--color-focus`). Animaciones reducidas con `prefers-reduced-motion`.
+- Botón como componente con selector de atributo (`<button appButton>`, `<a appButton>`): conserva el comportamiento nativo (submit, `routerLink`, teclado). Requirió una excepción de `component-selector` en ESLint solo para ese archivo. En `<button>`, cargando = `disabled` real; en `<a>`, `aria-disabled`, `tabindex=-1` y se cancela el clic.
+- Campos con Signal Forms: implementan `FormValueControl` (texto, número, select, textarea) o `FormCheckboxControl` (checkbox, toggle), así que funcionan con `[formField]` y con `[(value)]`/`[(checked)]`. Una clase base (`FormFieldBase`) concentra label, ayuda, error y `aria-describedby`. El error de validación aparece al salir del campo; el input `error` (errores de la API) se muestra siempre y tiene prioridad.
+- El número vacío es `null`. El toggle es un checkbox nativo con `role="switch"`.
+- Diálogo sobre `<dialog>` con `showModal()`: el resto de la página queda inerte (eso atrapa el foco), Esc y el botón cerrar lo cierran, y el foco regresa al elemento que lo abrió.
+- Toasts: `ToastService` en `core/toast` (signal con la lista, temporizadores solo en el navegador; 4 s, 8 s si tiene acción) y `ToastRegionComponent` en `shared/ui` (solo inputs/outputs). Los errores se anuncian con `role="alert"`, el resto con `status`. La región vive en el componente raíz.
+- La paginación emite la página elegida; no navega por su cuenta (el catálogo la traduce a query params).
+- `/dev/ui` se registra con `fileReplacements` (`dev.routes.ts` vacío en producción, `dev.routes.development.ts` en desarrollo): el build de producción no contiene la galería (verificado en `dist/`). Vive en `src/app/dev/`, fuera de `features/`, porque no es parte del producto.
+- Sin `@testing-library/user-event` (no está en la lista de paquetes): las pruebas usan `fireEvent`.
+
+**Desviaciones**
+
+- `@testing-library/angular` 19.6 declara peers de Angular más viejos, pero se instaló sin conflicto y funciona con Angular 22.
+
+**Pendiente de revisar a ojo**
+
+- `/dev/ui` en el celular (o modo responsive) y la sección de fondo oscuro: la extensión de Chrome no estaba conectada, así que solo se comprobó que la página renderiza en SSR con las dos superficies.
+- Navegar `/dev/ui` solo con teclado: que el contorno de foco se vea en todo, sobre todo en el toggle y sobre fondo oscuro.
+- El vino claro de `primary` en fondo oscuro: decisión estética provisional.
+- Fuentes: siguen siendo las del sistema; Didot/Bodoni solo aparecen en Mac/iOS, en Windows y Android cae a Georgia o la serif del sistema.
+
+**Bloqueos y cambios de API sugeridos**
+
+- Ninguno.
 
 ## Resumen para la revisión
 

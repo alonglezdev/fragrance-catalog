@@ -80,6 +80,15 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ['src/app/shared/ui/button/button.component.ts'],
+    rules: {
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: 'attribute', prefix: 'app', style: 'camelCase' },
+      ],
+    },
+  },
+  {
     files: ['**/*.spec.ts', 'src/testing/**/*.ts', 'e2e/**/*.ts'],
     rules: {
       'jsdoc/require-jsdoc': 'off',

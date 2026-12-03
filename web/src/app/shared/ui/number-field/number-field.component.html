@@ -1,0 +1,33 @@
+<app-field-label [text]="label()" [controlId]="controlId" [required]="required()" />
+<div class="flex items-center gap-2">
+  @if (prefix()) {
+    <span class="text-body text-muted" aria-hidden="true">{{ prefix() }}</span>
+  }
+  <input
+    [id]="controlId"
+    type="number"
+    inputmode="decimal"
+    [value]="value()"
+    [disabled]="disabled()"
+    [readOnly]="readonly()"
+    [required]="required()"
+    [attr.name]="name() || null"
+    [attr.min]="min() ?? null"
+    [attr.max]="max() ?? null"
+    [attr.step]="step()"
+    [attr.aria-invalid]="ariaInvalid()"
+    [attr.aria-describedby]="describedBy()"
+    [class]="classes"
+    (input)="updateValue($event)"
+    (blur)="touch.emit()"
+  />
+  @if (suffix()) {
+    <span class="text-body text-muted" aria-hidden="true">{{ suffix() }}</span>
+  }
+</div>
+<app-field-messages
+  [hint]="hint()"
+  [hintId]="hintId"
+  [error]="displayedError()"
+  [errorId]="errorId"
+/>

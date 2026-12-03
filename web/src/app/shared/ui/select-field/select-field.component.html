@@ -1,0 +1,25 @@
+<app-field-label [text]="label()" [controlId]="controlId" [required]="required()" />
+<select
+  [id]="controlId"
+  [disabled]="disabled()"
+  [required]="required()"
+  [attr.name]="name() || null"
+  [attr.aria-invalid]="ariaInvalid()"
+  [attr.aria-describedby]="describedBy()"
+  [class]="classes"
+  (change)="updateValue($event)"
+  (blur)="touch.emit()"
+>
+  @if (emptyOptionLabel()) {
+    <option value="" [selected]="value() === ''">{{ emptyOptionLabel() }}</option>
+  }
+  @for (option of options(); track option.value) {
+    <option [value]="option.value" [selected]="option.value === value()">{{ option.label }}</option>
+  }
+</select>
+<app-field-messages
+  [hint]="hint()"
+  [hintId]="hintId"
+  [error]="displayedError()"
+  [errorId]="errorId"
+/>

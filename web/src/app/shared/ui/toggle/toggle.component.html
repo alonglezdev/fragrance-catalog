@@ -1,0 +1,32 @@
+<label [for]="controlId" class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
+  <span class="text-body text-ink">{{ label() }}</span>
+  <span class="relative inline-flex shrink-0 items-center">
+    <input
+      type="checkbox"
+      role="switch"
+      [id]="controlId"
+      [checked]="checked()"
+      [disabled]="disabled()"
+      [attr.name]="name() || null"
+      [attr.aria-invalid]="ariaInvalid()"
+      [attr.aria-describedby]="describedBy()"
+      class="peer sr-only"
+      (change)="updateChecked($event)"
+      (blur)="touch.emit()"
+    />
+    <span
+      aria-hidden="true"
+      class="h-7 w-12 rounded-pill border border-border-strong bg-surface-sunken transition-colors peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-55"
+    ></span>
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute left-1 size-5 rounded-pill bg-surface-raised shadow-card transition-transform peer-checked:translate-x-5"
+    ></span>
+  </span>
+</label>
+<app-field-messages
+  [hint]="hint()"
+  [hintId]="hintId"
+  [error]="displayedError()"
+  [errorId]="errorId"
+/>

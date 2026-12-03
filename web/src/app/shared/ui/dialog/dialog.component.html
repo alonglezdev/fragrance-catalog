@@ -1,0 +1,40 @@
+<dialog
+  #dialog
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="descriptionIdIfAny()"
+  class="m-auto w-11/12 max-w-lg rounded-card bg-surface-raised p-0 text-ink shadow-overlay backdrop:bg-backdrop"
+  (cancel)="closeOnEscape($event)"
+  (close)="closeFromNativeDialog()"
+>
+  <div class="flex flex-col gap-4 p-5 md:p-6">
+    <div class="flex items-start justify-between gap-4">
+      <div class="flex flex-col gap-1">
+        <h2 [id]="titleId" class="font-display text-subtitle">{{ title() }}</h2>
+        @if (description()) {
+          <p [id]="descriptionId" class="text-body text-muted">{{ description() }}</p>
+        }
+      </div>
+      <button
+        type="button"
+        class="-m-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted hover:bg-surface-sunken hover:text-ink"
+        aria-label="Cerrar"
+        (click)="close()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <ng-content />
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <ng-content select="[appDialogActions]" />
+    </div>
+  </div>
+</dialog>

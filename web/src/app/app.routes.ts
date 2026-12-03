@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { devRoutes } from './dev/dev.routes';
 
 /** Public catalog routes render on the server; the admin panel is lazy loaded and client only. */
 export const routes: Routes = [
@@ -12,4 +13,5 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/admin/admin.routes').then((module) => module.adminRoutes),
   },
+  ...devRoutes,
 ];
