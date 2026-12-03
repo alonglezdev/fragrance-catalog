@@ -110,6 +110,10 @@ namespace FragranceCatalog.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("scope");
 
+                    b.Property<bool>("ShowAsOffer")
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_as_offer");
+
                     b.Property<DateTimeOffset?>("StartsAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("starts_at");
@@ -586,12 +590,6 @@ namespace FragranceCatalog.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("request_timeout_seconds");
 
-                    b.Property<string>("TimeZoneId")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("time_zone_id");
-
                     b.HasKey("Id")
                         .HasName("pk_sync_settings");
 
@@ -608,8 +606,7 @@ namespace FragranceCatalog.Infrastructure.Persistence.Migrations
                             DelayBetweenRequestsMs = 1000,
                             FailureThresholdPercent = 20,
                             IsDailySyncEnabled = true,
-                            RequestTimeoutSeconds = 30,
-                            TimeZoneId = "America/Mexico_City"
+                            RequestTimeoutSeconds = 30
                         });
                 });
 

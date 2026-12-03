@@ -21,6 +21,22 @@ public sealed class PricingRuleTests
         rule.TargetsProduct(brandId).ShouldBeFalse();
     }
 
+    [Fact]
+    public void ForBrand_WithoutShowAsOffer_IsNotAnOffer()
+    {
+        var rule = PricingRule.ForBrand(Guid.NewGuid(), PriceAction.AddPercent, 8m, null, null, _createdAt);
+
+        rule.ShowAsOffer.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ForProduct_ShowAsOffer_IsAnOffer()
+    {
+        var rule = PricingRule.ForProduct(Guid.NewGuid(), PriceAction.FixedPrice, 900m, null, null, _createdAt, showAsOffer: true);
+
+        rule.ShowAsOffer.ShouldBeTrue();
+    }
+
     [Theory]
     [InlineData(PriceAction.AddAmount)]
     [InlineData(PriceAction.AddPercent)]
@@ -78,7 +94,7 @@ public sealed class PricingRuleTests
     {
         var rule = PricingRule.ForProduct(Guid.NewGuid(), PriceAction.AddAmount, 0m, null, null, _createdAt);
 
-        Should.Throw<ArgumentException>(() => rule.Update(PriceAction.FixedPrice, 0m, null, null));
+        Should.Throw<ArgumentException>(() => rule.Update(PriceAction.FixedPrice, 0m, null, null, showAsOffer: false));
 
         rule.Action.ShouldBe(PriceAction.AddAmount);
     }
@@ -145,12 +161,13 @@ public sealed class PricingRuleTests
     {
         var rule = WindowedRule();
 
-        rule.Update(PriceAction.FixedPrice, 3299m, null, null);
+        rule.Update(PriceAction.FixedPrice, 3299m, null, null, showAsOffer: true);
 
         rule.Action.ShouldBe(PriceAction.FixedPrice);
         rule.Value.ShouldBe(3299m);
         rule.StartsAt.ShouldBeNull();
         rule.EndsAt.ShouldBeNull();
+        rule.ShowAsOffer.ShouldBeTrue();
     }
 
     [Fact]

@@ -90,6 +90,75 @@ public sealed class AdminPricingEndpointsTests(PostgresContainerFixture postgres
         products.EnumerateArray().ShouldHaveSingleItem().GetProperty("mainImageUrl").GetString().ShouldBe("https://example.com/main.jpg");
     }
 
+    [Fact]
+    public async Task DeleteRule_ExistingRule_DeletesItForGood()
+    {
+        var product = await AddProductAsync();
+        var rule = PricingRule.ForProduct(product.Id, PriceAction.FixedPrice, 1500m, null, null, DateTimeOffset.UtcNow);
+        await AddRuleAsync(rule);
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.DeleteAsync($"/api/admin/pricing/rules/{rule.Id}", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        await using var context = _api.CreateDbContext();
+        context.PricingRules.Any(stored => stored.Id == rule.Id).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task DeleteRule_UnknownRule_ReturnsNotFoundProblem()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.DeleteAsync($"/api/admin/pricing/rules/{Guid.CreateVersion7()}", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        problem.GetProperty("errors")[0].GetProperty("code").GetString().ShouldBe("PricingRuleNotFound");
+    }
+
+    [Fact]
+    public async Task Preview_RemoveRule_ListsTheProductItWouldChangeAndKeepsTheRule()
+    {
+        var product = await AddProductAsync();
+        var rule = PricingRule.ForProduct(product.Id, PriceAction.FixedPrice, 1500m, null, null, DateTimeOffset.UtcNow);
+        await AddRuleAsync(rule);
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.PostAsJsonAsync("/api/admin/pricing/preview", new { RuleRemoval = new { RuleId = rule.Id } }, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var preview = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        var change = preview.GetProperty("changes").EnumerateArray().ShouldHaveSingleItem();
+        change.GetProperty("currentPrice").GetDecimal().ShouldBe(1500m);
+        change.GetProperty("proposedPrice").GetDecimal().ShouldBe(975m);
+        await using var context = _api.CreateDbContext();
+        context.PricingRules.Any(stored => stored.Id == rule.Id).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task CreateRule_ShownAsOffer_CatalogAndPanelShowTheCrossedOutPrice()
+    {
+        var product = await AddProductAsync();
+        using var client = await _api.CreateSignedInClientAsync(Token);
+        var rule = new { Scope = "Product", TargetId = product.Id, Action = "FixedPrice", Value = 900m, ShowAsOffer = true };
+
+        var created = await client.PostAsJsonAsync("/api/admin/pricing/rules", rule, Token);
+        var catalog = await client.GetFromJsonAsync<JsonElement>("/api/catalog/products?isOnSaleOnly=true", Token);
+        var adminProducts = await client.GetFromJsonAsync<JsonElement>("/api/admin/products", Token);
+
+        created.StatusCode.ShouldBe(HttpStatusCode.Created);
+        (await created.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("showAsOffer").GetBoolean().ShouldBeTrue();
+        var listed = catalog.GetProperty("items").EnumerateArray().ShouldHaveSingleItem();
+        listed.GetProperty("price").GetDecimal().ShouldBe(900m);
+        listed.GetProperty("compareAtPrice").GetDecimal().ShouldBe(975m);
+        listed.GetProperty("isOnSale").GetBoolean().ShouldBeTrue();
+        var adminProduct = adminProducts.EnumerateArray().ShouldHaveSingleItem();
+        adminProduct.GetProperty("compareAtPrice").GetDecimal().ShouldBe(975m);
+        adminProduct.GetProperty("gender").GetString().ShouldBe("Men");
+        adminProduct.GetProperty("sizeMl").GetInt32().ShouldBe(100);
+    }
+
     private async Task<Brand> AddBrandAsync(string name)
     {
         await using var context = _api.CreateDbContext();

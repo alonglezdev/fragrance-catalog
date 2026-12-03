@@ -31,6 +31,10 @@ public interface IPricingStore
     /// <param name="cancellationToken">Stops the operation.</param>
     Task<bool> TrySaveRuleChangesAsync(CancellationToken cancellationToken);
 
+    /// <summary>Marks a loaded rule to be deleted by <see cref="SaveChangesAsync"/>.</summary>
+    /// <param name="rule">Rule loaded with <see cref="FindRuleForUpdateAsync"/>.</param>
+    void RemoveRule(PricingRule rule);
+
     /// <summary>Whether an active rule other than the given one already targets the brand or product.</summary>
     /// <param name="scope">Whether the target is a brand or a product.</param>
     /// <param name="targetId">Targeted brand or product.</param>

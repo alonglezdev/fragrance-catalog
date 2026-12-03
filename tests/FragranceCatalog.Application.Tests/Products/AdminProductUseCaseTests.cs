@@ -31,6 +31,21 @@ public sealed class AdminProductUseCaseTests
         product.AppliedRuleType.ShouldBe(AppliedRuleType.BaseRange);
         product.AppliedRuleId.ShouldBe(_pricing.Ranges[0].Id);
         product.IsLowProfit.ShouldBeFalse();
+        product.Gender.ShouldBe(Gender.Men);
+        product.SizeMl.ShouldBe(100);
+        product.CompareAtPrice.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task ListAdminProducts_RuleShownAsOffer_ReportsTheCompareAtPrice()
+    {
+        var record = Record(775m);
+        _pricing.Rules.Add(PricingRule.ForProduct(record.Id, PriceAction.FixedPrice, 900m, null, null, _now, showAsOffer: true));
+        _store.Records.Add(record);
+
+        var products = await ListAsync(new AdminProductFilter());
+
+        products.ShouldHaveSingleItem().CompareAtPrice.ShouldBe(975m);
     }
 
     [Fact]
@@ -149,7 +164,7 @@ public sealed class AdminProductUseCaseTests
     }
 
     private static AdminProductRecord Record(decimal cost) =>
-        new(Guid.CreateVersion7(), "Asad", Guid.CreateVersion7(), "Lattafa", cost, true, false, false, false, null);
+        new(Guid.CreateVersion7(), "Asad", Guid.CreateVersion7(), "Lattafa", Gender.Men, 100, cost, true, false, false, false, null);
 
     private static Product NewProduct()
     {

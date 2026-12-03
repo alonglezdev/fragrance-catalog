@@ -12,7 +12,6 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="Gender">Audience of the fragrance.</param>
 /// <param name="SizeMl">Bottle size in milliliters, or null when unknown.</param>
 /// <param name="Cost">Current supplier cost; internal.</param>
-/// <param name="IsOnSale">Whether the supplier's current price is an offer.</param>
 /// <param name="MainImageUrl">Main photo, or null when it has none.</param>
 public sealed record CatalogProductRecord(
     Guid Id,
@@ -24,5 +23,4 @@ public sealed record CatalogProductRecord(
     Gender Gender,
     int? SizeMl,
     decimal Cost,
-    bool IsOnSale,
     string? MainImageUrl);

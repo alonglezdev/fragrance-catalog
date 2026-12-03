@@ -6,9 +6,6 @@ public enum SyncSettingsErrorCode
     /// <summary>The daily sync time includes seconds.</summary>
     DailySyncTimeNotWholeMinute,
 
-    /// <summary>The time zone is not a known IANA id.</summary>
-    UnknownTimeZone,
-
     /// <summary>The failure percentage is outside its allowed range.</summary>
     FailureThresholdPercentOutOfRange,
 

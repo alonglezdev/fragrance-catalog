@@ -17,6 +17,6 @@ public sealed class ListFeaturedProducts(ICatalogStore store, IPricingReader rea
         var records = await store.ListFeaturedProductsAsync(cancellationToken);
         var pricing = new CatalogPricing(configuration, storeSettings, timeProvider.GetUtcNow());
 
-        return records.Select(record => pricing.ToDto(record, pricing.PriceOf(record))).ToList();
+        return records.Select(record => pricing.ToDto(record, pricing.QuoteOf(record))).ToList();
     }
 }

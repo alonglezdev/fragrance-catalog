@@ -12,7 +12,6 @@ public sealed class SyncSettingsTests
         settings.Id.ShouldBe(SyncSettings.SingletonId);
         settings.IsDailySyncEnabled.ShouldBeTrue();
         settings.DailySyncTime.ShouldBe(new TimeOnly(4, 0));
-        settings.TimeZoneId.ShouldBe("America/Mexico_City");
         settings.FailureThresholdPercent.ShouldBe(20);
         settings.DelayBetweenRequestsMs.ShouldBe(1000);
         settings.RequestTimeoutSeconds.ShouldBe(30);
@@ -46,11 +45,10 @@ public sealed class SyncSettingsTests
     {
         var settings = SyncSettings.CreateDefault();
 
-        settings.Update(false, new TimeOnly(23, 45), "America/Tijuana", 50, 250, 120);
+        settings.Update(false, new TimeOnly(23, 45), 50, 250, 120);
 
         settings.IsDailySyncEnabled.ShouldBeFalse();
         settings.DailySyncTime.ShouldBe(new TimeOnly(23, 45));
-        settings.TimeZoneId.ShouldBe("America/Tijuana");
         settings.FailureThresholdPercent.ShouldBe(50);
         settings.DelayBetweenRequestsMs.ShouldBe(250);
         settings.RequestTimeoutSeconds.ShouldBe(120);
@@ -61,17 +59,7 @@ public sealed class SyncSettingsTests
     {
         var settings = SyncSettings.CreateDefault();
 
-        Should.Throw<ArgumentException>(() => settings.Update(true, new TimeOnly(4, 0, 30), "America/Mexico_City", 20, 1000, 30));
-    }
-
-    [Theory]
-    [InlineData("Mars/Olympus_Mons")]
-    [InlineData("")]
-    public void Update_UnknownTimeZone_ThrowsArgumentException(string timeZoneId)
-    {
-        var settings = SyncSettings.CreateDefault();
-
-        Should.Throw<ArgumentException>(() => settings.Update(true, new TimeOnly(4, 0), timeZoneId, 20, 1000, 30));
+        Should.Throw<ArgumentException>(() => settings.Update(true, new TimeOnly(4, 0, 30), 20, 1000, 30));
     }
 
     [Theory]
@@ -85,12 +73,15 @@ public sealed class SyncSettingsTests
     {
         var settings = SyncSettings.CreateDefault();
 
-        Should.Throw<ArgumentException>(() => settings.Update(true, new TimeOnly(4, 0), "America/Mexico_City", failureThresholdPercent, delayBetweenRequestsMs, requestTimeoutSeconds));
+        Should.Throw<ArgumentException>(() => settings.Update(true, new TimeOnly(4, 0), failureThresholdPercent, delayBetweenRequestsMs, requestTimeoutSeconds));
     }
 
     [Fact]
-    public void IsKnownIanaTimeZone_IanaId_ReturnsTrue()
+    public void TimeZoneId_Fixed_IsAKnownIanaZone()
     {
-        SyncSettings.IsKnownIanaTimeZone("America/Mexico_City").ShouldBeTrue();
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(SyncSettings.TimeZoneId);
+
+        timeZone.HasIanaId.ShouldBeTrue();
+        SyncSettings.TimeZoneId.ShouldBe("America/Mexico_City");
     }
 }

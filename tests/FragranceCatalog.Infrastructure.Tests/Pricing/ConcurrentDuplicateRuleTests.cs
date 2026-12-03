@@ -91,6 +91,8 @@ public sealed class ConcurrentDuplicateRuleTests(PostgresDatabaseFixture databas
 
         public Task<bool> TryAddRuleAsync(PricingRule rule, CancellationToken cancellationToken) => store.TryAddRuleAsync(rule, cancellationToken);
 
+        public void RemoveRule(PricingRule rule) => store.RemoveRule(rule);
+
         public Task<bool> TrySaveRuleChangesAsync(CancellationToken cancellationToken) => store.TrySaveRuleChangesAsync(cancellationToken);
 
         public Task<bool> TargetExistsAsync(PricingRuleScope scope, Guid candidateTargetId, CancellationToken cancellationToken) => store.TargetExistsAsync(scope, candidateTargetId, cancellationToken);

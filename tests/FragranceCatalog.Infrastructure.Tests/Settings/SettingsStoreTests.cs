@@ -17,13 +17,13 @@ public sealed class SettingsStoreTests(PostgresDatabaseFixture database)
         var store = new SettingsStore(context);
         var syncSettings = await store.GetSyncSettingsAsync(Token);
         var storeSettings = await store.GetStoreSettingsAsync(Token);
-        syncSettings.Update(false, new TimeOnly(23, 45), "America/Tijuana", 50, 250, 120);
+        syncSettings.Update(false, new TimeOnly(23, 45), 50, 250, 120);
         storeSettings.Update("Mi Tienda", "523312345678", "Quiero {product}");
 
         await store.SaveChangesAsync(Token);
 
         context.ChangeTracker.Clear();
-        (await context.SyncSettings.AsNoTracking().SingleAsync(Token)).TimeZoneId.ShouldBe("America/Tijuana");
+        (await context.SyncSettings.AsNoTracking().SingleAsync(Token)).DailySyncTime.ShouldBe(new TimeOnly(23, 45));
         (await context.StoreSettings.AsNoTracking().SingleAsync(Token)).StoreName.ShouldBe("Mi Tienda");
     }
 }

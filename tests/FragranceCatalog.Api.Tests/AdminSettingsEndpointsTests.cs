@@ -21,7 +21,6 @@ public sealed class AdminSettingsEndpointsTests(PostgresContainerFixture postgre
         {
             IsDailySyncEnabled = true,
             DailySyncTime = "04:00:00",
-            TimeZoneId = "Mars/Olympus",
             FailureThresholdPercent = 0,
             DelayBetweenRequestsMs = 1000,
             RequestTimeoutSeconds = 30,
@@ -34,7 +33,7 @@ public sealed class AdminSettingsEndpointsTests(PostgresContainerFixture postgre
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
         problem.GetProperty("status").GetInt32().ShouldBe(400);
         var codes = problem.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("code").GetString()).ToList();
-        codes.ShouldBe(["UnknownTimeZone", "FailureThresholdPercentOutOfRange"], ignoreOrder: true);
+        codes.ShouldBe(["FailureThresholdPercentOutOfRange"]);
     }
 
     [Fact]

@@ -47,11 +47,10 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
         record.BrandName.ShouldBe(brand.Name);
         record.BrandSlug.ShouldBe(brand.Slug);
         record.Slug.ShouldBe(product.Slug);
-        record.IsOnSale.ShouldBeTrue();
     }
 
     [Fact]
-    public async Task ListVisibleProductsAsync_OfferEnded_IsNotOnSale()
+    public async Task ListVisibleProductsAsync_SupplierOfferEnded_CostIsTheRegularPrice()
     {
         var brand = NewBrand();
         var product = NewProduct(brand, salePrice: 900m);
@@ -60,7 +59,7 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
 
         var records = await ListAsync(ForBrand(brand));
 
-        records.ShouldHaveSingleItem().IsOnSale.ShouldBeFalse();
+        records.ShouldHaveSingleItem().Cost.ShouldBe(1000m);
     }
 
     [Fact]
@@ -82,7 +81,7 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
         var product = NewProduct(brand, $"Elixir {marker} EDP");
         await SaveAsync(brand, product, NewProduct(brand));
 
-        var records = await ListAsync(new CatalogProductFilter(marker.ToUpperInvariant(), null, null, false));
+        var records = await ListAsync(new CatalogProductFilter(marker.ToUpperInvariant(), null, null));
 
         records.ShouldHaveSingleItem().Id.ShouldBe(product.Id);
     }
@@ -96,7 +95,7 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
         await SaveAsync(brand, product);
         await SaveAsync(otherBrand, NewProduct(otherBrand, "Asad EDP"));
 
-        var records = await ListAsync(new CatalogProductFilter(brand.Name.ToUpperInvariant(), null, null, false));
+        var records = await ListAsync(new CatalogProductFilter(brand.Name.ToUpperInvariant(), null, null));
 
         records.ShouldHaveSingleItem().Id.ShouldBe(product.Id);
     }
@@ -109,7 +108,7 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
         var withPercent = NewProduct(brand, $"{marker} 100%");
         await SaveAsync(brand, withPercent, NewProduct(brand, $"{marker} 1000"));
 
-        var records = await ListAsync(new CatalogProductFilter($"{marker} 100%", null, null, false));
+        var records = await ListAsync(new CatalogProductFilter($"{marker} 100%", null, null));
 
         records.ShouldHaveSingleItem().Id.ShouldBe(withPercent.Id);
     }
@@ -138,20 +137,6 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
         var records = await ListAsync(ForBrand(brand) with { Gender = Gender.Women });
 
         records.ShouldHaveSingleItem().Id.ShouldBe(forWomen.Id);
-    }
-
-    [Fact]
-    public async Task ListVisibleProductsAsync_OnSaleOnly_LooksAtTheCurrentPrice()
-    {
-        var brand = NewBrand();
-        var onSale = NewProduct(brand, salePrice: 900m);
-        var offerEnded = NewProduct(brand, salePrice: 900m);
-        offerEnded.RecordSupplierPrice(1000m, null, CapturedAt.AddDays(1));
-        await SaveAsync(brand, onSale, offerEnded, NewProduct(brand));
-
-        var records = await ListAsync(ForBrand(brand) with { IsOnSaleOnly = true });
-
-        records.ShouldHaveSingleItem().Id.ShouldBe(onSale.Id);
     }
 
     [Fact]
@@ -247,7 +232,7 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
         result.Value.TotalCount.ShouldBe(2);
     }
 
-    private static CatalogProductFilter ForBrand(Brand brand) => new(null, brand.Slug, null, false);
+    private static CatalogProductFilter ForBrand(Brand brand) => new(null, brand.Slug, null);
 
     private async Task<IReadOnlyList<CatalogProductRecord>> ListAsync(CatalogProductFilter filter)
     {

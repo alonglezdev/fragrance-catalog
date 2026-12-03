@@ -10,7 +10,8 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="Gender">Audience of the fragrance.</param>
 /// <param name="SizeMl">Bottle size in milliliters, or null when unknown.</param>
 /// <param name="Price">Final price for the customer.</param>
-/// <param name="IsOnSale">Whether the supplier currently has this product on offer; tells the customer there is a deal without revealing any cost.</param>
+/// <param name="CompareAtPrice">Price before the store's offer, shown crossed out; null when the product has no offer.</param>
+/// <param name="IsOnSale">Whether the store has this product on offer, which is the same as having <paramref name="CompareAtPrice"/>; supplier discounts do not count.</param>
 /// <param name="MainImageUrl">Main photo, or null when it has none.</param>
 /// <param name="WhatsAppUrl">Link to buy through WhatsApp, or null to hide the button.</param>
 public sealed record CatalogProductDto(
@@ -21,6 +22,7 @@ public sealed record CatalogProductDto(
     Gender Gender,
     int? SizeMl,
     decimal Price,
+    decimal? CompareAtPrice,
     bool IsOnSale,
     string? MainImageUrl,
     string? WhatsAppUrl);

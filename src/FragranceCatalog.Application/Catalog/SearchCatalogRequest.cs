@@ -8,7 +8,7 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="Gender">Only this audience, or null for all.</param>
 /// <param name="MinPrice">Lowest sale price, inclusive, or null for no limit.</param>
 /// <param name="MaxPrice">Highest sale price, inclusive, or null for no limit.</param>
-/// <param name="IsOnSaleOnly">Only products with a current offer.</param>
+/// <param name="IsOnSaleOnly">Only products the store has on offer, that is, with a crossed-out price.</param>
 /// <param name="Sort">Order of the results.</param>
 /// <param name="Page">Page to return, starting at 1.</param>
 /// <param name="PageSize">Products per page.</param>

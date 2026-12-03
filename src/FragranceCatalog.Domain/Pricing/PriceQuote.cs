@@ -5,4 +5,8 @@ namespace FragranceCatalog.Domain.Pricing;
 /// <param name="Profit">Sale price minus supplier cost; may be negative.</param>
 /// <param name="IsLowProfit">Profit is below the configured minimum; it only raises an alert and never blocks the sale.</param>
 /// <param name="AppliedRule">Which rule produced the price.</param>
-public sealed record PriceQuote(decimal SalePrice, decimal Profit, bool IsLowProfit, AppliedRule AppliedRule);
+/// <param name="CompareAtPrice">
+/// Price the product would have without the applied rule, shown crossed out next to <paramref name="SalePrice"/> when the
+/// rule is marked as an offer; null when the rule is not an offer or the offer does not lower the price.
+/// </param>
+public sealed record PriceQuote(decimal SalePrice, decimal Profit, bool IsLowProfit, AppliedRule AppliedRule, decimal? CompareAtPrice);

@@ -14,10 +14,10 @@ public sealed class HangfireSyncSchedulerTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task ApplyScheduleAsync_DailySyncOn_SchedulesTheSyncJobAtTheTimeAndZone()
+    public async Task ApplyScheduleAsync_DailySyncOn_SchedulesTheSyncJobAtTheTimeInMexicoCity()
     {
         var settings = SyncSettings.CreateDefault();
-        settings.Update(true, new TimeOnly(5, 30), "America/Cancun", 20, 1000, 30);
+        settings.Update(true, new TimeOnly(5, 30), 20, 1000, 30);
 
         await CreateScheduler().ApplyScheduleAsync(settings, Token);
 
@@ -25,7 +25,7 @@ public sealed class HangfireSyncSchedulerTests
             HangfireSyncScheduler.DailySyncJobId,
             Arg.Is<Job>(job => job.Type == typeof(SupplierSyncJob) && Equals(job.Args[0], SyncTrigger.Scheduled)),
             "30 5 * * *",
-            Arg.Is<RecurringJobOptions>(options => options.TimeZone.Id == "America/Cancun"));
+            Arg.Is<RecurringJobOptions>(options => options.TimeZone.Id == "America/Mexico_City"));
         _recurringJobs.DidNotReceive().RemoveIfExists(Arg.Any<string>());
     }
 
@@ -33,7 +33,7 @@ public sealed class HangfireSyncSchedulerTests
     public async Task ApplyScheduleAsync_DailySyncOff_RemovesTheJob()
     {
         var settings = SyncSettings.CreateDefault();
-        settings.Update(false, settings.DailySyncTime, settings.TimeZoneId, 20, 1000, 30);
+        settings.Update(false, settings.DailySyncTime, 20, 1000, 30);
 
         await CreateScheduler().ApplyScheduleAsync(settings, Token);
 

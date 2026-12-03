@@ -15,14 +15,14 @@ public sealed class UpdateSyncSettings(ISettingsStore store, ISyncScheduler sche
     {
         ArgumentNullException.ThrowIfNull(values);
 
-        var errors = SyncSettings.Validate(values.DailySyncTime, values.TimeZoneId, values.FailureThresholdPercent, values.DelayBetweenRequestsMs, values.RequestTimeoutSeconds);
+        var errors = SyncSettings.Validate(values.DailySyncTime, values.FailureThresholdPercent, values.DelayBetweenRequestsMs, values.RequestTimeoutSeconds);
         if (errors.Count > 0)
         {
             return Result.Failure<SyncSettingsDto>(errors.Select(error => Error.Validation(error.Code, error.Value)));
         }
 
         var settings = await store.GetSyncSettingsAsync(cancellationToken);
-        settings.Update(values.IsDailySyncEnabled, values.DailySyncTime, values.TimeZoneId, values.FailureThresholdPercent, values.DelayBetweenRequestsMs, values.RequestTimeoutSeconds);
+        settings.Update(values.IsDailySyncEnabled, values.DailySyncTime, values.FailureThresholdPercent, values.DelayBetweenRequestsMs, values.RequestTimeoutSeconds);
         await store.SaveChangesAsync(cancellationToken);
         await scheduler.ApplyScheduleAsync(settings, cancellationToken);
         return Result.Success(SyncSettingsDto.From(settings));

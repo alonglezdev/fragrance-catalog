@@ -45,6 +45,12 @@ public sealed class PricingRule
     /// <summary>The brand or product the rule targets, whichever <see cref="Scope"/> says.</summary>
     public Guid TargetId => BrandId ?? ProductId ?? Guid.Empty;
 
+    /// <summary>
+    /// Whether customers see the rule as an offer: the price without it is shown crossed out and the product counts as on
+    /// sale. Only meaningful when the rule lowers the price.
+    /// </summary>
+    public bool ShowAsOffer { get; private set; }
+
     /// <summary>Whether the administrator has the rule switched on.</summary>
     public bool IsActive { get; private set; }
 
@@ -58,9 +64,10 @@ public sealed class PricingRule
     /// <param name="startsAt">Optional start, inclusive.</param>
     /// <param name="endsAt">Optional end, exclusive; must be after the start.</param>
     /// <param name="createdAt">Creation instant.</param>
-    public static PricingRule ForBrand(Guid brandId, PriceAction action, decimal value, DateTimeOffset? startsAt, DateTimeOffset? endsAt, DateTimeOffset createdAt)
+    /// <param name="showAsOffer">Whether customers see the rule as an offer.</param>
+    public static PricingRule ForBrand(Guid brandId, PriceAction action, decimal value, DateTimeOffset? startsAt, DateTimeOffset? endsAt, DateTimeOffset createdAt, bool showAsOffer = false)
     {
-        return ForTarget(PricingRuleScope.Brand, brandId, action, value, startsAt, endsAt, createdAt);
+        return ForTarget(PricingRuleScope.Brand, brandId, action, value, startsAt, endsAt, createdAt, showAsOffer);
     }
 
     /// <summary>Creates an active rule for a single product.</summary>
@@ -70,9 +77,10 @@ public sealed class PricingRule
     /// <param name="startsAt">Optional start, inclusive.</param>
     /// <param name="endsAt">Optional end, exclusive; must be after the start.</param>
     /// <param name="createdAt">Creation instant.</param>
-    public static PricingRule ForProduct(Guid productId, PriceAction action, decimal value, DateTimeOffset? startsAt, DateTimeOffset? endsAt, DateTimeOffset createdAt)
+    /// <param name="showAsOffer">Whether customers see the rule as an offer.</param>
+    public static PricingRule ForProduct(Guid productId, PriceAction action, decimal value, DateTimeOffset? startsAt, DateTimeOffset? endsAt, DateTimeOffset createdAt, bool showAsOffer = false)
     {
-        return ForTarget(PricingRuleScope.Product, productId, action, value, startsAt, endsAt, createdAt);
+        return ForTarget(PricingRuleScope.Product, productId, action, value, startsAt, endsAt, createdAt, showAsOffer);
     }
 
     /// <summary>Creates an active rule for the brand or product the scope says.</summary>
@@ -83,14 +91,15 @@ public sealed class PricingRule
     /// <param name="startsAt">Optional start, inclusive.</param>
     /// <param name="endsAt">Optional end, exclusive; must be after the start.</param>
     /// <param name="createdAt">Creation instant.</param>
-    public static PricingRule ForTarget(PricingRuleScope scope, Guid targetId, PriceAction action, decimal value, DateTimeOffset? startsAt, DateTimeOffset? endsAt, DateTimeOffset createdAt)
+    /// <param name="showAsOffer">Whether customers see the rule as an offer.</param>
+    public static PricingRule ForTarget(PricingRuleScope scope, Guid targetId, PriceAction action, decimal value, DateTimeOffset? startsAt, DateTimeOffset? endsAt, DateTimeOffset createdAt, bool showAsOffer = false)
     {
         Guard.ThrowIfInvalid(Validate(scope, targetId, action, value, startsAt, endsAt));
 
         var brandId = scope == PricingRuleScope.Brand ? targetId : (Guid?)null;
         var productId = scope == PricingRuleScope.Product ? targetId : (Guid?)null;
         var rule = new PricingRule(Guid.CreateVersion7(), scope, brandId, productId, createdAt.ToUniversalTime());
-        rule.Update(action, value, startsAt, endsAt);
+        rule.Update(action, value, startsAt, endsAt, showAsOffer);
         rule.Activate();
         return rule;
     }
@@ -140,12 +149,13 @@ public sealed class PricingRule
         return errors;
     }
 
-    /// <summary>Changes what the rule does and when it applies; the target cannot change.</summary>
+    /// <summary>Changes what the rule does, when it applies and whether it is an offer; the target cannot change.</summary>
     /// <param name="action">How the cost becomes a price.</param>
     /// <param name="value">Amount, zero or more; percentage within <see cref="MarkupPercent"/>; or fixed price above zero.</param>
     /// <param name="startsAt">Optional start, inclusive.</param>
     /// <param name="endsAt">Optional end, exclusive; must be after the start.</param>
-    public void Update(PriceAction action, decimal value, DateTimeOffset? startsAt, DateTimeOffset? endsAt)
+    /// <param name="showAsOffer">Whether customers see the rule as an offer.</param>
+    public void Update(PriceAction action, decimal value, DateTimeOffset? startsAt, DateTimeOffset? endsAt, bool showAsOffer)
     {
         Guard.ThrowIfInvalid(Validate(action, value, startsAt, endsAt));
 
@@ -153,6 +163,7 @@ public sealed class PricingRule
         Value = value;
         StartsAt = startsAt?.ToUniversalTime();
         EndsAt = endsAt?.ToUniversalTime();
+        ShowAsOffer = showAsOffer;
     }
 
     /// <summary>Switches the rule on; the caller guarantees no other active rule targets the same brand or product.</summary>

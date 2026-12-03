@@ -9,21 +9,22 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="now">Instant the prices are calculated for.</param>
 internal sealed class CatalogPricing(PricingConfiguration configuration, StoreSettings storeSettings, DateTimeOffset now)
 {
-    public decimal PriceOf(CatalogProductRecord product) =>
-        PriceCalculator.Calculate(product.Cost, product.BrandId, product.Id, configuration, now).SalePrice;
+    public PriceQuote QuoteOf(CatalogProductRecord product) =>
+        PriceCalculator.Calculate(product.Cost, product.BrandId, product.Id, configuration, now);
 
     public string? WhatsAppUrlOf(CatalogProductRecord product, decimal price) =>
         WhatsAppLinkBuilder.Build(storeSettings, new WhatsAppProduct(product.BrandName, product.Name, product.SizeMl), price);
 
-    public CatalogProductDto ToDto(CatalogProductRecord product, decimal price) => new(
+    public CatalogProductDto ToDto(CatalogProductRecord product, PriceQuote quote) => new(
         product.Slug.Value,
         product.Name,
         product.BrandName,
         product.BrandSlug.Value,
         product.Gender,
         product.SizeMl,
-        price,
-        product.IsOnSale,
+        quote.SalePrice,
+        quote.CompareAtPrice,
+        quote.CompareAtPrice is not null,
         product.MainImageUrl,
-        WhatsAppUrlOf(product, price));
+        WhatsAppUrlOf(product, quote.SalePrice));
 }

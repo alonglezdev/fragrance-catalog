@@ -11,7 +11,8 @@ public static class PriceCalculator
 
     /// <summary>
     /// Picks the applicable rule (product rule, else brand rule, else base strategy), applies it, rounds the result
-    /// unless it is a fixed price, and reports the profit.
+    /// unless it is a fixed price, and reports the profit. When the rule is shown as an offer, also prices the product
+    /// without it (the brand rule under a product rule, else the base strategy) as the crossed-out price.
     /// </summary>
     /// <param name="cost">Supplier cost in MXN, zero or more.</param>
     /// <param name="brandId">Brand of the product.</param>
@@ -22,25 +23,43 @@ public static class PriceCalculator
     {
         ArgumentOutOfRangeException.ThrowIfNegative(cost);
         ArgumentNullException.ThrowIfNull(configuration);
-        var settings = configuration.Settings;
 
-        var rule = FindRuleInEffect(configuration.Rules, brandId, productId, now);
+        var rulesInEffect = RulesInEffect(configuration.Rules, now);
+        var rule = FindProductRule(rulesInEffect, productId) ?? FindBrandRule(rulesInEffect, brandId);
+        var (salePrice, appliedRule) = Price(cost, rule, configuration);
+        var compareAtPrice = rule is { ShowAsOffer: true }
+            ? FindCompareAtPrice(cost, rule, FindBrandRule(rulesInEffect, brandId), configuration, salePrice)
+            : null;
+
+        var profit = salePrice - cost;
+        return new PriceQuote(salePrice, profit, profit < configuration.Settings.MinProfit, appliedRule, compareAtPrice);
+    }
+
+    private static List<PricingRule> RulesInEffect(IEnumerable<PricingRule> rules, DateTimeOffset now) =>
+        rules.Where(rule => rule.IsInEffectAt(now)).OrderByDescending(rule => rule.CreatedAt).ToList();
+
+    private static PricingRule? FindProductRule(IEnumerable<PricingRule> rulesInEffect, Guid productId) =>
+        rulesInEffect.FirstOrDefault(rule => rule.TargetsProduct(productId));
+
+    private static PricingRule? FindBrandRule(IEnumerable<PricingRule> rulesInEffect, Guid brandId) =>
+        rulesInEffect.FirstOrDefault(rule => rule.TargetsBrand(brandId));
+
+    private static decimal? FindCompareAtPrice(decimal cost, PricingRule offerRule, PricingRule? brandRule, PricingConfiguration configuration, decimal salePrice)
+    {
+        var ruleUnderOffer = offerRule.Scope == PricingRuleScope.Product ? brandRule : null;
+        var (priceWithoutOffer, _) = Price(cost, ruleUnderOffer, configuration);
+        return priceWithoutOffer > salePrice ? priceWithoutOffer : null;
+    }
+
+    private static (decimal Price, AppliedRule AppliedRule) Price(decimal cost, PricingRule? rule, PricingConfiguration configuration)
+    {
         var (calculatedPrice, appliedRule) = rule is null
             ? PriceWithBaseStrategy(cost, configuration)
             : PriceWithRule(cost, rule);
-        var salePrice = rule?.Action == PriceAction.FixedPrice
+        var price = rule?.Action == PriceAction.FixedPrice
             ? calculatedPrice
-            : PriceRounding.Apply(calculatedPrice, settings.RoundingMode);
-
-        var profit = salePrice - cost;
-        return new PriceQuote(salePrice, profit, profit < settings.MinProfit, appliedRule);
-    }
-
-    private static PricingRule? FindRuleInEffect(IEnumerable<PricingRule> rules, Guid brandId, Guid productId, DateTimeOffset now)
-    {
-        var rulesInEffect = rules.Where(rule => rule.IsInEffectAt(now)).OrderByDescending(rule => rule.CreatedAt).ToList();
-        return rulesInEffect.FirstOrDefault(rule => rule.TargetsProduct(productId))
-            ?? rulesInEffect.FirstOrDefault(rule => rule.TargetsBrand(brandId));
+            : PriceRounding.Apply(calculatedPrice, configuration.Settings.RoundingMode);
+        return (price, appliedRule);
     }
 
     private static (decimal Price, AppliedRule AppliedRule) PriceWithRule(decimal cost, PricingRule rule)
