@@ -117,6 +117,29 @@ public sealed class PreviewPricingChangeTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_RemoveActiveRule_ReturnsToTheBasePriceAndKeepsTheRule()
+    {
+        var rule = PricingRule.ForBrand(_brandId, PriceAction.FixedPrice, 1500m, null, null, _now);
+        _store.Rules.Add(rule);
+
+        var result = await ExecuteAsync(new PreviewPricingChangeRequest(RuleRemoval: new PricingRuleRemoval(rule.Id)));
+
+        var item = result.Changes.ShouldHaveSingleItem();
+        item.CurrentPrice.ShouldBe(1500m);
+        item.ProposedPrice.ShouldBe(975m);
+        _store.Rules.ShouldContain(rule);
+        _store.SaveCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_RemovalOfUnknownRule_ReturnsPricingRuleNotFound()
+    {
+        var result = await CreateUseCase().ExecuteAsync(new PreviewPricingChangeRequest(RuleRemoval: new PricingRuleRemoval(Guid.CreateVersion7())), Token);
+
+        result.Errors.ShouldHaveSingleItem().Code.ShouldBe(PricingErrors.PricingRuleNotFound);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_ChangeAndActivationOfTheSameRule_AppliesBoth()
     {
         var rule = InactiveBrandRule(1500m);

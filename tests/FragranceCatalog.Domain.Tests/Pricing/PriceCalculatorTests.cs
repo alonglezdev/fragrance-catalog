@@ -240,6 +240,84 @@ public sealed class PriceCalculatorTests
     }
 
     [Fact]
+    public void Calculate_BrandRuleShownAsOffer_ComparesWithTheBasePrice()
+    {
+        var brandRule = BrandRule(PriceAction.AddAmount, 100m, showAsOffer: true);
+
+        var quote = Calculate(2500m, Settings(), brandRule);
+
+        quote.SalePrice.ShouldBe(2600m);
+        quote.CompareAtPrice.ShouldBe(2800m);
+    }
+
+    [Fact]
+    public void Calculate_ProductRuleShownAsOfferOverBrandRule_ComparesWithTheBrandRulePrice()
+    {
+        var brandRule = BrandRule(PriceAction.AddPercent, 8m);
+        var productRule = ProductRule(PriceAction.FixedPrice, 2600m, showAsOffer: true);
+
+        var quote = Calculate(2500m, Settings(), brandRule, productRule);
+
+        quote.SalePrice.ShouldBe(2600m);
+        quote.CompareAtPrice.ShouldBe(2700m);
+    }
+
+    [Fact]
+    public void Calculate_ProductRuleShownAsOfferWithoutBrandRule_ComparesWithTheBasePrice()
+    {
+        var productRule = ProductRule(PriceAction.FixedPrice, 2600m, showAsOffer: true);
+
+        var quote = Calculate(2500m, Settings(), productRule);
+
+        quote.CompareAtPrice.ShouldBe(2800m);
+    }
+
+    [Theory]
+    [InlineData(500)]
+    [InlineData(300)]
+    public void Calculate_OfferThatDoesNotLowerThePrice_HasNoCompareAtPrice(decimal amount)
+    {
+        var brandRule = BrandRule(PriceAction.AddAmount, amount, showAsOffer: true);
+
+        var quote = Calculate(2500m, Settings(), brandRule);
+
+        quote.SalePrice.ShouldBe(2500m + amount);
+        quote.CompareAtPrice.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Calculate_OfferAlreadyEnded_HasNoCompareAtPrice()
+    {
+        var expiredOffer = BrandRule(PriceAction.AddAmount, 100m, startsAt: _now.AddDays(-10), endsAt: _now.AddDays(-1), showAsOffer: true);
+
+        var quote = Calculate(2500m, Settings(), expiredOffer);
+
+        quote.SalePrice.ShouldBe(2800m);
+        quote.CompareAtPrice.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Calculate_RuleNotShownAsOffer_HasNoCompareAtPrice()
+    {
+        var brandRule = BrandRule(PriceAction.AddAmount, 100m);
+
+        var quote = Calculate(2500m, Settings(), brandRule);
+
+        quote.CompareAtPrice.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Calculate_OfferWithRoundingConfigured_RoundsTheCompareAtPriceToo()
+    {
+        var brandRule = BrandRule(PriceAction.FixedPrice, 1100m, showAsOffer: true);
+
+        var quote = Calculate(1089m, Settings(BaseStrategy.Percent, RoundingMode.UpToNearestTen), brandRule);
+
+        quote.SalePrice.ShouldBe(1100m);
+        quote.CompareAtPrice.ShouldBe(1200m);
+    }
+
+    [Fact]
     public void Calculate_NegativeCost_ThrowsArgumentOutOfRangeException()
     {
         Should.Throw<ArgumentOutOfRangeException>(() => Calculate(-1m, Settings()));
@@ -258,9 +336,9 @@ public sealed class PriceCalculatorTests
     private PriceQuote Calculate(decimal cost, PricingSettings settings, params PricingRule[] rules) =>
         PriceCalculator.Calculate(cost, _brandId, _productId, new PricingConfiguration(settings, _initialRanges, rules), _now);
 
-    private PricingRule BrandRule(PriceAction action, decimal value, DateTimeOffset? startsAt = null, DateTimeOffset? endsAt = null) =>
-        PricingRule.ForBrand(_brandId, action, value, startsAt, endsAt, _now.AddDays(-30));
+    private PricingRule BrandRule(PriceAction action, decimal value, DateTimeOffset? startsAt = null, DateTimeOffset? endsAt = null, bool showAsOffer = false) =>
+        PricingRule.ForBrand(_brandId, action, value, startsAt, endsAt, _now.AddDays(-30), showAsOffer);
 
-    private PricingRule ProductRule(PriceAction action, decimal value) =>
-        PricingRule.ForProduct(_productId, action, value, null, null, _now.AddDays(-30));
+    private PricingRule ProductRule(PriceAction action, decimal value, bool showAsOffer = false) =>
+        PricingRule.ForProduct(_productId, action, value, null, null, _now.AddDays(-30), showAsOffer);
 }

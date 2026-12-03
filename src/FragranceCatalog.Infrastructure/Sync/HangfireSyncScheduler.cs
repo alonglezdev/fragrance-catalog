@@ -27,7 +27,7 @@ internal sealed class HangfireSyncScheduler(IRecurringJobManager recurringJobs, 
             return Task.CompletedTask;
         }
 
-        var jobOptions = new RecurringJobOptions { TimeZone = TimeZoneInfo.FindSystemTimeZoneById(settings.TimeZoneId) };
+        var jobOptions = new RecurringJobOptions { TimeZone = TimeZoneInfo.FindSystemTimeZoneById(SyncSettings.TimeZoneId) };
         recurringJobs.AddOrUpdate<SupplierSyncJob>(
             DailySyncJobId,
             job => job.RunAsync(SyncTrigger.Scheduled, CancellationToken.None),

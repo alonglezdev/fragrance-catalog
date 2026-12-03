@@ -30,8 +30,8 @@ public sealed class SyncSettings
     /// <summary>Longest time to wait for one supplier page.</summary>
     public const int MaxRequestTimeoutSeconds = 120;
 
-    /// <summary>Time zone used until the administrator changes it.</summary>
-    public const string DefaultTimeZoneId = "America/Mexico_City";
+    /// <summary>IANA time zone of the daily sync time. Fixed: the store operates in Mexico City time.</summary>
+    public const string TimeZoneId = "America/Mexico_City";
 
     /// <summary>Failure percentage that cancels a sync, until the administrator changes it.</summary>
     public const int DefaultFailureThresholdPercent = 20;
@@ -47,10 +47,9 @@ public sealed class SyncSettings
 
     private const int WholePercent = 100;
 
-    private SyncSettings(int id, string timeZoneId)
+    private SyncSettings(int id)
     {
         Id = id;
-        TimeZoneId = timeZoneId;
     }
 
     /// <summary>Always <see cref="SingletonId"/>.</summary>
@@ -61,9 +60,6 @@ public sealed class SyncSettings
 
     /// <summary>Local time of day, in <see cref="TimeZoneId"/>, when the daily sync runs. Always a whole minute.</summary>
     public TimeOnly DailySyncTime { get; private set; }
-
-    /// <summary>IANA time zone the daily sync time is expressed in.</summary>
-    public string TimeZoneId { get; private set; }
 
     /// <summary>When more than this percentage of products fail, the sync is cancelled and nothing is changed.</summary>
     public int FailureThresholdPercent { get; private set; }
@@ -77,23 +73,15 @@ public sealed class SyncSettings
     /// <summary>Settings for a new store: daily sync on at 04:00 Mexico City time, 20% failure threshold, 1 s pause and 30 s timeout.</summary>
     public static SyncSettings CreateDefault()
     {
-        var settings = new SyncSettings(SingletonId, DefaultTimeZoneId);
+        var settings = new SyncSettings(SingletonId);
         settings.Update(
             isDailySyncEnabled: true,
             DefaultDailySyncTime,
-            DefaultTimeZoneId,
             DefaultFailureThresholdPercent,
             DefaultDelayBetweenRequestsMs,
             DefaultRequestTimeoutSeconds);
         return settings;
     }
-
-    /// <summary>Whether the text is an IANA time zone known to the system, such as "America/Mexico_City".</summary>
-    /// <param name="timeZoneId">Candidate time zone id.</param>
-    public static bool IsKnownIanaTimeZone(string timeZoneId) =>
-        !string.IsNullOrWhiteSpace(timeZoneId)
-        && TimeZoneInfo.TryFindSystemTimeZoneById(timeZoneId, out var timeZone)
-        && timeZone.HasIanaId;
 
     /// <summary>Whether so many products failed that the sync must be cancelled; failing exactly the threshold is still allowed.</summary>
     /// <param name="failedCount">Products that could not be read.</param>
@@ -103,13 +91,11 @@ public sealed class SyncSettings
 
     /// <summary>Lists every problem of the proposed settings; an empty list means <see cref="Update"/> will accept them.</summary>
     /// <param name="dailySyncTime">Local time of the daily sync.</param>
-    /// <param name="timeZoneId">IANA time zone of the daily sync time.</param>
     /// <param name="failureThresholdPercent">Failure percentage that cancels a sync.</param>
     /// <param name="delayBetweenRequestsMs">Pause between supplier requests in milliseconds.</param>
     /// <param name="requestTimeoutSeconds">Timeout per supplier page in seconds.</param>
     public static IReadOnlyList<SyncSettingsError> Validate(
         TimeOnly dailySyncTime,
-        string timeZoneId,
         int failureThresholdPercent,
         int delayBetweenRequestsMs,
         int requestTimeoutSeconds)
@@ -118,11 +104,6 @@ public sealed class SyncSettings
         if (dailySyncTime.Ticks % TimeSpan.TicksPerMinute != 0)
         {
             errors.Add(new SyncSettingsError(SyncSettingsErrorCode.DailySyncTimeNotWholeMinute, dailySyncTime.ToString("O", CultureInfo.InvariantCulture)));
-        }
-
-        if (!IsKnownIanaTimeZone(timeZoneId))
-        {
-            errors.Add(new SyncSettingsError(SyncSettingsErrorCode.UnknownTimeZone, timeZoneId ?? string.Empty));
         }
 
         AddIfOutOfRange(errors, SyncSettingsErrorCode.FailureThresholdPercentOutOfRange, failureThresholdPercent, MinFailureThresholdPercent, MaxFailureThresholdPercent);
@@ -134,23 +115,20 @@ public sealed class SyncSettings
     /// <summary>Replaces every sync setting at once, rejecting values outside the allowed ranges.</summary>
     /// <param name="isDailySyncEnabled">Whether the daily sync is scheduled.</param>
     /// <param name="dailySyncTime">Local time of the daily sync, in whole minutes.</param>
-    /// <param name="timeZoneId">IANA time zone of the daily sync time.</param>
     /// <param name="failureThresholdPercent">Failure percentage that cancels a sync.</param>
     /// <param name="delayBetweenRequestsMs">Pause between supplier requests in milliseconds.</param>
     /// <param name="requestTimeoutSeconds">Timeout per supplier page in seconds.</param>
     public void Update(
         bool isDailySyncEnabled,
         TimeOnly dailySyncTime,
-        string timeZoneId,
         int failureThresholdPercent,
         int delayBetweenRequestsMs,
         int requestTimeoutSeconds)
     {
-        Guard.ThrowIfInvalid(Validate(dailySyncTime, timeZoneId, failureThresholdPercent, delayBetweenRequestsMs, requestTimeoutSeconds));
+        Guard.ThrowIfInvalid(Validate(dailySyncTime, failureThresholdPercent, delayBetweenRequestsMs, requestTimeoutSeconds));
 
         IsDailySyncEnabled = isDailySyncEnabled;
         DailySyncTime = dailySyncTime;
-        TimeZoneId = timeZoneId;
         FailureThresholdPercent = failureThresholdPercent;
         DelayBetweenRequestsMs = delayBetweenRequestsMs;
         RequestTimeoutSeconds = requestTimeoutSeconds;

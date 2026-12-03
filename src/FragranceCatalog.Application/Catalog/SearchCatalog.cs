@@ -1,12 +1,13 @@
 using FragranceCatalog.Application.Common;
 using FragranceCatalog.Application.Pricing;
+using FragranceCatalog.Domain.Pricing;
 using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Catalog;
 
 /// <summary>
-/// Public product list. Price filters and order work on the calculated price, so all matching products are priced in memory
-/// before paging; the spec accepts this for a catalog of this size.
+/// Public product list. Price filters, the offer filter and order work on the calculated price, so all matching products are
+/// priced in memory before paging; the spec accepts this for a catalog of this size.
 /// </summary>
 /// <param name="store">Catalog data.</param>
 /// <param name="reader">Pricing configuration.</param>
@@ -29,18 +30,22 @@ public sealed class SearchCatalog(ICatalogStore store, IPricingReader reader, Ti
         var pricing = await LoadPricingAsync(cancellationToken);
         var records = await store.ListVisibleProductsAsync(ToFilter(request), cancellationToken);
         var pricedProducts = records
-            .Select(record => (Record: record, Price: pricing.PriceOf(record)))
-            .Where(product => product.Price >= (request.MinPrice ?? decimal.MinValue) && product.Price <= (request.MaxPrice ?? decimal.MaxValue));
+            .Select(record => (Record: record, Quote: pricing.QuoteOf(record)))
+            .Where(product => IsWithinPriceRange(product.Quote.SalePrice, request))
+            .Where(product => !request.IsOnSaleOnly || product.Quote.CompareAtPrice is not null);
 
         var sortedProducts = Sort(pricedProducts, request.Sort).ToList();
         var items = sortedProducts
             .Skip((request.Page - SearchCatalogRequest.FirstPage) * request.PageSize)
             .Take(request.PageSize)
-            .Select(product => pricing.ToDto(product.Record, product.Price))
+            .Select(product => pricing.ToDto(product.Record, product.Quote))
             .ToList();
         var totalPages = (int)Math.Ceiling(sortedProducts.Count / (decimal)request.PageSize);
         return Result.Success(new CatalogPageDto(items, sortedProducts.Count, request.Page, request.PageSize, totalPages));
     }
+
+    private static bool IsWithinPriceRange(decimal price, SearchCatalogRequest request) =>
+        price >= (request.MinPrice ?? decimal.MinValue) && price <= (request.MaxPrice ?? decimal.MaxValue);
 
     private static List<Error> FindErrors(SearchCatalogRequest request)
     {
@@ -65,15 +70,15 @@ public sealed class SearchCatalog(ICatalogStore store, IPricingReader reader, Ti
     private static CatalogProductFilter ToFilter(SearchCatalogRequest request)
     {
         Slug.TryParse(request.BrandSlug, out var brandSlug);
-        return new CatalogProductFilter(request.Search, brandSlug, request.Gender, request.IsOnSaleOnly);
+        return new CatalogProductFilter(request.Search, brandSlug, request.Gender);
     }
 
-    private static IOrderedEnumerable<(CatalogProductRecord Record, decimal Price)> Sort(IEnumerable<(CatalogProductRecord Record, decimal Price)> products, CatalogSort sort)
+    private static IOrderedEnumerable<(CatalogProductRecord Record, PriceQuote Quote)> Sort(IEnumerable<(CatalogProductRecord Record, PriceQuote Quote)> products, CatalogSort sort)
     {
         var sorted = sort switch
         {
-            CatalogSort.PriceAscending => products.OrderBy(product => product.Price),
-            CatalogSort.PriceDescending => products.OrderByDescending(product => product.Price),
+            CatalogSort.PriceAscending => products.OrderBy(product => product.Quote.SalePrice),
+            CatalogSort.PriceDescending => products.OrderByDescending(product => product.Quote.SalePrice),
             _ => products.OrderBy(product => product.Record.Name, StringComparer.OrdinalIgnoreCase),
         };
 

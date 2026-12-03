@@ -11,10 +11,11 @@ using NSubstitute;
 
 namespace FragranceCatalog.Api.Tests;
 
-public sealed class CatalogApiFactory(string connectionString, bool usesHangfireJobQueue) : WebApplicationFactory<Program>
+public sealed class CatalogApiFactory(string connectionString, bool usesHangfireJobQueue, string? adminName = CatalogApiFactory.AdminName) : WebApplicationFactory<Program>
 {
     public const string AdminEmail = "admin@example.com";
     public const string AdminPassword = "Test-Passw0rd!";
+    public const string AdminName = "Ana";
 
     private static readonly Uri _httpsBaseAddress = new("https://localhost");
 
@@ -37,6 +38,8 @@ public sealed class CatalogApiFactory(string connectionString, bool usesHangfire
         options.UseCatalogDatabase(connectionString);
         return new FragranceCatalogDbContext(options.Options);
     }
+
+    public CatalogApiFactory WithAdminName(string? name) => new(connectionString, usesHangfireJobQueue, name);
 
     public HttpClient CreateHttpsClient() => CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = _httpsBaseAddress });
 
@@ -79,6 +82,11 @@ public sealed class CatalogApiFactory(string connectionString, bool usesHangfire
         builder.UseSetting($"ConnectionStrings:{PersistenceServiceCollectionExtensions.ConnectionStringName}", connectionString);
         builder.UseSetting("Admin:Accounts:0:Email", AdminEmail);
         builder.UseSetting("Admin:Accounts:0:Password", AdminPassword);
+        if (adminName is not null)
+        {
+            builder.UseSetting("Admin:Accounts:0:Name", adminName);
+        }
+
         builder.ConfigureTestServices(services =>
         {
             RemoveHangfireServer(services);

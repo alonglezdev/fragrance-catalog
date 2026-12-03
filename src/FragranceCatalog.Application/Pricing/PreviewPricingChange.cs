@@ -77,10 +77,13 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
 
     private static List<PricingRule> BuildRules(PreviewPricingChangeRequest request, IReadOnlyCollection<PricingRule> currentRules, DateTimeOffset now)
     {
-        var rules = currentRules.Select(rule => Propose(rule, request, now)).ToList();
+        var rules = currentRules
+            .Where(rule => rule.Id != request.RuleRemoval?.RuleId)
+            .Select(rule => Propose(rule, request, now))
+            .ToList();
         if (request.NewRule is { } rule)
         {
-            rules.Add(PricingRule.ForTarget(rule.Scope, rule.TargetId, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, now));
+            rules.Add(PricingRule.ForTarget(rule.Scope, rule.TargetId, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, now, rule.ShowAsOffer));
         }
 
         return rules;
@@ -106,8 +109,8 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
 
     private static PricingRule CopyWithChange(PricingRule existingRule, PricingRuleChange? change, DateTimeOffset now) =>
         change is null
-            ? PricingRule.ForTarget(existingRule.Scope, existingRule.TargetId, existingRule.Action, existingRule.Value, existingRule.StartsAt, existingRule.EndsAt, now)
-            : PricingRule.ForTarget(existingRule.Scope, existingRule.TargetId, change.Action, change.Value, change.StartsAt, change.EndsAt, now);
+            ? PricingRule.ForTarget(existingRule.Scope, existingRule.TargetId, existingRule.Action, existingRule.Value, existingRule.StartsAt, existingRule.EndsAt, now, existingRule.ShowAsOffer)
+            : PricingRule.ForTarget(existingRule.Scope, existingRule.TargetId, change.Action, change.Value, change.StartsAt, change.EndsAt, now, change.ShowAsOffer);
 
     private async Task<List<Error>> FindErrorsAsync(PreviewPricingChangeRequest request, PricingConfiguration current, CancellationToken cancellationToken)
     {
@@ -131,6 +134,11 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
         {
             var rule = current.Rules.SingleOrDefault(candidate => candidate.Id == activation.RuleId);
             errors.AddRange(await PricingRuleActivationChecks.FindErrorsAsync(store, rule, activation, cancellationToken));
+        }
+
+        if (request.RuleRemoval is { } removal && current.Rules.All(rule => rule.Id != removal.RuleId))
+        {
+            errors.Add(PricingErrors.RuleNotFound(removal.RuleId));
         }
 
         if (request.NewRule is { } newRule)

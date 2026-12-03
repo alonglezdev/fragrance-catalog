@@ -22,7 +22,7 @@ public sealed class CreatePricingRule(IPricingStore store, IPricingReader reader
             return Result.Failure<PricingRuleDto>(errors);
         }
 
-        var pricingRule = PricingRule.ForTarget(rule.Scope, rule.TargetId, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, timeProvider.GetUtcNow());
+        var pricingRule = PricingRule.ForTarget(rule.Scope, rule.TargetId, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, timeProvider.GetUtcNow(), rule.ShowAsOffer);
         if (!await store.TryAddRuleAsync(pricingRule, cancellationToken))
         {
             return Result.Failure<PricingRuleDto>([PricingErrors.DuplicateRule(rule.TargetId)]);

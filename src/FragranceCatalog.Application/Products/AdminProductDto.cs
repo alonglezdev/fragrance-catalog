@@ -1,4 +1,5 @@
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Products;
 
@@ -6,8 +7,11 @@ namespace FragranceCatalog.Application.Products;
 /// <param name="Id">Identifier of the product.</param>
 /// <param name="Name">Product name.</param>
 /// <param name="BrandName">Brand name.</param>
+/// <param name="Gender">Audience of the fragrance.</param>
+/// <param name="SizeMl">Bottle size in milliliters, or null when unknown.</param>
 /// <param name="Cost">Current supplier cost.</param>
 /// <param name="SalePrice">Calculated sale price.</param>
+/// <param name="CompareAtPrice">Crossed-out price customers see when the applied rule is an offer, or null.</param>
 /// <param name="Profit">Sale price minus cost.</param>
 /// <param name="IsLowProfit">Whether the profit is below the minimum.</param>
 /// <param name="AppliedRuleType">Kind of rule that produced the price.</param>
@@ -21,8 +25,11 @@ public sealed record AdminProductDto(
     Guid Id,
     string Name,
     string BrandName,
+    Gender Gender,
+    int? SizeMl,
     decimal Cost,
     decimal SalePrice,
+    decimal? CompareAtPrice,
     decimal Profit,
     bool IsLowProfit,
     AppliedRuleType AppliedRuleType,

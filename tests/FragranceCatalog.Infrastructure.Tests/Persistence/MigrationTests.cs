@@ -75,7 +75,6 @@ public sealed class MigrationTests(PostgresDatabaseFixture database)
 
         settings.IsDailySyncEnabled.ShouldBeTrue();
         settings.DailySyncTime.ShouldBe(new TimeOnly(4, 0));
-        settings.TimeZoneId.ShouldBe("America/Mexico_City");
         settings.FailureThresholdPercent.ShouldBe(20);
         settings.DelayBetweenRequestsMs.ShouldBe(1000);
         settings.RequestTimeoutSeconds.ShouldBe(30);

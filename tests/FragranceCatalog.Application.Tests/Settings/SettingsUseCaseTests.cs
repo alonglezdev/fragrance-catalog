@@ -6,7 +6,6 @@ namespace FragranceCatalog.Application.Tests.Settings;
 
 public sealed class SettingsUseCaseTests
 {
-    private const string TimeZone = "America/Tijuana";
 
     private readonly FakeSettingsStore _store = new();
 
@@ -18,7 +17,7 @@ public sealed class SettingsUseCaseTests
         var settings = await new GetSyncSettings(_store).ExecuteAsync(Token);
 
         settings.FailureThresholdPercent.ShouldBe(SyncSettings.DefaultFailureThresholdPercent);
-        settings.TimeZoneId.ShouldBe(SyncSettings.DefaultTimeZoneId);
+        settings.DailySyncTime.ShouldBe(SyncSettings.DefaultDailySyncTime);
     }
 
     [Fact]
@@ -26,10 +25,10 @@ public sealed class SettingsUseCaseTests
     {
         var useCase = new UpdateSyncSettings(_store, _store);
 
-        var result = await useCase.ExecuteAsync(new SyncSettingsValues(false, new TimeOnly(23, 45), TimeZone, 50, 250, 120), Token);
+        var result = await useCase.ExecuteAsync(new SyncSettingsValues(false, new TimeOnly(23, 45), 50, 250, 120), Token);
 
         result.Value.IsDailySyncEnabled.ShouldBeFalse();
-        _store.Sync.TimeZoneId.ShouldBe(TimeZone);
+        _store.Sync.DailySyncTime.ShouldBe(new TimeOnly(23, 45));
         _store.ScheduledSettings.ShouldBe([_store.Sync]);
         _store.SaveCountWhenScheduled.ShouldBe(1);
     }
@@ -39,9 +38,9 @@ public sealed class SettingsUseCaseTests
     {
         var useCase = new UpdateSyncSettings(_store, _store);
 
-        var result = await useCase.ExecuteAsync(new SyncSettingsValues(true, new TimeOnly(4, 0, 30), "Mars/Olympus", 101, 1000, 30), Token);
+        var result = await useCase.ExecuteAsync(new SyncSettingsValues(true, new TimeOnly(4, 0, 30), 101, 1000, 30), Token);
 
-        result.Errors.Select(error => error.Code).ShouldBe(["DailySyncTimeNotWholeMinute", "UnknownTimeZone", "FailureThresholdPercentOutOfRange"]);
+        result.Errors.Select(error => error.Code).ShouldBe(["DailySyncTimeNotWholeMinute", "FailureThresholdPercentOutOfRange"]);
         _store.Sync.FailureThresholdPercent.ShouldBe(SyncSettings.DefaultFailureThresholdPercent);
         _store.SaveCount.ShouldBe(0);
         _store.ScheduledSettings.ShouldBeEmpty();

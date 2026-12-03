@@ -243,6 +243,50 @@ public sealed class PricingUseCaseTests
     }
 
     [Fact]
+    public async Task CreatePricingRule_ShownAsOffer_StoresAndReturnsIt()
+    {
+        var result = await CreateRuleUseCase().ExecuteAsync(NewBrandRule() with { ShowAsOffer = true }, Token);
+
+        result.Value.ShowAsOffer.ShouldBeTrue();
+        _store.Rules.ShouldHaveSingleItem().ShowAsOffer.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task UpdatePricingRule_ShowAsOfferChanged_SavesIt()
+    {
+        var rule = BrandRule(100m);
+        _store.Rules.Add(rule);
+        var useCase = new UpdatePricingRule(_store, _store);
+
+        var result = await useCase.ExecuteAsync(new PricingRuleChange(rule.Id, PriceAction.AddAmount, 100m, null, null, ShowAsOffer: true), Token);
+
+        result.Value.ShowAsOffer.ShouldBeTrue();
+        rule.ShowAsOffer.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task DeletePricingRule_ExistingRule_DeletesIt()
+    {
+        var rule = BrandRule(100m);
+        _store.Rules.Add(rule);
+
+        var result = await new DeletePricingRule(_store).ExecuteAsync(rule.Id, Token);
+
+        result.IsSuccess.ShouldBeTrue();
+        _store.Rules.ShouldBeEmpty();
+        _store.SaveCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task DeletePricingRule_RuleDoesNotExist_ReturnsPricingRuleNotFound()
+    {
+        var result = await new DeletePricingRule(_store).ExecuteAsync(Guid.CreateVersion7(), Token);
+
+        result.Errors.ShouldHaveSingleItem().Code.ShouldBe(PricingErrors.PricingRuleNotFound);
+        _store.SaveCount.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task UpdatePricingRule_RuleDoesNotExist_ReturnsPricingRuleNotFound()
     {
         var useCase = new UpdatePricingRule(_store, _store);

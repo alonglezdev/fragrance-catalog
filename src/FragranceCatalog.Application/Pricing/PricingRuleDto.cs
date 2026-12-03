@@ -11,6 +11,7 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="Value">Amount, percentage or fixed price.</param>
 /// <param name="StartsAt">Optional start.</param>
 /// <param name="EndsAt">Optional end.</param>
+/// <param name="ShowAsOffer">Whether customers see the rule as an offer.</param>
 /// <param name="IsActive">Whether the administrator has it switched on.</param>
 /// <param name="CreatedAt">Creation instant.</param>
 public sealed record PricingRuleDto(
@@ -22,6 +23,7 @@ public sealed record PricingRuleDto(
     decimal Value,
     DateTimeOffset? StartsAt,
     DateTimeOffset? EndsAt,
+    bool ShowAsOffer,
     bool IsActive,
     DateTimeOffset CreatedAt)
 {
@@ -33,6 +35,6 @@ public sealed record PricingRuleDto(
         ArgumentNullException.ThrowIfNull(rule);
         ArgumentNullException.ThrowIfNull(targetName);
 
-        return new PricingRuleDto(rule.Id, rule.Scope, rule.TargetId, targetName, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, rule.IsActive, rule.CreatedAt);
+        return new PricingRuleDto(rule.Id, rule.Scope, rule.TargetId, targetName, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, rule.ShowAsOffer, rule.IsActive, rule.CreatedAt);
     }
 }

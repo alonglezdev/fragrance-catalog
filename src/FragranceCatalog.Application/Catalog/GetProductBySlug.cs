@@ -32,7 +32,7 @@ public sealed class GetProductBySlug(ICatalogStore store, IPricingReader reader,
     private static CatalogProductDetailDto ToDto(CatalogProductDetails details, CatalogPricing pricing)
     {
         var product = details.Product;
-        var price = pricing.PriceOf(product);
+        var quote = pricing.QuoteOf(product);
 
         return new CatalogProductDetailDto(
             product.Slug.Value,
@@ -43,8 +43,9 @@ public sealed class GetProductBySlug(ICatalogStore store, IPricingReader reader,
             product.SizeMl,
             details.Description,
             details.ImageUrls,
-            price,
-            product.IsOnSale,
-            pricing.WhatsAppUrlOf(product, price));
+            quote.SalePrice,
+            quote.CompareAtPrice,
+            quote.CompareAtPrice is not null,
+            pricing.WhatsAppUrlOf(product, quote.SalePrice));
     }
 }

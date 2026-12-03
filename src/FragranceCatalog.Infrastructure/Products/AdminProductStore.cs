@@ -28,6 +28,8 @@ internal sealed class AdminProductStore(FragranceCatalogDbContext dbContext) : I
                 product.Name,
                 product.BrandId,
                 brand.Name,
+                product.Gender,
+                product.SizeMl,
                 currentPrice.SalePrice ?? currentPrice.RegularPrice,
                 product.IsAvailable,
                 product.IsHidden,

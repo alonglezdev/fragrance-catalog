@@ -144,7 +144,32 @@ public sealed class AuthenticationTests(PostgresContainerFixture postgres) : IAs
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
         body.GetProperty("email").GetString().ShouldBe(CatalogApiFactory.AdminEmail);
-        body.EnumerateObject().Count().ShouldBe(1);
+        body.GetProperty("name").GetString().ShouldBe(CatalogApiFactory.AdminName);
+        body.EnumerateObject().Count().ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Startup_NameChangedInConfiguration_UpdatesItAndKeepsThePassword()
+    {
+        using var seededClient = await _api.CreateSignedInClientAsync(Token);
+        await using var renamedApi = _api.WithAdminName("Ana María");
+        using var client = await renamedApi.CreateSignedInClientAsync(Token);
+
+        var body = await client.GetFromJsonAsync<JsonElement>("/api/auth/me", Token);
+
+        body.GetProperty("name").GetString().ShouldBe("Ana María");
+    }
+
+    [Fact]
+    public async Task Startup_NameRemovedFromConfiguration_MeReturnsNullName()
+    {
+        using var seededClient = await _api.CreateSignedInClientAsync(Token);
+        await using var unnamedApi = _api.WithAdminName(null);
+        using var client = await unnamedApi.CreateSignedInClientAsync(Token);
+
+        var body = await client.GetFromJsonAsync<JsonElement>("/api/auth/me", Token);
+
+        body.GetProperty("name").ValueKind.ShouldBe(JsonValueKind.Null);
     }
 
     [Fact]

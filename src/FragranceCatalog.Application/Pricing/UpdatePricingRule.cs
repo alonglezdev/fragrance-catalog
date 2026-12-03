@@ -3,7 +3,7 @@ using FragranceCatalog.Domain.Pricing;
 
 namespace FragranceCatalog.Application.Pricing;
 
-/// <summary>Changes what a rule does and when it applies. The target stays, so the rule keeps its place as the active rule of that target.</summary>
+/// <summary>Changes what a rule does, when it applies and whether it is an offer. The target stays, so the rule keeps its place as the active rule of that target.</summary>
 /// <param name="store">Pricing data.</param>
 /// <param name="reader">Names of the rule targets.</param>
 public sealed class UpdatePricingRule(IPricingStore store, IPricingReader reader)
@@ -27,7 +27,7 @@ public sealed class UpdatePricingRule(IPricingStore store, IPricingReader reader
             return Result.Failure<PricingRuleDto>([PricingErrors.RuleNotFound(change.RuleId)]);
         }
 
-        rule.Update(change.Action, change.Value, change.StartsAt, change.EndsAt);
+        rule.Update(change.Action, change.Value, change.StartsAt, change.EndsAt, change.ShowAsOffer);
         if (!await store.TrySaveRuleChangesAsync(cancellationToken))
         {
             return Result.Failure<PricingRuleDto>([PricingErrors.DuplicateRule(rule.TargetId)]);

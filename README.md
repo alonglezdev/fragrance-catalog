@@ -52,13 +52,15 @@ No hay registro público: las cuentas se crean al arrancar a partir de la config
 ```bash
 dotnet user-secrets set "Admin:Accounts:0:Email" "admin1@example.com" --project src/FragranceCatalog.Api
 dotnet user-secrets set "Admin:Accounts:0:Password" "<contraseña segura>" --project src/FragranceCatalog.Api
+dotnet user-secrets set "Admin:Accounts:0:Name" "<nombre para el panel>" --project src/FragranceCatalog.Api
 dotnet user-secrets set "Admin:Accounts:1:Email" "admin2@example.com" --project src/FragranceCatalog.Api
 dotnet user-secrets set "Admin:Accounts:1:Password" "<contraseña segura>" --project src/FragranceCatalog.Api
 ```
 
 - La contraseña debe cumplir la política de Identity: al menos 6 caracteres, con mayúscula, minúscula, número y un símbolo. Si no la cumple, la API no arranca y dice por qué.
 - Solo se crean las cuentas que no existen. Cambiar la contraseña en los secrets no cambia la de una cuenta ya creada.
-- En otros entornos usa variables de entorno: `Admin__Accounts__0__Email`, `Admin__Accounts__0__Password`, etc.
+- `Name` es opcional: es el nombre con el que el panel saluda. A diferencia de la contraseña, si cambia en la configuración se actualiza al siguiente arranque, y si se quita queda vacío.
+- En otros entornos usa variables de entorno: `Admin__Accounts__0__Email`, `Admin__Accounts__0__Password`, `Admin__Accounts__0__Name`, etc.
 
 ### 4. Arrancar la API
 
@@ -75,7 +77,7 @@ Queda en `https://localhost:59145`. Usa HTTPS: la cookie de sesión del admin es
 | `/health` | Estado de la API y de PostgreSQL | Público |
 | `/api/catalog/...` | Catálogo público | Público |
 | `/api/auth/login`, `/api/auth/logout` | Sesión del admin | Público / sesión |
-| `/api/auth/me` | Cuenta de la sesión actual: `200` con `{ "email" }`, o `401` sin sesión | Sesión de admin |
+| `/api/auth/me` | Cuenta de la sesión actual: `200` con `{ "email", "name" }` (`name` puede ser `null`), o `401` sin sesión | Sesión de admin |
 | `/api/admin/...` | Precios, productos, marcas, settings y sync | Sesión de admin |
 | `/hangfire` | Dashboard de jobs | Sesión de admin |
 
@@ -83,7 +85,7 @@ Los errores responden ProblemDetails con una lista `errors` de `{ code, value, p
 
 El JSON de la API usa `JsonNumberHandling.Strict`: los números viajan y se aceptan solo como números (`1390`, no `"1390"`), y el OpenAPI los describe solo como `integer` o `number`.
 
-> En Development el sync diario no se programa: `appsettings.Development.json` trae `Sync:ScheduleDailyJob` en `false`, así que una API corriendo en tu máquina no lee el sitio de Magna por su cuenta. El sync manual funciona igual. En los demás entornos el flag está en `true`, y el job corre a la hora de `SyncSettings` (por defecto 4:00, hora de Ciudad de México) mientras la administradora no lo apague desde el panel.
+> En Development el sync diario no se programa: `appsettings.Development.json` trae `Sync:ScheduleDailyJob` en `false`, así que una API corriendo en tu máquina no lee el sitio de Magna por su cuenta. El sync manual funciona igual. En los demás entornos el flag está en `true`, y el job corre a la hora de `SyncSettings` (por defecto 4:00), siempre en hora de Ciudad de México mientras la administradora no lo apague desde el panel.
 
 ## Disparar un sync
 
@@ -129,7 +131,7 @@ Docker debe estar corriendo: las pruebas de Infrastructure y de la API levantan 
 | Clave | Para qué |
 | --- | --- |
 | `ConnectionStrings:FragranceCatalog` | Base de PostgreSQL (catálogo, cuentas y Hangfire). |
-| `Admin:Accounts:N:Email` / `Password` | Cuentas de administrador que se crean al arrancar. |
+| `Admin:Accounts:N:Email` / `Password` / `Name` | Cuentas de administrador que se crean al arrancar; `Name` (opcional) se actualiza en cada arranque. |
 | `Cors:AllowedOrigins` | Orígenes exactos del frontend Angular que pueden llamar con la cookie. |
 | `Sync:ScheduleDailyJob` | `false` impide registrar el sync diario en este entorno, sin importar lo que diga el panel. El sync manual sigue funcionando. `true` por defecto; `false` en Development. |
 | `ReverseProxy:KnownProxies` / `KnownNetworks` | Proxies cuyos encabezados `X-Forwarded-*` se aceptan (ver abajo). |

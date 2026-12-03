@@ -49,7 +49,7 @@ Selectores CSS, marcador del payload de Catalyst, nombre del campo de género y 
 
 ## 2. Sincronización
 
-- Corre automático una vez al día a la hora y zona horaria de `SyncSettings` (default 4:00 a.m., `America/Mexico_City`), y bajo demanda con un endpoint del admin. El sync automático se puede apagar.
+- Corre automático una vez al día a la hora de `SyncSettings` (default 4:00 a.m.), siempre en hora de `America/Mexico_City` (zona fija, definida en un solo lugar: `SyncSettings.TimeZoneId`), y bajo demanda con un endpoint del admin. El sync automático se puede apagar.
 - Nunca corren dos syncs al mismo tiempo.
 - Pasos:
   1. Leer todas las URLs de productos del sitemap.
@@ -105,7 +105,9 @@ El precio de venta **no se guarda**: se calcula con `PriceCalculator` cada vez, 
 - `Value`: monto o porcentaje (puede ser 0; no negativo).
 - `StartsAt` / `EndsAt` opcionales (fecha y hora, UTC). Fuera de ese rango la regla no aplica.
 - `IsActive`.
+- `ShowAsOffer` (default `false`): la regla se muestra a las clientas como oferta propia de la tienda (ver "Ofertas").
 - Máximo una regla **activa** por marca y una por producto.
+- Desactivar una regla la conserva; también se puede **eliminar** de forma definitiva.
 
 ### Orden de cálculo
 
@@ -116,7 +118,16 @@ El precio de venta **no se guarda**: se calcula con `PriceCalculator` cada vez, 
    - `UpToNearestTen`: hacia arriba al múltiplo de 10 (975 -> 980, 1070 -> 1070).
    - `EndsInNine`: el menor valor >= precio cuyo último dígito entero sea 9 (1372 -> 1379, 1389 -> 1389, 1390 -> 1399). Los decimales se descartan hacia arriba antes (1389.10 -> 1399).
    - `FixedPrice` **no** se redondea.
-4. Resultado: precio final, ganancia (`precio - costo`), regla aplicada (tipo + id) y bandera `IsLowProfit` cuando ganancia < `MinProfit` (default 100). Ganancia baja o negativa **no** bloquea nada.
+4. Resultado: precio final, ganancia (`precio - costo`), regla aplicada (tipo + id), bandera `IsLowProfit` cuando ganancia < `MinProfit` (default 100) y `CompareAtPrice` (ver "Ofertas"). Ganancia baja o negativa **no** bloquea nada.
+
+### Ofertas
+
+- Una oferta es una regla con `ShowAsOffer`. Las rebajas del proveedor **no** son ofertas para las clientas: solo bajan el costo.
+- Cuando la regla aplicada tiene `ShowAsOffer`, `PriceCalculator` calcula también `CompareAtPrice`: el precio que tendría el perfume sin esa regla, con el mismo redondeo.
+  - Si la regla aplicada es de perfume: el precio con la regla de su marca vigente; si no hay, con la regla base.
+  - Si la regla aplicada es de marca: el precio con la regla base.
+- `CompareAtPrice` solo existe si es **mayor** que el precio final; si no, es `null` (una "oferta" que no baja el precio no se muestra como oferta).
+- Una regla vencida, inactiva o fuera de su ventana no aplica, así que tampoco da `CompareAtPrice`.
 
 ### Casos de prueba obligatorios (redondeo None salvo que se diga)
 
@@ -132,18 +143,23 @@ El precio de venta **no se guarda**: se calcula con `PriceCalculator` cada vez, 
 | 2949 | Regla de producto FixedPrice 3299 + regla de marca | 3299 |
 | 2500 | Regla de marca AddPercent 8 | 2700 |
 | 2500 | Regla de marca vencida (EndsAt pasado) | 2800 (base) |
+| 2500 | Regla de marca AddAmount 100 como oferta | 2600, `CompareAtPrice` 2800 |
+| 2500 | Regla de producto FixedPrice 2600 como oferta + regla de marca AddPercent 8 | 2600, `CompareAtPrice` 2700 |
+| 2500 | Regla de marca AddAmount 500 como oferta (no baja el precio) | 3000, `CompareAtPrice` null |
+| 2500 | Regla de marca AddAmount 100 como oferta, vencida | 2800 (base), `CompareAtPrice` null |
 
 ## 4. Administración
 
-- Dos usuarios admin, creados por seed desde configuración (no hay registro público).
+- Dos usuarios admin, creados por seed desde configuración (no hay registro público). Cada cuenta tiene un nombre opcional (`Admin:Accounts:N:Name`): el seed lo guarda al crearla y lo actualiza al arrancar si cambió en la configuración; la contraseña de una cuenta existente nunca se toca.
+- `GET /api/auth/me` devuelve `{ email, name }` de la sesión actual (`name` puede ser `null`).
 - Sesión con cookie de Identity (`HttpOnly`, `Secure`, `SameSite=Lax`). "Recordarme" la hace persistente por 30 días, renovada con el uso; sin él, dura lo que la sesión del navegador. El login acepta 10 intentos por minuto por IP; el siguiente responde 429.
 - El frontend y la API deben publicarse en el mismo sitio: el mismo dominio o subdominios del mismo dominio (por ejemplo `catalogo.ejemplo.com` y `api.ejemplo.com`). `SameSite` **no** se debe relajar a `None`: expondría los endpoints del admin a peticiones desde otros sitios (CSRF).
 - Casos de uso:
   - Leer y guardar `PricingSettings` (estrategia activa, porcentaje, redondeo, ganancia mínima, % de alerta de costo) y rangos.
-  - Crear, editar, activar/desactivar reglas por marca o producto. Cada regla se devuelve con `TargetName`, el nombre de la marca o del perfume al que aplica.
+  - Crear, editar (incluido `ShowAsOffer`), activar/desactivar y eliminar reglas por marca o producto. Eliminar (`DELETE /api/admin/pricing/rules/{id}`) es definitivo y responde 404 si la regla no existe. Cada regla se devuelve con `TargetName`, el nombre de la marca o del perfume al que aplica, y `ShowAsOffer`.
   - Listar todas las marcas (id, nombre y slug, ordenadas por nombre), tengan o no productos visibles, para crear reglas por marca y filtrar productos (`GET /api/admin/brands`).
-  - **Vista previa**: dado un cambio propuesto (settings, rangos, regla nueva, edición de una regla, o activar/desactivar una regla existente con `{ ruleId, isActive }`), devolver cuántos productos cambian y la lista con precio actual vs nuevo, sin guardar. Activar o desactivar en la vista previa pasa las mismas validaciones que hacerlo de verdad: la regla debe existir y, al activarla, su marca o producto no puede tener otra regla activa.
-  - Listar productos para admin: costo, precio, ganancia, regla aplicada, disponibilidad, oculto, destacado y foto principal (`MainImageUrl`, la primera foto o `null`). Filtros: búsqueda, marca, solo ganancia baja, incluir descontinuados.
+  - **Vista previa**: dado un cambio propuesto (settings, rangos, regla nueva, edición de una regla, o activar/desactivar una regla existente con `ruleActivation { ruleId, isActive }`, o eliminarla con `ruleRemoval { ruleId }`), devolver cuántos productos cambian y la lista con precio actual vs nuevo, sin guardar. Activar o desactivar en la vista previa pasa las mismas validaciones que hacerlo de verdad: la regla debe existir y, al activarla, su marca o producto no puede tener otra regla activa. Eliminar en la vista previa solo pide que la regla exista.
+  - Listar productos para admin: género, tamaño (`SizeMl`), costo, precio, `CompareAtPrice`, ganancia, regla aplicada, disponibilidad, oculto, destacado y foto principal (`MainImageUrl`, la primera foto o `null`). Filtros: búsqueda, marca, solo ganancia baja, incluir descontinuados.
   - Ocultar / mostrar y destacar / quitar destacado.
   - Disparar sync manual, ver historial de `SyncRun` y el detalle de uno.
   - Leer y guardar `SyncSettings` (sección 4.1).
@@ -168,8 +184,7 @@ Ningún número de negocio u operación vive fijo en el código. Los que ella pu
 | Ganancia mínima para alerta | PricingSettings | $100 | 0 o más |
 | % de cambio de costo para alerta | PricingSettings | 15 | 1 a 100 |
 | Sync automático encendido | SyncSettings | Sí | - |
-| Hora del sync diario | SyncSettings | 04:00 | cualquier hora, en minutos exactos |
-| Zona horaria | SyncSettings | America/Mexico_City | IDs IANA válidos |
+| Hora del sync diario | SyncSettings | 04:00 | cualquier hora, en minutos exactos, siempre en hora de Ciudad de México |
 | % máximo de fallas antes de cancelar | SyncSettings | 20 | 1 a 100 |
 | Pausa entre peticiones | SyncSettings | 1000 ms | 250 a 10000 ms |
 | Timeout por petición | SyncSettings | 30 s | 5 a 120 s |
@@ -204,9 +219,9 @@ Marcadores del mensaje:
 ## 5. Catálogo público
 
 - Solo productos con `IsAvailable && !IsDiscontinued && !IsHidden`.
-- Listado paginado con búsqueda por nombre del producto o de la marca (sin distinguir mayúsculas, como en el admin; muchos nombres de Magna no incluyen la marca) y filtros: marca, género, rango de precio de venta, solo en oferta del proveedor.
+- Listado paginado con búsqueda por nombre del producto o de la marca (sin distinguir mayúsculas, como en el admin; muchos nombres de Magna no incluyen la marca) y filtros: marca, género, rango de precio de venta, solo en oferta (`IsOnSaleOnly`: productos con `CompareAtPrice`).
 - Detalle por slug: nombre, marca, género, tamaño, descripción, fotos, precio final.
-- Listado y detalle incluyen `IsOnSale`: `true` cuando el precio actual del proveedor es de oferta. Es solo un indicador; no expone ningún costo.
+- Listado y detalle incluyen `CompareAtPrice` (precio tachado de una oferta de la tienda, o `null`) e `IsOnSale`, que es `true` exactamente cuando hay `CompareAtPrice`. Las rebajas del proveedor no marcan `IsOnSale`. Ninguno expone costos.
 - Endpoints de marcas y destacados.
 - Cada producto (en listado y detalle) incluye `WhatsAppUrl` armado según la sección 4.2.
 - Endpoint de datos de la tienda: nombre, si hay WhatsApp configurado y `WhatsAppUrl`, el enlace al chat sin mensaje de la sección 4.2 (sin exponer el template).
@@ -224,9 +239,9 @@ Marcadores del mensaje:
 | SupplierPrice | Id, ProductId, RegularPrice, SalePrice?, CapturedAt |
 | PricingSettings | Id (fila única), ActiveBaseStrategy, BasePercent, RoundingMode, MinProfit, CostChangeAlertPercent |
 | StoreSettings | Id (fila única), StoreName, WhatsAppNumber, WhatsAppMessageTemplate |
-| SyncSettings | Id (fila única), IsDailySyncEnabled, DailySyncTime, TimeZoneId, FailureThresholdPercent, DelayBetweenRequestsMs, RequestTimeoutSeconds |
+| SyncSettings | Id (fila única), IsDailySyncEnabled, DailySyncTime, FailureThresholdPercent, DelayBetweenRequestsMs, RequestTimeoutSeconds |
 | PriceRange | Id, MinCost, MaxCost?, Action, Value |
-| PricingRule | Id, Scope, BrandId?, ProductId?, Action, Value, StartsAt?, EndsAt?, IsActive, CreatedAt |
+| PricingRule | Id, Scope, BrandId?, ProductId?, Action, Value, StartsAt?, EndsAt?, ShowAsOffer, IsActive, CreatedAt |
 | SyncRun | Id, StartedAt, FinishedAt?, Trigger, Status, CreatedCount, PriceChangedCount, DiscontinuedCount, ReactivatedCount, ErrorCount |
 | SyncRunError | Id, SyncRunId, Url, Message |
 

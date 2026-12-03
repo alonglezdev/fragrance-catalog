@@ -34,16 +34,47 @@ public sealed class CatalogUseCaseTests
         product.MainImageUrl.ShouldBe(record.MainImageUrl);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task SearchCatalog_SupplierOffer_IsOnSaleFollowsIt(bool isOnSale)
+    [Fact]
+    public async Task SearchCatalog_RuleShownAsOffer_ShowsPriceWithoutItCrossedOut()
     {
-        _store.Products.Add(Record("Asad", 775m, isOnSale));
+        var record = Record("Asad", 775m);
+        _pricing.Rules.Add(PricingRule.ForProduct(record.Id, PriceAction.FixedPrice, 900m, null, null, _now, showAsOffer: true));
+        _store.Products.Add(record);
 
         var page = await SearchAsync(new SearchCatalogRequest());
 
-        page.Items.ShouldHaveSingleItem().IsOnSale.ShouldBe(isOnSale);
+        var product = page.Items.ShouldHaveSingleItem();
+        product.Price.ShouldBe(900m);
+        product.CompareAtPrice.ShouldBe(975m);
+        product.IsOnSale.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task SearchCatalog_RuleNotShownAsOffer_IsNotOnSale()
+    {
+        var record = Record("Asad", 775m);
+        _pricing.Rules.Add(PricingRule.ForProduct(record.Id, PriceAction.FixedPrice, 900m, null, null, _now));
+        _store.Products.Add(record);
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        var product = page.Items.ShouldHaveSingleItem();
+        product.CompareAtPrice.ShouldBeNull();
+        product.IsOnSale.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task SearchCatalog_OnSaleOnly_KeepsOnlyProductsWithAnOffer()
+    {
+        var onOffer = Record("Asad", 775m);
+        _pricing.Rules.Add(PricingRule.ForProduct(onOffer.Id, PriceAction.FixedPrice, 900m, null, null, _now, showAsOffer: true));
+        _store.Products.Add(onOffer);
+        _store.Products.Add(Record("Khamrah", 775m));
+
+        var page = await SearchAsync(new SearchCatalogRequest(IsOnSaleOnly: true));
+
+        page.Items.ShouldHaveSingleItem().Name.ShouldBe("Asad");
+        page.TotalCount.ShouldBe(1);
     }
 
     [Fact]
@@ -189,9 +220,9 @@ public sealed class CatalogUseCaseTests
     [Fact]
     public async Task SearchCatalog_DatabaseFilters_ArePassedToTheStore()
     {
-        await SearchAsync(new SearchCatalogRequest("asad", "lattafa", Gender.Men, IsOnSaleOnly: true));
+        await SearchAsync(new SearchCatalogRequest("asad", "lattafa", Gender.Men));
 
-        _store.ReceivedFilter.ShouldBe(new CatalogProductFilter("asad", Slug.FromText("lattafa"), Gender.Men, true));
+        _store.ReceivedFilter.ShouldBe(new CatalogProductFilter("asad", Slug.FromText("lattafa"), Gender.Men));
     }
 
     [Fact]
@@ -246,13 +277,15 @@ public sealed class CatalogUseCaseTests
     }
 
     [Fact]
-    public async Task GetProductBySlug_SupplierOffer_IsOnSale()
+    public async Task GetProductBySlug_RuleShownAsOffer_ShowsPriceWithoutItCrossedOut()
     {
-        var record = Record("Asad", 775m, isOnSale: true);
+        var record = Record("Asad", 775m);
+        _pricing.Rules.Add(PricingRule.ForProduct(record.Id, PriceAction.FixedPrice, 900m, null, null, _now, showAsOffer: true));
         _store.Details.Add(new CatalogProductDetails(record, "Fragancia", []));
 
         var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
 
+        result.Value.CompareAtPrice.ShouldBe(975m);
         result.Value.IsOnSale.ShouldBeTrue();
     }
 
@@ -307,7 +340,7 @@ public sealed class CatalogUseCaseTests
         info.ShouldBe(new StoreInfoDto("Mi Tienda", true, $"https://wa.me/{Number}"));
     }
 
-    private static CatalogProductRecord Record(string name, decimal cost, bool isOnSale = false) => new(
+    private static CatalogProductRecord Record(string name, decimal cost) => new(
         Guid.CreateVersion7(),
         Slug.FromText($"{name} {Guid.NewGuid():N}"),
         name,
@@ -317,7 +350,6 @@ public sealed class CatalogUseCaseTests
         Gender.Men,
         100,
         cost,
-        isOnSale,
         "https://cdn.example.com/main.jpg");
 
     private SearchCatalog CreateSearch() => new(_store, _pricing, new FixedTimeProvider(_now));

@@ -480,7 +480,7 @@ public sealed class SyncSupplierCatalogTests
     [Fact]
     public async Task ExecuteAsync_ConfiguredPacing_ReadsSettingsOnceAndUsesThemForEveryRequest()
     {
-        _store.Settings.Update(true, new TimeOnly(4, 0), SyncSettings.DefaultTimeZoneId, 20, 1500, 45);
+        _store.Settings.Update(true, new TimeOnly(4, 0), 20, 1500, 45);
         _source.Publish(SupplierProductOf("1"), SupplierProductOf("2"));
 
         await ExecuteAsync();
@@ -539,7 +539,6 @@ public sealed class SyncSupplierCatalogTests
         settings.Update(
             settings.IsDailySyncEnabled,
             settings.DailySyncTime,
-            settings.TimeZoneId,
             failureThresholdPercent,
             settings.DelayBetweenRequestsMs,
             settings.RequestTimeoutSeconds);

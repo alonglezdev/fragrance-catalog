@@ -49,6 +49,8 @@ internal sealed class FakePricingStore : IPricingStore, IPricingReader
     public Task<PricingRule?> FindRuleForUpdateAsync(Guid ruleId, CancellationToken cancellationToken) =>
         Task.FromResult(Rules.SingleOrDefault(rule => rule.Id == ruleId));
 
+    public void RemoveRule(PricingRule rule) => Rules.Remove(rule);
+
     public Task<bool> TryAddRuleAsync(PricingRule rule, CancellationToken cancellationToken)
     {
         if (!IsRefusingRuleSaves)

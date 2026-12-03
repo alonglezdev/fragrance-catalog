@@ -18,14 +18,21 @@ internal static class AuthenticationEndpoints
             .RequireRateLimiting(LoginRateLimiting.PolicyName)
             .ProducesApiProblem(StatusCodes.Status401Unauthorized, StatusCodes.Status429TooManyRequests);
         authentication.MapPost("/logout", LogoutAsync).RequireAuthorization(AdminAuthorization.PolicyName).ProducesApiProblem(StatusCodes.Status401Unauthorized);
-        authentication.MapGet("/me", GetCurrentAdmin).RequireAuthorization(AdminAuthorization.PolicyName).ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        authentication.MapGet("/me", GetCurrentAdminAsync).RequireAuthorization(AdminAuthorization.PolicyName).ProducesApiProblem(StatusCodes.Status401Unauthorized);
         return endpoints;
     }
 
-    private static Results<Ok<CurrentAdminResponse>, UnauthorizedHttpResult> GetCurrentAdmin(ClaimsPrincipal user)
+    private static async Task<Results<Ok<CurrentAdminResponse>, UnauthorizedHttpResult>> GetCurrentAdminAsync(ClaimsPrincipal principal, UserManager<IdentityUser> userManager)
     {
-        var email = user.FindFirstValue(ClaimTypes.Email);
-        return email is null ? TypedResults.Unauthorized() : TypedResults.Ok(new CurrentAdminResponse(email));
+        var user = await userManager.GetUserAsync(principal);
+        if (user?.Email is not { } email)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var claims = await userManager.GetClaimsAsync(user);
+        var name = claims.FirstOrDefault(claim => claim.Type == AdminAccountClaims.DisplayName)?.Value;
+        return TypedResults.Ok(new CurrentAdminResponse(email, name));
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> LoginAsync(LoginRequest request, SignInManager<IdentityUser> signInManager)

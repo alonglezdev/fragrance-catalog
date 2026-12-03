@@ -65,6 +65,9 @@ internal sealed class PricingStore(FragranceCatalogDbContext dbContext) : IPrici
         dbContext.PricingRules.SingleOrDefaultAsync(rule => rule.Id == ruleId, cancellationToken);
 
     /// <inheritdoc />
+    public void RemoveRule(PricingRule rule) => dbContext.PricingRules.Remove(rule);
+
+    /// <inheritdoc />
     public Task<bool> TryAddRuleAsync(PricingRule rule, CancellationToken cancellationToken)
     {
         dbContext.PricingRules.Add(rule);

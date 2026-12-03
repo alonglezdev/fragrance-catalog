@@ -16,6 +16,7 @@ internal static class AdminPricingEndpoints
         pricing.MapPut("/ranges", ReplaceRangesAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
         pricing.MapPost("/rules", CreateRuleAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
         pricing.MapPut("/rules/{ruleId:guid}", UpdateRuleAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
+        pricing.MapDelete("/rules/{ruleId:guid}", DeleteRuleAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
         pricing.MapPost("/rules/{ruleId:guid}/activate", ActivateRuleAsync).ProducesApiProblem(StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
         pricing.MapPost("/rules/{ruleId:guid}/deactivate", DeactivateRuleAsync).ProducesApiProblem(StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
         pricing.MapPost("/preview", PreviewAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
@@ -44,6 +45,12 @@ internal static class AdminPricingEndpoints
         UpdatePricingRule updatePricingRule,
         CancellationToken cancellationToken) =>
         (await updatePricingRule.ExecuteAsync(request.ToChange(ruleId), cancellationToken)).ToOkResult();
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> DeleteRuleAsync(
+        Guid ruleId,
+        DeletePricingRule deletePricingRule,
+        CancellationToken cancellationToken) =>
+        (await deletePricingRule.ExecuteAsync(ruleId, cancellationToken)).ToNoContentResult();
 
     private static async Task<Results<Ok<PricingRuleDto>, ProblemHttpResult>> ActivateRuleAsync(
         Guid ruleId,

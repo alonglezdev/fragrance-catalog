@@ -19,7 +19,7 @@ public sealed class ScheduleDailySyncTests
     [Fact]
     public async Task ExecuteAsync_DailySyncOff_SchedulerStillReceivesItToRemoveTheJob()
     {
-        _store.Sync.Update(false, _store.Sync.DailySyncTime, _store.Sync.TimeZoneId, _store.Sync.FailureThresholdPercent, _store.Sync.DelayBetweenRequestsMs, _store.Sync.RequestTimeoutSeconds);
+        _store.Sync.Update(false, _store.Sync.DailySyncTime, _store.Sync.FailureThresholdPercent, _store.Sync.DelayBetweenRequestsMs, _store.Sync.RequestTimeoutSeconds);
 
         await new ScheduleDailySync(_store, _store).ExecuteAsync(Token);
 

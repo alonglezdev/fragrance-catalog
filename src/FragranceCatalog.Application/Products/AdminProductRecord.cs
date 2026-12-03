@@ -1,3 +1,5 @@
+using FragranceCatalog.Domain.Products;
+
 namespace FragranceCatalog.Application.Products;
 
 /// <summary>A stored product before its price is calculated.</summary>
@@ -5,6 +7,8 @@ namespace FragranceCatalog.Application.Products;
 /// <param name="Name">Product name.</param>
 /// <param name="BrandId">Brand of the product.</param>
 /// <param name="BrandName">Brand name.</param>
+/// <param name="Gender">Audience of the fragrance.</param>
+/// <param name="SizeMl">Bottle size in milliliters, or null when unknown.</param>
 /// <param name="Cost">Current supplier cost.</param>
 /// <param name="IsAvailable">Whether the supplier has stock.</param>
 /// <param name="IsHidden">Whether the administrator hid it.</param>
@@ -16,6 +20,8 @@ public sealed record AdminProductRecord(
     string Name,
     Guid BrandId,
     string BrandName,
+    Gender Gender,
+    int? SizeMl,
     decimal Cost,
     bool IsAvailable,
     bool IsHidden,

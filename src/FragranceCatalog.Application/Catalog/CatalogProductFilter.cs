@@ -6,5 +6,4 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="Search">Text to find in the product or brand name, since many supplier names omit the brand; null for all.</param>
 /// <param name="BrandSlug">Only this brand, or null for all.</param>
 /// <param name="Gender">Only this audience, or null for all.</param>
-/// <param name="IsOnSaleOnly">Only products with a current offer.</param>
-public sealed record CatalogProductFilter(string? Search, Slug? BrandSlug, Gender? Gender, bool IsOnSaleOnly);
+public sealed record CatalogProductFilter(string? Search, Slug? BrandSlug, Gender? Gender);

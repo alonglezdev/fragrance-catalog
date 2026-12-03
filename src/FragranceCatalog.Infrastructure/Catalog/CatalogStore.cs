@@ -78,9 +78,7 @@ internal sealed class CatalogStore(FragranceCatalogDbContext dbContext) : ICatal
             products = products.Where(product => product.Gender == gender);
         }
 
-        return filter.IsOnSaleOnly
-            ? products.Where(product => product.SupplierPrices.OrderByDescending(price => price.CapturedAt).First().SalePrice != null)
-            : products;
+        return products;
     }
 
     private IQueryable<CatalogProductRecord> ToRecords(IQueryable<Product> products) =>
@@ -97,6 +95,5 @@ internal sealed class CatalogStore(FragranceCatalogDbContext dbContext) : ICatal
             product.Gender,
             product.SizeMl,
             currentPrice.SalePrice ?? currentPrice.RegularPrice,
-            currentPrice.SalePrice != null,
             product.Images.OrderBy(image => image.SortOrder).Select(image => image.Url).FirstOrDefault());
 }
