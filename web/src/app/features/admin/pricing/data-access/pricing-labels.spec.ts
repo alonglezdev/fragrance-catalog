@@ -6,6 +6,7 @@ import {
   exceptionPeriodText,
   exceptionSentence,
   filterExceptions,
+  offerOnlyChange,
   percentExample,
   pricingDetailsText,
   rangeCostText,
@@ -21,6 +22,44 @@ import { endsAtOf, startsAtOf } from './rule-dates';
 const now = new Date(2026, 11, 3, 12);
 
 describe('pricing labels', () => {
+  const previewItem = {
+    productId: 'p-1',
+    name: 'Hawas',
+    brandName: 'Rasasi',
+    cost: 800,
+    currentPrice: 1000,
+    proposedPrice: 1000,
+    currentCompareAtPrice: null,
+    proposedCompareAtPrice: null,
+    proposedProfit: 200,
+    isLowProfit: false,
+  };
+
+  it('describes a perfume that keeps its price and only gains, loses or changes its offer', () => {
+    expect(offerOnlyChange({ ...previewItem, proposedCompareAtPrice: 1200 })).toEqual({
+      text: 'Mismo precio, ahora se muestra como oferta',
+      compareAtPrice: 1200,
+    });
+    expect(offerOnlyChange({ ...previewItem, currentCompareAtPrice: 1200 })).toEqual({
+      text: 'Ya no se muestra como oferta',
+      compareAtPrice: null,
+    });
+    expect(
+      offerOnlyChange({
+        ...previewItem,
+        currentCompareAtPrice: 1200,
+        proposedCompareAtPrice: 1300,
+      }),
+    ).toEqual({ text: 'Mismo precio, cambia el precio tachado', compareAtPrice: 1300 });
+  });
+
+  it('leaves the usual description to a perfume whose price changes', () => {
+    expect(
+      offerOnlyChange({ ...previewItem, proposedPrice: 900, proposedCompareAtPrice: 1000 }),
+    ).toBeNull();
+    expect(offerOnlyChange(previewItem)).toBeNull();
+  });
+
   it('sums up the costs of a range being edited, with an ellipsis for an empty field', () => {
     expect(rangeDraftCostText({ minCost: 0, maxCost: 1000 })).toBe('De $0 a menos de $1,000');
     expect(rangeDraftCostText({ minCost: 2000, maxCost: null })).toBe('De $2,000 en adelante');
@@ -145,26 +184,34 @@ describe('pricing labels', () => {
 
   it('notes the perfumes of a brand that keep their own exception', () => {
     const products = [
-      adminProduct({ id: 'a', brandName: 'Rasasi', name: 'Hawas', appliedRuleType: 'ProductRule' }),
-      adminProduct({ id: 'b', brandName: 'Rasasi', name: 'Fattan', appliedRuleType: 'BrandRule' }),
-      adminProduct({ id: 'c', brandName: 'Lattafa', name: 'Asad', appliedRuleType: 'ProductRule' }),
+      adminProduct({ id: 'a', brandId: 'b-rasasi', name: 'Hawas', appliedRuleType: 'ProductRule' }),
+      adminProduct({ id: 'b', brandId: 'b-rasasi', name: 'Fattan', appliedRuleType: 'BrandRule' }),
+      adminProduct({ id: 'c', brandId: 'b-lattafa', name: 'Asad', appliedRuleType: 'ProductRule' }),
+      adminProduct({
+        id: 'e',
+        brandId: 'b-otra',
+        brandName: 'Rasasi',
+        name: 'Homónima',
+        appliedRuleType: 'ProductRule',
+      }),
     ];
+    const rasasi = { id: 'b-rasasi', name: 'Rasasi' };
 
-    expect(unchangedNote('Rasasi', products)).toEqual({
+    expect(unchangedNote(rasasi, products)).toEqual({
       title: '1 perfume de Rasasi no cambia',
       detail: 'Hawas tiene su propia excepción y esa gana sobre la de la marca.',
     });
     expect(
-      unchangedNote('Rasasi', [
+      unchangedNote(rasasi, [
         ...products,
         adminProduct({
           id: 'd',
-          brandName: 'Rasasi',
+          brandId: 'b-rasasi',
           name: 'Shuhrah',
           appliedRuleType: 'ProductRule',
         }),
       ])?.detail,
     ).toBe('Hawas y Shuhrah tienen su propia excepción y esa gana sobre la de la marca.');
-    expect(unchangedNote('Afnan', products)).toBeNull();
+    expect(unchangedNote({ id: 'b-afnan', name: 'Afnan' }, products)).toBeNull();
   });
 });

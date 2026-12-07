@@ -13,7 +13,7 @@ import {
 } from '../../../../core/errors/error-messages';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { PricingApi } from './pricing.api';
-import { PricingChange, previewRequestOf } from './pricing-change';
+import { generalPricingChangeOf, PricingChange, previewRequestOf } from './pricing-change';
 import { pausedRemovalTexts, pricingSavedLabels } from './pricing-labels';
 
 /** A change waiting in the review, with what it would do to every price. */
@@ -49,10 +49,6 @@ export class PricingStore {
     { initialValue: undefined },
   );
   private readonly examplePreview = this.api.previewOf(() => this.settledExampleRequest());
-  private readonly priceWithoutRuleRequest = signal<PricingPreviewRequest | undefined>(undefined);
-  private readonly priceWithoutRulePreview = this.api.previewOf(() =>
-    this.priceWithoutRuleRequest(),
-  );
 
   /** General pricing settings, or null until they load. */
   readonly settings = computed(() => this.configuration.value()?.settings ?? null);
@@ -101,8 +97,6 @@ export class PricingStore {
   readonly hasExampleError = computed(
     () => this.example() === undefined && this.examplePreview.error() !== undefined,
   );
-  /** What the prices would be without the exception being edited, for the price customers see crossed out. */
-  readonly pricesWithoutRule = computed(() => this.priceWithoutRulePreview.value());
 
   /** The exception with that id, or null. */
   ruleById(ruleId: string | null): PricingRule | null {
@@ -117,11 +111,6 @@ export class PricingStore {
   /** Asks the API for the example of the change being written; undefined stops asking. Waits until typing pauses. */
   showExampleOf(request: PricingPreviewRequest | undefined): void {
     this.exampleRequest.set(request);
-  }
-
-  /** Asks the API what the prices would be without an exception, or stops asking with null. */
-  comparePricesWithoutRule(ruleId: string | null): void {
-    this.priceWithoutRuleRequest.set(ruleId ? { ruleRemoval: { ruleId } } : undefined);
   }
 
   /** Sends a change to the preview. On success the review opens; on errors, they go back to where it came from. */
@@ -204,10 +193,7 @@ export class PricingStore {
   private async save(change: PricingChange): Promise<void> {
     switch (change.kind) {
       case 'general':
-        if (change.ranges) {
-          await this.api.saveRanges(change.ranges);
-        }
-        await this.api.saveSettings(change.settings);
+        await this.api.saveGeneral(generalPricingChangeOf(change));
         return;
       case 'newRule':
         await this.api.createRule(change.rule);

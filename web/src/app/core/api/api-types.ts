@@ -455,6 +455,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/pricing/general": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GeneralPricingChange"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GeneralPricingDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/pricing/rules": {
         parameters: {
             query?: never;
@@ -1695,6 +1752,11 @@ export interface components {
             id: string;
             /** @description Product name. */
             name: string;
+            /**
+             * Format: uuid
+             * @description Brand of the product, to match it with brand rules and filters.
+             */
+            brandId: string;
             /** @description Brand name. */
             brandName: string;
             /** @description Audience of the fragrance. */
@@ -1973,6 +2035,23 @@ export interface components {
          * @enum {unknown}
          */
         Gender: "Unspecified" | "Women" | "Men" | "Unisex";
+        /**
+         * @description The general profit as the panel edits it: the settings and, when the strategy works by cost, the table of ranges.
+         *     Saved together so prices never mix new settings with an old table. The preview receives the same two fields.
+         */
+        GeneralPricingChange: {
+            /** @description The complete new settings. */
+            settings: components["schemas"]["PricingSettingsValues"];
+            /** @description The complete new table of ranges, or null to keep the current one. */
+            ranges?: null | components["schemas"]["PriceRangeDefinition"][];
+        };
+        /** @description The general profit after saving it: the settings and the table of ranges now in use. */
+        GeneralPricingDto: {
+            /** @description Saved settings. */
+            settings: components["schemas"]["PricingSettingsDto"];
+            /** @description Table of ranges in use, cheapest first. */
+            ranges: components["schemas"]["PriceRangeDto"][];
+        };
         /** @description Credentials of an administrator. */
         LoginRequest: {
             /** @description Account email. */
@@ -2044,7 +2123,10 @@ export interface components {
              */
             showAsOffer: boolean;
         };
-        /** @description A pricing change to try out. Any combination of parts can be proposed; what is left null stays as it is now. */
+        /**
+         * @description A pricing change to try out. Any combination of parts can be proposed; what is left null stays as it is now.
+         *     The body of GeneralPricingChange is also a valid request: its settings and ranges are the same fields.
+         */
         PreviewPricingChangeRequest: {
             settings?: null | components["schemas"]["PricingSettingsValues"];
             /** @description Proposed complete table of ranges. */
@@ -2135,7 +2217,7 @@ export interface components {
             /** @description Those products with their current and proposed prices. */
             changes: components["schemas"]["PricingPreviewItemDto"][];
         };
-        /** @description A product whose price would change. */
+        /** @description A product whose price, or crossed-out offer price, would change. */
         PricingPreviewItemDto: {
             /**
              * Format: uuid
@@ -2161,6 +2243,16 @@ export interface components {
              * @description Sale price with the change.
              */
             proposedPrice: number;
+            /**
+             * Format: double
+             * @description Crossed-out price customers see today when an offer applies, or null.
+             */
+            currentCompareAtPrice: null | number;
+            /**
+             * Format: double
+             * @description Crossed-out price customers would see with the change, or null.
+             */
+            proposedCompareAtPrice: null | number;
             /**
              * Format: double
              * @description Profit with the change.

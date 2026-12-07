@@ -385,7 +385,7 @@ La pantalla única de precios se volvió un flujo: resumen, ganancia general, ex
 - **Pantallas enfocadas.** Las rutas de ganancia general y excepción llevan `focusedRouteData` (`core/navigation/focused-route.ts`); el layout oculta ahí la barra inferior del celular y marca su host con `data-focused`. La barra de acción (`pricing-action-bar`) se pega abajo de la pantalla con `group-data-focused/panel:bottom-0` y queda sobre la barra inferior en el resumen. La barra lateral de escritorio no cambia.
 - **Rangos plegables en celular.** Cada rango es una línea de resumen ("De $0 a menos de $1,000 → + $200"; "De $3,000 en adelante"; "…" para un campo vacío) que abre la fila al tocarla (`aria-expanded`/`aria-controls`). Una fila con error, de la API o de campos vacíos, está abierta y no se pliega; un rango nuevo se abre solo. Desde `md` las filas se ven completas y la línea de resumen se oculta.
 - **Errores.** Los del preview regresan al formulario (`proposalErrors`) y cada uno va a su campo, o a su fila por `position`. Los de guardar se quedan en la revisión (`saveErrors`).
-- **Ejemplo de la excepción.** Usa un preview con un debounce de 400 ms. Para una marca se toma el primer perfume de esa marca sin excepción propia, de preferencia uno visible. Al editar una excepción activa, el precio tachado sale de un preview con `ruleRemoval`.
+- **Ejemplo de la excepción.** Usa un preview con un debounce de 400 ms. Para una marca se toma el primer perfume de esa marca sin excepción propia, de preferencia uno visible. El precio tachado sale del `proposedCompareAtPrice` del mismo preview (o del `compareAtPrice` de hoy si el cambio no toca al perfume), sin un segundo preview. La marca se busca por `brandId`.
 - **Ejemplo del porcentaje.** Es la única cuenta que se hace en el frontend (`percentExample`): un costo fijo de $1,000 y sin redondeo, solo para ilustrar.
 - **Eliminar.** Una excepción activa pasa por la revisión (`ruleRemoval`). Una pausada no mueve precios, así que solo pide confirmación.
 - **Componentes compartidos nuevos en `shared/ui`:**
@@ -399,15 +399,24 @@ La pantalla única de precios se volvió un flujo: resumen, ganancia general, ex
 
 - Las filas de rangos dicen "De $X a menos de $Y" y no "De $0 a $999", porque `maxCost` es exclusivo y acepta decimales.
 - Pausar, reanudar y eliminar muestran "Regresar" en lugar de "Regresar y editar", porque no hay nada que editar. Se agregó la etiqueta "Reanudar excepción".
-- La nota "N perfumes de <marca> no cambian" busca los perfumes por `brandName`, porque `AdminProduct` no trae `brandId`.
+- ~~La nota "N perfumes de <marca> no cambian" busca los perfumes por `brandName`, porque `AdminProduct` no trae `brandId`.~~ **Resuelto después:** busca por `brandId` (ver "Integración de los huecos de la API de precios").
 
 ### Revisar a ojo
 
 - En celular, cada fila de rangos ocupa tres renglones (desde / hasta / sumar).
 - La barra fija de abajo, junto con la barra de navegación del panel, ocupa bastante alto en la revisión.
 
-### Cambios de API sugeridos (no hechos)
+### Cambios de API sugeridos
 
-1. `brandId` en `AdminProductDto`, para la nota de la marca y el ejemplo.
-2. Un endpoint único para guardar la ganancia general (ajustes y rangos). Hoy son dos PUT seguidos y puede quedar guardado solo uno si el segundo falla.
-3. Opcional: `proposedCompareAtPrice` en los items del preview, para mostrar el precio tachado de la oferta sin un segundo preview.
+1. `brandId` en `AdminProductDto`, para la nota de la marca y el ejemplo. **Resuelto** (ver abajo).
+2. Un endpoint único para guardar la ganancia general (ajustes y rangos). Antes eran dos PUT seguidos y podía quedar guardado solo uno si el segundo fallaba. **Resuelto** (ver abajo).
+3. `proposedCompareAtPrice` en los items del preview, para mostrar el precio tachado de la oferta sin un segundo preview. **Resuelto** (ver abajo).
+
+## Integración de los huecos de la API de precios
+
+Usa los cambios de `feat/pricing-api-gaps` (PR #16). Tipos regenerados con `npm run api:types`.
+
+- **`brandId`:** `exampleProductOf` y `unchangedNote` comparan `product.brandId` con el id de la marca de la excepción, no el nombre; `unchangedNote` recibe `{ id, name }` y el nombre solo sirve para el texto. `ExceptionSummary` gana `targetId`.
+- **Ganancia general en un paso:** `PricingApi.saveGeneral` hace `PUT /api/admin/pricing/general` con `{ settings, ranges }` (sin `ranges` cuando es por porcentaje). La vista previa recibe el mismo cuerpo, armado por `generalPricingChangeOf`. Se quitaron `saveSettings` y `saveRanges` del API de precios. Los errores del guardado, de ajustes y de rangos juntos, se quedan en la revisión con su `position`.
+- **Precio tachado:** el ejemplo de la excepción toma `proposedCompareAtPrice` del preview del borrador. Se quitaron `comparePricesWithoutRule`, `pricesWithoutRule` y el segundo preview con `ruleRemoval` que se pedía al editar una excepción activa. `ExceptionExample.normalPrice` pasó a `compareAtPrice`: la API solo lo da si la oferta baja el precio.
+- **`changedCount`:** desde la API cuenta también los perfumes en los que solo cambia el precio tachado, así que marcar una excepción como oferta ya no dice "Ningún precio cambia"; el título "Cambian N perfumes" los cuenta. En la tarjeta de un perfume que conserva su precio (`offerOnlyChange`), en vez de "precio actual → precio nuevo" se lee "Mismo precio, ahora se muestra como oferta" con el precio tachado, "Ya no se muestra como oferta" con el precio solo, o "Mismo precio, cambia el precio tachado" si la oferta sigue con otro precio tachado.

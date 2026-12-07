@@ -2,6 +2,7 @@ import {
   AdminProduct,
   PriceAction,
   PriceRangeDefinition,
+  PricingPreviewItem,
   PricingRule,
   PricingRuleScope,
   PricingSettingsValues,
@@ -327,6 +328,41 @@ export function lowProfitWarning(profit: number, minProfit: number): string {
   return `Ganarías ${formatPrice(profit)}, menos de ${formatPrice(minProfit)}`;
 }
 
+/** What the review says of a perfume that keeps its price and only changes how it is shown as an offer. */
+export const offerOnlyTexts = {
+  nowOffer: 'Mismo precio, ahora se muestra como oferta',
+  noLongerOffer: 'Ya no se muestra como oferta',
+  newCompareAtPrice: 'Mismo precio, cambia el precio tachado',
+} as const;
+
+/** A perfume of the review whose price stays and whose crossed-out offer price changes. */
+export interface OfferOnlyChange {
+  /** What happens to the offer, in words. */
+  readonly text: string;
+  /** Crossed-out price customers will see, or null when it is no longer an offer. */
+  readonly compareAtPrice: number | null;
+}
+
+/**
+ * How the review describes a perfume whose only change is the crossed-out price: shown as an offer from now on, no
+ * longer an offer, or with another crossed-out price. Null when its price changes or nothing about the offer does.
+ */
+export function offerOnlyChange(item: PricingPreviewItem): OfferOnlyChange | null {
+  const { currentCompareAtPrice, proposedCompareAtPrice } = item;
+  if (
+    item.currentPrice !== item.proposedPrice ||
+    currentCompareAtPrice === proposedCompareAtPrice
+  ) {
+    return null;
+  }
+  if (proposedCompareAtPrice === null) {
+    return { text: offerOnlyTexts.noLongerOffer, compareAtPrice: null };
+  }
+  const text =
+    currentCompareAtPrice === null ? offerOnlyTexts.nowOffer : offerOnlyTexts.newCompareAtPrice;
+  return { text, compareAtPrice: proposedCompareAtPrice };
+}
+
 /** "Y 120 más." when the review lists only the first perfumes. */
 export function moreChangesText(hiddenCount: number): string {
   return `Y ${countFormat.format(hiddenCount)} más.`;
@@ -342,16 +378,15 @@ export interface UnchangedNote {
 
 /**
  * The perfumes of a brand whose price comes from their own exception, which wins over the one of the brand; null when
- * there are none.
+ * there are none. The brand is matched by id; its name is only for the text.
  */
 export function unchangedNote(
-  brandName: string,
+  brand: { readonly id: string; readonly name: string },
   products: readonly AdminProduct[],
 ): UnchangedNote | null {
+  const brandName = brand.name;
   const names = products
-    .filter(
-      (product) => product.brandName === brandName && product.appliedRuleType === 'ProductRule',
-    )
+    .filter((product) => product.brandId === brand.id && product.appliedRuleType === 'ProductRule')
     .map((product) => product.name);
   if (names.length === 0) {
     return null;

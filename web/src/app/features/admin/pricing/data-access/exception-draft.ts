@@ -38,8 +38,8 @@ export interface ExceptionExample {
   readonly todayPrice: number;
   /** What it would sell for with the exception, from the API, or null while it is not known. */
   readonly newPrice: number | null;
-  /** What it would sell for without this exception, crossed out when shown as an offer, or null while not known. */
-  readonly normalPrice: number | null;
+  /** Crossed-out price customers would see with the exception, from the API; null while not known or when it is no offer. */
+  readonly compareAtPrice: number | null;
   /** Whether the new price is on its way. */
   readonly isLoading: boolean;
   /** Whether the API rejected the exception as written, so there is no new price. */
@@ -95,17 +95,31 @@ const isShownInCatalog = (product: AdminProduct): boolean =>
  * would set (one with its own exception keeps it), preferring one customers can see.
  */
 export function exampleProductOf(
-  draft: Pick<ExceptionDraft, 'scope' | 'targetId' | 'targetName'>,
+  draft: Pick<ExceptionDraft, 'scope' | 'targetId'>,
   products: readonly AdminProduct[],
 ): AdminProduct | null {
   if (draft.scope === 'Product') {
     return products.find((product) => product.id === draft.targetId) ?? null;
   }
   const brandProducts = products.filter(
-    (product) =>
-      product.brandName === draft.targetName && product.appliedRuleType !== 'ProductRule',
+    (product) => product.brandId === draft.targetId && product.appliedRuleType !== 'ProductRule',
   );
   return brandProducts.find(isShownInCatalog) ?? brandProducts[0] ?? null;
+}
+
+/**
+ * The crossed-out price of a perfume after a change, as the API previewed it: the one of today when the change does
+ * not touch the perfume, or null when no offer would apply.
+ */
+export function previewedCompareAtPrice(
+  preview: PricingPreview | undefined,
+  product: AdminProduct,
+): number | null {
+  if (!preview) {
+    return null;
+  }
+  const change = preview.changes.find((item) => item.productId === product.id);
+  return change ? change.proposedCompareAtPrice : product.compareAtPrice;
 }
 
 /** The price of a perfume after a change, as the API previewed it: the same as today when it is not in the list. */

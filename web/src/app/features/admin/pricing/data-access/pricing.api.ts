@@ -4,16 +4,14 @@ import { firstValueFrom } from 'rxjs';
 import {
   AdminBrand,
   AdminProduct,
+  GeneralPricing,
+  GeneralPricingChange,
   NewPricingRule,
-  PriceRange,
-  PriceRangeDefinition,
   PricingConfiguration,
   PricingPreview,
   PricingPreviewRequest,
   PricingRule,
   PricingRuleChangeRequest,
-  PricingSettings,
-  PricingSettingsValues,
 } from '../../../../core/api/api-models';
 
 const pricingPath = '/api/admin/pricing';
@@ -56,14 +54,9 @@ export class PricingApi {
     return firstValueFrom(this.http.post<PricingPreview>(`${pricingPath}/preview`, request));
   }
 
-  /** Saves the store-wide pricing settings. */
-  saveSettings(settings: PricingSettingsValues): Promise<PricingSettings> {
-    return firstValueFrom(this.http.put<PricingSettings>('/api/admin/settings/pricing', settings));
-  }
-
-  /** Replaces the whole table of base ranges. */
-  saveRanges(ranges: readonly PriceRangeDefinition[]): Promise<PriceRange[]> {
-    return firstValueFrom(this.http.put<PriceRange[]>(`${pricingPath}/ranges`, ranges));
+  /** Saves the settings and the table of ranges in one transaction: if either one has errors, neither is saved. */
+  saveGeneral(change: GeneralPricingChange): Promise<GeneralPricing> {
+    return firstValueFrom(this.http.put<GeneralPricing>(`${pricingPath}/general`, change));
   }
 
   /** Creates a brand or product exception. */
