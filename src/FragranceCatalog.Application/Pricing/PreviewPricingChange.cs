@@ -5,7 +5,8 @@ namespace FragranceCatalog.Application.Pricing;
 
 /// <summary>
 /// Shows what a pricing change would do without saving anything. Current and proposed prices both come from
-/// <see cref="PriceCalculator"/>, so the preview matches the real price once the change is saved.
+/// <see cref="PriceCalculator"/>, so the preview matches the real price once the change is saved. A product changes when
+/// its price or its crossed-out offer price would change, since customers see both.
 /// The proposal is built on new objects: the loaded configuration is never modified.
 /// </summary>
 /// <param name="reader">Current pricing data.</param>
@@ -32,7 +33,7 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
         var products = await reader.GetProductCostsAsync(cancellationToken);
         var changes = products
             .Select(product => Compare(product, current, proposed, now))
-            .Where(item => item.CurrentPrice != item.ProposedPrice)
+            .Where(IsChanged)
             .ToList();
         return Result.Success(new PricingPreviewDto(products.Count, changes.Count, changes));
     }
@@ -49,9 +50,14 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
             product.Cost,
             currentQuote.SalePrice,
             proposedQuote.SalePrice,
+            currentQuote.CompareAtPrice,
+            proposedQuote.CompareAtPrice,
             proposedQuote.Profit,
             proposedQuote.IsLowProfit);
     }
+
+    private static bool IsChanged(PricingPreviewItemDto item) =>
+        item.CurrentPrice != item.ProposedPrice || item.CurrentCompareAtPrice != item.ProposedCompareAtPrice;
 
     private static PricingConfiguration BuildProposal(PreviewPricingChangeRequest request, PricingConfiguration current, DateTimeOffset now) => new(
         BuildSettings(request.Settings, current.Settings),
@@ -73,7 +79,7 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
     private static IReadOnlyList<PriceRange> BuildRanges(IReadOnlyCollection<PriceRangeDefinition>? definitions, IReadOnlyList<PriceRange> currentRanges) =>
         definitions is null
             ? currentRanges
-            : definitions.Select(range => PriceRange.Create(range.MinCost, range.MaxCost, range.Action, range.Value)).ToList();
+            : PriceRangeTable.From(definitions);
 
     private static List<PricingRule> BuildRules(PreviewPricingChangeRequest request, IReadOnlyCollection<PricingRule> currentRules, DateTimeOffset now)
     {

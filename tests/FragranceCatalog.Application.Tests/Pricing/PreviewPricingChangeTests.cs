@@ -62,6 +62,49 @@ public sealed class PreviewPricingChangeTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_NewOfferRule_ReturnsCurrentAndProposedCompareAtPrice()
+    {
+        var rule = new NewPricingRule(PricingRuleScope.Brand, _brandId, PriceAction.AddAmount, 100m, null, null, ShowAsOffer: true);
+
+        var result = await ExecuteAsync(new PreviewPricingChangeRequest(NewRule: rule));
+
+        var change = result.Changes.ShouldHaveSingleItem();
+        change.ProposedPrice.ShouldBe(875m);
+        change.CurrentCompareAtPrice.ShouldBeNull();
+        change.ProposedCompareAtPrice.ShouldBe(975m);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_RemoveOfferRule_ReturnsTheCompareAtPriceItHadToday()
+    {
+        var rule = PricingRule.ForBrand(_brandId, PriceAction.AddAmount, 100m, null, null, _now, showAsOffer: true);
+        _store.Rules.Add(rule);
+
+        var result = await ExecuteAsync(new PreviewPricingChangeRequest(RuleRemoval: new PricingRuleRemoval(rule.Id)));
+
+        var change = result.Changes.ShouldHaveSingleItem();
+        change.CurrentPrice.ShouldBe(875m);
+        change.CurrentCompareAtPrice.ShouldBe(975m);
+        change.ProposedPrice.ShouldBe(975m);
+        change.ProposedCompareAtPrice.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_OnlyTheOfferChanges_ListsTheProductAsChanged()
+    {
+        var rule = PricingRule.ForBrand(_brandId, PriceAction.AddAmount, 100m, null, null, _now);
+        _store.Rules.Add(rule);
+        var change = new PricingRuleChange(rule.Id, PriceAction.AddAmount, 100m, null, null, ShowAsOffer: true);
+
+        var result = await ExecuteAsync(new PreviewPricingChangeRequest(RuleChange: change));
+
+        result.ChangedCount.ShouldBe(1);
+        var item = result.Changes.ShouldHaveSingleItem();
+        item.CurrentPrice.ShouldBe(item.ProposedPrice);
+        item.ProposedCompareAtPrice.ShouldBe(975m);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_ProposedChangeToExistingRule_ReplacesItInsteadOfAddingOne()
     {
         var rule = PricingRule.ForBrand(_brandId, PriceAction.FixedPrice, 1000m, null, null, _now);

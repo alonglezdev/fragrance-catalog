@@ -29,6 +29,7 @@ public sealed class ListAdminProducts(IAdminProductStore store, IPricingReader r
     private static AdminProductDto ToDto(AdminProductRecord record, PriceQuote quote) => new(
         record.Id,
         record.Name,
+        record.BrandId,
         record.BrandName,
         record.Gender,
         record.SizeMl,

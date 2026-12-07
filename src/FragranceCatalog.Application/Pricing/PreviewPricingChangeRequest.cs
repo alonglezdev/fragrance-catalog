@@ -2,7 +2,10 @@ using FragranceCatalog.Domain.Pricing;
 
 namespace FragranceCatalog.Application.Pricing;
 
-/// <summary>A pricing change to try out. Any combination of parts can be proposed; what is left null stays as it is now.</summary>
+/// <summary>
+/// A pricing change to try out. Any combination of parts can be proposed; what is left null stays as it is now.
+/// The body of <see cref="GeneralPricingChange"/> is also a valid request: its settings and ranges are the same fields.
+/// </summary>
 /// <param name="Settings">Proposed settings.</param>
 /// <param name="Ranges">Proposed complete table of ranges.</param>
 /// <param name="NewRule">Proposed new rule.</param>

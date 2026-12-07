@@ -35,6 +35,7 @@ public static class AdministrationServiceCollectionExtensions
         .AddScoped<GetPricingConfiguration>()
         .AddScoped<UpdatePricingSettings>()
         .AddScoped<ReplacePriceRanges>()
+        .AddScoped<UpdateGeneralPricing>()
         .AddScoped<CreatePricingRule>()
         .AddScoped<UpdatePricingRule>()
         .AddScoped<SetPricingRuleActive>()

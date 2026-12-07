@@ -155,9 +155,100 @@ public sealed class AdminPricingEndpointsTests(PostgresContainerFixture postgres
         listed.GetProperty("isOnSale").GetBoolean().ShouldBeTrue();
         var adminProduct = adminProducts.EnumerateArray().ShouldHaveSingleItem();
         adminProduct.GetProperty("compareAtPrice").GetDecimal().ShouldBe(975m);
+        adminProduct.GetProperty("brandId").GetGuid().ShouldBe(product.BrandId);
         adminProduct.GetProperty("gender").GetString().ShouldBe("Men");
         adminProduct.GetProperty("sizeMl").GetInt32().ShouldBe(100);
     }
+
+    [Fact]
+    public async Task UpdateGeneral_ValidSettingsAndRanges_SavesBoth()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.PutAsJsonAsync("/api/admin/pricing/general", GeneralChange(minProfit: 180m, firstRangeAmount: 250m), Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var saved = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        saved.GetProperty("settings").GetProperty("minProfit").GetDecimal().ShouldBe(180m);
+        saved.GetProperty("ranges").EnumerateArray().Select(range => range.GetProperty("value").GetDecimal()).ShouldBe([250m, 300m]);
+        await using var context = _api.CreateDbContext();
+        context.PricingSettings.Single().MinProfit.ShouldBe(180m);
+        context.PriceRanges.OrderBy(range => range.MinCost).Select(range => range.Value).ToList().ShouldBe([250m, 300m]);
+    }
+
+    [Fact]
+    public async Task UpdateGeneral_InvalidRanges_SavesNeitherSettingsNorRanges()
+    {
+        await using var before = _api.CreateDbContext();
+        var originalMinProfit = before.PricingSettings.Single().MinProfit;
+        var originalRangeIds = before.PriceRanges.Select(range => range.Id).OrderBy(id => id).ToList();
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.PutAsJsonAsync("/api/admin/pricing/general", GeneralChange(minProfit: originalMinProfit + 1m, firstRangeAmount: -1m), Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        var error = problem.GetProperty("errors").EnumerateArray().ShouldHaveSingleItem();
+        error.GetProperty("code").GetString().ShouldBe("NegativeAmount");
+        error.GetProperty("position").GetInt32().ShouldBe(0);
+        await using var after = _api.CreateDbContext();
+        after.PricingSettings.Single().MinProfit.ShouldBe(originalMinProfit);
+        after.PriceRanges.Select(range => range.Id).OrderBy(id => id).ToList().ShouldBe(originalRangeIds);
+    }
+
+    [Fact]
+    public async Task UpdateGeneral_InvalidSettingsAndRanges_ReturnsEveryErrorTogether()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.PutAsJsonAsync("/api/admin/pricing/general", GeneralChange(minProfit: -1m, firstRangeAmount: -1m), Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        problem.GetProperty("errors").EnumerateArray().Select(error => error.GetProperty("code").GetString()).ShouldBe(["NegativeMinProfit", "NegativeAmount"]);
+    }
+
+    [Fact]
+    public async Task Preview_BodyOfTheGeneralChange_PreviewsWithoutSaving()
+    {
+        var product = await AddProductAsync();
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.PostAsJsonAsync("/api/admin/pricing/preview", GeneralChange(minProfit: 180m, firstRangeAmount: 250m), Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var preview = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        var change = preview.GetProperty("changes").EnumerateArray().ShouldHaveSingleItem();
+        change.GetProperty("productId").GetGuid().ShouldBe(product.Id);
+        change.GetProperty("proposedPrice").GetDecimal().ShouldBe(1025m);
+        await using var context = _api.CreateDbContext();
+        context.PricingSettings.Single().MinProfit.ShouldNotBe(180m);
+    }
+
+    [Fact]
+    public async Task Preview_RuleShownAsOffer_ReturnsCurrentAndProposedCompareAtPrice()
+    {
+        var product = await AddProductAsync();
+        using var client = await _api.CreateSignedInClientAsync(Token);
+        var rule = new { Scope = "Product", TargetId = product.Id, Action = "FixedPrice", Value = 900m, ShowAsOffer = true };
+
+        var response = await client.PostAsJsonAsync("/api/admin/pricing/preview", new { NewRule = rule }, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var change = (await response.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("changes").EnumerateArray().ShouldHaveSingleItem();
+        change.GetProperty("currentCompareAtPrice").ValueKind.ShouldBe(JsonValueKind.Null);
+        change.GetProperty("proposedCompareAtPrice").GetDecimal().ShouldBe(975m);
+    }
+
+    private static object GeneralChange(decimal minProfit, decimal firstRangeAmount) => new
+    {
+        Settings = new { ActiveBaseStrategy = "Ranges", BasePercent = 10m, RoundingMode = "None", MinProfit = minProfit, CostChangeAlertPercent = 15 },
+        Ranges = new object[]
+        {
+            new { MinCost = 0m, MaxCost = 1000m, Action = "AddAmount", Value = firstRangeAmount },
+            new { MinCost = 1000m, MaxCost = (decimal?)null, Action = "AddAmount", Value = 300m },
+        },
+    };
 
     private async Task<Brand> AddBrandAsync(string name)
     {

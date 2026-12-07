@@ -1,12 +1,14 @@
 namespace FragranceCatalog.Application.Pricing;
 
-/// <summary>A product whose price would change.</summary>
+/// <summary>A product whose price, or crossed-out offer price, would change.</summary>
 /// <param name="ProductId">Identifier of the product.</param>
 /// <param name="Name">Product name.</param>
 /// <param name="BrandName">Brand name.</param>
 /// <param name="Cost">Current supplier cost.</param>
 /// <param name="CurrentPrice">Sale price today.</param>
 /// <param name="ProposedPrice">Sale price with the change.</param>
+/// <param name="CurrentCompareAtPrice">Crossed-out price customers see today when an offer applies, or null.</param>
+/// <param name="ProposedCompareAtPrice">Crossed-out price customers would see with the change, or null.</param>
 /// <param name="ProposedProfit">Profit with the change.</param>
 /// <param name="IsLowProfit">Whether the change would leave the profit below the minimum.</param>
 public sealed record PricingPreviewItemDto(
@@ -16,5 +18,7 @@ public sealed record PricingPreviewItemDto(
     decimal Cost,
     decimal CurrentPrice,
     decimal ProposedPrice,
+    decimal? CurrentCompareAtPrice,
+    decimal? ProposedCompareAtPrice,
     decimal ProposedProfit,
     bool IsLowProfit);

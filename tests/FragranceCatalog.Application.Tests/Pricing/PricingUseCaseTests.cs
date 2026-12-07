@@ -130,6 +130,72 @@ public sealed class PricingUseCaseTests
     }
 
     [Fact]
+    public async Task UpdateGeneralPricing_ValidSettingsAndRanges_SavesBothInOneSave()
+    {
+        var useCase = new UpdateGeneralPricing(_store, _store);
+        var settings = new PricingSettingsValues(BaseStrategy.Ranges, 12m, RoundingMode.EndsInNine, 150m, 20);
+        PriceRangeDefinition[] table = [new(500m, null, PriceAction.AddPercent, 10m), new(0m, 500m, PriceAction.AddAmount, 100m)];
+
+        var result = await useCase.ExecuteAsync(new GeneralPricingChange(settings, table), Token);
+
+        result.IsSuccess.ShouldBeTrue();
+        _store.SaveCount.ShouldBe(1);
+        _store.Settings.MinProfit.ShouldBe(150m);
+        _store.Ranges.Select(range => range.MinCost).ShouldBe([0m, 500m]);
+        result.Value.Settings.RoundingMode.ShouldBe(RoundingMode.EndsInNine);
+        result.Value.Ranges.Select(range => range.MinCost).ShouldBe([0m, 500m]);
+    }
+
+    [Fact]
+    public async Task UpdateGeneralPricing_WithoutRanges_SavesSettingsAndKeepsCurrentTable()
+    {
+        var useCase = new UpdateGeneralPricing(_store, _store);
+        var currentRanges = _store.Ranges;
+
+        var result = await useCase.ExecuteAsync(new GeneralPricingChange(new PricingSettingsValues(BaseStrategy.Percent, 30m, RoundingMode.None, 100m, 15)), Token);
+
+        result.IsSuccess.ShouldBeTrue();
+        _store.Settings.ActiveBaseStrategy.ShouldBe(BaseStrategy.Percent);
+        _store.Ranges.ShouldBeSameAs(currentRanges);
+        result.Value.Ranges.Select(range => range.MinCost).ShouldBe([0m, 1000m]);
+    }
+
+    [Fact]
+    public async Task UpdateGeneralPricing_InvalidRanges_SavesNeitherSettingsNorRanges()
+    {
+        var useCase = new UpdateGeneralPricing(_store, _store);
+        var currentRanges = _store.Ranges;
+        var validSettings = new PricingSettingsValues(BaseStrategy.Ranges, 12m, RoundingMode.EndsInNine, 150m, 20);
+        PriceRangeDefinition[] tableWithGap = [new(0m, 500m, PriceAction.AddAmount, 100m), new(600m, null, PriceAction.AddAmount, 100m)];
+
+        var result = await useCase.ExecuteAsync(new GeneralPricingChange(validSettings, tableWithGap), Token);
+
+        result.Errors.Select(error => error.Code).ShouldBe(["RangesHaveGap"]);
+        _store.SaveCount.ShouldBe(0);
+        _store.Settings.MinProfit.ShouldBe(PricingSettings.DefaultMinProfit);
+        _store.Settings.RoundingMode.ShouldBe(RoundingMode.None);
+        _store.Ranges.ShouldBeSameAs(currentRanges);
+    }
+
+    [Fact]
+    public async Task UpdateGeneralPricing_InvalidSettingsAndRanges_ReturnsAllErrorsTogether()
+    {
+        var useCase = new UpdateGeneralPricing(_store, _store);
+        var invalidSettings = new PricingSettingsValues(BaseStrategy.Percent, 501m, RoundingMode.None, -1m, 15);
+        PriceRangeDefinition[] table = [new(0m, 500m, PriceAction.AddAmount, -1m), new(500m, null, PriceAction.AddAmount, 100m)];
+
+        var result = await useCase.ExecuteAsync(new GeneralPricingChange(invalidSettings, table), Token);
+
+        result.Errors.Select(error => (error.Code, error.Position)).ShouldBe(
+        [
+            ("BasePercentOutOfRange", (int?)null),
+            ("NegativeMinProfit", null),
+            ("NegativeAmount", 0),
+        ]);
+        _store.SaveCount.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task CreatePricingRule_ValidBrandRule_StoresItActive()
     {
         var useCase = CreateRuleUseCase();

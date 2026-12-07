@@ -23,6 +23,8 @@ internal sealed class FakePricingStore : IPricingStore, IPricingReader
 
     public bool IsRefusingRuleSaves { get; set; }
 
+    private List<PriceRange>? stagedRanges;
+
     public int SaveCount { get; private set; }
 
     public Task<PricingConfiguration> GetConfigurationAsync(CancellationToken cancellationToken) =>
@@ -43,6 +45,12 @@ internal sealed class FakePricingStore : IPricingStore, IPricingReader
     {
         Ranges = ranges.ToList();
         SaveCount++;
+        return Task.CompletedTask;
+    }
+
+    public Task StageRangeReplacementAsync(IReadOnlyList<PriceRange> ranges, CancellationToken cancellationToken)
+    {
+        stagedRanges = ranges.ToList();
         return Task.CompletedTask;
     }
 
@@ -76,6 +84,8 @@ internal sealed class FakePricingStore : IPricingStore, IPricingReader
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
+        Ranges = stagedRanges ?? Ranges;
+        stagedRanges = null;
         SaveCount++;
         return Task.CompletedTask;
     }

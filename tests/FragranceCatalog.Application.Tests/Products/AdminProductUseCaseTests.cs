@@ -37,6 +37,19 @@ public sealed class AdminProductUseCaseTests
     }
 
     [Fact]
+    public async Task ListAdminProducts_AnyProduct_ReturnsItsBrandIdAndName()
+    {
+        var record = Record(775m);
+        _store.Records.Add(record);
+
+        var products = await ListAsync(new AdminProductFilter());
+
+        var product = products.ShouldHaveSingleItem();
+        product.BrandId.ShouldBe(record.BrandId);
+        product.BrandName.ShouldBe("Lattafa");
+    }
+
+    [Fact]
     public async Task ListAdminProducts_RuleShownAsOffer_ReportsTheCompareAtPrice()
     {
         var record = Record(775m);

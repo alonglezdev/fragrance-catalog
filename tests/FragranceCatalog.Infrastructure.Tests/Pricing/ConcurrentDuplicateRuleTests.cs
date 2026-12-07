@@ -87,6 +87,8 @@ public sealed class ConcurrentDuplicateRuleTests(PostgresDatabaseFixture databas
 
         public Task ReplaceRangesAsync(IReadOnlyList<PriceRange> ranges, CancellationToken cancellationToken) => store.ReplaceRangesAsync(ranges, cancellationToken);
 
+        public Task StageRangeReplacementAsync(IReadOnlyList<PriceRange> ranges, CancellationToken cancellationToken) => store.StageRangeReplacementAsync(ranges, cancellationToken);
+
         public Task<PricingRule?> FindRuleForUpdateAsync(Guid ruleId, CancellationToken cancellationToken) => store.FindRuleForUpdateAsync(ruleId, cancellationToken);
 
         public Task<bool> TryAddRuleAsync(PricingRule rule, CancellationToken cancellationToken) => store.TryAddRuleAsync(rule, cancellationToken);

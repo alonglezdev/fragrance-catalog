@@ -54,10 +54,16 @@ internal sealed class PricingStore(FragranceCatalogDbContext dbContext) : IPrici
     /// <inheritdoc />
     public async Task ReplaceRangesAsync(IReadOnlyList<PriceRange> ranges, CancellationToken cancellationToken)
     {
+        await StageRangeReplacementAsync(ranges, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task StageRangeReplacementAsync(IReadOnlyList<PriceRange> ranges, CancellationToken cancellationToken)
+    {
         var currentRanges = await dbContext.PriceRanges.ToListAsync(cancellationToken);
         dbContext.PriceRanges.RemoveRange(currentRanges);
         dbContext.PriceRanges.AddRange(ranges);
-        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     /// <inheritdoc />
