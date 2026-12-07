@@ -33,6 +33,7 @@ import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { ExceptionDraft, ExceptionExample } from '../../data-access/exception-draft';
 import {
   exampleTexts,
+  offerHints,
   priceActionChoices,
   priceValueLabels,
   scopeChoices,
@@ -110,6 +111,8 @@ export class ExceptionFormComponent {
   readonly errors = input<readonly ErrorMessage[]>([]);
   /** The example perfume with its prices, or null when there is none to show. */
   readonly example = input<ExceptionExample | null>(null);
+  /** Whether some perfume would be shown as an offer, from the API; null while that is not known. */
+  readonly isOfferAvailable = input<boolean | null>(null);
   /** Whether the screen waits for the API. */
   readonly isBusy = input(false);
   /** The administrator wants to see what the exception changes. */
@@ -126,7 +129,27 @@ export class ExceptionFormComponent {
   protected readonly value = linkedSignal<number | null>(() => this.rule()?.value ?? null);
   protected readonly startDate = linkedSignal(() => startDateText(this.rule()?.startsAt ?? null));
   protected readonly endDate = linkedSignal(() => endDateText(this.rule()?.endsAt ?? null));
-  protected readonly showAsOffer = linkedSignal(() => this.rule()?.showAsOffer ?? false);
+  private readonly canShowAsOffer = linkedSignal<boolean | null, boolean>({
+    source: this.isOfferAvailable,
+    computation: (isAvailable, previous) => isAvailable ?? previous?.value ?? true,
+  });
+  protected readonly showAsOffer = linkedSignal<
+    { readonly rule: PricingRule | null; readonly canShow: boolean },
+    boolean
+  >({
+    source: () => ({ rule: this.rule(), canShow: this.canShowAsOffer() }),
+    computation: ({ rule, canShow }, previous) => {
+      if (!canShow) {
+        return false;
+      }
+      const isSameRule = previous !== undefined && previous.source.rule === rule;
+      return isSameRule ? previous.value : (rule?.showAsOffer ?? false);
+    },
+  });
+  protected readonly isOfferDisabled = computed(() => !this.canShowAsOffer());
+  protected readonly offerHint = computed(() =>
+    this.canShowAsOffer() ? offerHints.available : offerHints.unavailable,
+  );
   private readonly localErrors = signal<Partial<Record<ExceptionField, string>>>({});
 
   private readonly chosenScope = computed<PricingRuleScope>(() => {
@@ -178,7 +201,9 @@ export class ExceptionFormComponent {
     formLevelErrors(this.errors(), exceptionFieldCodes),
   );
   protected readonly exampleTexts = exampleTexts;
-  protected readonly offerExample = computed(() => (this.showAsOffer() ? this.example() : null));
+  protected readonly offerExample = computed(() =>
+    this.showAsOffer() && this.isOfferLower() ? this.example() : null,
+  );
   protected readonly isBrandWithoutExample = computed(
     () =>
       this.chosenScope() === 'Brand' &&

@@ -26,6 +26,11 @@ export interface PricingReview {
 
 const examplePreviewDelayMs = 400;
 
+const isSameRequest = (
+  first: PricingPreviewRequest | undefined,
+  second: PricingPreviewRequest | undefined,
+): boolean => JSON.stringify(first) === JSON.stringify(second);
+
 /**
  * State of the pricing screens, shared by the summary, the general profit and the exception pages. No change of prices
  * is saved directly: it is first sent to the preview and shown in the review, and only the change in the review can be
@@ -43,7 +48,9 @@ export class PricingStore {
   private readonly currentSaveErrors = signal<readonly ErrorMessage[]>([]);
   private readonly isPreviewingNow = signal(false);
   private readonly isSavingNow = signal(false);
-  private readonly exampleRequest = signal<PricingPreviewRequest | undefined>(undefined);
+  private readonly exampleRequest = signal<PricingPreviewRequest | undefined>(undefined, {
+    equal: isSameRequest,
+  });
   private readonly settledExampleRequest = toSignal(
     toObservable(this.exampleRequest).pipe(debounceTime(examplePreviewDelayMs)),
     { initialValue: undefined },
@@ -108,7 +115,10 @@ export class PricingStore {
     this.configuration.reload();
   }
 
-  /** Asks the API for the example of the change being written; undefined stops asking. Waits until typing pauses. */
+  /**
+   * Asks the API for the example of the change being written; undefined stops asking. Waits until typing pauses, and
+   * keeps the example it has when the request is the same as the last one.
+   */
   showExampleOf(request: PricingPreviewRequest | undefined): void {
     this.exampleRequest.set(request);
   }

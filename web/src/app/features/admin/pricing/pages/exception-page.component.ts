@@ -19,9 +19,12 @@ import {
   changeOfDraft,
   ExceptionDraft,
   ExceptionExample,
+  exampleChangeOf,
   exampleProductOf,
+  offerAvailabilityOf,
   previewedCompareAtPrice,
   previewedPrice,
+  productsPricedBy,
 } from '../data-access/exception-draft';
 import { previewRequestOf } from '../data-access/pricing-change';
 import { exceptionFormTitles } from '../data-access/pricing-labels';
@@ -73,6 +76,15 @@ export class ExceptionPage {
     const draft = this.draft();
     return draft?.targetId ? exampleProductOf(draft, this.store.products()) : null;
   });
+  private readonly pricedProducts = computed(() => {
+    const draft = this.draft();
+    return draft?.targetId ? productsPricedBy(draft, this.store.products()) : [];
+  });
+  protected readonly isOfferAvailable = computed(() =>
+    this.store.isExampleLoading() || this.store.hasExampleError()
+      ? null
+      : offerAvailabilityOf(this.pricedProducts(), this.store.example()),
+  );
   protected readonly example = computed<ExceptionExample | null>(() => {
     const product = this.exampleProduct();
     if (!product) {
@@ -98,8 +110,8 @@ export class ExceptionPage {
 
   protected changeDraft(draft: ExceptionDraft): void {
     this.draft.set(draft);
-    const change = changeOfDraft(draft, this.rule());
-    this.store.showExampleOf(change ? previewRequestOf(change) : undefined);
+    const exampleChange = exampleChangeOf(draft, this.rule());
+    this.store.showExampleOf(exampleChange ? previewRequestOf(exampleChange) : undefined);
   }
 
   protected async next(draft: ExceptionDraft): Promise<void> {

@@ -3,7 +3,9 @@ import { pricingRule } from '../../../../../testing/pricing';
 import {
   changeOfDraft,
   ExceptionDraft,
+  exampleChangeOf,
   exampleProductOf,
+  offerAvailabilityOf,
   previewedCompareAtPrice,
   previewedPrice,
 } from './exception-draft';
@@ -126,5 +128,36 @@ describe('exception draft', () => {
     ).toBeNull();
     expect(previewedCompareAtPrice({ ...preview, changes: [] }, product)).toBe(1200);
     expect(previewedCompareAtPrice(undefined, product)).toBeNull();
+  });
+
+  it('asks the example as an offer, ticked or not, so the preview tells whether the offer would apply', () => {
+    expect(exampleChangeOf({ ...draft, showAsOffer: false }, null)).toMatchObject({
+      kind: 'newRule',
+      rule: { showAsOffer: true },
+    });
+    expect(exampleChangeOf({ ...draft, value: null }, null)).toBeNull();
+  });
+
+  it('allows the offer when any perfume the exception prices would get a crossed-out price', () => {
+    const example = adminProduct({ id: 'example', compareAtPrice: null });
+    const other = adminProduct({ id: 'other', compareAtPrice: null });
+    const change = {
+      productId: 'other',
+      name: 'Asad',
+      brandName: 'Lattafa',
+      cost: 600,
+      currentPrice: 1200,
+      proposedPrice: 990,
+      currentCompareAtPrice: null,
+      proposedCompareAtPrice: 1200,
+      proposedProfit: 390,
+      isLowProfit: false,
+    };
+    const preview = { productCount: 2, changedCount: 1, changes: [change] };
+
+    expect(offerAvailabilityOf([example, other], preview)).toBe(true);
+    expect(offerAvailabilityOf([example], preview)).toBe(false);
+    expect(offerAvailabilityOf([example, other], undefined)).toBeNull();
+    expect(offerAvailabilityOf([], preview)).toBeNull();
   });
 });

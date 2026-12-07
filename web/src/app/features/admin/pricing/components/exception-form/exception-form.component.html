@@ -98,21 +98,18 @@
   <div class="flex flex-col gap-3">
     <app-checkbox
       label="Mostrar como oferta"
-      hint="Tus clientas verán el precio normal tachado y la etiqueta “Oferta”. Solo aplica si el nuevo precio es más bajo."
+      [hint]="offerHint()"
+      [disabled]="isOfferDisabled()"
       [(checked)]="showAsOffer"
     />
     @if (offerExample(); as example) {
-      <div class="theme-inverse flex flex-col gap-2 rounded-card bg-surface-raised p-4 text-ink">
-        @if (isOfferLower()) {
-          <div class="flex items-center gap-3">
-            <app-badge tone="sale">Oferta</app-badge>
-            <span class="sr-only">Precio anterior</span>
-            <s class="text-small text-muted tabular-nums">{{ example.compareAtPrice | price }}</s>
-            <span class="text-body font-semibold tabular-nums">{{ example.newPrice | price }}</span>
-          </div>
-        } @else {
-          <p class="text-small">{{ exampleTexts.offerNotLower }}</p>
-        }
+      <div
+        class="theme-inverse flex items-center gap-3 rounded-card bg-surface-raised p-4 text-ink"
+      >
+        <app-badge tone="sale">Oferta</app-badge>
+        <span class="sr-only">Precio anterior</span>
+        <s class="text-small text-muted tabular-nums">{{ example.compareAtPrice | price }}</s>
+        <span class="text-body font-semibold tabular-nums">{{ example.newPrice | price }}</span>
       </div>
     }
   </div>

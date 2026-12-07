@@ -454,8 +454,14 @@ export function pausedRemovalMessage(targetName: string): string {
 export const exampleTexts = {
   loading: 'Calculando el precio nuevo.',
   unknown: 'Completa los datos para verlo.',
-  offerNotLower: 'Con este precio no se verá como oferta: no es más bajo que el precio normal.',
   noProducts: 'Esta marca no tiene perfumes para mostrar un ejemplo.',
+} as const;
+
+/** Help under "Mostrar como oferta": what it does, or why it cannot be ticked. */
+export const offerHints = {
+  available:
+    'Tus clientas verán el precio normal tachado y la etiqueta “Oferta”. Solo aplica si el nuevo precio es más bajo.',
+  unavailable: 'Disponible cuando el nuevo precio sea más bajo que el normal.',
 } as const;
 
 /** Heading of the first step, creating or editing. */
