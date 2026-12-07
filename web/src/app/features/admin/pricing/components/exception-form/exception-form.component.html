@@ -107,7 +107,7 @@
           <div class="flex items-center gap-3">
             <app-badge tone="sale">Oferta</app-badge>
             <span class="sr-only">Precio anterior</span>
-            <s class="text-small text-muted tabular-nums">{{ example.normalPrice | price }}</s>
+            <s class="text-small text-muted tabular-nums">{{ example.compareAtPrice | price }}</s>
             <span class="text-body font-semibold tabular-nums">{{ example.newPrice | price }}</span>
           </div>
         } @else {

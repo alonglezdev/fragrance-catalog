@@ -36,13 +36,27 @@
             <span class="text-caption text-muted">{{ change.brandName }}</span>
             <span class="text-small font-semibold">{{ change.name }}</span>
           </p>
-          <p class="flex flex-wrap items-baseline gap-2 tabular-nums">
-            <span class="sr-only">Precio actual</span>
-            <s class="text-small text-muted">{{ change.currentPrice | price }}</s>
-            <span aria-hidden="true">→</span>
-            <span class="sr-only">precio nuevo</span>
-            <span class="text-subtitle font-semibold">{{ change.proposedPrice | price }}</span>
-          </p>
+          @if (change.offerOnly; as offer) {
+            <p class="text-small font-medium text-ink">{{ offer.text }}</p>
+            <p class="flex flex-wrap items-baseline gap-2 tabular-nums">
+              @if (offer.compareAtPrice; as compareAtPrice) {
+                <span class="sr-only">Precio anterior</span>
+                <s class="text-small text-muted">{{ compareAtPrice | price }}</s>
+                <span class="sr-only">precio de oferta</span>
+              } @else {
+                <span class="sr-only">Precio</span>
+              }
+              <span class="text-subtitle font-semibold">{{ change.proposedPrice | price }}</span>
+            </p>
+          } @else {
+            <p class="flex flex-wrap items-baseline gap-2 tabular-nums">
+              <span class="sr-only">Precio actual</span>
+              <s class="text-small text-muted">{{ change.currentPrice | price }}</s>
+              <span aria-hidden="true">→</span>
+              <span class="sr-only">precio nuevo</span>
+              <span class="text-subtitle font-semibold">{{ change.proposedPrice | price }}</span>
+            </p>
+          }
           @if (change.isLowProfit) {
             <p
               class="rounded-control bg-warning-soft px-3 py-2 text-small font-medium text-warning"

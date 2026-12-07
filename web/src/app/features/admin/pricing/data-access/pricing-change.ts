@@ -1,4 +1,5 @@
 import {
+  GeneralPricingChange,
   NewPricingRule,
   PriceRangeDefinition,
   PricingPreviewRequest,
@@ -34,6 +35,8 @@ export type PricingChangeKind = PricingChange['kind'];
 export interface ExceptionSummary {
   /** Whether it targets a brand or a perfume. */
   readonly scope: PricingRule['scope'];
+  /** Id of the brand or perfume. */
+  readonly targetId: string;
   /** Name of the brand or perfume. */
   readonly targetName: string;
   /** How it sets the price. */
@@ -67,13 +70,20 @@ export function exceptionOf(change: PricingChange): ExceptionSummary | null {
   }
 }
 
+/** The general profit as the API saves and previews it; without ranges the current table stays. */
+export function generalPricingChangeOf(
+  change: Extract<PricingChange, { kind: 'general' }>,
+): GeneralPricingChange {
+  return change.ranges
+    ? { settings: change.settings, ranges: [...change.ranges] }
+    : { settings: change.settings };
+}
+
 /** The preview request for a change, so the API calculates every new price. */
 export function previewRequestOf(change: PricingChange): PricingPreviewRequest {
   switch (change.kind) {
     case 'general':
-      return change.ranges
-        ? { settings: change.settings, ranges: [...change.ranges] }
-        : { settings: change.settings };
+      return generalPricingChangeOf(change);
     case 'newRule':
       return { newRule: change.rule };
     case 'ruleChange':

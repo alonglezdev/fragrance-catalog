@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   DestroyRef,
-  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -21,6 +20,7 @@ import {
   ExceptionDraft,
   ExceptionExample,
   exampleProductOf,
+  previewedCompareAtPrice,
   previewedPrice,
 } from '../data-access/exception-draft';
 import { previewRequestOf } from '../data-access/pricing-change';
@@ -78,15 +78,13 @@ export class ExceptionPage {
     if (!product) {
       return null;
     }
-    const isRuleInPrice = this.rule()?.isActive ?? false;
+    const preview = this.store.example();
     return {
       productName: `${product.brandName} ${product.name}`,
       cost: product.cost,
       todayPrice: product.salePrice,
-      newPrice: previewedPrice(this.store.example(), product),
-      normalPrice: isRuleInPrice
-        ? previewedPrice(this.store.pricesWithoutRule(), product)
-        : product.salePrice,
+      newPrice: previewedPrice(preview, product),
+      compareAtPrice: previewedCompareAtPrice(preview, product),
       isLoading: this.store.isExampleLoading(),
       hasError: this.store.hasExampleError(),
     };
@@ -95,14 +93,7 @@ export class ExceptionPage {
   constructor() {
     this.store.closeReview();
     this.store.clearProposalErrors();
-    effect(() => {
-      const rule = this.rule();
-      this.store.comparePricesWithoutRule(rule?.isActive ? rule.id : null);
-    });
-    inject(DestroyRef).onDestroy(() => {
-      this.store.showExampleOf(undefined);
-      this.store.comparePricesWithoutRule(null);
-    });
+    inject(DestroyRef).onDestroy(() => this.store.showExampleOf(undefined));
   }
 
   protected changeDraft(draft: ExceptionDraft): void {

@@ -6,8 +6,9 @@ import { Location } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { adminProduct } from '../../../../../testing/admin-products';
-import { pricingConfiguration } from '../../../../../testing/pricing';
+import { pricingConfiguration, pricingRule } from '../../../../../testing/pricing';
 import { settle } from '../../../../../testing/settle';
+import { PricingRule } from '../../../../core/api/api-models';
 import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { PricingStore } from '../data-access/pricing.store';
@@ -37,12 +38,13 @@ describe('ExceptionPage', () => {
 
   const newExceptionUrl = '/admin/precios/excepciones/nueva?perfume=p-1';
 
-  const renderPage = async (url = newExceptionUrl) => {
+  const renderPage = async (url = newExceptionUrl, rules: PricingRule[] = []) => {
     const { fixture } = await render('<router-outlet />', {
       imports: [RouterOutlet],
       routes: [
         { path: 'admin/precios', component: TestSummary },
         { path: 'admin/precios/excepciones/nueva', component: ExceptionPage },
+        { path: 'admin/precios/excepciones/:ruleId', component: ExceptionPage },
       ],
       providers: [
         PricingStore,
@@ -53,7 +55,7 @@ describe('ExceptionPage', () => {
     await TestBed.inject(Router).navigateByUrl(url);
     const backend = TestBed.inject(HttpTestingController);
     TestBed.tick();
-    backend.expectOne('/api/admin/pricing').flush(pricingConfiguration({ rules: [] }));
+    backend.expectOne('/api/admin/pricing').flush(pricingConfiguration({ rules }));
     backend.expectOne('/api/admin/products').flush([product]);
     backend.expectOne('/api/admin/brands').flush([]);
     await settle(fixture);
@@ -228,6 +230,40 @@ describe('ExceptionPage', () => {
         'Ya hay una excepción activa para ese perfume o marca. Pausa o edita esa primero.',
       ),
     ).toBeTruthy();
+  });
+
+  it('shows the crossed-out price of an active offer from the preview of the change alone', async () => {
+    const rule = pricingRule({ id: 'rule-1', targetId: 'p-1', showAsOffer: true, isActive: true });
+    const { backend } = await renderPage('/admin/precios/excepciones/rule-1', [rule]);
+
+    const bodies = await answerPreviews(backend, {
+      productCount: 1,
+      changedCount: 1,
+      changes: [
+        {
+          productId: 'p-1',
+          name: 'Khamrah',
+          brandName: 'Lattafa',
+          cost: 600,
+          currentPrice: 720,
+          proposedPrice: 690,
+          currentCompareAtPrice: 900,
+          proposedCompareAtPrice: 950,
+          proposedProfit: 90,
+          isLowProfit: true,
+        },
+      ],
+    });
+    await settleAnsweringExamples(backend);
+
+    expect(
+      bodies.every((body) => typeof body === 'object' && body !== null && 'ruleChange' in body),
+    ).toBe(true);
+    expect(
+      bodies.some((body) => typeof body === 'object' && body !== null && 'ruleRemoval' in body),
+    ).toBe(false);
+    const crossedOut = screen.getByText('Precio anterior').nextElementSibling;
+    expect(crossedOut?.textContent).toBe('$950');
   });
 
   it('does not go on without a value', async () => {

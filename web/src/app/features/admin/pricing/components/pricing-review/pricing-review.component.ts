@@ -14,6 +14,7 @@ import {
   reviewSubtitle,
   reviewSummaryLines,
   reviewTitle,
+  offerOnlyChange,
   unchangedNote,
 } from '../../data-access/pricing-labels';
 import { PricingReview } from '../../data-access/pricing.store';
@@ -26,7 +27,9 @@ const completeProgress = 100;
 
 /**
  * Review of a pricing change, the only place that saves it: what changes, how many perfumes move and to what price,
- * with the new profit and a warning when it is under the minimum. Nothing is saved until the main button is pressed.
+ * with the new profit and a warning when it is under the minimum. A perfume that keeps its price and only gains, loses
+ * or changes its crossed-out offer price says so instead of showing the same price twice. Nothing is saved until the
+ * main button is pressed.
  */
 @Component({
   selector: 'app-pricing-review',
@@ -73,7 +76,7 @@ export class PricingReviewComponent {
   protected readonly note = computed(() => {
     const exception = exceptionOf(this.change());
     return exception?.scope === 'Brand'
-      ? unchangedNote(exception.targetName, this.products())
+      ? unchangedNote({ id: exception.targetId, name: exception.targetName }, this.products())
       : null;
   });
   protected readonly listedChanges = computed(() =>
@@ -81,6 +84,7 @@ export class PricingReviewComponent {
       .preview.changes.slice(0, maxListedChanges)
       .map((change) => ({
         ...change,
+        offerOnly: offerOnlyChange(change),
         profitLine: change.isLowProfit
           ? lowProfitWarning(change.proposedProfit, this.minProfit())
           : profitText(change.proposedProfit),

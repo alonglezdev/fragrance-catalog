@@ -49,18 +49,18 @@ describe('PricingStore', () => {
     const reviewing = store.requestReview(general);
     const previewRequest = await waitForRequest(backend, '/api/admin/pricing/preview');
     expect(previewRequest.request.body).toEqual({ settings, ranges });
-    backend.expectNone('/api/admin/pricing/ranges');
+    backend.expectNone('/api/admin/pricing/general');
     previewRequest.flush(preview);
     await reviewing;
     expect(store.review()?.preview).toEqual(preview);
 
     const saving = store.saveReview();
-    const rangesRequest = await waitForRequest(backend, '/api/admin/pricing/ranges');
-    expect(rangesRequest.request.body).toEqual(ranges);
-    rangesRequest.flush([]);
-    const settingsRequest = await waitForRequest(backend, '/api/admin/settings/pricing');
-    expect(settingsRequest.request.body).toEqual(settings);
-    settingsRequest.flush(settings);
+    const saveRequest = await waitForRequest(backend, '/api/admin/pricing/general');
+    expect(saveRequest.request.method).toBe('PUT');
+    expect(saveRequest.request.body).toEqual({ settings, ranges });
+    saveRequest.flush({ settings, ranges: [] });
+    backend.expectNone('/api/admin/pricing/ranges');
+    backend.expectNone('/api/admin/settings/pricing');
 
     expect(await saving).toBe(true);
     expect(store.review()).toBeNull();
@@ -70,10 +70,27 @@ describe('PricingStore', () => {
     await flushReloads();
   });
 
+  it('previews and saves the general profit by percent without touching the ranges', async () => {
+    const byPercent: PricingChange = { kind: 'general', settings, ranges: null };
+
+    const reviewing = store.requestReview(byPercent);
+    const previewRequest = await waitForRequest(backend, '/api/admin/pricing/preview');
+    expect(previewRequest.request.body).toEqual({ settings });
+    previewRequest.flush(preview);
+    await reviewing;
+    const saving = store.saveReview();
+    const saveRequest = await waitForRequest(backend, '/api/admin/pricing/general');
+
+    expect(saveRequest.request.body).toEqual({ settings });
+    saveRequest.flush({ settings, ranges: [] });
+    expect(await saving).toBe(true);
+    await flushReloads();
+  });
+
   it('cannot save without a review', async () => {
     expect(await store.saveReview()).toBe(false);
 
-    backend.expectNone('/api/admin/settings/pricing');
+    backend.expectNone('/api/admin/pricing/general');
     backend.expectNone('/api/admin/pricing/rules');
   });
 
@@ -83,7 +100,7 @@ describe('PricingStore', () => {
     store.closeReview();
 
     expect(await store.saveReview()).toBe(false);
-    backend.expectNone('/api/admin/pricing/ranges');
+    backend.expectNone('/api/admin/pricing/general');
   });
 
   it('keeps the errors of the preview for the form, with their rows, and opens no review', async () => {
@@ -104,6 +121,29 @@ describe('PricingStore', () => {
     expect(store.proposalErrors().map((error) => [error.code, error.position])).toEqual([
       ['RangesHaveGap', null],
       ['NegativeAmount', 2],
+    ]);
+  });
+
+  it('keeps in the review every error of the general profit, settings and ranges, with their rows', async () => {
+    await openReview(general);
+
+    const saving = store.saveReview();
+    (await waitForRequest(backend, '/api/admin/pricing/general')).flush(
+      {
+        status: 400,
+        errors: [
+          { code: 'NegativeMinProfit', value: '-1', position: null },
+          { code: 'NegativeAmount', value: '-1', position: 0 },
+        ],
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    expect(await saving).toBe(false);
+    expect(store.review()?.change.kind).toBe('general');
+    expect(store.saveErrors().map((error) => [error.code, error.position])).toEqual([
+      ['NegativeMinProfit', null],
+      ['NegativeAmount', 0],
     ]);
   });
 

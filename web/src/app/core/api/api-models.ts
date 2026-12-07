@@ -45,6 +45,10 @@ export type PriceAction = Schemas['PriceAction'];
 export type PriceRange = Schemas['PriceRangeDto'];
 /** A cost range as sent to be saved or previewed. */
 export type PriceRangeDefinition = Schemas['PriceRangeDefinition'];
+/** The general profit as sent to be saved or previewed: settings and, optionally, the whole table of ranges. */
+export type GeneralPricingChange = Schemas['GeneralPricingChange'];
+/** The general profit as saved: settings and the table of ranges in use. */
+export type GeneralPricing = Schemas['GeneralPricingDto'];
 /** An exception for a brand or a perfume. */
 export type PricingRule = Schemas['PricingRuleDto'];
 /** Whether an exception applies to a brand or to a perfume. */

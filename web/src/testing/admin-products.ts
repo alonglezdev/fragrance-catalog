@@ -4,6 +4,7 @@ export function adminProduct(overrides: Partial<AdminProduct> = {}): AdminProduc
   return {
     id: 'p-1',
     name: 'Khamrah EDP 100ml Unisex',
+    brandId: 'b-lattafa',
     brandName: 'Lattafa',
     gender: 'Unisex',
     sizeMl: 100,

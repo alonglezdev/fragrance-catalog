@@ -117,9 +117,16 @@ test.describe('admin pricing', () => {
     await expect(minProfit).toHaveValue(String(newMinProfit));
     await page.getByRole('button', { name: 'Revisar cambios' }).click();
     await expect(page.getByRole('heading', { name: 'Revisar cambios', level: 1 })).toBeVisible();
+    const savedPricing: string[] = [];
+    page.on('request', (sent) => {
+      if (sent.method() === 'PUT' && sent.url().includes('/api/admin/')) {
+        savedPricing.push(new URL(sent.url()).pathname);
+      }
+    });
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
 
     await expect(page.getByText('Guardaste la ganancia general.')).toBeVisible();
+    expect(savedPricing).toEqual(['/api/admin/pricing/general']);
     await expect(page).toHaveURL(/\/admin\/precios$/);
     await expect(page.getByText(new RegExp(`gano menos de \\$${newMinProfit}`))).toBeVisible();
   });

@@ -191,8 +191,8 @@ export class ExceptionFormComponent {
     return (
       example !== null &&
       example.newPrice !== null &&
-      example.normalPrice !== null &&
-      example.newPrice < example.normalPrice
+      example.compareAtPrice !== null &&
+      example.newPrice < example.compareAtPrice
     );
   });
 
