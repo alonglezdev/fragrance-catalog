@@ -47,6 +47,18 @@ public sealed class CatalogUseCaseTests
     }
 
     [Fact]
+    public async Task SearchCatalog_NameWithItsBrandAfterBy_RemovesTheBrandFromTheDisplayName()
+    {
+        _store.Products.Add(Record("Yara by Lattafa EDP 100ml Caballero", 775m));
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        var product = page.Items.ShouldHaveSingleItem();
+        product.Name.ShouldBe("Yara by Lattafa EDP 100ml Caballero");
+        product.DisplayName.ShouldBe("Yara EDP");
+    }
+
+    [Fact]
     public async Task SearchCatalog_RuleShownAsOffer_ShowsPriceWithoutItCrossedOut()
     {
         var record = Record("Asad", 775m);
