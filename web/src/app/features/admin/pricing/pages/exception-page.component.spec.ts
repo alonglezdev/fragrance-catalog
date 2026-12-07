@@ -1,14 +1,14 @@
 import { HttpRequest, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { adminProduct } from '../../../../../testing/admin-products';
 import { pricingConfiguration, pricingRule } from '../../../../../testing/pricing';
 import { settle } from '../../../../../testing/settle';
-import { PricingRule } from '../../../../core/api/api-models';
+import { AdminProduct, PricingRule } from '../../../../core/api/api-models';
 import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { PricingStore } from '../data-access/pricing.store';
@@ -38,7 +38,11 @@ describe('ExceptionPage', () => {
 
   const newExceptionUrl = '/admin/precios/excepciones/nueva?perfume=p-1';
 
-  const renderPage = async (url = newExceptionUrl, rules: PricingRule[] = []) => {
+  const renderPage = async (
+    url = newExceptionUrl,
+    rules: PricingRule[] = [],
+    products: AdminProduct[] = [product],
+  ) => {
     const { fixture } = await render('<router-outlet />', {
       imports: [RouterOutlet],
       routes: [
@@ -56,7 +60,7 @@ describe('ExceptionPage', () => {
     const backend = TestBed.inject(HttpTestingController);
     TestBed.tick();
     backend.expectOne('/api/admin/pricing').flush(pricingConfiguration({ rules }));
-    backend.expectOne('/api/admin/products').flush([product]);
+    backend.expectOne('/api/admin/products').flush(products);
     backend.expectOne('/api/admin/brands').flush([]);
     await settle(fixture);
     return { fixture, backend };
@@ -264,6 +268,115 @@ describe('ExceptionPage', () => {
     ).toBe(false);
     const crossedOut = screen.getByText('Precio anterior').nextElementSibling;
     expect(crossedOut?.textContent).toBe('$950');
+  });
+
+  const offerCheckbox = () =>
+    screen.getByRole('checkbox', { name: 'Mostrar como oferta' }) as HTMLInputElement;
+
+  const unavailableOfferHint = 'Disponible cuando el nuevo precio sea más bajo que el normal.';
+
+  const examplePreview = (changes: { productId: string; compareAtPrice: number | null }[]) => ({
+    productCount: changes.length,
+    changedCount: changes.length,
+    changes: changes.map(({ productId, compareAtPrice }) => ({
+      productId,
+      name: 'Khamrah',
+      brandName: 'Lattafa',
+      cost: 600,
+      currentPrice: 1200,
+      proposedPrice: compareAtPrice === null ? 1500 : 990,
+      currentCompareAtPrice: null,
+      proposedCompareAtPrice: compareAtPrice,
+      proposedProfit: 390,
+      isLowProfit: false,
+    })),
+  });
+
+  const writeFixedPrice = async (price: string, fixture: ComponentFixture<unknown>) => {
+    fireEvent.click(screen.getByRole('radio', { name: /^Precio fijo/ }));
+    fireEvent.input(screen.getByLabelText('Precio'), { target: { value: price } });
+    await settle(fixture);
+  };
+
+  it('disables the offer of a perfume whose new price is not lower, and says why', async () => {
+    const { backend, fixture } = await renderPage();
+    await writeFixedPrice('1500', fixture);
+
+    const bodies = await answerPreviews(
+      backend,
+      examplePreview([{ productId: 'p-1', compareAtPrice: null }]),
+    );
+    await settle(fixture);
+
+    expect(bodies.at(-1)).toMatchObject({ newRule: { value: 1500, showAsOffer: true } });
+    expect(offerCheckbox().disabled).toBe(true);
+    const hint = screen.getByText(unavailableOfferHint);
+    expect(offerCheckbox().getAttribute('aria-describedby')).toContain(hint.id);
+    expect(screen.queryByText('Oferta')).toBeNull();
+  });
+
+  it('enables the offer of a perfume whose new price is lower', async () => {
+    const { backend, fixture } = await renderPage();
+    await writeFixedPrice('990', fixture);
+
+    await answerPreviews(backend, examplePreview([{ productId: 'p-1', compareAtPrice: 1200 }]));
+    await settle(fixture);
+
+    expect(offerCheckbox().disabled).toBe(false);
+    expect(screen.queryByText(unavailableOfferHint)).toBeNull();
+    expect(screen.queryByText('Oferta')).toBeNull();
+    fireEvent.click(offerCheckbox());
+    await settle(fixture);
+    expect(screen.getByText('Oferta')).toBeTruthy();
+  });
+
+  it('unticks the offer by itself when a higher value leaves it without a lower price', async () => {
+    const { backend, fixture } = await renderPage();
+    await writeFixedPrice('990', fixture);
+    await answerPreviews(backend, examplePreview([{ productId: 'p-1', compareAtPrice: 1200 }]));
+    await settle(fixture);
+    fireEvent.click(offerCheckbox());
+    await settle(fixture);
+    expect(offerCheckbox().checked).toBe(true);
+
+    fireEvent.input(screen.getByLabelText('Precio'), { target: { value: '1500' } });
+    await settle(fixture);
+    expect(offerCheckbox().checked).toBe(true);
+    await answerPreviews(backend, examplePreview([{ productId: 'p-1', compareAtPrice: null }]));
+    await settle(fixture);
+
+    expect(offerCheckbox().checked).toBe(false);
+    expect(offerCheckbox().disabled).toBe(true);
+  });
+
+  it('enables the offer of a brand when one of its perfumes would be on offer, not only the example', async () => {
+    const brandRule = pricingRule({
+      id: 'rule-b',
+      scope: 'Brand',
+      targetId: 'b-lattafa',
+      targetName: 'Lattafa',
+      action: 'AddAmount',
+      value: 100,
+      showAsOffer: false,
+    });
+    const otherPerfume = adminProduct({ id: 'p-2', name: 'Asad', isHidden: true });
+    const { backend, fixture } = await renderPage(
+      '/admin/precios/excepciones/rule-b',
+      [brandRule],
+      [product, otherPerfume],
+    );
+
+    await answerPreviews(
+      backend,
+      examplePreview([
+        { productId: 'p-1', compareAtPrice: null },
+        { productId: 'p-2', compareAtPrice: 900 },
+      ]),
+    );
+    await settle(fixture);
+
+    expect(screen.getAllByText('Lattafa Khamrah').length).toBeGreaterThan(0);
+    expect(offerCheckbox().disabled).toBe(false);
   });
 
   it('does not go on without a value', async () => {

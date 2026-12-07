@@ -91,20 +91,53 @@ const isShownInCatalog = (product: AdminProduct): boolean =>
   product.isAvailable && !product.isHidden && !product.isDiscontinued;
 
 /**
- * The perfume the example uses: the chosen perfume, or a perfume of the chosen brand whose price the brand exception
- * would set (one with its own exception keeps it), preferring one customers can see.
+ * The perfumes whose price the exception would set: the chosen perfume, or the perfumes of the chosen brand without an
+ * exception of their own, which wins over the one of the brand.
  */
+export function productsPricedBy(
+  draft: Pick<ExceptionDraft, 'scope' | 'targetId'>,
+  products: readonly AdminProduct[],
+): AdminProduct[] {
+  return draft.scope === 'Product'
+    ? products.filter((product) => product.id === draft.targetId)
+    : products.filter(
+        (product) =>
+          product.brandId === draft.targetId && product.appliedRuleType !== 'ProductRule',
+      );
+}
+
+/** The perfume the example uses: one whose price the exception would set, preferring one customers can see. */
 export function exampleProductOf(
   draft: Pick<ExceptionDraft, 'scope' | 'targetId'>,
   products: readonly AdminProduct[],
 ): AdminProduct | null {
-  if (draft.scope === 'Product') {
-    return products.find((product) => product.id === draft.targetId) ?? null;
+  const pricedProducts = productsPricedBy(draft, products);
+  return pricedProducts.find(isShownInCatalog) ?? pricedProducts[0] ?? null;
+}
+
+/**
+ * The change the example of the first step asks the API for: the draft always shown as an offer, so the crossed-out
+ * prices of the preview tell whether the offer would apply, ticked or not. Null while the draft is incomplete.
+ */
+export function exampleChangeOf(
+  draft: ExceptionDraft,
+  rule: PricingRule | null,
+): PricingChange | null {
+  return changeOfDraft({ ...draft, showAsOffer: true }, rule);
+}
+
+/**
+ * Whether "Mostrar como oferta" can be ticked: some perfume the exception prices would get a crossed-out price, as
+ * the preview of {@link exampleChangeOf} says. Null while that is not known: no preview yet, or no perfume to tell.
+ */
+export function offerAvailabilityOf(
+  pricedProducts: readonly AdminProduct[],
+  preview: PricingPreview | undefined,
+): boolean | null {
+  if (!preview || pricedProducts.length === 0) {
+    return null;
   }
-  const brandProducts = products.filter(
-    (product) => product.brandId === draft.targetId && product.appliedRuleType !== 'ProductRule',
-  );
-  return brandProducts.find(isShownInCatalog) ?? brandProducts[0] ?? null;
+  return pricedProducts.some((product) => previewedCompareAtPrice(preview, product) !== null);
 }
 
 /**
