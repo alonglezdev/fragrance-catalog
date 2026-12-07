@@ -7,8 +7,9 @@ import { PricePipe } from '../../../../shared/util/price.pipe';
 import { genderAndSizeLabel } from '../../data-access/catalog-labels';
 
 /**
- * Card of a perfume in a list: photo, brand, name, who it is for, size and price. A store offer adds the "Oferta" label
- * and the price before the offer, struck through, next to the price. The whole card opens the perfume.
+ * Card of a perfume in a list: photo, brand, name, who it is for, size and price. A store offer adds a small "Oferta"
+ * label on the top left corner of the photo, where it is seen first and never splits the price row on a phone, and the
+ * price before the offer, struck through, next to the price. The whole card opens the perfume.
  */
 @Component({
   selector: 'app-product-card',
@@ -37,6 +38,7 @@ export class ProductCardComponent {
   protected readonly priceBeforeOffer = computed(() =>
     this.product().isOnSale ? this.product().compareAtPrice : null,
   );
+  protected readonly isOnOffer = computed(() => this.priceBeforeOffer() !== null);
 
   protected showPhotoFallback(): void {
     this.hasPhotoFailed.set(true);

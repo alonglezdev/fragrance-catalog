@@ -35,6 +35,9 @@
         <span class="text-caption">Sin foto</span>
       </div>
     }
+    @if (isOnOffer()) {
+      <app-badge tone="sale" size="compact" class="absolute top-2 left-2">Oferta</app-badge>
+    }
   </div>
   <div class="flex flex-1 flex-col gap-1 p-3">
     <p class="text-caption font-semibold tracking-wide text-muted uppercase">
@@ -46,13 +49,12 @@
     @if (genderAndSize()) {
       <p class="text-caption text-muted">{{ genderAndSize() }}</p>
     }
-    <p class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 tabular-nums">
+    <p class="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1 tabular-nums">
       <span class="text-body font-semibold text-ink">{{ product().price | price }}</span>
       @if (priceBeforeOffer(); as previousPrice) {
         &ngsp;<span class="sr-only">Precio anterior</span>&ngsp;<s class="text-small text-muted">{{
           previousPrice | price
         }}</s>
-        &ngsp;<app-badge tone="sale">Oferta</app-badge>
       }
     </p>
   </div>

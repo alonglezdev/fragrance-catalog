@@ -68,14 +68,22 @@ describe('ProductCardComponent', () => {
     expect(screen.queryByText('Precio anterior')).toBeNull();
   });
 
-  it('shows a store offer next to the price with the previous price struck through', async () => {
+  it('shows a store offer on the photo and the previous price struck through next to the price', async () => {
     await renderCard({ compareAtPrice: 1390, isOnSale: true });
 
-    expect(screen.getByText('Oferta').closest('p')?.textContent).toContain('$1,197.90');
+    expect(screen.getByText('Oferta').closest('p')).toBeNull();
+    expect(screen.getByText('Oferta').parentElement?.querySelector('img')).toBeTruthy();
     expect(screen.getByText('$1,390').tagName).toBe('S');
     expect(
-      screen.getByRole('link', { name: /\$1,197\.90 Precio anterior \$1,390 Oferta/ }),
+      screen.getByRole('link', { name: /^Oferta Lattafa .* \$1,197\.90 Precio anterior \$1,390$/ }),
     ).toBeTruthy();
+  });
+
+  it('keeps the offer label when the perfume on sale has no photo', async () => {
+    await renderCard({ compareAtPrice: 1390, isOnSale: true, mainImageUrl: null });
+
+    expect(screen.getByText('Oferta')).toBeTruthy();
+    expect(screen.getByText('Sin foto')).toBeTruthy();
   });
 
   it('says there is no photo when the perfume has none', async () => {

@@ -11,6 +11,14 @@ const toneClasses: Readonly<Record<BadgeTone, string>> = {
   sale: 'bg-sale-soft text-sale',
 };
 
+/** How much room a badge takes: regular next to text, compact over a photo, where it must cover as little as possible. */
+export type BadgeSize = 'regular' | 'compact';
+
+const sizeClasses: Readonly<Record<BadgeSize, string>> = {
+  regular: 'px-2.5 py-0.5',
+  compact: 'px-2 py-px',
+};
+
 /** Short label for a state, such as "Oferta" or "Oculto". */
 @Component({
   selector: 'app-badge',
@@ -21,9 +29,11 @@ const toneClasses: Readonly<Record<BadgeTone, string>> = {
 export class BadgeComponent {
   /** Meaning of the badge, which picks its colors. */
   readonly tone = input<BadgeTone>('neutral');
+  /** Room the badge takes; compact for a badge laid over a photo. */
+  readonly size = input<BadgeSize>('regular');
 
   protected readonly classes = computed(
     () =>
-      `inline-flex items-center rounded-pill px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap ${toneClasses[this.tone()]}`,
+      `inline-flex items-center rounded-pill text-caption font-semibold whitespace-nowrap ${sizeClasses[this.size()]} ${toneClasses[this.tone()]}`,
   );
 }

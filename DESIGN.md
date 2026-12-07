@@ -210,7 +210,7 @@ La densidad es baja en el catálogo público (la clienta mira, compara y escribe
 - **Focus:** contorno de 2 px en `focus` con separación de 2 px, en todos los componentes.
 
 ### Chips
-- **Style:** **[Código]** etiquetas de píldora por tono: neutral, éxito, aviso, peligro y oferta, siempre fondo suave con texto del mismo tono.
+- **Style:** **[Código]** etiquetas de píldora por tono: neutral, éxito, aviso, peligro y oferta, siempre fondo suave con texto del mismo tono. Dos tamaños: normal junto a texto y compacto (menos relleno, mismo texto `caption`) sobre una foto, donde debe tapar lo menos posible.
 
 ### Cards / Containers
 - **Corner Style:** `rounded.card`.
@@ -227,7 +227,7 @@ La densidad es baja en el catálogo público (la clienta mira, compara y escribe
 - **[Código]** Encabezado y pie públicos en `theme-inverse`, con el nombre de la tienda en didona y buscador con botón vino. En el panel, navegación inferior oscura de seis destinos en celular y barra lateral oscura en escritorio.
 
 ### Product Card (signature)
-- **[Código]** Tarjeta marfil con sombra: foto cuadrada con `object-contain`, etiqueta "Oferta" arriba a la izquierda, marca en caption, nombre, tamaño y precio con el precio anterior tachado. Al pasar el cursor la foto crece un 5% y la sombra sube.
+- **[Código]** Tarjeta marfil con sombra: foto cuadrada con `object-contain` que llega a las orillas de la tarjeta; el margen interno es solo del texto. Una oferta lleva la etiqueta "Oferta" compacta en la esquina superior izquierda de la foto, nunca en la fila del precio, para que esa fila no se parta en celular; el precio anterior va tachado junto al precio. Debajo de la foto: marca en caption, nombre limpio (`displayName`) en máximo dos líneas y siempre con el alto de dos, una línea de género y tamaño ("Caballero · 100 ml") y el precio al fondo. Sin foto, o si la foto falla, una placa `surface-sunken` con un frasco dibujado y "Sin foto". Al pasar el cursor la foto crece un 5% y la sombra sube; al tocar, la tarjeta se encoge apenas. El esqueleto de carga copia columnas y alturas.
 - **[Dirección]** La foto va sobre una placa marfil clara, enmarcada por la noche del fondo; marca en plata, nombre en marfil, precio con peso y el anterior tachado en humo. La etiqueta "Oferta" en vino. Es la pieza que define la vitrina.
 
 ## Do's and Don'ts
