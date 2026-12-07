@@ -20,10 +20,7 @@ public sealed class ReplacePriceRanges(IPricingStore store)
             return Result.Failure<IReadOnlyList<PriceRangeDto>>(PricingErrors.From(errors));
         }
 
-        var newRanges = ranges
-            .OrderBy(range => range.MinCost)
-            .Select(range => PriceRange.Create(range.MinCost, range.MaxCost, range.Action, range.Value))
-            .ToList();
+        var newRanges = PriceRangeTable.From(ranges);
         await store.ReplaceRangesAsync(newRanges, cancellationToken);
         return Result.Success<IReadOnlyList<PriceRangeDto>>(newRanges.Select(PriceRangeDto.From).ToList());
     }

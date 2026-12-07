@@ -6,7 +6,10 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace FragranceCatalog.Api.Pricing;
 
-/// <summary>Price ranges, rules, preview and alerts under /api/admin/pricing. The pricing settings row lives with the other settings.</summary>
+/// <summary>
+/// Price ranges, rules, preview and alerts under /api/admin/pricing. The pricing settings row lives with the other settings,
+/// and /general saves it together with the ranges.
+/// </summary>
 internal static class AdminPricingEndpoints
 {
     public static RouteGroupBuilder MapAdminPricingEndpoints(this RouteGroupBuilder admin)
@@ -14,6 +17,7 @@ internal static class AdminPricingEndpoints
         var pricing = admin.MapGroup("/pricing").WithTags("Admin pricing");
         pricing.MapGet("/", GetConfigurationAsync);
         pricing.MapPut("/ranges", ReplaceRangesAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
+        pricing.MapPut("/general", UpdateGeneralAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
         pricing.MapPost("/rules", CreateRuleAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
         pricing.MapPut("/rules/{ruleId:guid}", UpdateRuleAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
         pricing.MapDelete("/rules/{ruleId:guid}", DeleteRuleAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
@@ -32,6 +36,12 @@ internal static class AdminPricingEndpoints
         ReplacePriceRanges replacePriceRanges,
         CancellationToken cancellationToken) =>
         (await replacePriceRanges.ExecuteAsync(ranges, cancellationToken)).ToOkResult();
+
+    private static async Task<Results<Ok<GeneralPricingDto>, ProblemHttpResult>> UpdateGeneralAsync(
+        GeneralPricingChange change,
+        UpdateGeneralPricing updateGeneralPricing,
+        CancellationToken cancellationToken) =>
+        (await updateGeneralPricing.ExecuteAsync(change, cancellationToken)).ToOkResult();
 
     private static async Task<Results<Created<PricingRuleDto>, ProblemHttpResult>> CreateRuleAsync(
         NewPricingRule rule,

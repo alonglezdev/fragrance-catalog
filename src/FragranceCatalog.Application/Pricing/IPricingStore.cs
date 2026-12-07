@@ -14,6 +14,11 @@ public interface IPricingStore
     /// <param name="cancellationToken">Stops the operation.</param>
     Task ReplaceRangesAsync(IReadOnlyList<PriceRange> ranges, CancellationToken cancellationToken);
 
+    /// <summary>Marks the whole table of ranges to be replaced by <see cref="SaveChangesAsync"/>, in the same transaction as the other changes.</summary>
+    /// <param name="ranges">The new table.</param>
+    /// <param name="cancellationToken">Stops the operation.</param>
+    Task StageRangeReplacementAsync(IReadOnlyList<PriceRange> ranges, CancellationToken cancellationToken);
+
     /// <summary>Loads a rule to change it, or returns null if it does not exist.</summary>
     /// <param name="ruleId">Identifier of the rule.</param>
     /// <param name="cancellationToken">Stops the operation.</param>
