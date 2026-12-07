@@ -5,6 +5,7 @@ namespace FragranceCatalog.Application.Catalog;
 /// <summary>A product's public page. Public: it must never carry cost, profit, rules or supplier data.</summary>
 /// <param name="Slug">Public URL identifier.</param>
 /// <param name="Name">Product name.</param>
+/// <param name="DisplayName">Name without the size and gender the supplier repeats in it, for display; <paramref name="Name"/> stays the full name.</param>
 /// <param name="BrandName">Brand name.</param>
 /// <param name="BrandSlug">Public URL identifier of the brand.</param>
 /// <param name="Gender">Audience of the fragrance.</param>
@@ -18,6 +19,7 @@ namespace FragranceCatalog.Application.Catalog;
 public sealed record CatalogProductDetailDto(
     string Slug,
     string Name,
+    string DisplayName,
     string BrandName,
     string BrandSlug,
     Gender Gender,

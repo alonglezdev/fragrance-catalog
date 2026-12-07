@@ -50,6 +50,18 @@ public sealed class AdminProductUseCaseTests
     }
 
     [Fact]
+    public async Task ListAdminProducts_NameWithSizeAndGender_ReturnsFullNameAndDisplayName()
+    {
+        _store.Records.Add(Record(775m) with { Name = "Lattafa Asad Elixir EDP 100ml Caballero" });
+
+        var products = await ListAsync(new AdminProductFilter());
+
+        var product = products.ShouldHaveSingleItem();
+        product.Name.ShouldBe("Lattafa Asad Elixir EDP 100ml Caballero");
+        product.DisplayName.ShouldBe("Lattafa Asad Elixir EDP");
+    }
+
+    [Fact]
     public async Task ListAdminProducts_RuleShownAsOffer_ReportsTheCompareAtPrice()
     {
         var record = Record(775m);

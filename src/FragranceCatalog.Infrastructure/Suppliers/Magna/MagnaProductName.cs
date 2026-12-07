@@ -37,15 +37,15 @@ internal static partial class MagnaProductName
         return sizeMl > 0 ? sizeMl : null;
     }
 
-    [GeneratedRegex(@"\b(dama|mujer)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(ProductNamePatterns.WomenWord, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WomenWord();
 
-    [GeneratedRegex(@"\b(caballero|hombre)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(ProductNamePatterns.MenWord, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MenWord();
 
-    [GeneratedRegex(@"\bunisex\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(ProductNamePatterns.UnisexWord, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex UnisexWord();
 
-    [GeneratedRegex(@"(?<size>\d+)\s?ml(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(ProductNamePatterns.Milliliters, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Milliliters();
 }

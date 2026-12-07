@@ -33,6 +33,8 @@ Cada página de producto trae dos fuentes de datos estructurados:
 | Description | `description` del JSON-LD (texto plano), sin espacios al inicio ni al final. |
 | Gender | Campo `Género` de Catalyst; si no viene, del nombre. En ambos: `Dama`/`Mujer` -> Women, `Caballero`/`Hombre` -> Men, `Unisex` -> Unisex; si no -> Unspecified. |
 | SizeMl | Del nombre, primer patrón `(\d+)\s?ml`. Null si no aparece. |
+
+Los patrones de tamaño y de palabras de género viven en `ProductNamePatterns` (dominio), compartidos por el lector de Magna y por el nombre para mostrar (sección 5).
 | IsAvailable | `offers.availability` del JSON-LD es `InStock`. |
 
 Validación de precio: el precio del JSON-LD debe coincidir con `prices.salePrice` o con `prices.basePrice` de Catalyst; en ambos casos se usan los dos precios de Catalyst. Si no coincide con ninguno, la página se reporta como error del sync para esa URL.
@@ -160,7 +162,7 @@ El precio de venta **no se guarda**: se calcula con `PriceCalculator` cada vez, 
   - Crear, editar (incluido `ShowAsOffer`), activar/desactivar y eliminar reglas por marca o producto. Eliminar (`DELETE /api/admin/pricing/rules/{id}`) es definitivo y responde 404 si la regla no existe. Cada regla se devuelve con `TargetName`, el nombre de la marca o del perfume al que aplica, y `ShowAsOffer`.
   - Listar todas las marcas (id, nombre y slug, ordenadas por nombre), tengan o no productos visibles, para crear reglas por marca y filtrar productos (`GET /api/admin/brands`).
   - **Vista previa**: dado un cambio propuesto (settings, rangos, regla nueva, edición de una regla, o activar/desactivar una regla existente con `ruleActivation { ruleId, isActive }`, o eliminarla con `ruleRemoval { ruleId }`), devolver cuántos productos cambian y la lista con precio actual vs nuevo, y `CompareAtPrice` actual vs nuevo (`currentCompareAtPrice`, `proposedCompareAtPrice`), sin guardar. Un perfume cuenta como cambio si cambia su precio o su `CompareAtPrice`, porque la clienta ve los dos. El cuerpo de `PUT /api/admin/pricing/general` también es una vista previa válida, porque usa los mismos campos `settings` y `ranges`. Activar o desactivar en la vista previa pasa las mismas validaciones que hacerlo de verdad: la regla debe existir y, al activarla, su marca o producto no puede tener otra regla activa. Eliminar en la vista previa solo pide que la regla exista.
-  - Listar productos para admin: marca (`BrandId` y nombre), género, tamaño (`SizeMl`), costo, precio, `CompareAtPrice`, ganancia, regla aplicada, disponibilidad, oculto, destacado y foto principal (`MainImageUrl`, la primera foto o `null`). Filtros: búsqueda, marca, solo ganancia baja, incluir descontinuados.
+  - Listar productos para admin: nombre y `DisplayName` (ver sección 5), marca (`BrandId` y nombre), género, tamaño (`SizeMl`), costo, precio, `CompareAtPrice`, ganancia, regla aplicada, disponibilidad, oculto, destacado y foto principal (`MainImageUrl`, la primera foto o `null`). Filtros: búsqueda, marca, solo ganancia baja, incluir descontinuados.
   - Ocultar / mostrar y destacar / quitar destacado.
   - Disparar sync manual, ver historial de `SyncRun` y el detalle de uno.
   - Leer y guardar `SyncSettings` (sección 4.1).
@@ -222,6 +224,12 @@ Marcadores del mensaje:
 - Solo productos con `IsAvailable && !IsDiscontinued && !IsHidden`.
 - Listado paginado con búsqueda por nombre del producto o de la marca (sin distinguir mayúsculas, como en el admin; muchos nombres de Magna no incluyen la marca) y filtros: marca, género, rango de precio de venta, solo en oferta (`IsOnSaleOnly`: productos con `CompareAtPrice`).
 - Detalle por slug: nombre, marca, género, tamaño, descripción, fotos, precio final.
+- **Nombre para mostrar (`DisplayName`)**: listado, detalle y el listado de productos del admin traen `Name` (el nombre completo, sin cambios) y `DisplayName`, calculado al vuelo (no se guarda) por la función pura `ProductDisplayName.Of(Name, SizeMl, Gender)`:
+  - Quita el tamaño (mismo patrón que `SizeMl`, junto con un `c/u` que lo siga) solo si el nombre trae un único tamaño, igual a `SizeMl`, y no es un set unido con `+`; en un set cada tamaño describe una pieza distinta y se conserva.
+  - Quita las palabras sueltas del género del propio producto (`Dama`/`Mujer` en Women, `Caballero`/`Hombre` en Men, `Unisex` en Unisex), sin distinguir mayúsculas. Con `Unspecified` no quita ninguna.
+  - Limpia espacios dobles, espacios dentro de paréntesis, paréntesis vacíos y separadores sobrantes (`-`, `/`, `|`, `,`, `+`) al inicio o al final. Conserva todo lo demás (EDP, EDT, Extrait, Estuche...).
+  - Si queda vacío, usa `Name`.
+  - El mensaje de WhatsApp (`{product}`) y el título SEO usan `Name`, para que la dueña identifique el perfume exacto y no se pierdan palabras de búsqueda.
 - Listado y detalle incluyen `CompareAtPrice` (precio tachado de una oferta de la tienda, o `null`) e `IsOnSale`, que es `true` exactamente cuando hay `CompareAtPrice`. Las rebajas del proveedor no marcan `IsOnSale`. Ninguno expone costos.
 - Endpoints de marcas y destacados.
 - Cada producto (en listado y detalle) incluye `WhatsAppUrl` armado según la sección 4.2.

@@ -1,5 +1,6 @@
 using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Products;
 
@@ -29,6 +30,7 @@ public sealed class ListAdminProducts(IAdminProductStore store, IPricingReader r
     private static AdminProductDto ToDto(AdminProductRecord record, PriceQuote quote) => new(
         record.Id,
         record.Name,
+        ProductDisplayName.Of(record.Name, record.SizeMl, record.Gender),
         record.BrandId,
         record.BrandName,
         record.Gender,
