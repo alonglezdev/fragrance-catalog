@@ -1,64 +1,104 @@
-<form class="flex flex-col gap-4" novalidate (submit)="submit($event)">
+<div class="flex flex-col gap-4">
   <app-error-summary [errors]="tableErrors()" />
   <ol class="flex flex-col gap-3">
     @for (row of rows(); track row.key; let index = $index) {
-      <li>
+      <li class="flex flex-col gap-2">
+        <button
+          type="button"
+          class="flex min-h-11 items-center justify-between gap-3 rounded-card border border-border bg-surface-raised px-4 py-3 text-left text-body md:hidden"
+          [attr.aria-expanded]="isRowOpen(index)"
+          [attr.aria-controls]="rowId(index)"
+          (click)="toggleRow(index)"
+        >
+          <span>
+            <span class="sr-only">Rango {{ rowNumber(index) }}: </span>
+            {{ costText(row) }}
+            <span aria-hidden="true">→ </span>
+            <span class="font-medium">{{ valueText(row) }}</span>
+          </span>
+          <svg
+            viewBox="0 0 24 24"
+            class="size-5 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path [attr.d]="chevronPath(index)" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
         <fieldset
+          [id]="rowId(index)"
           [class]="rowClasses(index)"
           [attr.aria-invalid]="hasRowErrors(index)"
           [attr.aria-describedby]="rowDescribedBy(index)"
         >
           <legend class="sr-only">Rango {{ rowNumber(index) }}</legend>
-          <p class="text-small font-semibold md:col-span-12" aria-hidden="true">
-            Rango {{ rowNumber(index) }}
-          </p>
-          <app-number-field
-            class="md:col-span-3"
-            label="Costo desde"
-            prefix="$"
-            [min]="0"
-            [value]="row.minCost"
-            (valueChange)="updateRow(index, { minCost: $event })"
-          />
-          <app-number-field
-            class="md:col-span-3"
-            label="Costo hasta"
-            [hint]="maxCostHint(index)"
-            prefix="$"
-            [min]="0"
-            [value]="row.maxCost"
-            (valueChange)="updateRow(index, { maxCost: $event })"
-          />
-          <app-select-field
-            class="md:col-span-3"
-            label="Qué se suma"
-            [options]="actionOptions"
-            [value]="row.action"
-            (valueChange)="chooseAction(index, $event)"
-          />
-          <app-number-field
-            class="md:col-span-2"
-            label="Valor"
-            [min]="0"
-            [value]="row.value"
-            (valueChange)="updateRow(index, { value: $event })"
-          />
-          <div class="flex md:col-span-1 md:items-end md:justify-end md:self-stretch">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-3 text-body">
+              <span>De</span>
+              <app-number-field
+                class="w-32"
+                [label]="'Costo desde, rango ' + rowNumber(index)"
+                [isLabelHidden]="true"
+                prefix="$"
+                [min]="0"
+                [value]="row.minCost"
+                (valueChange)="updateRow(index, { minCost: $event })"
+              />
+              <span>a menos de</span>
+              <app-number-field
+                class="w-32"
+                [label]="'Costo hasta, rango ' + rowNumber(index)"
+                [isLabelHidden]="true"
+                prefix="$"
+                [min]="0"
+                [value]="row.maxCost"
+                (valueChange)="updateRow(index, { maxCost: $event })"
+              />
+              <span><span aria-hidden="true">→ </span>sumar</span>
+              <app-number-field
+                class="w-28"
+                [label]="'Cuánto sumar, rango ' + rowNumber(index)"
+                [isLabelHidden]="true"
+                [min]="0"
+                [value]="row.value"
+                (valueChange)="updateRow(index, { value: $event })"
+              />
+              <app-select-field
+                class="w-20"
+                [label]="'Pesos o porcentaje, rango ' + rowNumber(index)"
+                [isLabelHidden]="true"
+                [options]="unitOptions"
+                [value]="row.action"
+                (valueChange)="chooseUnit(index, $event)"
+              />
+            </div>
             <button
-              appButton
               type="button"
-              variant="ghost"
-              [fullWidth]="true"
+              class="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink hover:bg-surface-sunken"
               [attr.aria-label]="'Quitar rango ' + rowNumber(index)"
               (click)="removeRow(index)"
             >
-              Quitar
+              <svg
+                viewBox="0 0 24 24"
+                class="size-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12 M18 6L6 18" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </button>
           </div>
+          @if (isLastRow(index)) {
+            <p class="text-small text-muted">Deja vacío "a menos de" para que no tenga límite.</p>
+          }
           @if (hasRowErrors(index)) {
             <ul
               [id]="rowErrorId(index)"
-              class="flex flex-col gap-1 text-small font-medium text-danger md:col-span-12"
+              class="flex flex-col gap-1 text-small font-medium text-danger"
             >
               @for (error of rowErrors(index); track $index) {
                 <li>{{ error.message }}</li>
@@ -69,8 +109,7 @@
       </li>
     }
   </ol>
-  <div class="flex flex-col gap-3 sm:flex-row">
+  <div>
     <button appButton type="button" variant="secondary" (click)="addRow()">Agregar rango</button>
-    <button appButton type="submit" [loading]="isBusy()">Ver vista previa</button>
   </div>
-</form>
+</div>

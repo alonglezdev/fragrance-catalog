@@ -1,0 +1,54 @@
+<div class="mx-auto flex max-w-2xl flex-col gap-6">
+  @if (store.isLoading()) {
+    <div role="status" class="flex flex-col gap-4">
+      <span class="sr-only">Cargando la excepción</span>
+      <app-skeleton class="h-24 w-full" />
+      <app-skeleton class="h-64 w-full" />
+    </div>
+  } @else if (store.errorMessage(); as errorMessage) {
+    <app-empty-state title="No pudimos cargar los precios" [description]="errorMessage">
+      <button appButton type="button" (click)="store.retry()">Reintentar</button>
+    </app-empty-state>
+  } @else if (isRuleMissing()) {
+    <app-empty-state
+      title="No encontramos esta excepción"
+      description="Puede que alguien la haya eliminado."
+    >
+      <a appButton [routerLink]="pricingPath">Ir a precios</a>
+    </app-empty-state>
+  } @else {
+    @if (reviewStep.review(); as review) {
+      <app-pricing-review
+        [review]="review"
+        [products]="store.products()"
+        [minProfit]="minProfit()"
+        [errors]="store.saveErrors()"
+        [isSaving]="store.isSaving()"
+        [now]="now"
+        (backRequested)="reviewStep.back()"
+        (saveRequested)="save()"
+      />
+    }
+    <div class="flex flex-col gap-6" [hidden]="isReviewing()">
+      <app-step-header
+        exit="close"
+        exitLabel="Cerrar sin guardar"
+        subtitle="Paso 1 de 2 · Define la regla"
+        [title]="title"
+        [progress]="firstStepProgress"
+        (left)="close()"
+      />
+      <app-exception-form
+        [rule]="rule()"
+        [products]="store.products()"
+        [brands]="store.brands()"
+        [preselectedProductId]="preselectedProductId"
+        [errors]="store.proposalErrors()"
+        [example]="example()"
+        [isBusy]="store.isBusy()"
+        (draftChange)="changeDraft($event)"
+        (nextRequested)="next($event)"
+      />
+    </div>
+  }
+</div>

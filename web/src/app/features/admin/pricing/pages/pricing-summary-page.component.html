@@ -1,0 +1,66 @@
+<div class="mx-auto flex max-w-2xl flex-col gap-8">
+  @if (store.review(); as review) {
+    <app-pricing-review
+      [review]="review"
+      [products]="store.products()"
+      [minProfit]="minProfit()"
+      [errors]="store.saveErrors()"
+      [isSaving]="store.isSaving()"
+      [now]="now"
+      (backRequested)="store.closeReview()"
+      (saveRequested)="save()"
+    />
+  } @else {
+    <header class="flex flex-col gap-1">
+      <h1 class="font-display text-title">Precios</h1>
+      <p class="text-small text-muted">Así se calcula el precio que ven tus clientas.</p>
+    </header>
+
+    @if (store.isLoading()) {
+      <div role="status" class="flex flex-col gap-4">
+        <span class="sr-only">Cargando precios</span>
+        <app-skeleton class="h-40 w-full" />
+        <app-skeleton class="h-32 w-full" />
+        <app-skeleton class="h-48 w-full" />
+      </div>
+    } @else if (store.errorMessage(); as errorMessage) {
+      <app-empty-state title="No pudimos cargar los precios" [description]="errorMessage">
+        <button appButton type="button" (click)="store.retry()">Reintentar</button>
+      </app-empty-state>
+    } @else {
+      @if (store.settings(); as settings) {
+        <app-general-profit-card
+          [settings]="settings"
+          [ranges]="store.ranges()"
+          [editLink]="generalProfitPath"
+        />
+      }
+
+      <app-price-tester [products]="store.products()" [rules]="store.rules()" />
+
+      <section aria-labelledby="excepciones" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 id="excepciones" class="font-display text-subtitle">Excepciones</h2>
+          <p class="text-small text-muted">Perfumes o marcas con un precio distinto al general.</p>
+        </div>
+        <app-error-summary [errors]="store.proposalErrors()" />
+        <app-exception-list [rules]="store.rules()" [now]="now" (actionRequested)="act($event)" />
+        <a appButton [fullWidth]="true" [routerLink]="newExceptionPath">
+          <span aria-hidden="true">+</span>
+          Nueva excepción
+        </a>
+      </section>
+    }
+  }
+</div>
+
+<app-confirm-dialog
+  [open]="isDeleteOpen()"
+  [title]="removalTexts.title"
+  [message]="deleteMessage()"
+  [confirmLabel]="removalTexts.confirm"
+  tone="danger"
+  [loading]="store.isSaving()"
+  (openChange)="changeDeleteOpen($event)"
+  (confirmed)="confirmDelete()"
+/>

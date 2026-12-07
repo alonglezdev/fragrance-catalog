@@ -11,7 +11,7 @@ import { ErrorMessage, messageForCode } from '../../../../../core/errors/error-m
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
 import { TextareaFieldComponent } from '../../../../../shared/ui/textarea-field/textarea-field.component';
-import { FieldCodes, fieldError, formLevelErrors } from '../../data-access/field-errors';
+import { FieldCodes, fieldError, formLevelErrors } from '../../../../../core/errors/field-errors';
 import { messagePlaceholders, storeSettingLimits } from '../../data-access/settings-limits';
 import { exampleWhatsAppMessage } from '../../data-access/whatsapp-message';
 

@@ -1,4 +1,9 @@
-<app-field-label [text]="label()" [controlId]="controlId" [required]="required()" />
+<app-field-label
+  [text]="label()"
+  [controlId]="controlId"
+  [required]="required()"
+  [isHidden]="isLabelHidden()"
+/>
 <div class="flex items-center gap-2">
   @if (prefix()) {
     <span class="text-body text-muted" aria-hidden="true">{{ prefix() }}</span>

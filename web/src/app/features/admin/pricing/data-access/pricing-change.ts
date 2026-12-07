@@ -8,50 +8,81 @@ import {
 } from '../../../../core/api/api-models';
 
 /**
- * A change that moves public prices. Every one goes through the preview before it is saved, so this is what the
- * preview shows and what confirming saves.
+ * A change that moves public prices. Every one goes through the review before it is saved, so this is what the review
+ * shows and what saving it sends. New rules carry the name of their target, so the review can name it.
  */
 export type PricingChange =
-  | { readonly kind: 'settings'; readonly settings: PricingSettingsValues }
-  | { readonly kind: 'ranges'; readonly ranges: readonly PriceRangeDefinition[] }
-  | { readonly kind: 'newRule'; readonly rule: NewPricingRule }
+  | {
+      readonly kind: 'general';
+      readonly settings: PricingSettingsValues;
+      readonly ranges: readonly PriceRangeDefinition[] | null;
+    }
+  | { readonly kind: 'newRule'; readonly rule: NewPricingRule; readonly targetName: string }
   | {
       readonly kind: 'ruleChange';
-      readonly ruleId: string;
+      readonly rule: PricingRule;
       readonly change: PricingRuleChangeRequest;
     }
-  | { readonly kind: 'activateRule'; readonly rule: PricingRule }
-  | { readonly kind: 'deactivateRule'; readonly rule: PricingRule };
+  | { readonly kind: 'pauseRule'; readonly rule: PricingRule }
+  | { readonly kind: 'resumeRule'; readonly rule: PricingRule }
+  | { readonly kind: 'removeRule'; readonly rule: PricingRule };
 
-/** Which form a change came from, so its errors are shown there. */
-export type PricingChangeSource = 'settings' | 'ranges' | 'rule';
+/** Kind of a pricing change. */
+export type PricingChangeKind = PricingChange['kind'];
 
-/** The form that proposed a change. */
-export function sourceOf(change: PricingChange): PricingChangeSource {
+/** What an exception looks like once the change is saved, as the review describes it. */
+export interface ExceptionSummary {
+  /** Whether it targets a brand or a perfume. */
+  readonly scope: PricingRule['scope'];
+  /** Name of the brand or perfume. */
+  readonly targetName: string;
+  /** How it sets the price. */
+  readonly action: PricingRule['action'];
+  /** Amount, percent or price of the action. */
+  readonly value: number;
+  /** When it starts, or null from today. */
+  readonly startsAt: string | null;
+  /** When it stops, or null until it is paused. */
+  readonly endsAt: string | null;
+  /** Whether customers see it as an offer. */
+  readonly showAsOffer: boolean;
+}
+
+/** Whether the change is the two-step flow of creating or editing an exception. */
+export function isExceptionEdit(change: PricingChange): boolean {
+  return change.kind === 'newRule' || change.kind === 'ruleChange';
+}
+
+/** The exception a change creates, edits, pauses, resumes or removes, as it will be; null for the general profit. */
+export function exceptionOf(change: PricingChange): ExceptionSummary | null {
   switch (change.kind) {
-    case 'settings':
-      return 'settings';
-    case 'ranges':
-      return 'ranges';
+    case 'general':
+      return null;
+    case 'newRule':
+      return { ...change.rule, targetName: change.targetName };
+    case 'ruleChange':
+      return { ...change.rule, ...change.change };
     default:
-      return 'rule';
+      return change.rule;
   }
 }
 
-/** The preview request for a change. Switching a rule on or off is previewed as exactly that, by its id. */
+/** The preview request for a change, so the API calculates every new price. */
 export function previewRequestOf(change: PricingChange): PricingPreviewRequest {
   switch (change.kind) {
-    case 'settings':
-      return { settings: change.settings };
-    case 'ranges':
-      return { ranges: [...change.ranges] };
+    case 'general':
+      return change.ranges
+        ? { settings: change.settings, ranges: [...change.ranges] }
+        : { settings: change.settings };
     case 'newRule':
       return { newRule: change.rule };
     case 'ruleChange':
-      return { ruleChange: { ruleId: change.ruleId, ...change.change } };
-    case 'activateRule':
-      return { ruleActivation: { ruleId: change.rule.id, isActive: true } };
-    case 'deactivateRule':
+      return { ruleChange: { ruleId: change.rule.id, ...change.change } };
+    case 'pauseRule':
       return { ruleActivation: { ruleId: change.rule.id, isActive: false } };
+    case 'resumeRule':
+      return { ruleActivation: { ruleId: change.rule.id, isActive: true } };
+    case 'removeRule':
+      return { ruleRemoval: { ruleId: change.rule.id } };
   }
 }

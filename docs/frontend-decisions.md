@@ -372,3 +372,42 @@ Las e2e pasan completas contra la API real: 9 de 9, incluido el panel.
    - ~~`ApiErrorDetail` escrito a mano~~ **Resuelto:** `ProblemError` y `ApiErrorCode` salen del OpenAPI.
    - ~~Números como `number | string`~~ **Resuelto:** el OpenAPI ya los describe como números y el generador no los corrige.
    - Los filtros del panel no viven en la URL, salvo `?q=`.
+
+## Rediseño de precios
+
+La pantalla única de precios se volvió un flujo: resumen, ganancia general, excepción en dos pasos y una revisión compartida. Todas las páginas cuelgan de `pricing.routes.ts`, que da un solo `PricingStore` a las cuatro rutas.
+
+### Decisiones
+
+- **Nada se guarda sin la revisión.** `PricingStore.saveReview()` solo guarda el cambio que está en la revisión; sin revisión devuelve `false` y no llama a la API. Los formularios proponen un `PricingChange` y el store lo manda a `/api/admin/pricing/preview`.
+- **Pasos dentro de la página.** La revisión se muestra en la misma ruta y el formulario queda montado pero oculto (`hidden`), así "Regresar y editar" vuelve con lo escrito.
+- **Paso en la URL.** En la excepción y la ganancia general la revisión vive en `?paso=revision` (`pages/review-step.ts`). El botón Atrás del navegador y "Regresar y editar" (que hace `location.back()`) regresan al paso 1 con el borrador intacto. Al salir de `?paso=revision` se cierra la revisión del store; si se entra a `?paso=revision` sin revisión (dirección directa, recargar o Adelante del navegador), se reemplaza la URL por la del paso 1. Guardar navega al resumen con `replaceUrl`, para que Atrás desde el resumen no caiga en una revisión vacía. La revisión de pausar, reanudar y eliminar en el resumen sigue sin paso en la URL.
+- **Pantallas enfocadas.** Las rutas de ganancia general y excepción llevan `focusedRouteData` (`core/navigation/focused-route.ts`); el layout oculta ahí la barra inferior del celular y marca su host con `data-focused`. La barra de acción (`pricing-action-bar`) se pega abajo de la pantalla con `group-data-focused/panel:bottom-0` y queda sobre la barra inferior en el resumen. La barra lateral de escritorio no cambia.
+- **Rangos plegables en celular.** Cada rango es una línea de resumen ("De $0 a menos de $1,000 → + $200"; "De $3,000 en adelante"; "…" para un campo vacío) que abre la fila al tocarla (`aria-expanded`/`aria-controls`). Una fila con error, de la API o de campos vacíos, está abierta y no se pliega; un rango nuevo se abre solo. Desde `md` las filas se ven completas y la línea de resumen se oculta.
+- **Errores.** Los del preview regresan al formulario (`proposalErrors`) y cada uno va a su campo, o a su fila por `position`. Los de guardar se quedan en la revisión (`saveErrors`).
+- **Ejemplo de la excepción.** Usa un preview con un debounce de 400 ms. Para una marca se toma el primer perfume de esa marca sin excepción propia, de preferencia uno visible. Al editar una excepción activa, el precio tachado sale de un preview con `ruleRemoval`.
+- **Ejemplo del porcentaje.** Es la única cuenta que se hace en el frontend (`percentExample`): un costo fijo de $1,000 y sin redondeo, solo para ilustrar.
+- **Eliminar.** Una excepción activa pasa por la revisión (`ruleRemoval`). Una pausada no mueve precios, así que solo pide confirmación.
+- **Componentes compartidos nuevos en `shared/ui`:**
+  - `choice-group`: tarjetas con radio.
+  - `menu`: el menú ⋯, con teclado completo.
+  - Los campos ganan `isLabelHidden` para las filas de rangos escritas como frase.
+- **`field-errors.ts`** subió a `core/errors`, porque ahora lo usan precios y ajustes.
+- **`DuplicateActiveRule`** cambió de texto: "Ya hay una excepción activa para ese perfume o marca. Pausa o edita esa primero.".
+
+### Desvíos del prompt
+
+- Las filas de rangos dicen "De $X a menos de $Y" y no "De $0 a $999", porque `maxCost` es exclusivo y acepta decimales.
+- Pausar, reanudar y eliminar muestran "Regresar" en lugar de "Regresar y editar", porque no hay nada que editar. Se agregó la etiqueta "Reanudar excepción".
+- La nota "N perfumes de <marca> no cambian" busca los perfumes por `brandName`, porque `AdminProduct` no trae `brandId`.
+
+### Revisar a ojo
+
+- En celular, cada fila de rangos ocupa tres renglones (desde / hasta / sumar).
+- La barra fija de abajo, junto con la barra de navegación del panel, ocupa bastante alto en la revisión.
+
+### Cambios de API sugeridos (no hechos)
+
+1. `brandId` en `AdminProductDto`, para la nota de la marca y el ejemplo.
+2. Un endpoint único para guardar la ganancia general (ajustes y rangos). Hoy son dos PUT seguidos y puede quedar guardado solo uno si el segundo falla.
+3. Opcional: `proposedCompareAtPrice` en los items del preview, para mostrar el precio tachado de la oferta sin un segundo preview.

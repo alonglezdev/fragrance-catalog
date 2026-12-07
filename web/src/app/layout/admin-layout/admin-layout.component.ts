@@ -1,19 +1,26 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta } from '@angular/platform-browser';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { loginPath } from '../../core/auth/admin-routes';
 import { SessionService } from '../../core/auth/session.service';
+import { isFocusedRoute } from '../../core/navigation/focused-route';
 import { adminSections } from './admin-navigation';
 
 /**
  * Shell of the admin panel, made for a phone: a short header with sign out, the page, and a bottom bar with the six
- * sections. From medium screens up the sections move to a side bar.
+ * sections. From medium screens up the sections move to a side bar. Editing screens hide the bottom bar, since they
+ * have their own button to go back or close.
  */
 @Component({
   selector: 'app-admin-layout',
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './admin-layout.component.html',
-  host: { class: 'flex min-h-dvh flex-col bg-surface-light md:flex-row' },
+  host: {
+    class: 'group/panel flex min-h-dvh flex-col bg-surface-light md:flex-row',
+    '[attr.data-focused]': 'focusedAttribute()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLayoutComponent {
@@ -22,6 +29,20 @@ export class AdminLayoutComponent {
 
   protected readonly sections = adminSections;
   protected readonly isSigningOut = signal(false);
+  private readonly isOnFocusedRoute = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => isFocusedRoute(this.router.routerState.snapshot.root)),
+    ),
+    { initialValue: isFocusedRoute(this.router.routerState.snapshot.root) },
+  );
+  protected readonly showsSectionBar = computed(() => !this.isOnFocusedRoute());
+  protected readonly focusedAttribute = computed(() => (this.isOnFocusedRoute() ? '' : null));
+  protected readonly mainClasses = computed(() =>
+    this.showsSectionBar()
+      ? 'flex-1 px-4 pt-6 pb-28 md:px-8 md:pb-10'
+      : 'flex-1 px-4 pt-6 pb-10 md:px-8',
+  );
 
   constructor() {
     inject(Meta).updateTag({ name: 'robots', content: 'noindex, nofollow' });

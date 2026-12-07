@@ -1,0 +1,41 @@
+<button
+  #trigger
+  type="button"
+  class="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-surface-sunken"
+  aria-haspopup="menu"
+  [attr.aria-label]="label()"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-controls]="isOpen() ? menuId : null"
+  (click)="toggle()"
+  (keydown)="openFromKeyboard($event)"
+>
+  <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true">
+    <circle cx="5" cy="12" r="1.8" />
+    <circle cx="12" cy="12" r="1.8" />
+    <circle cx="19" cy="12" r="1.8" />
+  </svg>
+</button>
+@if (isOpen()) {
+  <ul
+    role="menu"
+    [id]="menuId"
+    [attr.aria-label]="label()"
+    class="absolute top-full right-0 z-20 mt-1 flex min-w-44 flex-col rounded-control border border-border bg-surface-raised py-1 shadow-overlay"
+  >
+    @for (item of items(); track item.id) {
+      <li role="none">
+        <button
+          #item
+          type="button"
+          role="menuitem"
+          tabindex="-1"
+          [class]="itemClasses(item)"
+          (click)="choose(item)"
+          (keydown)="moveFocus($event)"
+        >
+          {{ item.label }}
+        </button>
+      </li>
+    }
+  </ul>
+}

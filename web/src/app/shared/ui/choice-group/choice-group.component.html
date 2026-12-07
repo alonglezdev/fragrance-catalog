@@ -1,0 +1,28 @@
+<fieldset class="flex flex-col gap-3">
+  <legend class="mb-3 text-body font-semibold text-ink">{{ legend() }}</legend>
+  <div [class]="gridClasses()">
+    @for (option of options(); track option.value) {
+      <label [class]="optionClasses(option)">
+        <input
+          type="radio"
+          class="sr-only"
+          [name]="groupName"
+          [value]="option.value"
+          [checked]="isChosen(option)"
+          (change)="choose(option)"
+        />
+        <span class="flex flex-col gap-1">
+          <span class="text-body font-medium text-ink">{{ option.label }}</span>
+          @if (option.description) {
+            <span class="text-small text-muted">{{ option.description }}</span>
+          }
+        </span>
+        <span [class]="markClasses(option)" aria-hidden="true">
+          @if (isChosen(option)) {
+            <span class="size-2.5 rounded-pill bg-primary"></span>
+          }
+        </span>
+      </label>
+    }
+  </div>
+</fieldset>

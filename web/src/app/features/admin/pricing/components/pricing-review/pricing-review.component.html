@@ -1,0 +1,85 @@
+<div class="flex flex-col gap-6">
+  <app-step-header
+    title="Revisar cambios"
+    exitLabel="Regresar"
+    [subtitle]="subtitle()"
+    [progress]="progress()"
+    (left)="backRequested.emit()"
+  />
+
+  <app-card>
+    <ul class="flex flex-col gap-1">
+      @for (line of summaryLines(); track $index; let isFirst = $first) {
+        <li [class]="lineClasses(isFirst)">
+          {{ line }}
+        </li>
+      }
+    </ul>
+  </app-card>
+
+  <app-error-summary [errors]="errors()" />
+
+  <section aria-labelledby="perfumes-que-cambian" class="flex flex-col gap-4">
+    <h2 id="perfumes-que-cambian" class="font-display text-title">{{ title() }}</h2>
+
+    @if (note(); as note) {
+      <div class="flex flex-col gap-1 rounded-card bg-surface-sunken p-4">
+        <p class="text-body font-semibold">{{ note.title }}</p>
+        <p class="text-small text-muted">{{ note.detail }}</p>
+      </div>
+    }
+
+    <ul class="flex flex-col gap-3">
+      @for (change of listedChanges(); track change.productId) {
+        <li class="flex flex-col gap-2 rounded-card bg-surface-raised p-4 shadow-card">
+          <p class="flex flex-col">
+            <span class="text-caption text-muted">{{ change.brandName }}</span>
+            <span class="text-small font-semibold">{{ change.name }}</span>
+          </p>
+          <p class="flex flex-wrap items-baseline gap-2 tabular-nums">
+            <span class="sr-only">Precio actual</span>
+            <s class="text-small text-muted">{{ change.currentPrice | price }}</s>
+            <span aria-hidden="true">→</span>
+            <span class="sr-only">precio nuevo</span>
+            <span class="text-subtitle font-semibold">{{ change.proposedPrice | price }}</span>
+          </p>
+          @if (change.isLowProfit) {
+            <p
+              class="rounded-control bg-warning-soft px-3 py-2 text-small font-medium text-warning"
+            >
+              {{ change.profitLine }}
+            </p>
+          } @else {
+            <p class="text-small font-medium text-success">{{ change.profitLine }}</p>
+          }
+        </li>
+      }
+    </ul>
+    @if (hasHiddenChanges()) {
+      <p class="text-small text-muted">{{ hiddenText() }}</p>
+    }
+  </section>
+
+  <app-pricing-action-bar>
+    <button
+      appButton
+      type="button"
+      [variant]="saveVariant()"
+      [fullWidth]="true"
+      [loading]="isSaving()"
+      (click)="saveRequested.emit()"
+    >
+      {{ saveLabel() }}
+    </button>
+    <button
+      appButton
+      type="button"
+      variant="secondary"
+      [fullWidth]="true"
+      [disabled]="isSaving()"
+      (click)="backRequested.emit()"
+    >
+      {{ backLabel() }}
+    </button>
+  </app-pricing-action-bar>
+</div>

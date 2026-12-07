@@ -1,0 +1,98 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { AdminProduct } from '../../../../../core/api/api-models';
+import { ErrorMessage } from '../../../../../core/errors/error-messages';
+import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
+import { CardComponent } from '../../../../../shared/ui/card/card.component';
+import { PricePipe } from '../../../../../shared/util/price.pipe';
+import { exceptionOf, isExceptionEdit } from '../../data-access/pricing-change';
+import {
+  lowProfitWarning,
+  moreChangesText,
+  profitText,
+  reviewBackLabel,
+  reviewSaveLabels,
+  reviewSubtitle,
+  reviewSummaryLines,
+  reviewTitle,
+  unchangedNote,
+} from '../../data-access/pricing-labels';
+import { PricingReview } from '../../data-access/pricing.store';
+import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
+import { PricingActionBarComponent } from '../pricing-action-bar/pricing-action-bar.component';
+import { StepHeaderComponent } from '../step-header/step-header.component';
+
+const maxListedChanges = 100;
+const completeProgress = 100;
+
+/**
+ * Review of a pricing change, the only place that saves it: what changes, how many perfumes move and to what price,
+ * with the new profit and a warning when it is under the minimum. Nothing is saved until the main button is pressed.
+ */
+@Component({
+  selector: 'app-pricing-review',
+  imports: [
+    ButtonComponent,
+    CardComponent,
+    ErrorSummaryComponent,
+    PricePipe,
+    PricingActionBarComponent,
+    StepHeaderComponent,
+  ],
+  templateUrl: './pricing-review.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PricingReviewComponent {
+  /** The change and what it does to the prices. */
+  readonly review = input.required<PricingReview>();
+  /** Every perfume, to tell which ones of a brand keep their own exception. */
+  readonly products = input<readonly AdminProduct[]>([]);
+  /** Profit under which a price gets a warning. */
+  readonly minProfit = input.required<number>();
+  /** Errors of the last failed save. */
+  readonly errors = input<readonly ErrorMessage[]>([]);
+  /** Whether the change is being saved. */
+  readonly isSaving = input(false);
+  /** Instant the dates are compared with. */
+  readonly now = input.required<Date>();
+  /** The administrator goes back without saving. */
+  readonly backRequested = output();
+  /** The administrator saves the change. */
+  readonly saveRequested = output();
+
+  private readonly change = computed(() => this.review().change);
+  private readonly isExceptionFlow = computed(() => isExceptionEdit(this.change()));
+  protected readonly subtitle = computed(() => reviewSubtitle(this.isExceptionFlow()));
+  protected readonly progress = computed(() => (this.isExceptionFlow() ? completeProgress : null));
+  protected readonly summaryLines = computed(() => reviewSummaryLines(this.change(), this.now()));
+  protected readonly title = computed(() => reviewTitle(this.review().preview.changedCount));
+  protected readonly saveLabel = computed(() => reviewSaveLabels[this.change().kind]);
+  protected readonly saveVariant = computed(() =>
+    this.change().kind === 'removeRule' ? 'danger' : 'primary',
+  );
+  protected readonly backLabel = computed(() => reviewBackLabel(this.change().kind));
+  protected readonly note = computed(() => {
+    const exception = exceptionOf(this.change());
+    return exception?.scope === 'Brand'
+      ? unchangedNote(exception.targetName, this.products())
+      : null;
+  });
+  protected readonly listedChanges = computed(() =>
+    this.review()
+      .preview.changes.slice(0, maxListedChanges)
+      .map((change) => ({
+        ...change,
+        profitLine: change.isLowProfit
+          ? lowProfitWarning(change.proposedProfit, this.minProfit())
+          : profitText(change.proposedProfit),
+      })),
+  );
+  protected readonly hiddenCount = computed(
+    () => this.review().preview.changes.length - this.listedChanges().length,
+  );
+  protected readonly hasHiddenChanges = computed(() => this.hiddenCount() > 0);
+  protected readonly hiddenText = computed(() => moreChangesText(this.hiddenCount()));
+
+  protected lineClasses(isFirst: boolean): string {
+    return isFirst ? 'text-caption font-medium tracking-wide text-muted uppercase' : 'text-body';
+  }
+}

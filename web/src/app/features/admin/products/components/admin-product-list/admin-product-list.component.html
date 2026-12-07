@@ -60,7 +60,7 @@
           appButton
           variant="secondary"
           class="col-span-2"
-          [routerLink]="pricingPath"
+          [routerLink]="newExceptionPath"
           [queryParams]="ruleQueryParams(product)"
         >
           Crear regla para este perfume
@@ -141,7 +141,7 @@
                 appButton
                 variant="secondary"
                 size="sm"
-                [routerLink]="pricingPath"
+                [routerLink]="newExceptionPath"
                 [queryParams]="ruleQueryParams(product)"
                 [attr.aria-label]="'Crear regla para ' + product.name"
               >

@@ -1,4 +1,4 @@
-import { ErrorMessage } from '../../../../core/errors/error-messages';
+import { ErrorMessage } from './error-messages';
 
 /** Error codes of the API that belong to each field of a form. */
 export type FieldCodes<TField extends string> = Readonly<Record<TField, readonly string[]>>;

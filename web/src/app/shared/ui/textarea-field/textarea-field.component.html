@@ -1,4 +1,9 @@
-<app-field-label [text]="label()" [controlId]="controlId" [required]="required()" />
+<app-field-label
+  [text]="label()"
+  [controlId]="controlId"
+  [required]="required()"
+  [isHidden]="isLabelHidden()"
+/>
 <textarea
   [id]="controlId"
   [value]="value()"

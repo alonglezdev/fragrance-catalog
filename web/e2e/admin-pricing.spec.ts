@@ -1,68 +1,229 @@
-import { expect, test } from '@playwright/test';
+import { APIRequestContext, expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { hasAdminCredentials, missingCredentialsMessage } from './support/credentials';
 
+const pricingUrl = '/api/admin/pricing';
 const pricingSettingsUrl = '/api/admin/settings/pricing';
+const rangesUrl = '/api/admin/pricing/ranges';
+
+interface Rule {
+  readonly id: string;
+  readonly scope: string;
+  readonly targetId: string;
+  readonly isActive: boolean;
+}
+
+interface Product {
+  readonly brandName: string;
+  readonly appliedRuleType: string;
+  readonly isAvailable: boolean;
+  readonly isHidden: boolean;
+  readonly isDiscontinued: boolean;
+}
+
+interface Brand {
+  readonly id: string;
+  readonly name: string;
+  readonly slug: string;
+}
+
+interface Range {
+  readonly minCost: number;
+  readonly maxCost: number | null;
+  readonly action: string;
+  readonly value: number;
+}
+
+const readJson = async <T>(request: APIRequestContext, url: string): Promise<T> => {
+  const response = await request.get(url);
+  expect(response.ok()).toBe(true);
+  return (await response.json()) as T;
+};
+
+const ruleIds = async (request: APIRequestContext): Promise<string[]> =>
+  (await readJson<{ rules: Rule[] }>(request, pricingUrl)).rules.map((rule) => rule.id);
+
+const isGeneralPrice = (product: Product): boolean =>
+  product.appliedRuleType === 'BaseRange' || product.appliedRuleType === 'BasePercent';
+
+const isInCatalog = (product: Product): boolean =>
+  product.isAvailable && !product.isHidden && !product.isDiscontinued;
+
+const brandWithoutException = async (request: APIRequestContext): Promise<Brand> => {
+  const { rules } = await readJson<{ rules: Rule[] }>(request, pricingUrl);
+  const products = await readJson<Product[]>(request, '/api/admin/products');
+  const brands = await readJson<Brand[]>(request, '/api/admin/brands');
+  const brandsWithRule = new Set(
+    rules.filter((rule) => rule.scope === 'Brand' && rule.isActive).map((rule) => rule.targetId),
+  );
+  const brand = brands.find(
+    (candidate) =>
+      !brandsWithRule.has(candidate.id) &&
+      products.some(
+        (product) =>
+          product.brandName === candidate.name && isGeneralPrice(product) && isInCatalog(product),
+      ),
+  );
+  if (!brand) {
+    throw new Error('No hay una marca sin excepción con perfumes visibles para la prueba.');
+  }
+  return brand;
+};
 
 test.describe('admin pricing', () => {
   test.skip(!hasAdminCredentials, missingCredentialsMessage);
 
   let originalSettings: unknown;
+  let originalRanges: Range[];
+  let originalRuleIds: string[];
 
   test.beforeEach(async ({ request }) => {
-    const response = await request.get(pricingSettingsUrl);
-    expect(response.ok()).toBe(true);
-    originalSettings = await response.json();
+    originalSettings = await readJson(request, pricingSettingsUrl);
+    originalRanges = (await readJson<{ ranges: Range[] }>(request, pricingUrl)).ranges.map(
+      ({ minCost, maxCost, action, value }) => ({ minCost, maxCost, action, value }),
+    );
+    originalRuleIds = await ruleIds(request);
   });
 
   test.afterEach(async ({ request }) => {
-    const restored = await request.put(pricingSettingsUrl, { data: originalSettings });
-    expect(restored.ok()).toBe(true);
+    const createdIds = (await ruleIds(request)).filter((id) => !originalRuleIds.includes(id));
+    for (const id of createdIds) {
+      const deleted = await request.delete(`${pricingUrl}/rules/${id}`);
+      expect(deleted.ok()).toBe(true);
+    }
+    const restoredRanges = await request.put(rangesUrl, { data: originalRanges });
+    expect(restoredRanges.ok()).toBe(true);
+    const restoredSettings = await request.put(pricingSettingsUrl, { data: originalSettings });
+    expect(restoredSettings.ok()).toBe(true);
   });
 
-  test('changes a pricing setting only after seeing the preview', async ({ page }) => {
-    await page.goto('/admin/precios');
-    await expect(page.getByRole('heading', { name: 'Precios', level: 1 })).toBeVisible();
+  test('changes the general profit only after the review', async ({ page }) => {
+    await page.goto('/admin/precios/ganancia-general');
+    await expect(page.getByRole('heading', { name: 'Ganancia general', level: 1 })).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
-    const minProfit = page.getByLabel('Ganancia mínima');
-    const currentValue = Number(await minProfit.inputValue());
-    await minProfit.fill(String(currentValue + 1));
-    await page
-      .getByRole('region', { name: 'Configuración general' })
-      .getByRole('button', { name: 'Ver vista previa' })
-      .click();
+    const minProfit = page.getByLabel('Avisarme si gano menos de');
+    const newMinProfit = Number(await minProfit.inputValue()) + 1;
+    await minProfit.fill(String(newMinProfit));
+    await page.getByRole('button', { name: 'Revisar cambios' }).click();
 
-    const preview = page.getByRole('dialog', { name: 'Vista previa de precios' });
-    await expect(preview).toBeVisible();
-    await expect(preview).toContainText(/cambia|Ningún precio cambia/);
-    await preview.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByRole('heading', { name: 'Revisar cambios', level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/precios\/ganancia-general\?paso=revision$/);
+    await expect(page.getByText('Nada se ha guardado todavía')).toBeVisible();
+    await expectNoAccessibilityViolations(page);
 
-    await expect(page.getByText('Guardaste la configuración de precios.')).toBeVisible();
-    await expect(minProfit).toHaveValue(String(currentValue + 1));
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Ganancia general', level: 1 })).toBeVisible();
+    await expect(minProfit).toHaveValue(String(newMinProfit));
+    await page.getByRole('button', { name: 'Revisar cambios' }).click();
+    await expect(page.getByRole('heading', { name: 'Revisar cambios', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+
+    await expect(page.getByText('Guardaste la ganancia general.')).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/precios$/);
+    await expect(page.getByText(new RegExp(`gano menos de \\$${newMinProfit}`))).toBeVisible();
   });
 
-  test('previews a brand rule found with the search without saving it', async ({ page }) => {
+  test('creates a brand offer, shows it crossed out in the catalog and deletes it', async ({
+    page,
+    request,
+  }) => {
+    const brand = await brandWithoutException(request);
+
+    await page.goto('/admin/precios/excepciones/nueva');
+    await expect(page.getByText('Paso 1 de 2 · Define la regla')).toBeVisible();
+    await page.locator('label', { hasText: 'Una marca' }).click();
+    await expect(page.getByRole('radio', { name: 'Una marca' })).toBeChecked();
+    await page.getByLabel('Buscar marca').fill(brand.name);
+    await page
+      .getByRole('list', { name: 'Marcas encontradas' })
+      .getByRole('button', { name: brand.name, exact: true })
+      .click();
+    await page.locator('label', { hasText: 'Costo + un monto' }).click();
+    await page.getByLabel('Monto', { exact: true }).fill('1');
+    await page.getByRole('checkbox', { name: 'Mostrar como oferta' }).check();
+    await expect(page.getByText('Con esta excepción')).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'Siguiente: ver qué cambia' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Revisar cambios', level: 1 })).toBeVisible();
+    await expect(page.getByText('Marca · Oferta')).toBeVisible();
+    await expect(page.getByText(`${brand.name}: lo que cuesta + $1`)).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar excepción' }).click();
+
+    await expect(page.getByText('Creaste la excepción.')).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/precios$/);
+
+    await page.goto(`/perfumes?marca=${brand.slug}`);
+    await expect(page.locator('main s').first()).toBeVisible();
+    await expect(page.getByText('Oferta', { exact: true }).first()).toBeVisible();
+
     await page.goto('/admin/precios');
-    await page.getByRole('button', { name: 'Nueva regla' }).click();
+    await page.getByRole('button', { name: `Acciones de la excepción de ${brand.name}` }).click();
+    await page.getByRole('menuitem', { name: 'Eliminar' }).click();
+    await expect(page.getByRole('heading', { name: 'Revisar cambios', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Eliminar excepción' }).click();
 
-    const ruleForm = page.getByRole('dialog', { name: 'Nueva regla' });
-    await ruleForm.getByLabel('Tipo').selectOption({ label: 'Marca' });
-    await ruleForm.getByLabel('Buscar marca').fill('a');
-    const brands = ruleForm.getByRole('list', { name: 'Marcas encontradas' });
-    await brands.getByRole('button').first().click();
-    await ruleForm.getByLabel(/Valor/).fill('5');
-    await ruleForm.getByRole('button', { name: 'Ver vista previa' }).click();
+    await expect(page.getByText('Eliminaste la excepción.')).toBeVisible();
+    expect(await ruleIds(request)).toEqual(originalRuleIds);
+  });
 
-    const preview = page.getByRole('dialog', { name: 'Vista previa de precios' });
-    await expect(preview).toBeVisible();
-    await expect(preview).toContainText(/cambia|Ningún precio cambia/);
-    await preview.getByRole('button', { name: 'Cancelar' }).click();
-    await expect(preview).toBeHidden();
+  test('opens step 1 when the address of the review is opened without a change', async ({
+    page,
+  }) => {
+    await page.goto('/admin/precios/excepciones/nueva?paso=revision');
+
+    await expect(page.getByText('Paso 1 de 2 · Define la regla')).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/precios\/excepciones\/nueva$/);
+  });
+
+  test('hides the section bar on the editing pages', async ({ page }) => {
+    const sectionBar = page.getByRole('navigation', { name: 'Secciones del panel' });
+
+    await page.goto('/admin/precios');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(sectionBar).toBeVisible();
+
+    for (const path of ['/admin/precios/ganancia-general', '/admin/precios/excepciones/nueva']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(sectionBar).toBeHidden();
+    }
+  });
+
+  test('folds each range into a line that opens to edit it on a phone', async ({ page }) => {
+    await page.goto('/admin/precios/ganancia-general');
+    await page.locator('label', { hasText: 'Según lo que cuesta' }).click();
+    const addRange = page.getByRole('button', { name: 'Agregar rango' });
+    await expect(addRange).toBeVisible();
+    const rangeLines = page.getByRole('button', { name: /^Rango \d+:/ });
+    const savedRangeCount = await rangeLines.count();
+
+    await addRange.click();
+
+    await expect(rangeLines).toHaveCount(savedRangeCount + 1);
+    const newRange = page.getByRole('button', {
+      name: new RegExp(`^Rango ${savedRangeCount + 1}:`),
+    });
+    await expect(newRange).toHaveAttribute('aria-expanded', 'true');
+    test.skip(savedRangeCount === 0, 'No hay rangos guardados para probar uno plegado.');
+    const firstRange = page.getByRole('button', { name: /^Rango 1:/ });
+    const firstRangeCost = page.getByLabel('Costo desde, rango 1');
+    await expect(firstRange).toHaveAttribute('aria-expanded', 'false');
+    await expect(firstRangeCost).toBeHidden();
+    await firstRange.click();
+    await expect(firstRange).toHaveAttribute('aria-expanded', 'true');
+    await expect(firstRangeCost).toBeVisible();
   });
 
   test('main admin pages are accessible', async ({ page }) => {
-    for (const path of ['/admin', '/admin/productos', '/admin/alertas', '/admin/ajustes']) {
+    for (const path of [
+      '/admin',
+      '/admin/productos',
+      '/admin/precios',
+      '/admin/alertas',
+      '/admin/ajustes',
+    ]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectNoAccessibilityViolations(page);
