@@ -1,0 +1,23 @@
+<ul [class]="gridClasses()" aria-hidden="true">
+  @for (placeholder of placeholders(); track placeholder) {
+    <li class="flex flex-col overflow-hidden rounded-card bg-surface-raised shadow-card">
+      <div class="aspect-square w-full animate-skeleton bg-surface-sunken"></div>
+      <div class="flex flex-1 flex-col gap-1 p-3">
+        <div class="flex h-lh items-center text-caption">
+          <app-skeleton class="h-3 w-1/2" />
+        </div>
+        <div class="text-small">
+          <div class="flex h-lh items-center"><app-skeleton class="h-3.5 w-full" /></div>
+          <div class="flex h-lh items-center"><app-skeleton class="h-3.5 w-3/5" /></div>
+        </div>
+        <div class="flex h-lh items-center text-caption">
+          <app-skeleton class="h-3 w-2/5" />
+        </div>
+        <div class="mt-auto pt-1 text-body">
+          <div class="flex h-lh items-center"><app-skeleton class="h-4 w-1/3" /></div>
+        </div>
+      </div>
+    </li>
+  }
+</ul>
+<p class="sr-only" role="status">Cargando perfumes</p>

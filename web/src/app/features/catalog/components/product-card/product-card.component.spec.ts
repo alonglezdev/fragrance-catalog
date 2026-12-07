@@ -1,6 +1,6 @@
 import { IMAGE_LOADER } from '@angular/common';
 import { provideRouter } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import { CatalogProduct } from '../../../../core/api/api-models';
 import { cdnImageLoader } from '../../../../shared/util/cdn-image-loader';
 import { ProductCardComponent } from './product-card.component';
@@ -8,9 +8,10 @@ import { ProductCardComponent } from './product-card.component';
 const product: CatalogProduct = {
   slug: 'khamrah-edp-100ml-unisex',
   name: 'Khamrah EDP 100ml Unisex',
+  displayName: 'Khamrah EDP',
   brandName: 'Lattafa',
   brandSlug: 'lattafa',
-  gender: 'Unisex',
+  gender: 'Men',
   sizeMl: 100,
   compareAtPrice: null,
   price: 1197.9,
@@ -26,37 +27,70 @@ const renderCard = (overrides: Partial<CatalogProduct> = {}) =>
   });
 
 describe('ProductCardComponent', () => {
-  it('shows the photo, brand, name, size and price, and links to the perfume', async () => {
+  it('shows brand, display name, gender and size, and price, and links to the perfume', async () => {
     await renderCard();
 
-    expect(screen.getByRole('img', { name: 'Lattafa Khamrah EDP 100ml Unisex' })).toBeTruthy();
     expect(screen.getByText('Lattafa')).toBeTruthy();
-    expect(screen.getByText('100 ml')).toBeTruthy();
+    expect(screen.getByText('Khamrah EDP')).toBeTruthy();
+    expect(screen.getByText('Caballero · 100 ml')).toBeTruthy();
     expect(screen.getByText('$1,197.90')).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe(
       '/perfumes/khamrah-edp-100ml-unisex',
     );
   });
 
-  it('shows no offer when the perfume has no price to compare with', async () => {
+  it('names the link with the whole display name even when it is clamped to two lines', async () => {
+    const longName = 'Hawas Private Dulce Extrait de Parfum Edición Especial de Aniversario';
+    await renderCard({ displayName: longName });
+
+    expect(screen.getByRole('link', { name: new RegExp(longName) })).toBeTruthy();
+  });
+
+  it('shows only the gender or only the size when the other is unknown', async () => {
+    const { rerender } = await renderCard({ sizeMl: null });
+    expect(screen.getByText('Caballero')).toBeTruthy();
+
+    await rerender({ inputs: { product: { ...product, gender: 'Unspecified' } } });
+    expect(screen.getByText('100 ml')).toBeTruthy();
+  });
+
+  it('keeps the photo out of the link name, since brand and name are already there', async () => {
+    await renderCard();
+
+    expect(screen.getByRole('link', { name: /^Lattafa Khamrah EDP/ })).toBeTruthy();
+    expect(document.querySelector('img')?.getAttribute('alt')).toBe('');
+  });
+
+  it('shows no offer when the perfume is not on sale', async () => {
     await renderCard();
 
     expect(screen.queryByText('Oferta')).toBeNull();
     expect(screen.queryByText('Precio anterior')).toBeNull();
   });
 
-  it('shows a store offer with the label and the previous price struck through', async () => {
+  it('shows a store offer next to the price with the previous price struck through', async () => {
     await renderCard({ compareAtPrice: 1390, isOnSale: true });
 
-    expect(screen.getByText('Oferta')).toBeTruthy();
+    expect(screen.getByText('Oferta').closest('p')?.textContent).toContain('$1,197.90');
     expect(screen.getByText('$1,390').tagName).toBe('S');
-    expect(screen.getByText('Precio anterior')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: /\$1,197\.90 Precio anterior \$1,390 Oferta/ }),
+    ).toBeTruthy();
   });
 
   it('says there is no photo when the perfume has none', async () => {
-    await renderCard({ mainImageUrl: null, sizeMl: null });
+    await renderCard({ mainImageUrl: null });
 
     expect(screen.getByText('Sin foto')).toBeTruthy();
-    expect(screen.queryByRole('img')).toBeNull();
+    expect(document.querySelector('img')).toBeNull();
+  });
+
+  it('says there is no photo when the photo fails to load', async () => {
+    await renderCard();
+
+    fireEvent.error(document.querySelector('img')!);
+
+    expect(await screen.findByText('Sin foto')).toBeTruthy();
+    expect(document.querySelector('img')).toBeNull();
   });
 });

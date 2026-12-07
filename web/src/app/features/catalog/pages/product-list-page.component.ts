@@ -1,4 +1,7 @@
-import { isPriorityCard as isCardOnFirstScreen } from '../data-access/card-priority';
+import {
+  isPriorityCard as isCardOnFirstScreen,
+  productGridClasses,
+} from '../data-access/product-grid';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -41,6 +44,7 @@ import { catalogPageTexts, perfumeCountLabel } from '../data-access/catalog-labe
 })
 export class ProductListPage {
   protected readonly store = inject(CatalogStore);
+  protected readonly gridClasses = productGridClasses;
   private readonly storeInfo = inject(StoreInfoStore);
   private readonly seo = inject(SeoService);
 

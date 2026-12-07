@@ -93,6 +93,10 @@
   }
 }
 
+@utility min-h-two-lines {
+  min-height: 2lh;
+}
+
 @utility theme-inverse {
   --color-ink: #f7f3ef;
   --color-muted: #b9b0b2;

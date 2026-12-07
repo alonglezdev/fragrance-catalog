@@ -1,4 +1,7 @@
-import { isPriorityCard as isCardOnFirstScreen } from '../data-access/card-priority';
+import {
+  isPriorityCard as isCardOnFirstScreen,
+  productGridClasses,
+} from '../data-access/product-grid';
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../core/seo/seo.service';
@@ -32,6 +35,7 @@ const brandPlaceholderCount = 12;
 })
 export class HomePage {
   protected readonly store = inject(HomeStore);
+  protected readonly gridClasses = productGridClasses;
   protected readonly storeInfo = inject(StoreInfoStore);
   private readonly seo = inject(SeoService);
 

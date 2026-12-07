@@ -8,6 +8,7 @@ import { ProductDetailsComponent } from './product-details.component';
 const product: CatalogProductDetail = {
   slug: 'hawas-private-dulce',
   name: 'Hawas Private Dulce Extrait de Parfum 100ml Unisex',
+  displayName: 'Hawas Private Dulce Extrait de Parfum',
   brandName: 'Rasasi',
   brandSlug: 'rasasi',
   gender: 'Unisex',

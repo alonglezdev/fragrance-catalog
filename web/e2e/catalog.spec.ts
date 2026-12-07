@@ -4,12 +4,17 @@ import { expectNoAccessibilityViolations } from './support/accessibility';
 interface CatalogProduct {
   readonly slug: string;
   readonly name: string;
+  readonly displayName: string;
   readonly brandName: string;
   readonly brandSlug: string;
 }
 
 interface CatalogProductDetail extends CatalogProduct {
   readonly whatsAppUrl: string | null;
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 test.describe('public catalog', () => {
@@ -59,7 +64,7 @@ test.describe('public catalog', () => {
 
     await page.goto('/perfumes');
     await page
-      .getByRole('link', { name: new RegExp(first!.name) })
+      .getByRole('link', { name: new RegExp(escapeRegExp(first!.displayName)) })
       .first()
       .click();
 
