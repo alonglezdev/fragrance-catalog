@@ -37,6 +37,7 @@ public sealed class GetProductBySlug(ICatalogStore store, IPricingReader reader,
         return new CatalogProductDetailDto(
             product.Slug.Value,
             product.Name,
+            ProductDisplayName.Of(product.Name, product.SizeMl, product.Gender),
             product.BrandName,
             product.BrandSlug.Value,
             product.Gender,

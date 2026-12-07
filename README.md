@@ -85,6 +85,8 @@ Los errores responden ProblemDetails con una lista `errors` de `{ code, value, p
 
 La ganancia general (ajustes de precios y rangos) se guarda con `PUT /api/admin/pricing/general` en una sola transacción: si los ajustes o los rangos traen errores, no se guarda nada y la respuesta los lista todos juntos. El mismo cuerpo `{ "settings", "ranges" }` sirve para `POST /api/admin/pricing/preview`; `ranges` es opcional y, si falta, se conserva la tabla actual. `PUT /api/admin/settings/pricing` y `PUT /api/admin/pricing/ranges` siguen disponibles por separado.
 
+Los productos del catálogo público (listado y detalle) y del admin traen `name`, el nombre completo del proveedor, y `displayName`, el mismo nombre sin el tamaño ni la palabra de género que el proveedor repite en él (`Lattafa Asad Elixir EDP 100ml Caballero` -> `Lattafa Asad Elixir EDP`). `displayName` se calcula en cada lectura con `ProductDisplayName` del dominio y no se guarda. Úsalo para mostrar; el mensaje de WhatsApp y el título SEO siguen con `name`.
+
 El JSON de la API usa `JsonNumberHandling.Strict`: los números viajan y se aceptan solo como números (`1390`, no `"1390"`), y el OpenAPI los describe solo como `integer` o `number`.
 
 > En Development el sync diario no se programa: `appsettings.Development.json` trae `Sync:ScheduleDailyJob` en `false`, así que una API corriendo en tu máquina no lee el sitio de Magna por su cuenta. El sync manual funciona igual. En los demás entornos el flag está en `true`, y el job corre a la hora de `SyncSettings` (por defecto 4:00), siempre en hora de Ciudad de México mientras la administradora no lo apague desde el panel.
