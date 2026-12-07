@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T06:00:00Z",
+  "title": "Design System: fragrance-catalog",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Vino Profundo",
+        "canonical": "#6b1e2e",
+        "tonalRamp": [
+          "#2a0b12",
+          "#3d0f19",
+          "#521624",
+          "#6b1e2e",
+          "#8f3a4b",
+          "#b9737f",
+          "#e9d3d8",
+          "#f3e3e6"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Plata Satinada",
+        "canonical": "#b8b8bc",
+        "tonalRamp": [
+          "#2b2b2e",
+          "#46464a",
+          "#626266",
+          "#808084",
+          "#9c9ca0",
+          "#b8b8bc",
+          "#d4d4d7",
+          "#ededef"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Noche Cálida",
+        "canonical": "#141112",
+        "tonalRamp": [
+          "#0b0909",
+          "#141112",
+          "#241e20",
+          "#4a4144",
+          "#8c8285",
+          "#b9b0b2",
+          "#ece5df",
+          "#f7f3ef"
+        ]
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Marfil",
+        "canonical": "#f7f3ef",
+        "tonalRamp": [
+          "#1c1718",
+          "#5e5456",
+          "#8c8285",
+          "#d9d2cd",
+          "#ece5df",
+          "#f7f3ef",
+          "#fffdfb",
+          "#ffffff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título de inicio y nombre del perfume en el detalle."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de página."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Nombre de la tienda y títulos de sección."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descripciones y texto corrido."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Nombre en tarjetas, ayudas y navegación."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Marca en mayúsculas, tamaño del frasco y metadatos."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px #1c171814, 0 4px 16px #1c171810",
+        "purpose": "Tarjetas en reposo (código actual; la dirección las retira en el oscuro)."
+      },
+      {
+        "name": "overlay",
+        "value": "0 12px 40px #1c171840",
+        "purpose": "Diálogos, menús y hover de tarjetas de producto."
+      }
+    ],
+    "motion": [
+      {
+        "name": "skeleton",
+        "value": "skeleton-pulse 1.6s ease-in-out infinite",
+        "purpose": "Esqueletos de carga."
+      },
+      {
+        "name": "spin",
+        "value": "spin 0.8s linear infinite",
+        "purpose": "Indicador de carga."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal: Lo quiero en el catálogo, guardar en el panel.",
+      "html": "<button class=\"ds-btn-primary\">Lo quiero</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: none; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font: 500 1rem/1.6 var(--font-body); transition: background-color 150ms; cursor: pointer; } .ds-btn-primary:hover { background: var(--color-primary-strong); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acción alterna junto a la principal.",
+      "html": "<button class=\"ds-btn-secondary\">Cancelar</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--color-muted); border-radius: var(--radius-control); background: var(--color-surface-raised); color: var(--color-ink); font: 500 1rem/1.6 var(--font-body); cursor: pointer; } .ds-btn-secondary:hover { background: var(--color-surface-sunken); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo con etiqueta arriba y ayuda debajo.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Correo</span><input class=\"ds-input\" type=\"email\" placeholder=\"tu@correo.com\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; } .ds-field-label { font: 500 0.875rem/1.45 var(--font-body); color: var(--color-ink); } .ds-input { width: 100%; padding: 10px 12px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); background: var(--color-surface-raised); color: var(--color-ink); font: 400 1rem/1.6 var(--font-body); } .ds-input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Sale Badge",
+      "kind": "chip",
+      "refersTo": "badge-sale",
+      "description": "Etiqueta Oferta sobre la foto del perfume.",
+      "html": "<span class=\"ds-badge-sale\">Oferta</span>",
+      "css": ".ds-badge-sale { display: inline-flex; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--color-sale-soft); color: var(--color-sale); font: 500 0.75rem/1.4 var(--font-body); }"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Tarjeta del catálogo: foto, marca, nombre, tamaño y precio.",
+      "html": "<a class=\"ds-product-card\" href=\"#\"><div class=\"ds-product-photo\"><span class=\"ds-badge-sale\">Oferta</span></div><p class=\"ds-product-brand\">Lattafa</p><p class=\"ds-product-name\">Asad</p><p class=\"ds-product-size\">100 ml</p><p class=\"ds-product-price\"><span>$990</span><s>$1,200</s></p></a>",
+      "css": ".ds-product-card { display: flex; flex-direction: column; gap: 4px; width: 200px; padding: 12px; border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: 0 1px 2px #1c171814, 0 4px 16px #1c171810; text-decoration: none; transition: box-shadow 150ms; } .ds-product-card:hover { box-shadow: 0 12px 40px #1c171840; } .ds-product-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; } .ds-product-photo { position: relative; aspect-ratio: 1; margin-bottom: 8px; border-radius: var(--radius-control); background: var(--color-surface-sunken); } .ds-product-photo .ds-badge-sale { position: absolute; top: 8px; left: 8px; display: inline-flex; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--color-sale-soft); color: var(--color-sale); font: 500 0.75rem/1.4 var(--font-body); } .ds-product-brand { margin: 0; font: 600 0.75rem/1.4 var(--font-body); letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-muted); } .ds-product-name { margin: 0; font: 500 0.875rem/1.45 var(--font-body); color: var(--color-ink); } .ds-product-size { margin: 0; font: 400 0.75rem/1.4 var(--font-body); color: var(--color-muted); } .ds-product-price { display: flex; gap: 8px; align-items: baseline; margin: 4px 0 0; font-variant-numeric: tabular-nums; } .ds-product-price span { font: 600 1rem/1.6 var(--font-body); color: var(--color-ink); } .ds-product-price s { font: 400 0.875rem/1.45 var(--font-body); color: var(--color-muted); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La vitrina de noche",
+    "overview": "Tema provisional; la identidad visual (logo, paleta y fuentes) viene de la entrega de un diseñador de branding. [Dirección, no final] Solo en el catálogo público: un aparador iluminado en una calle oscura, fondo casi negro y cálido, cada perfume con su propia luz sobre una placa marfil; el vino donde hay intención y la plata como joyería. [Código] Hoy el sistema es mayormente claro, con el vino como acción y oferta y una variante oscura (theme-inverse) en encabezado, pie y navegación del panel. El panel se queda en claro con la navegación oscura.",
+    "keyCharacteristics": [
+      "[Dirección] Fondo oscuro por defecto en el catálogo público; el claro queda para la placa de la foto y superficies de lectura larga.",
+      "Decidido: el panel se queda en claro con la navegación oscura (theme-inverse), como hoy.",
+      "[Dirección] La foto del perfume es el elemento más grande y más claro de cada pantalla.",
+      "[Dirección] Vino escaso y con significado; plata como línea, nunca como relleno.",
+      "[Código] Tokens semánticos con una variante theme-inverse que redefine los mismos nombres para fondos oscuros.",
+      "[Código] Mobile first, objetivos táctiles de 44 px o más."
+    ],
+    "rules": [
+      {
+        "name": "The Wine Has a Reason Rule",
+        "body": "[Dirección] El vino solo aparece donde hay una decisión: Lo quiero, la oferta, el foco y la acción principal del panel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Silver Is a Line Rule",
+        "body": "[Dirección] La plata se dibuja, no se pinta: bordes, filetes y texto pequeño.",
+        "section": "colors"
+      },
+      {
+        "name": "The Semantic Names Rule",
+        "body": "[Código] Los tokens se nombran por función; cambiar la marca debe bastar con editar theme.css.",
+        "section": "colors"
+      },
+      {
+        "name": "The Brand Whisper Rule",
+        "body": "[Código] La marca del perfume va en caption, mayúsculas y tracking amplio, en muted; [Dirección] en el oscuro puede ir en plata.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Price Rule",
+        "body": "[Código] Los precios usan cifras tabulares.",
+        "section": "typography"
+      },
+      {
+        "name": "The Light Comes From the Photo Rule",
+        "body": "[Dirección] En el oscuro no hay sombras para separar capas: la profundidad sale de la placa marfil de la foto y de capas tonales.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do poner todo color, fuente, tamaño, radio y sombra en web/src/styles/theme.css, con nombre semántico.",
+      "Do mostrar cada foto de proveedor sobre una placa clara. [Dirección]",
+      "Do verificar contraste AA en ambos temas cada vez que cambie un token.",
+      "Do mantener objetivos táctiles de 44 px o más.",
+      "Do limitar el trabajo de diseño, mientras llega el branding, a composición, claridad, adaptación, robustez, rendimiento y acabado con los tokens actuales."
+    ],
+    "donts": [
+      "Don't usar valores fijos de color o tamaño en componentes.",
+      "Don't fundir o recortar el fondo blanco de las fotos para integrarlas al oscuro. [Dirección]",
+      "Don't rellenar áreas grandes de plata ni usar el vino como decoración. [Dirección]",
+      "Don't usar resplandores, degradados en texto ni sombras de color. [Dirección]",
+      "Don't escribir el nombre de la tienda en el código ni mencionar al proveedor.",
+      "Don't decidir colores, fuentes ni logo antes de la entrega del diseñador."
+    ]
+  }
+}

@@ -122,6 +122,14 @@ Reglas de dependencias:
 - Nombres de pruebas en inglés y descriptivos (`shows the WhatsApp button only when the store has a number`).
 - Nada de llamadas reales a la API en pruebas unitarias.
 
+## Diseño con Impeccable
+
+`PRODUCT.md` y `DESIGN.md` (en la raíz) son el contexto de diseño. La identidad visual (logo, paleta y fuentes) viene de la entrega de un diseñador de branding; hasta que llegue:
+
+- No se usan `typeset`, `colorize`, `bolder` ni `delight`, ni se deciden colores, fuentes o logo.
+- Sí se usan `layout`, `distill`, `clarify`, `adapt`, `harden`, `audit`, `optimize` y `polish`, con los tokens actuales del tema.
+- El hook de diseño está apagado. Antes de cada commit de diseño se corre el detector a mano contra los archivos cambiados (y contra la URL del dev server si aplica), y su resultado va en el resumen.
+
 ## Comandos
 
 ```
