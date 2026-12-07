@@ -79,7 +79,7 @@ Una sola app de Angular con dos partes: el **catálogo público** para las clien
 | --- | --- |
 | `/admin` | Resumen: estado del sync y alertas |
 | `/admin/productos` | Productos |
-| `/admin/precios` | Reglas de precio |
+| `/admin/precios` | Reglas de precio (y sus subrutas, ver abajo) |
 | `/admin/alertas` | Alertas |
 | `/admin/sync` | Sincronización e historial |
 | `/admin/ajustes` | Ajustes del sync y de la tienda |
@@ -92,16 +92,79 @@ Una sola app de Angular con dos partes: el **catálogo público** para las clien
 
 - Lista con búsqueda, filtro por marca, "solo ganancia baja" e "incluir descontinuados".
 - Cada producto muestra foto, nombre, marca, costo, precio de venta, ganancia, qué regla aplica y estado (disponible, oculto, destacado, descontinuado).
-- Acciones: ocultar / mostrar, destacar / quitar destacado, y "crear regla para este perfume" (lleva a precios con el perfume ya elegido).
+- Acciones: ocultar / mostrar, destacar / quitar destacado, y "crear regla para este perfume" (lleva a una excepción nueva con el perfume ya elegido).
 - La API devuelve todos los productos (~1,000): la paginación es en pantalla.
 - Ganancia baja o negativa resaltada.
 
 ### Reglas de precio
 
-- **Configuración general:** estrategia base (rangos o porcentaje), porcentaje global, redondeo, ganancia mínima y % de cambio de costo para alertas.
-- **Editor de rangos:** tabla editable (agregar, quitar y editar filas). Los errores de la API marcan la fila exacta con `position`; los errores de la tabla completa (huecos, traslapes) se muestran arriba de la tabla.
-- **Excepciones:** lista de reglas por marca y por perfume, con su acción, valor, fechas y estado. Crear, editar, activar y desactivar.
-- **Vista previa obligatoria:** antes de guardar cualquier cambio de precios, se muestra cuántos perfumes cambian y la lista con precio actual y nuevo (`/api/admin/pricing/preview`). Se guarda solo al confirmar.
+**Principios**
+
+- Mobile first; en escritorio, el mismo contenido en una columna con ancho máximo.
+- Un solo botón principal por pantalla. Las acciones de cada excepción van en un menú ⋯.
+- Textos cortos y en lenguaje de la dueña: nunca "estrategia base", "scope" ni "AddPercent".
+- Ningún precio se calcula en el frontend: los precios nuevos salen siempre de la vista previa de la API (`/api/admin/pricing/preview`). La única excepción es el ejemplo ilustrativo de la ganancia general por porcentaje, que es texto explicativo.
+- Todo cambio que afecte precios pasa por la pantalla de revisión antes de guardarse.
+
+**Rutas**
+
+| Ruta | Pantalla |
+| --- | --- |
+| `/admin/precios` | Resumen |
+| `/admin/precios/ganancia-general` | Editar la ganancia general |
+| `/admin/precios/excepciones/nueva` | Crear una excepción; `?perfume=<id>` preselecciona el perfume |
+| `/admin/precios/excepciones/:id` | Editar una excepción |
+
+Crear o editar una excepción son dos pasos dentro de la misma página (definir la regla y revisar), sin diálogos encimados.
+
+**Resumen (`/admin/precios`)**
+
+- Título "Precios" y debajo "Así se calcula el precio que ven tus clientas."
+- Tarjeta "Ganancia general" con botón secundario "Cambiar" (lleva a ganancia general). Resume la configuración en lenguaje simple:
+  - Por rangos: una fila por rango, como "Cuesta menos de $1,000 → + $200" y "Cuesta $1,000 o más → + $300" (con porcentaje: "+ 10%").
+  - Por porcentaje: "Lo que cuesta + 50%".
+  - Una línea pequeña: "Redondeo: <modo> · Avisarme si gano menos de $100".
+- Tarjeta "Prueba con un perfume": buscador de perfumes. Al elegir uno muestra "Te cuesta", "Se vende en" (grande), "Ganas" (en verde, o en ámbar si es menor a la ganancia mínima) y una sola línea "Regla usada: <descripción>", por ejemplo "Regla usada: excepción del perfume (precio fijo $1,350)", "Regla usada: excepción de Rasasi" o "Regla usada: ganancia general". Usa los datos de `/api/admin/products`.
+- Sección "Excepciones", con el texto "Perfumes o marcas con un precio distinto al general."
+  - Filtro en chips: "Activas (n)" (seleccionado al cargar) y "Todas (n)".
+  - Una tarjeta por excepción: etiqueta "Perfume" o "Marca", badge "Oferta" si `showAsOffer`, el nombre (`targetName`) y una frase: "Siempre se vende en $1,350", "Lo que cuesta + 10%" o "Lo que cuesta + $150". Si tiene fecha de fin, "Termina el 31 de diciembre"; si tiene fecha de inicio futura, "Empieza el ..."; si está pausada, badge "Pausada".
+  - Botón ⋯ por tarjeta (con el nombre en su `aria-label`) con: Editar, Pausar o Reanudar, Eliminar.
+    - Pausar y Reanudar llevan a la revisión con `ruleActivation`.
+    - Eliminar una excepción activa lleva a la revisión con `ruleRemoval`, y el botón principal dice "Eliminar excepción". Eliminar una pausada solo pide confirmación.
+  - Botón principal de ancho completo al final: "+ Nueva excepción".
+
+**Ganancia general (`/admin/precios/ganancia-general`)**
+
+- Encabezado con flecha para regresar y el título "Ganancia general".
+- Texto: "Es lo que le sumas al costo de cada perfume que no tiene excepción."
+- "¿Cómo quieres ganar?": dos opciones tipo tarjeta, sin descripción: "Según lo que cuesta" y "Un mismo porcentaje para todos". La elegida se marca con borde del color principal.
+- Por porcentaje: campo "Porcentaje de ganancia" con "%" y debajo un solo ejemplo que se actualiza al escribir: "Con 50%, a un perfume que te cuesta $1,000 le sumas $500 de ganancia, y se vende en $1,500." Es texto ilustrativo con costo fijo de $1,000 y sin redondeo, hecho con una función pura del archivo de textos.
+- Por rangos: el editor de rangos, con cada fila escrita como frase, agregar y quitar filas, los errores de la API con `position` en su fila y los de la tabla completa arriba de la tabla.
+- Tarjeta "Detalles": "Redondear el precio" (select cuyas opciones muestran un ejemplo, como "Hacia arriba, a la decena ($1,640)"), "Avisarme si gano menos de" y "Avisarme si un costo cambia más de" (%).
+- Pie fijo: botón principal "Revisar cambios" y debajo "Antes de guardar verás qué precios cambian." Lleva a la revisión.
+
+**Nueva o editar excepción, paso 1**
+
+- Encabezado: "Nueva excepción" (o "Editar excepción"), debajo "Paso 1 de 2 · Define la regla", botón X para cerrar sin guardar y una barra de progreso al 50%.
+- "¿Para qué es?": "Un perfume" o "Una marca" (tarjetas en dos columnas) y un buscador del perfume o la marca. Cambiar el tipo borra lo elegido. Al editar, el destino no cambia.
+- "¿Cómo quieres el precio?": tres opciones con descripción corta:
+  - "Costo + un monto": "Ej. le sumas $250 a cada uno."
+  - "Costo + un porcentaje": "Ej. 10% de lo que te cuesta cada uno."
+  - "Precio fijo": "Siempre el mismo precio, cueste lo que cueste."
+  - Debajo, el campo del valor según la opción (Monto, Porcentaje o Precio).
+- Tarjeta de ejemplo con un perfume del destino (el perfume elegido, o un perfume de la marca): "Te cuesta", "Hoy se vende en" y "Con esta excepción". El precio nuevo sale de la vista previa de la API, pedida con debounce; mientras carga, un skeleton.
+- "Mostrar como oferta" (checkbox) con la ayuda "Tus clientas verán el precio normal tachado y la etiqueta "Oferta". Solo aplica si el nuevo precio es más bajo." y una mini tarjeta oscura como la del catálogo con la etiqueta, el precio normal tachado y el nuevo.
+- "¿Cuándo? (opcional)": Desde y Hasta, con la nota "Sin fechas, aplica desde hoy hasta que la pauses."
+- Pie fijo: botón principal "Siguiente: ver qué cambia". Los errores de validación de la API van en su campo; con errores no se avanza.
+
+**Revisión (paso 2, compartida por todos los cambios de precio)**
+
+- Encabezado con flecha para regresar al paso anterior, "Revisar cambios" y debajo "Paso 2 de 2 · Nada se ha guardado todavía" (en ganancia general, pausar, reanudar y eliminar, sin "Paso 2 de 2"). Barra de progreso completa en el flujo de excepción.
+- Tarjeta con el resumen del cambio, por ejemplo "Marca · Oferta", "Rasasi: lo que cuesta + 10%" y "Desde hoy hasta el 31 de diciembre".
+- Título grande "Cambian N perfumes" (o "Ningún precio cambia") y una tarjeta por perfume: nombre, precio actual tachado → precio nuevo, y "Ganas $X" en verde; si la ganancia nueva es menor a la mínima, un aviso ámbar "Ganarías $87, menos de $100".
+- Si el cambio es de una marca y alguno de sus perfumes tiene su propia excepción, una nota "N perfumes de <marca> no cambian" con "<perfume> tiene su propia excepción y esa gana sobre la de la marca." Sale de `/api/admin/products`: perfumes de esa marca cuya regla aplicada es de perfume.
+- Pie fijo: botón principal ("Guardar excepción", "Guardar cambios", "Pausar excepción", "Reanudar excepción" o "Eliminar excepción", según el caso) y secundario con borde "Regresar y editar".
+- Al guardar: toast de éxito y regreso a `/admin/precios`. Si la API responde con error, se queda en la revisión con el mensaje.
 
 ### Alertas
 
@@ -115,7 +178,7 @@ Una sola app de Angular con dos partes: el **catálogo público** para las clien
 
 ### Ajustes
 
-- **Sync:** encendido, hora, zona horaria, % de fallas, pausa entre peticiones y timeout, con los rangos permitidos visibles en cada campo.
+- **Sync:** encendido y hora (siempre de Ciudad de México). % de fallas, pausa entre peticiones y timeout van en una sección "Avanzado", cerrada al cargar, con los rangos permitidos visibles en cada campo.
 - **Tienda:** nombre, número de WhatsApp y plantilla del mensaje. Ayuda con los marcadores disponibles (`{product}`, `{brand}`, `{size}`, `{price}`) y una vista previa del mensaje con un perfume de ejemplo.
 
 ### Errores y confirmaciones

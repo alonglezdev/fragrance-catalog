@@ -44,6 +44,6 @@ describe('AdminProductListComponent', () => {
       screen
         .getByRole('link', { name: 'Crear regla para Khamrah EDP 100ml Unisex' })
         .getAttribute('href'),
-    ).toBe('/admin/precios?perfume=p-1');
+    ).toBe('/admin/precios/excepciones/nueva?perfume=p-1');
   });
 });

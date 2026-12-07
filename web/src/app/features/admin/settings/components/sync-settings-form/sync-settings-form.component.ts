@@ -12,7 +12,7 @@ import { ButtonComponent } from '../../../../../shared/ui/button/button.componen
 import { NumberFieldComponent } from '../../../../../shared/ui/number-field/number-field.component';
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
 import { ToggleComponent } from '../../../../../shared/ui/toggle/toggle.component';
-import { FieldCodes, fieldError, formLevelErrors } from '../../data-access/field-errors';
+import { FieldCodes, fieldError, formLevelErrors } from '../../../../../core/errors/field-errors';
 import { syncSettingLimits } from '../../data-access/settings-limits';
 
 type AdvancedSyncField =

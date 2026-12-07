@@ -1,0 +1,145 @@
+<form class="flex flex-col gap-6" novalidate (submit)="submit($event)">
+  <app-error-summary [errors]="topErrors()" />
+
+  <div class="flex flex-col gap-3">
+    @if (isEditing()) {
+      <p class="text-body font-semibold text-ink">¿Para qué es?</p>
+      <p class="rounded-card border border-border bg-surface-raised p-4 font-semibold">
+        {{ editedTargetLabel() }}
+      </p>
+      @if (errorOf('target'); as targetError) {
+        <p role="alert" class="text-small font-medium text-danger">{{ targetError }}</p>
+      }
+    } @else {
+      <app-choice-group
+        legend="¿Para qué es?"
+        [columns]="2"
+        [options]="scopeChoices"
+        [value]="scope()"
+        (valueChange)="chooseScope($event)"
+      />
+      @if (chosenTarget(); as target) {
+        <div
+          class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-raised p-4"
+        >
+          <p class="font-semibold" aria-live="polite">{{ target.label }}</p>
+          <button appButton type="button" variant="secondary" size="sm" (click)="changeTarget()">
+            Cambiar
+          </button>
+        </div>
+        @if (errorOf('target'); as targetError) {
+          <p role="alert" class="text-small font-medium text-danger">{{ targetError }}</p>
+        }
+        @if (isBrandWithoutExample()) {
+          <p class="text-small text-muted">{{ exampleTexts.noProducts }}</p>
+        }
+      } @else {
+        <app-target-search
+          [texts]="searchTexts()"
+          [targets]="targets()"
+          [error]="errorOf('target')"
+          (chosen)="chooseTarget($event)"
+        />
+      }
+    }
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <app-choice-group
+      legend="¿Cómo quieres el precio?"
+      [options]="actionChoices"
+      [(value)]="action"
+    />
+    <app-number-field
+      [label]="valueLabel()"
+      [min]="0"
+      [prefix]="valuePrefix()"
+      [suffix]="valueSuffix()"
+      [value]="value()"
+      [error]="errorOf('value')"
+      (valueChange)="value.set($event)"
+    />
+  </div>
+
+  @if (example(); as example) {
+    <app-card>
+      <section aria-labelledby="ejemplo-excepcion" class="flex flex-col gap-3">
+        <h2 id="ejemplo-excepcion" class="flex flex-col">
+          <span class="text-caption font-medium tracking-wide text-muted uppercase">Ejemplo</span>
+          <span class="text-small font-semibold">{{ example.productName }}</span>
+        </h2>
+        <dl class="grid grid-cols-3 items-end gap-3">
+          <div class="flex flex-col gap-1">
+            <dt class="text-caption text-muted">Te cuesta</dt>
+            <dd class="text-body tabular-nums">{{ example.cost | price }}</dd>
+          </div>
+          <div class="flex flex-col gap-1">
+            <dt class="text-caption text-muted">Hoy se vende en</dt>
+            <dd class="text-body tabular-nums">{{ example.todayPrice | price }}</dd>
+          </div>
+          <div class="flex flex-col gap-1" aria-live="polite">
+            <dt class="text-caption text-muted">Con esta excepción</dt>
+            <dd class="text-subtitle font-semibold tabular-nums">
+              @if (example.isLoading) {
+                <app-skeleton class="h-7 w-20" />
+                <span class="sr-only">{{ exampleTexts.loading }}</span>
+              } @else if (example.newPrice !== null) {
+                {{ example.newPrice | price }}
+              } @else {
+                <span class="text-small font-normal text-muted">{{ exampleTexts.unknown }}</span>
+              }
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </app-card>
+  }
+
+  <div class="flex flex-col gap-3">
+    <app-checkbox
+      label="Mostrar como oferta"
+      hint="Tus clientas verán el precio normal tachado y la etiqueta “Oferta”. Solo aplica si el nuevo precio es más bajo."
+      [(checked)]="showAsOffer"
+    />
+    @if (offerExample(); as example) {
+      <div class="theme-inverse flex flex-col gap-2 rounded-card bg-surface-raised p-4 text-ink">
+        @if (isOfferLower()) {
+          <div class="flex items-center gap-3">
+            <app-badge tone="sale">Oferta</app-badge>
+            <span class="sr-only">Precio anterior</span>
+            <s class="text-small text-muted tabular-nums">{{ example.normalPrice | price }}</s>
+            <span class="text-body font-semibold tabular-nums">{{ example.newPrice | price }}</span>
+          </div>
+        } @else {
+          <p class="text-small">{{ exampleTexts.offerNotLower }}</p>
+        }
+      </div>
+    }
+  </div>
+
+  <fieldset class="flex flex-col gap-3">
+    <legend class="mb-3 text-body font-semibold text-ink">¿Cuándo? (opcional)</legend>
+    <div class="grid grid-cols-2 gap-3">
+      <app-text-field
+        type="date"
+        label="Desde"
+        [value]="startDate()"
+        [error]="errorOf('dates')"
+        (valueChange)="startDate.set($event)"
+      />
+      <app-text-field
+        type="date"
+        label="Hasta"
+        [value]="endDate()"
+        (valueChange)="endDate.set($event)"
+      />
+    </div>
+    <p class="text-small text-muted">Sin fechas, aplica desde hoy hasta que la pauses.</p>
+  </fieldset>
+
+  <app-pricing-action-bar>
+    <button appButton type="submit" [fullWidth]="true" [loading]="isBusy()">
+      Siguiente: ver qué cambia
+    </button>
+  </app-pricing-action-bar>
+</form>

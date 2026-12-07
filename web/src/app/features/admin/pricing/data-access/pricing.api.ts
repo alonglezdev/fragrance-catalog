@@ -38,6 +38,19 @@ export class PricingApi {
     return httpResource<AdminBrand[]>(() => '/api/admin/brands', { defaultValue: [] });
   }
 
+  /**
+   * What a change would do to the prices, read again whenever the request changes; nothing is asked while the request
+   * is undefined. Used for the examples of a form. Must be called where injection works.
+   */
+  previewOf(
+    request: () => PricingPreviewRequest | undefined,
+  ): HttpResourceRef<PricingPreview | undefined> {
+    return httpResource<PricingPreview>(() => {
+      const body = request();
+      return body ? { url: `${pricingPath}/preview`, method: 'POST', body } : undefined;
+    });
+  }
+
   /** What a change would do to the prices, without saving it; errors of the change come back as a 400. */
   preview(request: PricingPreviewRequest): Promise<PricingPreview> {
     return firstValueFrom(this.http.post<PricingPreview>(`${pricingPath}/preview`, request));
@@ -71,6 +84,11 @@ export class PricingApi {
   /** Switches an exception off. */
   deactivateRule(ruleId: string): Promise<PricingRule> {
     return firstValueFrom(this.http.post<PricingRule>(`${this.rulePath(ruleId)}/deactivate`, null));
+  }
+
+  /** Deletes an exception for good. */
+  deleteRule(ruleId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(this.rulePath(ruleId)));
   }
 
   private rulePath(ruleId: string): string {

@@ -1,0 +1,247 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
+import { outputFromObservable, toObservable } from '@angular/core/rxjs-interop';
+import {
+  AdminBrand,
+  AdminProduct,
+  PriceAction,
+  PricingRule,
+  PricingRuleScope,
+} from '../../../../../core/api/api-models';
+import {
+  ErrorMessage,
+  formMessages,
+  messageForCode,
+} from '../../../../../core/errors/error-messages';
+import { FieldCodes, fieldError, formLevelErrors } from '../../../../../core/errors/field-errors';
+import { BadgeComponent } from '../../../../../shared/ui/badge/badge.component';
+import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
+import { CardComponent } from '../../../../../shared/ui/card/card.component';
+import { CheckboxComponent } from '../../../../../shared/ui/checkbox/checkbox.component';
+import { ChoiceGroupComponent } from '../../../../../shared/ui/choice-group/choice-group.component';
+import { NumberFieldComponent } from '../../../../../shared/ui/number-field/number-field.component';
+import { SkeletonComponent } from '../../../../../shared/ui/skeleton/skeleton.component';
+import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
+import { PricePipe } from '../../../../../shared/util/price.pipe';
+import { ExceptionDraft, ExceptionExample } from '../../data-access/exception-draft';
+import {
+  exampleTexts,
+  priceActionChoices,
+  priceValueLabels,
+  scopeChoices,
+  scopeLabels,
+  targetSearchTexts,
+} from '../../data-access/pricing-labels';
+import { endDateText, startDateText, startOfDay } from '../../data-access/rule-dates';
+import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
+import { PricingActionBarComponent } from '../pricing-action-bar/pricing-action-bar.component';
+import { SearchTarget, TargetSearchComponent } from '../target-search/target-search.component';
+
+type ExceptionField = 'target' | 'value' | 'dates';
+
+const exceptionFieldCodes: FieldCodes<ExceptionField> = {
+  target: [
+    'RuleTargetRequired',
+    'BrandNotFound',
+    'ProductNotFound',
+    'DuplicateActiveRule',
+    'UnknownRuleScope',
+    'PricingRuleNotFound',
+  ],
+  value: ['NegativeAmount', 'PercentOutOfRange', 'FixedPriceNotAboveZero', 'UnknownPriceAction'],
+  dates: ['EndsNotAfterStart'],
+};
+
+const defaultScope: PricingRuleScope = 'Product';
+const defaultAction: PriceAction = 'AddAmount';
+
+const isScope = (value: string): value is PricingRuleScope => Object.hasOwn(scopeLabels, value);
+const isPriceAction = (value: string): value is PriceAction =>
+  Object.hasOwn(priceValueLabels, value);
+
+const productTarget = (product: AdminProduct): SearchTarget => ({
+  id: product.id,
+  label: `${product.brandName} ${product.name}`,
+});
+
+const brandTarget = (brand: AdminBrand): SearchTarget => ({ id: brand.id, label: brand.name });
+
+/**
+ * First step of an exception: what it is for, how it sets the price, an example perfume, the offer and the dates. The
+ * example comes from outside (from the API); this form only reports the draft as it changes and asks for the review
+ * when the fields are complete. An existing exception keeps its target.
+ */
+@Component({
+  selector: 'app-exception-form',
+  imports: [
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    CheckboxComponent,
+    ChoiceGroupComponent,
+    ErrorSummaryComponent,
+    NumberFieldComponent,
+    PricePipe,
+    PricingActionBarComponent,
+    SkeletonComponent,
+    TargetSearchComponent,
+    TextFieldComponent,
+  ],
+  templateUrl: './exception-form.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ExceptionFormComponent {
+  /** Exception to edit, or null to create one. */
+  readonly rule = input<PricingRule | null>(null);
+  /** Perfumes an exception can target. */
+  readonly products = input<readonly AdminProduct[]>([]);
+  /** Brands an exception can target. */
+  readonly brands = input<readonly AdminBrand[]>([]);
+  /** Perfume chosen beforehand, as from "Crear regla para este perfume". */
+  readonly preselectedProductId = input<string | null>(null);
+  /** Errors the API found in the last proposal. */
+  readonly errors = input<readonly ErrorMessage[]>([]);
+  /** The example perfume with its prices, or null when there is none to show. */
+  readonly example = input<ExceptionExample | null>(null);
+  /** Whether the screen waits for the API. */
+  readonly isBusy = input(false);
+  /** The administrator wants to see what the exception changes. */
+  readonly nextRequested = output<ExceptionDraft>();
+
+  protected readonly scopeChoices = scopeChoices;
+  protected readonly actionChoices = priceActionChoices;
+  protected readonly isEditing = computed(() => this.rule() !== null);
+  protected readonly scope = linkedSignal<string>(() => this.rule()?.scope ?? defaultScope);
+  private readonly chosenTargetId = linkedSignal<string | null>(
+    () => this.rule()?.targetId ?? this.preselectedProductId(),
+  );
+  protected readonly action = linkedSignal<string>(() => this.rule()?.action ?? defaultAction);
+  protected readonly value = linkedSignal<number | null>(() => this.rule()?.value ?? null);
+  protected readonly startDate = linkedSignal(() => startDateText(this.rule()?.startsAt ?? null));
+  protected readonly endDate = linkedSignal(() => endDateText(this.rule()?.endsAt ?? null));
+  protected readonly showAsOffer = linkedSignal(() => this.rule()?.showAsOffer ?? false);
+  private readonly localErrors = signal<Partial<Record<ExceptionField, string>>>({});
+
+  private readonly chosenScope = computed<PricingRuleScope>(() => {
+    const scope = this.scope();
+    return isScope(scope) ? scope : defaultScope;
+  });
+  private readonly chosenAction = computed<PriceAction>(() => {
+    const action = this.action();
+    return isPriceAction(action) ? action : defaultAction;
+  });
+  protected readonly searchTexts = computed(() => targetSearchTexts[this.chosenScope()]);
+  protected readonly targets = computed<readonly SearchTarget[]>(() =>
+    this.chosenScope() === 'Brand'
+      ? this.brands().map(brandTarget)
+      : this.products().map(productTarget),
+  );
+  protected readonly chosenTarget = computed<SearchTarget | null>(() => {
+    const rule = this.rule();
+    if (rule) {
+      return { id: rule.targetId, label: rule.targetName };
+    }
+    return this.targets().find((target) => target.id === this.chosenTargetId()) ?? null;
+  });
+  protected readonly editedTargetLabel = computed(() => {
+    const rule = this.rule();
+    return rule ? `${scopeLabels[rule.scope]} · ${rule.targetName}` : '';
+  });
+  protected readonly valueLabel = computed(() => priceValueLabels[this.chosenAction()]);
+  protected readonly valuePrefix = computed(() =>
+    this.chosenAction() === 'AddPercent' ? undefined : '$',
+  );
+  protected readonly valueSuffix = computed(() =>
+    this.chosenAction() === 'AddPercent' ? '%' : undefined,
+  );
+  protected readonly draft = computed<ExceptionDraft>(() => ({
+    scope: this.chosenScope(),
+    targetId: this.chosenTarget()?.id ?? null,
+    targetName: this.chosenTarget()?.label ?? null,
+    action: this.chosenAction(),
+    value: this.value(),
+    startDate: this.startDate(),
+    endDate: this.endDate(),
+    showAsOffer: this.showAsOffer(),
+  }));
+  /** The exception as it is written now, every time a field changes, so the screen can ask for its example. */
+  readonly draftChange = outputFromObservable(toObservable(this.draft));
+
+  protected readonly topErrors = computed(() =>
+    formLevelErrors(this.errors(), exceptionFieldCodes),
+  );
+  protected readonly exampleTexts = exampleTexts;
+  protected readonly offerExample = computed(() => (this.showAsOffer() ? this.example() : null));
+  protected readonly isBrandWithoutExample = computed(
+    () =>
+      this.chosenScope() === 'Brand' &&
+      this.chosenTarget() !== null &&
+      this.products().length > 0 &&
+      this.example() === null,
+  );
+  protected readonly isOfferLower = computed(() => {
+    const example = this.example();
+    return (
+      example !== null &&
+      example.newPrice !== null &&
+      example.normalPrice !== null &&
+      example.newPrice < example.normalPrice
+    );
+  });
+
+  protected errorOf(field: ExceptionField): string | null {
+    return this.localErrors()[field] ?? fieldError(this.errors(), exceptionFieldCodes, field);
+  }
+
+  protected chooseScope(scope: string): void {
+    if (scope === this.scope()) {
+      return;
+    }
+    this.scope.set(scope);
+    this.chosenTargetId.set(null);
+  }
+
+  protected chooseTarget(target: SearchTarget): void {
+    this.chosenTargetId.set(target.id);
+  }
+
+  protected changeTarget(): void {
+    this.chosenTargetId.set(null);
+  }
+
+  protected submit(event: Event): void {
+    event.preventDefault();
+    const errors = this.checkFields();
+    this.localErrors.set(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+    this.nextRequested.emit(this.draft());
+  }
+
+  private checkFields(): Partial<Record<ExceptionField, string>> {
+    const draft = this.draft();
+    const errors: Partial<Record<ExceptionField, string>> = {};
+    if (draft.targetId === null) {
+      errors.target = messageForCode('RuleTargetRequired');
+    }
+    if (draft.value === null) {
+      errors.value = formMessages.requiredValue;
+    }
+    const start = draft.startDate ? startOfDay(draft.startDate) : undefined;
+    const end = draft.endDate ? startOfDay(draft.endDate) : undefined;
+    if (start === null || end === null) {
+      errors.dates = formMessages.invalidDate;
+    } else if (start && end && end < start) {
+      errors.dates = messageForCode('EndsNotAfterStart');
+    }
+    return errors;
+  }
+}

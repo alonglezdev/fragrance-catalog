@@ -1,4 +1,4 @@
-import { describePeriod, endDateText, endsAtOf, startDateText, startsAtOf } from './rule-dates';
+import { dayText, endDateText, endsAtOf, startDateText, startsAtOf } from './rule-dates';
 
 describe('rule dates', () => {
   it('turns a last day into the next midnight and back, so the whole day counts', () => {
@@ -16,11 +16,10 @@ describe('rule dates', () => {
     expect(startsAtOf('mañana')).toBeNull();
   });
 
-  it('describes when a rule applies', () => {
-    expect(describePeriod(null, null)).toBe('Siempre');
-    expect(describePeriod(startsAtOf('2026-12-01'), null)).toMatch(/^Desde 1 dic/);
-    expect(describePeriod(startsAtOf('2026-12-01'), endsAtOf('2026-12-31'))).toMatch(
-      /^Del 1 dic.* al 31 dic/,
-    );
+  it('writes a day in words, with the year only when it is another one', () => {
+    const now = new Date(2026, 11, 3);
+
+    expect(dayText(new Date(2026, 11, 31), now)).toBe('31 de diciembre');
+    expect(dayText(new Date(2027, 0, 2), now)).toBe('2 de enero de 2027');
   });
 });

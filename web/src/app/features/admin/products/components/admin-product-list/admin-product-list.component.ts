@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminProduct, AppliedRuleType } from '../../../../../core/api/api-models';
-import { adminPricingPath, pricingProductParam } from '../../../../../core/navigation/admin-links';
+import {
+  adminNewExceptionPath,
+  pricingProductParam,
+} from '../../../../../core/navigation/admin-links';
 import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
@@ -47,7 +50,7 @@ export class AdminProductListComponent {
   /** The administrator featured a product or took it out. */
   readonly featuredChange = output<ProductFlagChange>();
 
-  protected readonly pricingPath = adminPricingPath;
+  protected readonly newExceptionPath = adminNewExceptionPath;
 
   protected ruleLabel(product: AdminProduct): string {
     return ruleLabels[product.appliedRuleType];

@@ -68,34 +68,36 @@
     </button>
   </header>
 
-  <main id="panel-contenido" tabindex="-1" class="flex-1 px-4 pt-6 pb-28 md:px-8 md:pb-10">
+  <main id="panel-contenido" tabindex="-1" [class]="mainClasses()">
     <router-outlet />
   </main>
 </div>
 
-<nav
-  aria-label="Secciones del panel"
-  class="theme-inverse fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border pb-2 md:hidden"
->
-  @for (section of sections; track section.path) {
-    <a
-      [routerLink]="section.path"
-      routerLinkActive="text-primary"
-      [routerLinkActiveOptions]="{ exact: section.isExact }"
-      ariaCurrentWhenActive="page"
-      class="flex min-h-14 flex-col items-center justify-center gap-1 pt-2 text-caption text-muted"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        class="size-6"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        aria-hidden="true"
+@if (showsSectionBar()) {
+  <nav
+    aria-label="Secciones del panel"
+    class="theme-inverse fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border pb-2 md:hidden"
+  >
+    @for (section of sections; track section.path) {
+      <a
+        [routerLink]="section.path"
+        routerLinkActive="text-primary"
+        [routerLinkActiveOptions]="{ exact: section.isExact }"
+        ariaCurrentWhenActive="page"
+        class="flex min-h-14 flex-col items-center justify-center gap-1 pt-2 text-caption text-muted"
       >
-        <path [attr.d]="section.iconPath" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      {{ section.label }}
-    </a>
-  }
-</nav>
+        <svg
+          viewBox="0 0 24 24"
+          class="size-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path [attr.d]="section.iconPath" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        {{ section.label }}
+      </a>
+    }
+  </nav>
+}

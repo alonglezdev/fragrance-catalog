@@ -1,0 +1,60 @@
+<header class="flex flex-col gap-4">
+  <div class="flex items-start gap-2">
+    @if (isBack()) {
+      <button
+        type="button"
+        class="-ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink hover:bg-surface-sunken"
+        [attr.aria-label]="exitLabel()"
+        (click)="left.emit()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    }
+    <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <h1 class="font-display text-title">{{ title() }}</h1>
+      @if (subtitle()) {
+        <p class="text-small text-muted">{{ subtitle() }}</p>
+      }
+    </div>
+    @if (!isBack()) {
+      <button
+        type="button"
+        class="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink hover:bg-surface-sunken"
+        [attr.aria-label]="exitLabel()"
+        (click)="left.emit()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12 M18 6L6 18" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    }
+  </div>
+  @if (hasProgress()) {
+    <div
+      role="progressbar"
+      aria-label="Avance"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="progress()"
+      class="h-1.5 w-full overflow-hidden rounded-pill bg-surface-sunken"
+    >
+      <div class="h-full rounded-pill bg-primary" [style.width.%]="progress()"></div>
+    </div>
+  }
+</header>

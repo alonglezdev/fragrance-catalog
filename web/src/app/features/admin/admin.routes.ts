@@ -35,9 +35,8 @@ export const adminRoutes: Routes = [
       },
       {
         path: 'precios',
-        title: 'Precios · Panel',
-        loadComponent: () =>
-          import('./pricing/pages/pricing-page.component').then((module) => module.PricingPage),
+        loadChildren: () =>
+          import('./pricing/pricing.routes').then((module) => module.pricingRoutes),
       },
       {
         path: 'alertas',

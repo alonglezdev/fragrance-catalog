@@ -49,7 +49,8 @@ const messagesByCode: Readonly<Record<ApiErrorCode, MessageTemplate>> = {
   ProductNotFound: 'No encontramos ese perfume.',
   PricingRuleNotFound: 'Esa regla ya no existe. Recarga la página.',
   BrandNotFound: 'No encontramos esa marca.',
-  DuplicateActiveRule: 'Ya hay una regla activa para esa marca o perfume. Desactívala o edítala.',
+  DuplicateActiveRule:
+    'Ya hay una excepción activa para ese perfume o marca. Pausa o edita esa primero.',
   SyncAlreadyRunning: 'Ya hay una actualización en curso. Espera a que termine.',
   SyncRunNotFound: 'No encontramos esa actualización.',
   InvalidCredentials: 'El correo o la contraseña no son correctos.',

@@ -1,0 +1,60 @@
+<form class="flex flex-col gap-6" novalidate (submit)="submit($event)">
+  <app-error-summary [errors]="topErrors()" />
+
+  <app-choice-group
+    legend="¿Cómo quieres ganar?"
+    [columns]="2"
+    [options]="strategyChoices"
+    [(value)]="strategy"
+  />
+
+  @if (isByPercent()) {
+    <div class="flex flex-col gap-2">
+      <app-number-field
+        label="Porcentaje de ganancia"
+        suffix="%"
+        [min]="0"
+        [value]="basePercent()"
+        [error]="errorOf('basePercent', basePercent())"
+        (valueChange)="basePercent.set($event)"
+      />
+      <p class="text-small text-muted" aria-live="polite">{{ example() }}</p>
+    </div>
+  } @else {
+    <app-price-range-editor [(rows)]="rows" [errors]="rangeErrors()" />
+  }
+
+  <app-card>
+    <section aria-labelledby="detalles-ganancia" class="flex flex-col gap-4">
+      <h2 id="detalles-ganancia" class="font-display text-subtitle">Detalles</h2>
+      <app-select-field
+        label="Redondear el precio"
+        [options]="roundingOptions"
+        [value]="roundingMode()"
+        (valueChange)="roundingMode.set($event)"
+      />
+      <app-number-field
+        label="Avisarme si gano menos de"
+        prefix="$"
+        [min]="0"
+        [value]="minProfit()"
+        [error]="errorOf('minProfit', minProfit())"
+        (valueChange)="minProfit.set($event)"
+      />
+      <app-number-field
+        label="Avisarme si un costo cambia más de"
+        suffix="%"
+        [min]="1"
+        [max]="100"
+        [value]="costChangeAlertPercent()"
+        [error]="errorOf('costChangeAlertPercent', costChangeAlertPercent())"
+        (valueChange)="costChangeAlertPercent.set($event)"
+      />
+    </section>
+  </app-card>
+
+  <app-pricing-action-bar>
+    <button appButton type="submit" [fullWidth]="true" [loading]="isBusy()">Revisar cambios</button>
+    <p class="text-center text-small text-muted">Antes de guardar verás qué precios cambian.</p>
+  </app-pricing-action-bar>
+</form>

@@ -1,0 +1,241 @@
+import { HttpRequest, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Location } from '@angular/common';
+import { Router, RouterOutlet } from '@angular/router';
+import { fireEvent, render, screen } from '@testing-library/angular';
+import { adminProduct } from '../../../../../testing/admin-products';
+import { pricingConfiguration } from '../../../../../testing/pricing';
+import { settle } from '../../../../../testing/settle';
+import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
+import { ToastService } from '../../../../core/toast/toast.service';
+import { PricingStore } from '../data-access/pricing.store';
+import { ExceptionPage } from './exception-page.component';
+
+@Component({
+  selector: 'app-test-summary',
+  template: 'resumen',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class TestSummary {}
+
+const product = adminProduct({
+  id: 'p-1',
+  brandName: 'Lattafa',
+  name: 'Khamrah',
+  cost: 600,
+  salePrice: 1200,
+});
+
+const samePrices = { productCount: 1, changedCount: 0, changes: [] };
+
+describe('ExceptionPage', () => {
+  beforeEach(() => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+  });
+
+  const newExceptionUrl = '/admin/precios/excepciones/nueva?perfume=p-1';
+
+  const renderPage = async (url = newExceptionUrl) => {
+    const { fixture } = await render('<router-outlet />', {
+      imports: [RouterOutlet],
+      routes: [
+        { path: 'admin/precios', component: TestSummary },
+        { path: 'admin/precios/excepciones/nueva', component: ExceptionPage },
+      ],
+      providers: [
+        PricingStore,
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    await TestBed.inject(Router).navigateByUrl(url);
+    const backend = TestBed.inject(HttpTestingController);
+    TestBed.tick();
+    backend.expectOne('/api/admin/pricing').flush(pricingConfiguration({ rules: [] }));
+    backend.expectOne('/api/admin/products').flush([product]);
+    backend.expectOne('/api/admin/brands').flush([]);
+    await settle(fixture);
+    return { fixture, backend };
+  };
+
+  const isPreview = (request: HttpRequest<unknown>) =>
+    request.url === '/api/admin/pricing/preview' && request.method === 'POST';
+
+  const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
+
+  const answerPreviews = async (
+    backend: HttpTestingController,
+    response: object,
+    options: { status?: number; statusText?: string } = {},
+  ): Promise<unknown[]> => {
+    for (let round = 0; round < 50; round++) {
+      const requests = backend.match(isPreview);
+      requests.forEach((request) => request.flush(response, options));
+      if (requests.length > 0) {
+        await nextTask();
+        TestBed.tick();
+        return requests.map((request) => request.request.body);
+      }
+      await nextTask();
+    }
+    throw new Error('No preview was asked for.');
+  };
+
+  const settleAnsweringExamples = async (backend: HttpTestingController): Promise<void> => {
+    for (let round = 0; round < 5; round++) {
+      backend.match(isPreview).forEach((request) => request.flush(samePrices));
+      await nextTask();
+      TestBed.tick();
+    }
+  };
+
+  it('starts with the perfume chosen from the product list, on step 1 of 2', async () => {
+    await renderPage();
+
+    expect(screen.getByRole('heading', { name: 'Nueva excepción', level: 1 })).toBeTruthy();
+    expect(screen.getByText('Paso 1 de 2 · Define la regla')).toBeTruthy();
+    expect(screen.getAllByText('Lattafa Khamrah')).toHaveLength(2);
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('50');
+  });
+
+  it('goes from the rule to the review and saves only from the review', async () => {
+    const { backend, fixture } = await renderPage();
+    expect(screen.queryByRole('button', { name: 'Guardar excepción' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('radio', { name: /^Precio fijo/ }));
+    fireEvent.input(screen.getByLabelText('Precio'), { target: { value: '990' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Mostrar como oferta' }));
+    await settle(fixture);
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente: ver qué cambia' }));
+
+    const bodies = await answerPreviews(backend, {
+      productCount: 1,
+      changedCount: 1,
+      changes: [
+        {
+          productId: 'p-1',
+          name: 'Khamrah',
+          brandName: 'Lattafa',
+          cost: 600,
+          currentPrice: 1200,
+          proposedPrice: 990,
+          proposedProfit: 90,
+          isLowProfit: true,
+        },
+      ],
+    });
+    expect(bodies).toContainEqual({
+      newRule: {
+        scope: 'Product',
+        targetId: 'p-1',
+        action: 'FixedPrice',
+        value: 990,
+        startsAt: null,
+        endsAt: null,
+        showAsOffer: true,
+      },
+    });
+    backend.expectNone('/api/admin/pricing/rules');
+
+    expect(screen.getByRole('heading', { name: 'Revisar cambios', level: 1 })).toBeTruthy();
+    expect(screen.getByText('Paso 2 de 2 · Nada se ha guardado todavía')).toBeTruthy();
+    expect(screen.getByText('Perfume · Oferta')).toBeTruthy();
+    expect(screen.getByText('Cambia 1 perfume')).toBeTruthy();
+    expect(screen.getByText('Ganarías $90, menos de $150')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar excepción' }));
+    const saveRequest = backend.expectOne('/api/admin/pricing/rules');
+    expect(saveRequest.request.method).toBe('POST');
+    saveRequest.flush({});
+    await settleAnsweringExamples(backend);
+    backend.match('/api/admin/pricing').forEach((request) => request.flush(pricingConfiguration()));
+    backend.match('/api/admin/products').forEach((request) => request.flush([product]));
+    await settleAnsweringExamples(backend);
+
+    expect(TestBed.inject(ToastService).toasts()[0]?.message).toBe('Creaste la excepción.');
+    expect(TestBed.inject(Router).url).toBe('/admin/precios');
+  });
+
+  const goToReview = async (backend: HttpTestingController): Promise<void> => {
+    fireEvent.input(screen.getByLabelText('Monto'), { target: { value: '150' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente: ver qué cambia' }));
+    await answerPreviews(backend, samePrices);
+    await settleAnsweringExamples(backend);
+  };
+
+  it('puts the review step in the URL, keeping the chosen perfume', async () => {
+    const { backend } = await renderPage();
+
+    await goToReview(backend);
+
+    expect(screen.getByRole('heading', { name: 'Revisar cambios', level: 1 })).toBeTruthy();
+    expect(TestBed.inject(Router).url).toBe(
+      '/admin/precios/excepciones/nueva?perfume=p-1&paso=revision',
+    );
+  });
+
+  it('goes back from the review to the rule as it was written', async () => {
+    const { backend } = await renderPage();
+    await goToReview(backend);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Regresar y editar' }));
+    await settleAnsweringExamples(backend);
+
+    expect(screen.queryByRole('heading', { name: 'Revisar cambios' })).toBeNull();
+    expect(screen.getByLabelText('Monto')).toHaveProperty('value', '150');
+    expect(TestBed.inject(Router).url).toBe(newExceptionUrl);
+    backend.expectNone('/api/admin/pricing/rules');
+  });
+
+  it('goes back to the rule as it was written with the back button of the browser', async () => {
+    const { backend } = await renderPage();
+    await goToReview(backend);
+
+    TestBed.inject(Location).back();
+    await settleAnsweringExamples(backend);
+
+    expect(screen.queryByRole('heading', { name: 'Revisar cambios' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Nueva excepción', level: 1 })).toBeTruthy();
+    expect(screen.getByLabelText('Monto')).toHaveProperty('value', '150');
+    expect(TestBed.inject(Router).url).toBe(newExceptionUrl);
+  });
+
+  it('opens step 1 when the address of the review is opened without a rule', async () => {
+    const { backend } = await renderPage(`${newExceptionUrl}&paso=revision`);
+    await settleAnsweringExamples(backend);
+
+    expect(screen.getByRole('heading', { name: 'Nueva excepción', level: 1 })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Revisar cambios' })).toBeNull();
+    expect(TestBed.inject(Router).url).toBe(newExceptionUrl);
+  });
+
+  it('stays on step 1 with the error under its field when the API rejects the rule', async () => {
+    const { backend } = await renderPage();
+    fireEvent.input(screen.getByLabelText('Monto'), { target: { value: '150' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente: ver qué cambia' }));
+    await answerPreviews(
+      backend,
+      { status: 400, errors: [{ code: 'DuplicateActiveRule', value: null, position: null }] },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    expect(screen.queryByRole('heading', { name: 'Revisar cambios' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Nueva excepción', level: 1 })).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Ya hay una excepción activa para ese perfume o marca. Pausa o edita esa primero.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('does not go on without a value', async () => {
+    const { backend } = await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente: ver qué cambia' }));
+
+    expect(screen.getByText('Escribe un valor.')).toBeTruthy();
+    backend.expectNone('/api/admin/pricing/preview');
+  });
+});

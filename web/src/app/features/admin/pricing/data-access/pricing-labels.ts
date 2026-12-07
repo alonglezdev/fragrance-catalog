@@ -1,87 +1,443 @@
 import {
-  BaseStrategy,
+  AdminProduct,
   PriceAction,
+  PriceRangeDefinition,
+  PricingRule,
   PricingRuleScope,
+  PricingSettingsValues,
   RoundingMode,
 } from '../../../../core/api/api-models';
+import { ChoiceOption } from '../../../../shared/ui/choice-group/choice-group.component';
+import { SelectOption } from '../../../../shared/ui/select-field/select-field.component';
 import { formatPrice } from '../../../../shared/util/format-price';
+import { exceptionOf, PricingChange, PricingChangeKind } from './pricing-change';
+import { RangeDraft } from './range-drafts';
+import { dayText, lastDayOf } from './rule-dates';
 
-/** Names of the ways a cost becomes a price. */
-export const priceActionLabels: Readonly<Record<PriceAction, string>> = {
-  AddAmount: 'Sumar un monto',
-  AddPercent: 'Sumar un porcentaje',
-  FixedPrice: 'Precio fijo',
-};
+const percentFormat = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
+const countFormat = new Intl.NumberFormat('es-MX');
+const exampleCost = 1000;
+const percentBase = 100;
+const maxNamedPerfumes = 3;
 
-/** Names of the base strategies. */
-export const baseStrategyLabels: Readonly<Record<BaseStrategy, string>> = {
-  Ranges: 'Por rangos de costo',
-  Percent: 'Porcentaje general',
-};
+/** A percent as the panel writes it: "10%" or "12.5%". */
+export function formatPercent(value: number): string {
+  return `${percentFormat.format(value)}%`;
+}
 
-/** Names of the rounding modes, with an example. */
-export const roundingModeLabels: Readonly<Record<RoundingMode, string>> = {
-  None: 'Sin redondeo',
-  UpToNearestTen: 'Hacia arriba a la decena (975 → 980)',
-  EndsInNine: 'Terminar en 9 (1,372 → 1,379)',
-};
-
-/** Names of the targets of an exception. */
-export const ruleScopeLabels: Readonly<Record<PricingRuleScope, string>> = {
-  Brand: 'Marca',
+/** Name of the target of an exception, as the label of its card. */
+export const scopeLabels: Readonly<Record<PricingRuleScope, string>> = {
   Product: 'Perfume',
+  Brand: 'Marca',
 };
 
-/** Texts of the search that picks the target of a new exception, by what it targets. */
-export const ruleTargetTexts: Readonly<
-  Record<
-    PricingRuleScope,
-    {
-      readonly searchLabel: string;
-      readonly searchPlaceholder: string;
-      readonly matchesLabel: string;
-      readonly noMatches: string;
-    }
-  >
-> = {
+/** Answers of "¿Para qué es?" in a new exception. */
+export const scopeChoices: readonly ChoiceOption[] = [
+  { value: 'Product', label: 'Un perfume' },
+  { value: 'Brand', label: 'Una marca' },
+];
+
+/** Answers of "¿Cómo quieres el precio?" in an exception. */
+export const priceActionChoices: readonly ChoiceOption[] = [
+  { value: 'AddAmount', label: 'Costo + un monto', description: 'Ej. le sumas $250 a cada uno.' },
+  {
+    value: 'AddPercent',
+    label: 'Costo + un porcentaje',
+    description: 'Ej. 10% de lo que te cuesta cada uno.',
+  },
+  {
+    value: 'FixedPrice',
+    label: 'Precio fijo',
+    description: 'Siempre el mismo precio, cueste lo que cueste.',
+  },
+];
+
+/** Label of the value field of an exception, by how it sets the price. */
+export const priceValueLabels: Readonly<Record<PriceAction, string>> = {
+  AddAmount: 'Monto',
+  AddPercent: 'Porcentaje',
+  FixedPrice: 'Precio',
+};
+
+/** Answers of "¿Cómo quieres ganar?" in the general profit. */
+export const strategyChoices: readonly ChoiceOption[] = [
+  { value: 'Ranges', label: 'Según lo que cuesta' },
+  { value: 'Percent', label: 'Un mismo porcentaje para todos' },
+];
+
+/** Options of "Redondear el precio", each with what it does to a price of $1,637. */
+export const roundingOptions: readonly SelectOption[] = [
+  { value: 'None', label: 'Sin redondeo ($1,637)' },
+  { value: 'UpToNearestTen', label: 'Hacia arriba, a la decena ($1,640)' },
+  { value: 'EndsInNine', label: 'Que termine en 9 ($1,639)' },
+];
+
+const roundingInWords: Readonly<Record<RoundingMode, string>> = {
+  None: 'sin redondeo',
+  UpToNearestTen: 'hacia arriba, a la decena',
+  EndsInNine: 'que termine en 9',
+};
+
+/** Options of the unit of a range: an amount in pesos or a percent of the cost. */
+export const rangeUnitOptions: readonly SelectOption[] = [
+  { value: 'AddAmount', label: '$' },
+  { value: 'AddPercent', label: '%' },
+];
+
+/** Texts of the search that picks a perfume or a brand. */
+export interface TargetSearchTexts {
+  /** Label of the search field. */
+  readonly label: string;
+  /** Example inside the empty field. */
+  readonly placeholder: string;
+  /** Name of the list of matches. */
+  readonly matchesLabel: string;
+  /** Message when nothing matches. */
+  readonly noMatches: string;
+}
+
+/** Texts of the search of the target of an exception, by what it targets. */
+export const targetSearchTexts: Readonly<Record<PricingRuleScope, TargetSearchTexts>> = {
   Product: {
-    searchLabel: 'Buscar perfume',
-    searchPlaceholder: 'Nombre o marca',
+    label: 'Buscar perfume',
+    placeholder: 'Nombre o marca',
     matchesLabel: 'Perfumes encontrados',
     noMatches: 'Ningún perfume coincide.',
   },
   Brand: {
-    searchLabel: 'Buscar marca',
-    searchPlaceholder: 'Nombre de la marca',
+    label: 'Buscar marca',
+    placeholder: 'Nombre de la marca',
     matchesLabel: 'Marcas encontradas',
     noMatches: 'Ninguna marca coincide.',
   },
 };
 
-/** What an action and value do, in a few words: "+ $200", "+ 15 %" or "Precio fijo $1,500". */
-export function describePriceAction(action: PriceAction, value: number): string {
-  switch (action) {
-    case 'AddAmount':
-      return `+ ${formatPrice(value)}`;
-    case 'AddPercent':
-      return `+ ${value} %`;
-    case 'FixedPrice':
-      return `Precio fijo ${formatPrice(value)}`;
+/** What is added to the cost, in a few words: "+ $200" or "+ 10%". */
+export function addedValueText(action: PriceAction, value: number): string {
+  return action === 'AddPercent' ? `+ ${formatPercent(value)}` : `+ ${formatPrice(value)}`;
+}
+
+/** What an exception does to the price: "Siempre se vende en $1,350", "Lo que cuesta + 10%" or "Lo que cuesta + $150". */
+export function exceptionSentence(action: PriceAction, value: number): string {
+  return action === 'FixedPrice'
+    ? `Siempre se vende en ${formatPrice(value)}`
+    : `Lo que cuesta ${addedValueText(action, value)}`;
+}
+
+/** Which costs a range covers: "Cuesta menos de $1,000", "Cuesta de $1,000 a menos de $2,000" or "Cuesta $2,000 o más". */
+export function rangeCostText(range: Pick<PriceRangeDefinition, 'minCost' | 'maxCost'>): string {
+  const { minCost, maxCost } = range;
+  if (maxCost === null) {
+    return minCost === 0 ? 'Cualquier costo' : `Cuesta ${formatPrice(minCost)} o más`;
+  }
+  return minCost === 0
+    ? `Cuesta menos de ${formatPrice(maxCost)}`
+    : `Cuesta de ${formatPrice(minCost)} a menos de ${formatPrice(maxCost)}`;
+}
+
+const emptyFieldText = '…';
+
+const draftPriceText = (amount: number | null): string =>
+  amount === null ? emptyFieldText : formatPrice(amount);
+
+/** Costs of a range being edited, as its folded row reads: "De $0 a menos de $1,000" or "De $2,000 en adelante". */
+export function rangeDraftCostText(range: Pick<RangeDraft, 'minCost' | 'maxCost'>): string {
+  const from = `De ${draftPriceText(range.minCost)}`;
+  return range.maxCost === null
+    ? `${from} en adelante`
+    : `${from} a menos de ${draftPriceText(range.maxCost)}`;
+}
+
+/** What a range being edited adds, as its folded row reads: "+ $200", "+ 10%" or "+ …" while it is empty. */
+export function rangeDraftValueText(range: Pick<RangeDraft, 'action' | 'value'>): string {
+  return range.value === null ? `+ ${emptyFieldText}` : addedValueText(range.action, range.value);
+}
+
+/** The general profit by percent in words: "Lo que cuesta + 50%". */
+export function percentStrategyText(percent: number): string {
+  return `Lo que cuesta + ${formatPercent(percent)}`;
+}
+
+/** Small line under the general profit: "Redondeo: hacia arriba, a la decena · Avisarme si gano menos de $100". */
+export function pricingDetailsText(
+  settings: Pick<PricingSettingsValues, 'roundingMode' | 'minProfit'>,
+): string {
+  return `Redondeo: ${roundingInWords[settings.roundingMode]} · Avisarme si gano menos de ${formatPrice(settings.minProfit)}`;
+}
+
+/**
+ * Example under the percent of the general profit, with a fixed cost of $1,000 and no rounding. It only explains what
+ * the percent means; real prices always come from the API.
+ */
+export function percentExample(percent: number | null): string {
+  if (percent === null) {
+    return 'Escribe un porcentaje para ver un ejemplo.';
+  }
+  const profit = (exampleCost * percent) / percentBase;
+  return `Con ${formatPercent(percent)}, a un perfume que te cuesta ${formatPrice(exampleCost)} le sumas ${formatPrice(profit)} de ganancia, y se vende en ${formatPrice(exampleCost + profit)}.`;
+}
+
+/** Which rule set the price of a perfume: "Regla usada: excepción de Rasasi", or "ganancia general". */
+export function ruleUsedText(product: AdminProduct, rules: readonly PricingRule[]): string {
+  const rule = rules.find((candidate) => candidate.id === product.appliedRuleId);
+  switch (product.appliedRuleType) {
+    case 'ProductRule':
+      return rule
+        ? `Regla usada: excepción del perfume (${ruleInParentheses(rule)})`
+        : 'Regla usada: excepción del perfume';
+    case 'BrandRule':
+      return rule
+        ? `Regla usada: excepción de ${rule.targetName}`
+        : 'Regla usada: excepción de la marca';
+    default:
+      return 'Regla usada: ganancia general';
   }
 }
 
-/** Texts of the toasts that confirm a saved pricing change, by the kind of change. */
-export const pricingSavedLabels = {
-  settings: 'Guardaste la configuración de precios.',
-  ranges: 'Guardaste los rangos.',
-  newRule: 'Creaste la regla.',
-  ruleChange: 'Guardaste la regla.',
-  activateRule: 'Activaste la regla.',
-  deactivateRule: 'Desactivaste la regla.',
+const ruleInParentheses = (rule: PricingRule): string =>
+  rule.action === 'FixedPrice'
+    ? `precio fijo ${formatPrice(rule.value)}`
+    : addedValueText(rule.action, rule.value);
+
+/** Notes about the dates of an exception: when it starts, if later, and when it ends or ended. */
+export function exceptionDateNotes(
+  rule: Pick<PricingRule, 'startsAt' | 'endsAt'>,
+  now: Date,
+): string[] {
+  const notes: string[] = [];
+  if (rule.startsAt && new Date(rule.startsAt) > now) {
+    notes.push(`Empieza el ${dayText(new Date(rule.startsAt), now)}`);
+  }
+  if (rule.endsAt) {
+    const lastDay = dayText(lastDayOf(rule.endsAt), now);
+    notes.push(new Date(rule.endsAt) > now ? `Termina el ${lastDay}` : `Terminó el ${lastDay}`);
+  }
+  return notes;
+}
+
+/** When an exception applies, for the review: "Desde hoy hasta el 31 de diciembre" or "Desde hoy hasta que la pauses". */
+export function exceptionPeriodText(
+  rule: Pick<PricingRule, 'startsAt' | 'endsAt'>,
+  now: Date,
+): string {
+  const startsLater = rule.startsAt !== null && new Date(rule.startsAt) > now;
+  const from =
+    startsLater && rule.startsAt
+      ? `Desde el ${dayText(new Date(rule.startsAt), now)}`
+      : 'Desde hoy';
+  const until = rule.endsAt
+    ? `hasta el ${dayText(lastDayOf(rule.endsAt), now)}`
+    : 'hasta que la pauses';
+  return `${from} ${until}`;
+}
+
+/** Which exceptions the list shows: only the active ones, or all. */
+export type ExceptionFilter = 'active' | 'all';
+
+/** The exceptions a filter shows, in the order the API gave them. */
+export function filterExceptions(
+  rules: readonly PricingRule[],
+  filter: ExceptionFilter,
+): PricingRule[] {
+  return filter === 'active' ? rules.filter((rule) => rule.isActive) : [...rules];
+}
+
+/** What the list of exceptions says when it has nothing to show. */
+export const exceptionEmptyTexts = {
+  none: 'Todavía no tienes excepciones: todos los precios salen de la ganancia general.',
+  noneActive: 'No hay excepciones activas.',
 } as const;
 
-/** Heading of the rule form, creating or editing. */
-export const ruleFormTitles = {
-  create: 'Nueva regla',
-  edit: 'Editar regla',
+/** Text of each chip of the exception filter, with how many exceptions it shows. */
+export function exceptionFilterLabel(filter: ExceptionFilter, count: number): string {
+  return `${filter === 'active' ? 'Activas' : 'Todas'} (${countFormat.format(count)})`;
+}
+
+/** Summary of a change on top of the review, one line each. */
+export function reviewSummaryLines(change: PricingChange, now: Date): string[] {
+  if (change.kind === 'general') {
+    return generalSummaryLines(change.settings, change.ranges);
+  }
+  const exception = exceptionOf(change);
+  if (!exception) {
+    return [];
+  }
+  const target = `${exception.targetName}: ${lowerFirst(exceptionSentence(exception.action, exception.value))}`;
+  switch (change.kind) {
+    case 'newRule':
+    case 'ruleChange':
+      return [
+        exception.showAsOffer
+          ? `${scopeLabels[exception.scope]} · Oferta`
+          : scopeLabels[exception.scope],
+        target,
+        exceptionPeriodText(exception, now),
+      ];
+    default:
+      return [reviewActionTitles[change.kind], target];
+  }
+}
+
+const reviewActionTitles: Readonly<Record<'pauseRule' | 'resumeRule' | 'removeRule', string>> = {
+  pauseRule: 'Pausar excepción',
+  resumeRule: 'Reanudar excepción',
+  removeRule: 'Eliminar excepción',
+};
+
+const generalSummaryLines = (
+  settings: PricingSettingsValues,
+  ranges: readonly PriceRangeDefinition[] | null,
+): string[] => {
+  const strategy =
+    settings.activeBaseStrategy === 'Percent' || !ranges
+      ? percentStrategyText(settings.basePercent)
+      : `Según lo que cuesta, en ${rangeCountText(ranges.length)}`;
+  return ['Ganancia general', strategy, pricingDetailsText(settings)];
+};
+
+const rangeCountText = (count: number): string =>
+  count === 1 ? '1 rango' : `${countFormat.format(count)} rangos`;
+
+const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
+
+/** Big title of the review: how many perfumes change their price. */
+export function reviewTitle(changedCount: number): string {
+  if (changedCount === 0) {
+    return 'Ningún precio cambia';
+  }
+  return changedCount === 1
+    ? 'Cambia 1 perfume'
+    : `Cambian ${countFormat.format(changedCount)} perfumes`;
+}
+
+/** Line under the title of the review; only the exception flow counts steps. */
+export function reviewSubtitle(isExceptionFlow: boolean): string {
+  return isExceptionFlow
+    ? 'Paso 2 de 2 · Nada se ha guardado todavía'
+    : 'Nada se ha guardado todavía';
+}
+
+/** Profit of a perfume after the change. */
+export function profitText(profit: number): string {
+  return `Ganas ${formatPrice(profit)}`;
+}
+
+/** Warning when the new profit is under the minimum: "Ganarías $87, menos de $100". */
+export function lowProfitWarning(profit: number, minProfit: number): string {
+  return `Ganarías ${formatPrice(profit)}, menos de ${formatPrice(minProfit)}`;
+}
+
+/** "Y 120 más." when the review lists only the first perfumes. */
+export function moreChangesText(hiddenCount: number): string {
+  return `Y ${countFormat.format(hiddenCount)} más.`;
+}
+
+/** Note of the review of a brand change about the perfumes of the brand that keep their own exception. */
+export interface UnchangedNote {
+  /** "2 perfumes de Rasasi no cambian". */
+  readonly title: string;
+  /** Which perfumes, and why. */
+  readonly detail: string;
+}
+
+/**
+ * The perfumes of a brand whose price comes from their own exception, which wins over the one of the brand; null when
+ * there are none.
+ */
+export function unchangedNote(
+  brandName: string,
+  products: readonly AdminProduct[],
+): UnchangedNote | null {
+  const names = products
+    .filter(
+      (product) => product.brandName === brandName && product.appliedRuleType === 'ProductRule',
+    )
+    .map((product) => product.name);
+  if (names.length === 0) {
+    return null;
+  }
+  const title =
+    names.length === 1
+      ? `1 perfume de ${brandName} no cambia`
+      : `${countFormat.format(names.length)} perfumes de ${brandName} no cambian`;
+  const detail =
+    names.length === 1
+      ? `${names[0]} tiene su propia excepción y esa gana sobre la de la marca.`
+      : `${listOfNames(names)} tienen su propia excepción y esa gana sobre la de la marca.`;
+  return { title, detail };
+}
+
+const listOfNames = (names: readonly string[]): string => {
+  if (names.length > maxNamedPerfumes) {
+    const othersCount = names.length - maxNamedPerfumes;
+    const others = othersCount === 1 ? '1 más' : `${countFormat.format(othersCount)} más`;
+    return `${names.slice(0, maxNamedPerfumes).join(', ')} y ${others}`;
+  }
+  return `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
+};
+
+/** Text of the main button of the review, by the change. */
+export const reviewSaveLabels: Readonly<Record<PricingChangeKind, string>> = {
+  general: 'Guardar cambios',
+  newRule: 'Guardar excepción',
+  ruleChange: 'Guardar excepción',
+  pauseRule: 'Pausar excepción',
+  resumeRule: 'Reanudar excepción',
+  removeRule: 'Eliminar excepción',
+};
+
+/** Text of the secondary button of the review: only the forms have something to edit. */
+export function reviewBackLabel(kind: PricingChangeKind): string {
+  return kind === 'general' || kind === 'newRule' || kind === 'ruleChange'
+    ? 'Regresar y editar'
+    : 'Regresar';
+}
+
+/** Toasts that confirm a saved change, by the change. */
+export const pricingSavedLabels: Readonly<Record<PricingChangeKind, string>> = {
+  general: 'Guardaste la ganancia general.',
+  newRule: 'Creaste la excepción.',
+  ruleChange: 'Guardaste la excepción.',
+  pauseRule: 'Pausaste la excepción.',
+  resumeRule: 'Reanudaste la excepción.',
+  removeRule: 'Eliminaste la excepción.',
+};
+
+/** Texts of deleting a paused exception, which changes no price and only asks for confirmation. */
+export const pausedRemovalTexts = {
+  title: 'Eliminar excepción',
+  confirm: 'Eliminar',
+  done: 'Eliminaste la excepción.',
 } as const;
+
+/** Question of deleting a paused exception, naming it. */
+export function pausedRemovalMessage(targetName: string): string {
+  return `La excepción de ${targetName} está pausada, así que ningún precio cambia. No se puede deshacer.`;
+}
+
+/** Texts of the example perfume of the first step of an exception. */
+export const exampleTexts = {
+  loading: 'Calculando el precio nuevo.',
+  unknown: 'Completa los datos para verlo.',
+  offerNotLower: 'Con este precio no se verá como oferta: no es más bajo que el precio normal.',
+  noProducts: 'Esta marca no tiene perfumes para mostrar un ejemplo.',
+} as const;
+
+/** Heading of the first step, creating or editing. */
+export const exceptionFormTitles = {
+  create: 'Nueva excepción',
+  edit: 'Editar excepción',
+} as const;
+
+/** Names of the actions of the menu of an exception. */
+export const exceptionMenuLabels = {
+  edit: 'Editar',
+  pause: 'Pausar',
+  resume: 'Reanudar',
+  remove: 'Eliminar',
+} as const;
+
+/** Accessible name of the menu of an exception, naming it. */
+export function exceptionMenuLabel(targetName: string): string {
+  return `Acciones de la excepción de ${targetName}`;
+}

@@ -1,0 +1,96 @@
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { PricingRule } from '../../../../../core/api/api-models';
+import { BadgeComponent } from '../../../../../shared/ui/badge/badge.component';
+import { MenuComponent, MenuItem } from '../../../../../shared/ui/menu/menu.component';
+import {
+  ExceptionFilter,
+  exceptionEmptyTexts,
+  exceptionDateNotes,
+  exceptionFilterLabel,
+  exceptionMenuLabel,
+  exceptionMenuLabels,
+  exceptionSentence,
+  filterExceptions,
+  scopeLabels,
+} from '../../data-access/pricing-labels';
+
+/** What the administrator wants to do with an exception from its menu. */
+export type ExceptionAction = 'edit' | 'pause' | 'resume' | 'remove';
+
+/** An exception chosen in its menu, with the action. */
+export interface ExceptionActionRequest {
+  /** The exception. */
+  readonly rule: PricingRule;
+  /** What to do with it. */
+  readonly action: ExceptionAction;
+}
+
+const filters: readonly ExceptionFilter[] = ['active', 'all'];
+
+const chipBaseClasses =
+  'inline-flex min-h-11 items-center rounded-pill border px-4 text-small font-medium';
+
+/**
+ * The exceptions as cards, filtered by chips between the active ones (chosen at first) and all. Each card says in words
+ * what the exception does, and its menu offers editing, pausing or resuming, and deleting.
+ */
+@Component({
+  selector: 'app-exception-list',
+  imports: [BadgeComponent, MenuComponent],
+  templateUrl: './exception-list.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ExceptionListComponent {
+  /** Exceptions, active or paused. */
+  readonly rules = input.required<readonly PricingRule[]>();
+  /** Instant the dates are compared with. */
+  readonly now = input.required<Date>();
+  /** The administrator chose an action of an exception. */
+  readonly actionRequested = output<ExceptionActionRequest>();
+
+  protected readonly filter = signal<ExceptionFilter>('active');
+  protected readonly chips = computed(() =>
+    filters.map((filter) => ({
+      filter,
+      label: exceptionFilterLabel(filter, filterExceptions(this.rules(), filter).length),
+      isChosen: filter === this.filter(),
+    })),
+  );
+  protected readonly shownRules = computed(() =>
+    filterExceptions(this.rules(), this.filter()).map((rule) => ({
+      rule,
+      scope: scopeLabels[rule.scope],
+      sentence: exceptionSentence(rule.action, rule.value),
+      dateNotes: exceptionDateNotes(rule, this.now()),
+      menuLabel: exceptionMenuLabel(rule.targetName),
+      menuItems: menuItemsOf(rule),
+    })),
+  );
+  protected readonly hasShownRules = computed(() => this.shownRules().length > 0);
+  protected readonly emptyText = computed(() =>
+    this.rules().length === 0 ? exceptionEmptyTexts.none : exceptionEmptyTexts.noneActive,
+  );
+
+  protected chipClasses(isChosen: boolean): string {
+    return isChosen
+      ? `${chipBaseClasses} border-primary bg-primary text-on-primary`
+      : `${chipBaseClasses} border-muted bg-surface-raised text-ink hover:bg-surface-sunken`;
+  }
+
+  protected choose(rule: PricingRule, action: string): void {
+    if (isExceptionAction(action)) {
+      this.actionRequested.emit({ rule, action });
+    }
+  }
+}
+
+const isExceptionAction = (value: string): value is ExceptionAction =>
+  Object.hasOwn(exceptionMenuLabels, value);
+
+const menuItemsOf = (rule: PricingRule): MenuItem[] => [
+  { id: 'edit', label: exceptionMenuLabels.edit },
+  rule.isActive
+    ? { id: 'pause', label: exceptionMenuLabels.pause }
+    : { id: 'resume', label: exceptionMenuLabels.resume },
+  { id: 'remove', label: exceptionMenuLabels.remove, isDestructive: true },
+];

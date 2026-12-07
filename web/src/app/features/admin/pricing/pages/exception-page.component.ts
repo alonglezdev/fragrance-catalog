@@ -1,0 +1,130 @@
+import { ViewportScroller } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { adminPricingPath, pricingProductParam } from '../../../../core/navigation/admin-links';
+import { ButtonComponent } from '../../../../shared/ui/button/button.component';
+import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
+import { ExceptionFormComponent } from '../components/exception-form/exception-form.component';
+import { PricingReviewComponent } from '../components/pricing-review/pricing-review.component';
+import { StepHeaderComponent } from '../components/step-header/step-header.component';
+import {
+  changeOfDraft,
+  ExceptionDraft,
+  ExceptionExample,
+  exampleProductOf,
+  previewedPrice,
+} from '../data-access/exception-draft';
+import { previewRequestOf } from '../data-access/pricing-change';
+import { exceptionFormTitles } from '../data-access/pricing-labels';
+import { PricingStore } from '../data-access/pricing.store';
+import { injectReviewStep } from './review-step';
+
+const firstStepProgress = 50;
+
+/**
+ * Creates or edits an exception in two steps on the same page: defining it, with an example priced by the API as it
+ * is written, and the review. The step is in the URL, so the back button of the browser returns to the first step,
+ * which stays as it was while the review is on screen.
+ */
+@Component({
+  selector: 'app-exception-page',
+  imports: [
+    ButtonComponent,
+    EmptyStateComponent,
+    ExceptionFormComponent,
+    PricingReviewComponent,
+    RouterLink,
+    SkeletonComponent,
+    StepHeaderComponent,
+  ],
+  templateUrl: './exception-page.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ExceptionPage {
+  protected readonly store = inject(PricingStore);
+  private readonly router = inject(Router);
+  private readonly scroller = inject(ViewportScroller);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly now = new Date();
+  protected readonly pricingPath = adminPricingPath;
+  protected readonly firstStepProgress = firstStepProgress;
+  private readonly ruleId = this.route.snapshot.paramMap.get('ruleId');
+  protected readonly isEditing = this.ruleId !== null;
+  protected readonly preselectedProductId =
+    this.route.snapshot.queryParamMap.get(pricingProductParam);
+  protected readonly title = this.isEditing ? exceptionFormTitles.edit : exceptionFormTitles.create;
+  protected readonly rule = computed(() => this.store.ruleById(this.ruleId));
+  protected readonly isRuleMissing = computed(() => this.isEditing && this.rule() === null);
+  protected readonly reviewStep = injectReviewStep(this.store);
+  protected readonly isReviewing = computed(() => this.reviewStep.review() !== null);
+  protected readonly minProfit = computed(() => this.store.settings()?.minProfit ?? 0);
+  private readonly draft = signal<ExceptionDraft | null>(null);
+  private readonly exampleProduct = computed(() => {
+    const draft = this.draft();
+    return draft?.targetId ? exampleProductOf(draft, this.store.products()) : null;
+  });
+  protected readonly example = computed<ExceptionExample | null>(() => {
+    const product = this.exampleProduct();
+    if (!product) {
+      return null;
+    }
+    const isRuleInPrice = this.rule()?.isActive ?? false;
+    return {
+      productName: `${product.brandName} ${product.name}`,
+      cost: product.cost,
+      todayPrice: product.salePrice,
+      newPrice: previewedPrice(this.store.example(), product),
+      normalPrice: isRuleInPrice
+        ? previewedPrice(this.store.pricesWithoutRule(), product)
+        : product.salePrice,
+      isLoading: this.store.isExampleLoading(),
+      hasError: this.store.hasExampleError(),
+    };
+  });
+
+  constructor() {
+    this.store.closeReview();
+    this.store.clearProposalErrors();
+    effect(() => {
+      const rule = this.rule();
+      this.store.comparePricesWithoutRule(rule?.isActive ? rule.id : null);
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.store.showExampleOf(undefined);
+      this.store.comparePricesWithoutRule(null);
+    });
+  }
+
+  protected changeDraft(draft: ExceptionDraft): void {
+    this.draft.set(draft);
+    const change = changeOfDraft(draft, this.rule());
+    this.store.showExampleOf(change ? previewRequestOf(change) : undefined);
+  }
+
+  protected async next(draft: ExceptionDraft): Promise<void> {
+    const change = changeOfDraft(draft, this.rule());
+    if (change && (await this.reviewStep.open(change))) {
+      this.scroller.scrollToPosition([0, 0]);
+    }
+  }
+
+  protected close(): void {
+    void this.router.navigateByUrl(adminPricingPath);
+  }
+
+  protected async save(): Promise<void> {
+    if (await this.store.saveReview()) {
+      await this.router.navigateByUrl(adminPricingPath, { replaceUrl: true });
+    }
+  }
+}

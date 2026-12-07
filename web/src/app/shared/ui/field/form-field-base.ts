@@ -19,6 +19,8 @@ export const controlClasses =
 export abstract class FormFieldBase {
   /** Visible label of the field, also its accessible name. */
   readonly label = input.required<string>();
+  /** Keeps the label for assistive technology only, for fields inside a sentence that already names them. */
+  readonly isLabelHidden = input(false);
   /** Help text under the field, such as the allowed range. */
   readonly hint = input<string>();
   /** Error message to show, usually one the API reported; it wins over validation errors. */

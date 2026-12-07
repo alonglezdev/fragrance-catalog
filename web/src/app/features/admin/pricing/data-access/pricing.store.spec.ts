@@ -1,18 +1,32 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { pricingConfiguration } from '../../../../../testing/pricing';
+import { pricingConfiguration, pricingRule } from '../../../../../testing/pricing';
 import { waitForRequest } from '../../../../../testing/wait-for-request';
 import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { PricingChange } from './pricing-change';
 import { PricingStore } from './pricing.store';
 
 const preview = { productCount: 900, changedCount: 2, changes: [] };
+const settings = pricingConfiguration().settings;
 const ranges = [{ minCost: 0, maxCost: null, action: 'AddPercent' as const, value: 40 }];
+const general: PricingChange = { kind: 'general', settings, ranges };
 
 describe('PricingStore', () => {
   let store: PricingStore;
   let backend: HttpTestingController;
+
+  const flushReloads = async (): Promise<void> => {
+    (await waitForRequest(backend, '/api/admin/pricing')).flush(pricingConfiguration());
+    (await waitForRequest(backend, '/api/admin/products')).flush([]);
+  };
+
+  const openReview = async (change: PricingChange): Promise<void> => {
+    const reviewing = store.requestReview(change);
+    (await waitForRequest(backend, '/api/admin/pricing/preview')).flush(preview);
+    await reviewing;
+  };
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -27,49 +41,53 @@ describe('PricingStore', () => {
     TestBed.tick();
     backend.expectOne('/api/admin/pricing').flush(pricingConfiguration());
     backend.expectOne('/api/admin/products').flush([]);
+    backend.expectOne('/api/admin/brands').flush([]);
     await new Promise((resolve) => setTimeout(resolve));
   });
 
-  it('shows the preview first and saves only after confirming it', async () => {
-    const previewing = store.requestPreview({ kind: 'ranges', ranges });
+  it('opens the review with the preview of the change and saves only from there', async () => {
+    const reviewing = store.requestReview(general);
     const previewRequest = await waitForRequest(backend, '/api/admin/pricing/preview');
-    expect(previewRequest.request.body).toEqual({ ranges });
+    expect(previewRequest.request.body).toEqual({ settings, ranges });
     backend.expectNone('/api/admin/pricing/ranges');
     previewRequest.flush(preview);
-    await previewing;
-    expect(store.preview()).toEqual(preview);
+    await reviewing;
+    expect(store.review()?.preview).toEqual(preview);
 
-    const saving = store.confirmPreview();
-    const saveRequest = await waitForRequest(backend, '/api/admin/pricing/ranges');
-    expect(saveRequest.request.method).toBe('PUT');
-    expect(saveRequest.request.body).toEqual(ranges);
-    saveRequest.flush([]);
+    const saving = store.saveReview();
+    const rangesRequest = await waitForRequest(backend, '/api/admin/pricing/ranges');
+    expect(rangesRequest.request.body).toEqual(ranges);
+    rangesRequest.flush([]);
+    const settingsRequest = await waitForRequest(backend, '/api/admin/settings/pricing');
+    expect(settingsRequest.request.body).toEqual(settings);
+    settingsRequest.flush(settings);
 
     expect(await saving).toBe(true);
-    expect(store.preview()).toBeNull();
-    expect(TestBed.inject(ToastService).toasts()[0]?.message).toBe('Guardaste los rangos.');
-    (await waitForRequest(backend, '/api/admin/pricing')).flush(pricingConfiguration());
+    expect(store.review()).toBeNull();
+    expect(TestBed.inject(ToastService).toasts()[0]?.message).toBe(
+      'Guardaste la ganancia general.',
+    );
+    await flushReloads();
   });
 
-  it('cannot save without a preview', async () => {
-    expect(await store.confirmPreview()).toBe(false);
+  it('cannot save without a review', async () => {
+    expect(await store.saveReview()).toBe(false);
 
+    backend.expectNone('/api/admin/settings/pricing');
+    backend.expectNone('/api/admin/pricing/rules');
+  });
+
+  it('saves nothing after leaving the review', async () => {
+    await openReview(general);
+
+    store.closeReview();
+
+    expect(await store.saveReview()).toBe(false);
     backend.expectNone('/api/admin/pricing/ranges');
   });
 
-  it('drops the change when the preview is cancelled', async () => {
-    const previewing = store.requestPreview({ kind: 'ranges', ranges });
-    (await waitForRequest(backend, '/api/admin/pricing/preview')).flush(preview);
-    await previewing;
-
-    store.cancelPreview();
-
-    expect(await store.confirmPreview()).toBe(false);
-    backend.expectNone('/api/admin/pricing/ranges');
-  });
-
-  it('keeps the errors of the preview in the form that proposed the change, with their rows', async () => {
-    const previewing = store.requestPreview({ kind: 'ranges', ranges });
+  it('keeps the errors of the preview for the form, with their rows, and opens no review', async () => {
+    const reviewing = store.requestReview(general);
     (await waitForRequest(backend, '/api/admin/pricing/preview')).flush(
       {
         status: 400,
@@ -80,13 +98,61 @@ describe('PricingStore', () => {
       },
       { status: 400, statusText: 'Bad Request' },
     );
-    await previewing;
 
-    expect(store.preview()).toBeNull();
-    expect(store.errorsFor('ranges').map((error) => [error.code, error.position])).toEqual([
+    expect(await reviewing).toBe(false);
+    expect(store.review()).toBeNull();
+    expect(store.proposalErrors().map((error) => [error.code, error.position])).toEqual([
       ['RangesHaveGap', null],
       ['NegativeAmount', 2],
     ]);
-    expect(store.errorsFor('settings')).toEqual([]);
+  });
+
+  it('stays in the review with the message when saving fails', async () => {
+    const rule = pricingRule();
+    await openReview({ kind: 'removeRule', rule });
+
+    const saving = store.saveReview();
+    const deleteRequest = await waitForRequest(backend, '/api/admin/pricing/rules/rule-1');
+    expect(deleteRequest.request.method).toBe('DELETE');
+    deleteRequest.flush(
+      { status: 404, errors: [{ code: 'PricingRuleNotFound', value: null, position: null }] },
+      { status: 404, statusText: 'Not Found' },
+    );
+
+    expect(await saving).toBe(false);
+    expect(store.review()?.change.kind).toBe('removeRule');
+    expect(store.saveErrors()).toHaveLength(1);
+  });
+
+  it('previews pausing and deleting an exception by its id', async () => {
+    const rule = pricingRule();
+
+    const pausing = store.requestReview({ kind: 'pauseRule', rule });
+    const pauseRequest = await waitForRequest(backend, '/api/admin/pricing/preview');
+    expect(pauseRequest.request.body).toEqual({
+      ruleActivation: { ruleId: 'rule-1', isActive: false },
+    });
+    pauseRequest.flush(preview);
+    await pausing;
+
+    const removing = store.requestReview({ kind: 'removeRule', rule });
+    const removalRequest = await waitForRequest(backend, '/api/admin/pricing/preview');
+    expect(removalRequest.request.body).toEqual({ ruleRemoval: { ruleId: 'rule-1' } });
+    removalRequest.flush(preview);
+    await removing;
+  });
+
+  it('deletes a paused exception without a review, and never an active one', async () => {
+    expect(await store.deletePausedRule(pricingRule({ isActive: true }))).toBe(false);
+    backend.expectNone('/api/admin/pricing/rules/rule-1');
+
+    const deleting = store.deletePausedRule(pricingRule({ isActive: false }));
+    const request = await waitForRequest(backend, '/api/admin/pricing/rules/rule-1');
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+
+    expect(await deleting).toBe(true);
+    backend.expectNone('/api/admin/pricing/preview');
+    await flushReloads();
   });
 });

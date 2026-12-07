@@ -1,73 +1,56 @@
-import { fireEvent, render, screen, within } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import { pricingConfiguration } from '../../../../../../testing/pricing';
 import { ErrorMessage } from '../../../../../core/errors/error-messages';
+import { rangeDraftsOf } from '../../data-access/range-drafts';
 import { PriceRangeEditorComponent } from './price-range-editor.component';
 
-const ranges = pricingConfiguration().ranges;
+const rows = rangeDraftsOf(pricingConfiguration().ranges);
 
 describe('PriceRangeEditorComponent', () => {
   const renderEditor = (errors: ErrorMessage[] = []) =>
-    render(PriceRangeEditorComponent, { inputs: { ranges, errors } });
+    render(PriceRangeEditorComponent, { inputs: { rows, errors } });
 
-  const row = (number: number) => screen.getByRole('group', { name: `Rango ${number}` });
+  const summary = (number: number) =>
+    screen.getByRole('button', { name: new RegExp(`^Rango ${number}:`) });
 
-  it('marks the exact row of an error with a position', async () => {
+  it('folds each range into one line that says what it does', async () => {
+    await renderEditor();
+
+    expect(summary(1).textContent).toMatch(/De \$0 a menos de \$500\s*→\s*\+ \$200/);
+    expect(summary(2).textContent).toMatch(/De \$500 a menos de \$1,000\s*→\s*\+ 30%/);
+    expect(summary(3).textContent).toMatch(/De \$1,000 en adelante\s*→\s*\+ 25%/);
+    expect(summary(1).getAttribute('aria-expanded')).toBe('false');
+    expect(summary(1).getAttribute('aria-controls')).toBe('rango-1');
+  });
+
+  it('opens a range to edit it when its line is tapped, and folds it again', async () => {
+    await renderEditor();
+
+    fireEvent.click(summary(2));
+
+    expect(summary(2).getAttribute('aria-expanded')).toBe('true');
+    expect(summary(1).getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(summary(2));
+    expect(summary(2).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('keeps open the range with an error of the API', async () => {
     await renderEditor([
       { code: 'NegativeAmount', message: 'El monto no puede ser negativo.', position: 2 },
     ]);
 
-    expect(within(row(3)).getByText('El monto no puede ser negativo.')).toBeTruthy();
-    expect(row(3).getAttribute('aria-invalid')).toBe('true');
-    expect(row(1).getAttribute('aria-invalid')).toBe('false');
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(summary(3).getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(summary(3));
+    expect(summary(3).getAttribute('aria-expanded')).toBe('true');
+    expect(summary(1).getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('shows the errors of the whole table above it, not in a row', async () => {
-    await renderEditor([
-      { code: 'RangesHaveGap', message: 'Hay un hueco entre dos rangos.', position: null },
-    ]);
-
-    expect(
-      within(screen.getByRole('alert')).getByText('Hay un hueco entre dos rangos.'),
-    ).toBeTruthy();
-    expect(within(row(1)).queryByText('Hay un hueco entre dos rangos.')).toBeNull();
-  });
-
-  it('asks for the preview with the whole table', async () => {
-    const { fixture } = await renderEditor();
-    const previewRequested = vi.fn();
-    fixture.componentInstance.previewRequested.subscribe(previewRequested);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver vista previa' }));
-
-    expect(previewRequested).toHaveBeenCalledWith(
-      ranges.map((range) => ({
-        minCost: range.minCost,
-        maxCost: range.maxCost,
-        action: range.action,
-        value: range.value,
-      })),
-    );
-  });
-
-  it('adds a row that starts where the last one ends and requires its values', async () => {
-    const { fixture } = await renderEditor();
-    const previewRequested = vi.fn();
-    fixture.componentInstance.previewRequested.subscribe(previewRequested);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Agregar rango' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ver vista previa' }));
-
-    expect(previewRequested).not.toHaveBeenCalled();
-    expect(within(row(4)).getByText('Escribe el costo mínimo.')).toBeTruthy();
-    expect(within(row(4)).getByText('Escribe un valor.')).toBeTruthy();
-  });
-
-  it('removes a row', async () => {
+  it('opens a new range so it can be filled in', async () => {
     await renderEditor();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Quitar rango 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar rango' }));
 
-    expect(screen.queryByRole('group', { name: 'Rango 3' })).toBeNull();
+    expect(summary(4).getAttribute('aria-expanded')).toBe('true');
+    expect(summary(4).textContent).toMatch(/De … en adelante\s*→\s*\+ …/);
   });
 });
