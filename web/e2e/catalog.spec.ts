@@ -55,6 +55,52 @@ test.describe('public catalog', () => {
     await expect(page).not.toHaveURL(/marca=/);
   });
 
+  test('keeps what the customer types, even with a pause after a space', async ({ page }) => {
+    await page.goto('/perfumes');
+    const search = page.getByRole('searchbox', { name: 'Buscar por perfume o marca' });
+
+    await search.pressSequentially('lattafa ');
+    await expect(page).toHaveURL(/q=lattafa$/);
+    await search.pressSequentially('asad');
+
+    await expect(page).toHaveURL(/q=lattafa(%20|\+)asad$/);
+    await expect(search).toHaveValue('lattafa asad');
+  });
+
+  test('returns to the same place after looking at a perfume', async ({ page }) => {
+    await page.goto('/perfumes');
+    const perfume = page.locator('main a[href^="/perfumes/"]').nth(16);
+    await perfume.scrollIntoViewIfNeeded();
+    const placeBefore = await page.evaluate(() => window.scrollY);
+    await perfume.click();
+    await expect(page).toHaveURL(/\/perfumes\/.+/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    await page.goBack();
+
+    await expect
+      .poll(() => page.evaluate((before) => Math.abs(window.scrollY - before), placeBefore))
+      .toBeLessThan(5);
+  });
+
+  test('skips to the content without losing the filters', async ({ page }) => {
+    await page.goto('/perfumes?genero=dama');
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+
+    await expect(page).toHaveURL(/\/perfumes\?genero=dama$/);
+    await expect(page.locator('main')).toBeFocused();
+  });
+
+  test('sends a page that does not exist to the last one', async ({ page }) => {
+    await page.goto('/perfumes?genero=dama&pagina=999');
+
+    await expect(page).not.toHaveURL(/pagina=999/);
+    await expect(page).toHaveURL(/genero=dama&pagina=\d+$/);
+    await expect(page.getByRole('button', { name: 'Siguiente' })).toBeDisabled();
+  });
+
   test('never grows wider than a phone, not even on a middle page', async ({ page, request }) => {
     const listing = (await (await request.get('/api/catalog/products?PageSize=24')).json()) as {
       totalPages: number;

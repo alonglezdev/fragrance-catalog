@@ -11,7 +11,7 @@ import { ProductListPage } from './product-list-page.component';
 const emptyPage = { items: [], totalCount: 0, page: 1, pageSize: 24, totalPages: 0 };
 
 describe('ProductListPage', () => {
-  const renderPage = async () => {
+  const renderPage = async (whatsAppUrl: string | null = null) => {
     const result = await render(ProductListPage, {
       providers: [
         provideRouter([]),
@@ -25,7 +25,9 @@ describe('ProductListPage', () => {
     backend.match('/api/catalog/brands').forEach((request) => request.flush([]));
     backend
       .match('/api/catalog/store')
-      .forEach((request) => request.flush({ storeName: 'Tienda', hasWhatsApp: false }));
+      .forEach((request) =>
+        request.flush({ storeName: 'Tienda', hasWhatsApp: whatsAppUrl !== null, whatsAppUrl }),
+      );
     return { ...result, backend };
   };
 
@@ -39,6 +41,28 @@ describe('ProductListPage', () => {
     await fixture.whenStable();
 
     expect(await screen.findByRole('heading', { name: 'No encontramos perfumes' })).toBeTruthy();
+  });
+
+  it('offers WhatsApp when nothing matched and the store has a number', async () => {
+    const { backend, fixture } = await renderPage('https://wa.me/523312345678');
+    productsRequest(backend).flush(emptyPage);
+    await fixture.whenStable();
+
+    const link = await screen.findByRole('link', {
+      name: '¿No encuentras tu perfume? Escríbenos',
+    });
+
+    expect(link.getAttribute('href')).toBe('https://wa.me/523312345678');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('does not offer WhatsApp when the store has no number', async () => {
+    const { backend, fixture } = await renderPage();
+    productsRequest(backend).flush(emptyPage);
+    await fixture.whenStable();
+
+    await screen.findByRole('heading', { name: 'No encontramos perfumes' });
+    expect(screen.queryByRole('link', { name: /Escríbenos/ })).toBeNull();
   });
 
   it('shows the error and loads again when the customer retries', async () => {

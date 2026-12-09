@@ -1,5 +1,6 @@
 <a
   href="#contenido"
+  (click)="skipToContent($event, content)"
   class="sr-only z-50 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
 >
   Saltar al contenido
@@ -40,7 +41,7 @@
   </div>
 </header>
 
-<main id="contenido" tabindex="-1" class="flex-1">
+<main #content id="contenido" tabindex="-1" class="flex-1">
   <router-outlet />
 </main>
 

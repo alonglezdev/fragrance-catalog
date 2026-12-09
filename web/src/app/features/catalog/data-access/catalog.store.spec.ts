@@ -77,6 +77,53 @@ describe('CatalogStore', () => {
     }
   });
 
+  it('keeps both the search and the prices typed one right after the other', () => {
+    vi.useFakeTimers();
+    try {
+      store.search('khamrah');
+      store.setPriceRange({ minPrice: 500 });
+      store.setPriceRange({ maxPrice: 900 });
+
+      vi.advanceTimersByTime(typingDebounceMs);
+
+      expect(lastNavigationParams()).toMatchObject({
+        q: 'khamrah',
+        'precio-min': 500,
+        'precio-max': 900,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('forgets a search still being typed when the customer clears the filters', () => {
+    vi.useFakeTimers();
+    try {
+      store.search('khamrah');
+      store.clearFilters();
+
+      vi.advanceTimersByTime(typingDebounceMs);
+
+      expect(navigate).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('moves to the last page when the address asks for one that does not exist', async () => {
+    TestBed.tick();
+
+    backend
+      .expectOne((candidate) => candidate.url === '/api/catalog/products')
+      .flush({ items: [], totalCount: 30, page: 3, pageSize: 24, totalPages: 2 });
+    await Promise.resolve();
+    TestBed.tick();
+
+    expect(lastNavigationParams()).toMatchObject({ marca: 'lattafa', pagina: 2 });
+    expect(navigate.mock.lastCall?.[1]).toMatchObject({ replaceUrl: true });
+    expect(store.isEmpty()).toBe(false);
+  });
+
   it('clears every filter', () => {
     store.clearFilters();
 

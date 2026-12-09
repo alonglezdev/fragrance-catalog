@@ -27,7 +27,7 @@
       (brandChange)="store.setBrand($event)"
       (genderChange)="store.setGender($event)"
       (saleOnlyChange)="store.setOnSaleOnly($event)"
-      (priceRangeChange)="changePriceRange($event)"
+      (priceRangeChange)="store.setPriceRange($event)"
     />
   </ng-template>
 
@@ -67,6 +67,11 @@
             <button appButton type="button" variant="secondary" (click)="store.clearFilters()">
               Limpiar filtros
             </button>
+          }
+          @if (storeInfo.whatsAppUrl(); as whatsAppUrl) {
+            <a appButton [href]="whatsAppUrl" target="_blank" rel="noopener noreferrer">
+              ¿No encuentras tu perfume? Escríbenos
+            </a>
           }
         </app-empty-state>
       } @else {

@@ -1,11 +1,12 @@
-import { computed, DestroyRef, inject, Injectable } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { debounceTime, Subject } from 'rxjs';
 import { CatalogSort } from '../../../core/api/api-models';
 import { firstErrorMessage } from '../../../core/errors/error-messages';
 import { ActiveFilter, activeFiltersOf } from './active-filters';
 import { CatalogApi } from './catalog.api';
+import { ListingCache } from './listing-cache';
 import {
   apiQueryFromFilters,
   changeFilters,
@@ -29,7 +30,9 @@ export class CatalogStore {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(CatalogApi);
-  private readonly typedChanges = new Subject<Partial<ListingFilters>>();
+  private readonly cache = inject(ListingCache);
+  private readonly typing = new Subject<void>();
+  private typedChange: Partial<ListingFilters> = {};
 
   private readonly queryParams = toSignal(this.route.queryParams, {
     initialValue: this.route.snapshot.queryParams,
@@ -38,19 +41,29 @@ export class CatalogStore {
   /** What the customer chose, read from the address bar. */
   readonly filters = computed(() => filtersFromQueryParams(this.queryParams()));
 
-  private readonly productPage = this.api.products(() => apiQueryFromFilters(this.filters()));
+  private readonly query = computed(() => apiQueryFromFilters(this.filters()));
+  private readonly productPage = this.api.products(this.query);
   private readonly brandList = this.api.brands();
+  private readonly loadedPage = computed(() =>
+    this.productPage.hasValue() ? this.productPage.value() : undefined,
+  );
+  private readonly currentPage = computed(() => this.loadedPage() ?? this.cache.find(this.query()));
 
   /** Perfumes of the current page. */
-  readonly products = computed(() => this.productPage.value()?.items ?? []);
+  readonly products = computed(() => this.currentPage()?.items ?? []);
   /** Number of perfumes that match, across every page. */
-  readonly totalCount = computed(() => this.productPage.value()?.totalCount ?? 0);
+  readonly totalCount = computed(() => this.currentPage()?.totalCount ?? 0);
   /** Number of pages that match. */
-  readonly totalPages = computed(() => this.productPage.value()?.totalPages ?? 0);
+  readonly totalPages = computed(() => this.currentPage()?.totalPages ?? 0);
   /** Brands to filter by. */
   readonly brands = computed(() => this.brandList.value());
-  /** Whether the page of perfumes is loading. */
-  readonly isLoading = computed(() => this.productPage.isLoading());
+  private readonly isBeyondLastPage = computed(
+    () => this.totalPages() > 0 && this.filters().page > this.totalPages(),
+  );
+  /** Whether there are no perfumes to show yet because they are loading. */
+  readonly isLoading = computed(
+    () => (this.productPage.isLoading() && !this.currentPage()) || this.isBeyondLastPage(),
+  );
   /** Message of the last failed load, or null. */
   readonly errorMessage = computed(() => {
     const error = this.productPage.error();
@@ -66,19 +79,25 @@ export class CatalogStore {
   readonly activeFilters = computed(() => activeFiltersOf(this.filters(), this.brands()));
 
   constructor() {
-    this.typedChanges
+    this.typing
       .pipe(debounceTime(typingDebounceMs), takeUntilDestroyed(inject(DestroyRef)))
-      .subscribe((change) => this.applyChange(change));
+      .subscribe(() => this.applyTypedChange());
+    effect(() => this.rememberLoadedPage());
+    effect(() => {
+      if (this.isBeyondLastPage()) {
+        this.goToLastPage();
+      }
+    });
   }
 
   /** Searches by perfume or brand name once the customer stops typing. */
   search(text: string): void {
-    this.typedChanges.next({ search: text.trim() });
+    this.applyOnceTypingStops({ search: text.trim() });
   }
 
-  /** Limits the listing to a price range once the customer stops typing. */
-  setPriceRange(minPrice: number | null, maxPrice: number | null): void {
-    this.typedChanges.next({ minPrice, maxPrice });
+  /** Changes one or both ends of the price range once the customer stops typing. */
+  setPriceRange(range: Partial<Pick<ListingFilters, 'minPrice' | 'maxPrice'>>): void {
+    this.applyOnceTypingStops(range);
   }
 
   /** Shows only one brand, or every brand with null. */
@@ -113,6 +132,7 @@ export class CatalogStore {
 
   /** Removes every filter and the search, keeping nothing but the default order. */
   clearFilters(): void {
+    this.typedChange = {};
     this.navigate(emptyListingFilters);
   }
 
@@ -122,11 +142,37 @@ export class CatalogStore {
   }
 
   private applyChange(change: Partial<ListingFilters>): void {
-    this.navigate(changeFilters(this.filters(), change));
+    const fullChange = { ...this.typedChange, ...change };
+    this.typedChange = {};
+    this.navigate(changeFilters(this.filters(), fullChange));
   }
 
-  private navigate(filters: ListingFilters): void {
+  private applyOnceTypingStops(change: Partial<ListingFilters>): void {
+    this.typedChange = { ...this.typedChange, ...change };
+    this.typing.next();
+  }
+
+  private applyTypedChange(): void {
+    if (Object.keys(this.typedChange).length > 0) {
+      this.applyChange({});
+    }
+  }
+
+  private rememberLoadedPage(): void {
+    const page = this.loadedPage();
+    if (page) {
+      this.cache.remember(this.query(), page);
+    }
+  }
+
+  private goToLastPage(): void {
+    const lastPage = changeFilters(untracked(this.filters), { page: untracked(this.totalPages) });
+    this.navigate(lastPage, { replaceUrl: true });
+  }
+
+  private navigate(filters: ListingFilters, extras: NavigationExtras = {}): void {
     void this.router.navigate([], {
+      ...extras,
       relativeTo: this.route,
       queryParams: queryParamsFromFilters(filters),
     });

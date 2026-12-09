@@ -28,6 +28,11 @@ export class PublicLayoutComponent {
   protected readonly searchText = signal('');
   protected readonly isOnListing = isActive(catalogListingPath, this.router, listingPage);
 
+  protected skipToContent(event: Event, content: HTMLElement): void {
+    event.preventDefault();
+    content.focus();
+  }
+
   protected typeSearch(event: Event): void {
     this.searchText.set((event.target as HTMLInputElement).value);
   }

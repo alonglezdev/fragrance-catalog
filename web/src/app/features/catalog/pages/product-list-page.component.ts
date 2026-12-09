@@ -21,10 +21,7 @@ import { DialogComponent } from '../../../shared/ui/dialog/dialog.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { PaginationComponent } from '../../../shared/ui/pagination/pagination.component';
 import { ActiveFiltersComponent } from '../components/active-filters/active-filters.component';
-import {
-  CatalogFiltersComponent,
-  PriceRange,
-} from '../components/catalog-filters/catalog-filters.component';
+import { CatalogFiltersComponent } from '../components/catalog-filters/catalog-filters.component';
 import { CatalogToolbarComponent } from '../components/catalog-toolbar/catalog-toolbar.component';
 import { ProductCardComponent } from '../components/product-card/product-card.component';
 import { ProductGridSkeletonComponent } from '../components/product-grid-skeleton/product-grid-skeleton.component';
@@ -58,10 +55,13 @@ import {
 export class ProductListPage {
   protected readonly store = inject(CatalogStore);
   protected readonly gridClasses = productGridClasses;
-  private readonly storeInfo = inject(StoreInfoStore);
+  protected readonly storeInfo = inject(StoreInfoStore);
   private readonly seo = inject(SeoService);
 
-  protected readonly searchText = linkedSignal(() => this.store.filters().search);
+  protected readonly searchText = linkedSignal<string, string>({
+    source: () => this.store.filters().search,
+    computation: (search, typed) => (typed?.value.trim() === search ? typed.value : search),
+  });
   protected readonly areFiltersOpen = signal(false);
   private readonly knownCount = computed(() =>
     this.store.isLoading() || this.store.errorMessage() ? null : this.store.totalCount(),
@@ -96,10 +96,6 @@ export class ProductListPage {
   protected removeFilter(filter: ActiveFilter): void {
     this.store.removeFilter(filter);
     this.results().nativeElement.focus({ preventScroll: true });
-  }
-
-  protected changePriceRange(range: PriceRange): void {
-    this.store.setPriceRange(range.minPrice, range.maxPrice);
   }
 
   protected isPriorityCard(index: number): boolean {

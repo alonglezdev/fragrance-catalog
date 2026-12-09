@@ -9,11 +9,9 @@ import {
 import { genderFilters, genderLabels, saleOnlyLabel } from '../../data-access/catalog-labels';
 import { GenderFilter, ListingFilters } from '../../data-access/listing-filters';
 
-/** A price range the customer typed; null means no limit on that side. */
-export interface PriceRange {
-  readonly minPrice: number | null;
-  readonly maxPrice: number | null;
-}
+/** The end of the price range the customer typed; null means no limit on that side. */
+export type PriceRangeChange =
+  { readonly minPrice: number | null } | { readonly maxPrice: number | null };
 
 const isGenderFilter = (value: string): value is GenderFilter =>
   (genderFilters as readonly string[]).includes(value);
@@ -36,8 +34,8 @@ export class CatalogFiltersComponent {
   readonly genderChange = output<GenderFilter | null>();
   /** Emits whether only perfumes on sale should show. */
   readonly saleOnlyChange = output<boolean>();
-  /** Emits the typed price range. */
-  readonly priceRangeChange = output<PriceRange>();
+  /** Emits the end of the price range the customer typed. */
+  readonly priceRangeChange = output<PriceRangeChange>();
 
   protected readonly saleOnlyLabel = saleOnlyLabel;
   protected readonly brandOptions = computed<SelectOption[]>(() =>
@@ -59,10 +57,10 @@ export class CatalogFiltersComponent {
   }
 
   protected typeMinPrice(minPrice: number | null): void {
-    this.priceRangeChange.emit({ minPrice, maxPrice: this.filters().maxPrice });
+    this.priceRangeChange.emit({ minPrice });
   }
 
   protected typeMaxPrice(maxPrice: number | null): void {
-    this.priceRangeChange.emit({ minPrice: this.filters().minPrice, maxPrice });
+    this.priceRangeChange.emit({ maxPrice });
   }
 }

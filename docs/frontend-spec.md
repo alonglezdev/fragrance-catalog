@@ -47,7 +47,8 @@ Una sola app de Angular con dos partes: el **catálogo público** para las clien
 - En celular, búsqueda, orden y filtros van en una barra delgada que queda fija al bajar. El botón de filtros muestra cuántos hay activos y abre un panel inferior que se cierra con "Ver N perfumes"; los filtros activos se ven como chips que se quitan con un toque.
 - La búsqueda espera a que la usuaria deje de escribir (debounce) antes de consultar.
 - Tarjeta de producto: foto, marca, nombre, tamaño, precio y la etiqueta "En oferta" si aplica.
-- Estados: cargando (esqueletos con la forma de las tarjetas), sin resultados (mensaje y botón para limpiar filtros), error (mensaje y botón para reintentar).
+- Una página fuera de rango (`?pagina=999`) lleva a la última válida. Al volver de un perfume, el listado aparece en el mismo lugar.
+- Estados: cargando (esqueletos con la forma de las tarjetas), sin resultados (mensaje, botón para limpiar filtros y, si hay número, enlace de WhatsApp), error (mensaje y botón para reintentar).
 
 ### Detalle
 
