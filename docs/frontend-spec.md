@@ -31,7 +31,7 @@ Una sola app de Angular con dos partes: el **catálogo público** para las clien
 
 ### Layout
 
-- Encabezado con el nombre de la tienda (de la API), enlace al listado y buscador.
+- Encabezado con el nombre de la tienda (de la API), enlace al listado y buscador. En `/perfumes` el buscador del encabezado se oculta, porque el listado trae el suyo.
 - Pie con el nombre de la tienda y enlace de contacto por WhatsApp si hay número configurado.
 
 ### Inicio

@@ -1,14 +1,18 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import { StoreInfo } from '../../core/api/api-models';
 import { PublicLayoutComponent } from './public-layout.component';
 
 const renderWithStore = async (storeInfo: StoreInfo) => {
   const result = await render(PublicLayoutComponent, {
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([{ path: '**', children: [] }]),
+    ],
   });
   TestBed.tick();
   TestBed.inject(HttpTestingController).expectOne('/api/catalog/store').flush(storeInfo);
@@ -34,5 +38,24 @@ describe('PublicLayoutComponent', () => {
     await renderWithStore({ storeName: 'Tienda', hasWhatsApp: false, whatsAppUrl: null });
 
     expect(screen.queryByRole('link', { name: 'Escríbenos por WhatsApp' })).toBeNull();
+  });
+
+  it('hides the header search only on the listing, which has its own', async () => {
+    const { fixture } = await renderWithStore({
+      storeName: 'Tienda',
+      hasWhatsApp: false,
+      whatsAppUrl: null,
+    });
+    const router = TestBed.inject(Router);
+    const goTo = async (url: string) => {
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+    };
+
+    await goTo('/perfumes?marca=lattafa');
+    expect(screen.queryByRole('searchbox', { name: 'Buscar perfumes' })).toBeNull();
+
+    await goTo('/perfumes/khamrah');
+    expect(screen.getByRole('searchbox', { name: 'Buscar perfumes' })).toBeTruthy();
   });
 });

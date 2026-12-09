@@ -1,0 +1,49 @@
+<form role="search" class="min-w-0 flex-1" (submit)="finishSearch($event)">
+  <app-text-field
+    class="gap-0!"
+    type="search"
+    label="Buscar por perfume o marca"
+    placeholder="Perfume o marca"
+    autocomplete="off"
+    [isLabelHidden]="true"
+    [value]="searchText()"
+    (valueChange)="searchChange.emit($event)"
+  />
+</form>
+<div [class]="sortClasses()">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="size-5 sm:hidden"
+    aria-hidden="true"
+  >
+    <path d="M8 5v14M4.5 8.5 8 5l3.5 3.5" />
+    <path d="M16 19V5M12.5 15.5 16 19l3.5-3.5" />
+  </svg>
+  <select
+    aria-label="Ordenar por"
+    class="absolute inset-0 size-full cursor-pointer appearance-none text-body text-ink opacity-0 sm:static sm:appearance-auto sm:rounded-control sm:border sm:border-border-strong sm:bg-surface-raised sm:px-3 sm:opacity-100"
+    (change)="chooseSort($event)"
+  >
+    @for (option of sortOptions; track option.value) {
+      <option [value]="option.value" [selected]="option.value === sort()">
+        {{ option.label }}
+      </option>
+    }
+  </select>
+</div>
+<button
+  appButton
+  type="button"
+  variant="secondary"
+  class="min-h-12 shrink-0 lg:hidden"
+  aria-controls="catalog-filters"
+  [attr.aria-expanded]="areFiltersOpen()"
+  (click)="filtersClick.emit()"
+>
+  Filtros
+</button>

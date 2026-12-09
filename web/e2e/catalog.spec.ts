@@ -36,7 +36,7 @@ test.describe('public catalog', () => {
 
     await page.goto('/perfumes');
     await expectNoAccessibilityViolations(page);
-    await page.getByRole('button', { name: 'Filtros y orden' }).click();
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
     await page.getByLabel('Marca', { exact: true }).selectOption(brand!.slug);
 
     await expect(page).toHaveURL(new RegExp(`marca=${brand!.slug}`));

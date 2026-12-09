@@ -16,11 +16,11 @@ import { StoreInfoStore } from '../../../core/store-info/store-info.store';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { PaginationComponent } from '../../../shared/ui/pagination/pagination.component';
-import { TextFieldComponent } from '../../../shared/ui/text-field/text-field.component';
 import {
   CatalogFiltersComponent,
   PriceRange,
 } from '../components/catalog-filters/catalog-filters.component';
+import { CatalogToolbarComponent } from '../components/catalog-toolbar/catalog-toolbar.component';
 import { ProductCardComponent } from '../components/product-card/product-card.component';
 import { ProductGridSkeletonComponent } from '../components/product-grid-skeleton/product-grid-skeleton.component';
 import { CatalogStore } from '../data-access/catalog.store';
@@ -33,8 +33,8 @@ import { catalogPageTexts, perfumeCountLabel } from '../data-access/catalog-labe
     ButtonComponent,
     EmptyStateComponent,
     PaginationComponent,
-    TextFieldComponent,
     CatalogFiltersComponent,
+    CatalogToolbarComponent,
     ProductCardComponent,
     ProductGridSkeletonComponent,
   ],
@@ -50,10 +50,11 @@ export class ProductListPage {
 
   protected readonly searchText = linkedSignal(() => this.store.filters().search);
   protected readonly areFiltersOpen = signal(false);
-  protected readonly showsCount = computed(
-    () => !this.store.isLoading() && !this.store.errorMessage(),
+  protected readonly resultCount = computed(() =>
+    this.store.isLoading() || this.store.errorMessage()
+      ? ''
+      : perfumeCountLabel(this.store.totalCount()),
   );
-  protected readonly resultCount = computed(() => perfumeCountLabel(this.store.totalCount()));
   protected readonly filtersPanelClasses = computed(() =>
     this.areFiltersOpen() ? 'block lg:block' : 'hidden lg:block',
   );

@@ -1,30 +1,17 @@
-<div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 md:px-8">
-  <header class="flex flex-col gap-4">
-    <div class="flex items-baseline justify-between gap-4">
-      <h1 class="font-display text-title">Perfumes</h1>
-      @if (showsCount()) {
-        <p class="text-small text-muted" aria-live="polite">{{ resultCount() }}</p>
-      }
-    </div>
-    <app-text-field
-      type="search"
-      label="Buscar por perfume o marca"
-      placeholder="Ej. Khamrah, Lattafa"
-      [value]="searchText()"
-      (valueChange)="typeSearch($event)"
-    />
-    <button
-      appButton
-      type="button"
-      variant="secondary"
-      class="lg:hidden"
-      aria-controls="catalog-filters"
-      [attr.aria-expanded]="areFiltersOpen()"
-      (click)="toggleFilters()"
-    >
-      Filtros y orden
-    </button>
-  </header>
+<div class="mx-auto flex max-w-7xl flex-col px-4 pb-8 md:px-8 lg:gap-2 lg:py-8">
+  <h1 class="sr-only font-display text-title lg:not-sr-only">Perfumes</h1>
+  <app-catalog-toolbar
+    class="py-2"
+    [searchText]="searchText()"
+    [sort]="store.filters().sort"
+    [areFiltersOpen]="areFiltersOpen()"
+    (searchChange)="typeSearch($event)"
+    (sortChange)="store.setSort($event)"
+    (filtersClick)="toggleFilters()"
+  />
+  <p class="flex min-h-11 items-center text-small text-muted" aria-live="polite">
+    {{ resultCount() }}
+  </p>
 
   <div class="grid gap-6 lg:grid-cols-4 lg:gap-8">
     <aside
@@ -38,7 +25,6 @@
         [brands]="store.brands()"
         (brandChange)="store.setBrand($event)"
         (genderChange)="store.setGender($event)"
-        (sortChange)="store.setSort($event)"
         (saleOnlyChange)="store.setOnSaleOnly($event)"
         (priceRangeChange)="changePriceRange($event)"
       />
