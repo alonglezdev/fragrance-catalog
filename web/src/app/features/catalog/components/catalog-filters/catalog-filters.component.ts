@@ -6,12 +6,19 @@ import {
   SelectFieldComponent,
   SelectOption,
 } from '../../../../shared/ui/select-field/select-field.component';
-import { genderFilters, genderLabels, saleOnlyLabel } from '../../data-access/catalog-labels';
-import { GenderFilter, ListingFilters } from '../../data-access/listing-filters';
+import {
+  genderFilters,
+  genderLabels,
+  invertedPricesMessage,
+  saleOnlyLabel,
+} from '../../data-access/catalog-labels';
+import { GenderFilter, ListingFilters, PriceRange } from '../../data-access/listing-filters';
 
 /** The end of the price range the customer typed; null means no limit on that side. */
 export type PriceRangeChange =
   { readonly minPrice: number | null } | { readonly maxPrice: number | null };
+
+let lastPanelNumber = 0;
 
 const isGenderFilter = (value: string): value is GenderFilter =>
   (genderFilters as readonly string[]).includes(value);
@@ -26,6 +33,10 @@ const isGenderFilter = (value: string): value is GenderFilter =>
 export class CatalogFiltersComponent {
   /** Filters currently applied. */
   readonly filters = input.required<ListingFilters>();
+  /** Price range in the fields, which may not be applied yet. */
+  readonly priceRange = input.required<PriceRange>();
+  /** Whether the price range is inverted and has to be corrected. */
+  readonly hasPriceRangeError = input(false);
   /** Brands to choose from. */
   readonly brands = input.required<readonly CatalogBrand[]>();
   /** Emits the chosen brand slug, or null for every brand. */
@@ -37,6 +48,11 @@ export class CatalogFiltersComponent {
   /** Emits the end of the price range the customer typed. */
   readonly priceRangeChange = output<PriceRangeChange>();
 
+  private readonly errorId = `price-range-error-${++lastPanelNumber}`;
+  protected readonly priceErrorId = computed(() =>
+    this.hasPriceRangeError() ? this.errorId : null,
+  );
+  protected readonly invertedPricesMessage = invertedPricesMessage;
   protected readonly saleOnlyLabel = saleOnlyLabel;
   protected readonly brandOptions = computed<SelectOption[]>(() =>
     this.brands().map((brand) => ({ value: brand.slug, label: brand.name })),

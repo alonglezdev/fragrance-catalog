@@ -41,6 +41,12 @@ describe('activeFiltersOf', () => {
     });
   });
 
+  it('leaves out an inverted price range, which is not applied', () => {
+    const inverted = { ...emptyListingFilters, minPrice: 2000, maxPrice: 500 };
+
+    expect(activeFiltersOf(inverted, [])).toEqual([]);
+  });
+
   it('is empty when nothing narrows the listing', () => {
     expect(activeFiltersOf(emptyListingFilters, [])).toEqual([]);
   });

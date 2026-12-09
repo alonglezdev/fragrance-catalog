@@ -1,4 +1,13 @@
-import { computed, DestroyRef, effect, inject, Injectable, untracked } from '@angular/core';
+import {
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Injectable,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { debounceTime, Subject } from 'rxjs';
@@ -10,12 +19,14 @@ import { ListingCache } from './listing-cache';
 import {
   apiQueryFromFilters,
   changeFilters,
-  emptyListingFilters,
   filtersFromQueryParams,
   GenderFilter,
   hasActiveFilters,
+  hasInvertedPrices,
   ListingFilters,
+  PriceRange,
   queryParamsFromFilters,
+  withoutFilters,
 } from './listing-filters';
 
 /** Wait after the last keystroke before searching or applying a price, so typing does not fire a request per letter. */
@@ -23,7 +34,8 @@ export const typingDebounceMs = 400;
 
 /**
  * State of the perfume listing. The address bar is the source of truth: filters are read from the query params and every
- * change navigates, so a link can be shared and Back returns to the previous filters.
+ * change navigates, so a link can be shared and Back returns to the previous filters. Typing in the search box replaces
+ * the current address instead, so Back does not go through every pause.
  */
 @Injectable()
 export class CatalogStore {
@@ -40,6 +52,20 @@ export class CatalogStore {
 
   /** What the customer chose, read from the address bar. */
   readonly filters = computed(() => filtersFromQueryParams(this.queryParams()));
+
+  private readonly appliedPrices = computed<PriceRange>(
+    () => ({ minPrice: this.filters().minPrice, maxPrice: this.filters().maxPrice }),
+    { equal: (a, b) => a.minPrice === b.minPrice && a.maxPrice === b.maxPrice },
+  );
+  private readonly typedPrices = linkedSignal(() => this.appliedPrices());
+  private readonly isTypingPrices = signal(false);
+
+  /** Price range in the fields: the one applied, or the one being typed. */
+  readonly priceRange = this.typedPrices.asReadonly();
+  /** Whether the range in the fields cannot match anything, so it was not applied. It waits until typing stops. */
+  readonly hasPriceRangeError = computed(
+    () => !this.isTypingPrices() && hasInvertedPrices(this.typedPrices()),
+  );
 
   private readonly query = computed(() => apiQueryFromFilters(this.filters()));
   private readonly productPage = this.api.products(this.query);
@@ -73,10 +99,15 @@ export class CatalogStore {
   readonly isEmpty = computed(
     () => !this.isLoading() && !this.errorMessage() && this.products().length === 0,
   );
-  /** Whether the customer narrowed the listing. */
+  /** Whether any filter narrows the listing, other than the search. */
   readonly hasActiveFilters = computed(() => hasActiveFilters(this.filters()));
   /** Filters applied now, other than the search. */
   readonly activeFilters = computed(() => activeFiltersOf(this.filters(), this.brands()));
+
+  /** Name of the brand the listing is limited to, or null for every brand or while brands load. */
+  readonly activeBrandName = computed(
+    () => this.brands().find((brand) => brand.slug === this.filters().brandSlug)?.name ?? null,
+  );
 
   constructor() {
     this.typing
@@ -95,8 +126,10 @@ export class CatalogStore {
     this.applyOnceTypingStops({ search: text.trim() });
   }
 
-  /** Changes one or both ends of the price range once the customer stops typing. */
-  setPriceRange(range: Partial<Pick<ListingFilters, 'minPrice' | 'maxPrice'>>): void {
+  /** Changes one or both ends of the price range once the customer stops typing, unless the range is inverted. */
+  setPriceRange(range: Partial<PriceRange>): void {
+    this.typedPrices.update((current) => ({ ...current, ...range }));
+    this.isTypingPrices.set(true);
     this.applyOnceTypingStops(range);
   }
 
@@ -130,10 +163,11 @@ export class CatalogStore {
     this.applyChange({ page });
   }
 
-  /** Removes every filter and the search, keeping nothing but the default order. */
+  /** Removes every filter, keeping the search and the order. */
   clearFilters(): void {
-    this.typedChange = {};
-    this.navigate(emptyListingFilters);
+    const typedChange = this.takeTypedChange();
+    this.typedPrices.set({ minPrice: null, maxPrice: null });
+    this.navigate(withoutFilters({ ...this.filters(), ...typedChange }));
   }
 
   /** Loads the current page again after a failure. */
@@ -145,9 +179,7 @@ export class CatalogStore {
   }
 
   private applyChange(change: Partial<ListingFilters>): void {
-    const fullChange = { ...this.typedChange, ...change };
-    this.typedChange = {};
-    this.navigate(changeFilters(this.filters(), fullChange));
+    this.navigate(changeFilters(this.filters(), { ...this.takeTypedChange(), ...change }));
   }
 
   private applyOnceTypingStops(change: Partial<ListingFilters>): void {
@@ -156,9 +188,24 @@ export class CatalogStore {
   }
 
   private applyTypedChange(): void {
-    if (Object.keys(this.typedChange).length > 0) {
-      this.applyChange({});
+    const change = this.takeTypedChange();
+    const changedFields = Object.keys(change);
+    if (changedFields.length === 0) {
+      return;
     }
+    const isSearchOnly = changedFields.every((field) => field === 'search');
+    this.navigate(changeFilters(this.filters(), change), { replaceUrl: isSearchOnly });
+  }
+
+  private takeTypedChange(): Partial<ListingFilters> {
+    const { minPrice, maxPrice, ...otherChanges } = this.typedChange;
+    const hasTypedPrices = minPrice !== undefined || maxPrice !== undefined;
+    const prices = this.typedPrices();
+    this.typedChange = {};
+    this.isTypingPrices.set(false);
+    return hasTypedPrices && !hasInvertedPrices(prices)
+      ? { ...otherChanges, ...prices }
+      : otherChanges;
   }
 
   private rememberLoadedPage(): void {

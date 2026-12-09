@@ -1,6 +1,6 @@
 import { CatalogSort, Gender } from '../../../core/api/api-models';
 import { formatPrice } from '../../../shared/util/format-price';
-import { GenderFilter } from './listing-filters';
+import { GenderFilter, ListingFilters } from './listing-filters';
 
 /** How each gender is named to customers. */
 export const genderLabels: Readonly<Record<Gender, string>> = {
@@ -38,6 +38,9 @@ export function activeFilterCountLabel(count: number): string {
   return count === 1 ? '1 activo' : `${count} activos`;
 }
 
+/** Error of a price range whose lowest price is above the highest one. */
+export const invertedPricesMessage = 'El precio "Desde" no puede ser mayor que "Hasta".';
+
 /** Size of a bottle as customers read it, such as "100 ml", or empty when unknown. */
 export function sizeLabel(sizeMl: number | null): string {
   return sizeMl === null ? '' : `${sizeMl} ml`;
@@ -72,6 +75,7 @@ export const catalogPageTexts = {
   listingTitle: 'Perfumes',
   listingDescription:
     'Busca y filtra perfumes por marca, género y precio. Elige el tuyo y pídelo en un mensaje.',
+  orderInvitation: 'Elige el tuyo y pídelo en un mensaje.',
   notFoundTitle: 'Página no encontrada',
   pageNotFoundDescription: 'La página que buscas no existe.',
   productNotFoundDescription: 'Este perfume no está disponible.',
@@ -85,4 +89,44 @@ export function perfumeCountLabel(count: number): string {
 /** Button that closes the filters to see what they found, as "Ver 39 perfumes"; without a count while it is unknown. */
 export function showResultsLabel(count: number | null): string {
   return count === null ? 'Ver perfumes' : `Ver ${perfumeCountLabel(count)}`;
+}
+
+const genderTitles: Readonly<Record<GenderFilter, string>> = {
+  Women: 'para dama',
+  Men: 'para caballero',
+  Unisex: 'unisex',
+};
+
+const maximumSearchLength = 60;
+
+const shortSearch = (search: string): string =>
+  search.length <= maximumSearchLength
+    ? search
+    : `${search.slice(0, maximumSearchLength).trimEnd()}…`;
+
+const listingSubject = (filters: ListingFilters, brandName: string | null): string =>
+  [
+    catalogPageTexts.listingTitle,
+    brandName,
+    filters.gender ? genderTitles[filters.gender] : null,
+    filters.isOnSaleOnly ? 'en oferta' : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+/** Title of the listing by what it shows, as "Perfumes Lattafa para caballero" or "Perfumes: “khamrah”". */
+export function listingTitle(filters: ListingFilters, brandName: string | null): string {
+  const subject = listingSubject(filters, brandName);
+  return filters.search ? `${subject}: “${shortSearch(filters.search)}”` : subject;
+}
+
+/** Summary of the listing by what it shows, for search engines and the preview of a shared link. */
+export function listingDescription(filters: ListingFilters, brandName: string | null): string {
+  const subject = listingSubject(filters, brandName);
+  if (filters.search) {
+    return `${subject} que coinciden con “${shortSearch(filters.search)}”. ${catalogPageTexts.orderInvitation}`;
+  }
+  return subject === catalogPageTexts.listingTitle
+    ? catalogPageTexts.listingDescription
+    : `${subject}, con precios claros. ${catalogPageTexts.orderInvitation}`;
 }

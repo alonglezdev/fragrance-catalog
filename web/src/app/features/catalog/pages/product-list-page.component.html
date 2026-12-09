@@ -23,6 +23,8 @@
   <ng-template #filterFields>
     <app-catalog-filters
       [filters]="store.filters()"
+      [priceRange]="store.priceRange()"
+      [hasPriceRangeError]="store.hasPriceRangeError()"
       [brands]="store.brands()"
       (brandChange)="store.setBrand($event)"
       (genderChange)="store.setGender($event)"

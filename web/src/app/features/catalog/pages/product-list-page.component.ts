@@ -15,6 +15,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
+import { catalogListingPath } from '../../../core/navigation/catalog-links';
 import { SeoService } from '../../../core/seo/seo.service';
 import { StoreInfoStore } from '../../../core/store-info/store-info.store';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
@@ -27,9 +29,11 @@ import { CatalogToolbarComponent } from '../components/catalog-toolbar/catalog-t
 import { ProductCardComponent } from '../components/product-card/product-card.component';
 import { ProductGridSkeletonComponent } from '../components/product-grid-skeleton/product-grid-skeleton.component';
 import { ActiveFilter } from '../data-access/active-filters';
+import { queryParamsFromFilters } from '../data-access/listing-filters';
 import { CatalogStore } from '../data-access/catalog.store';
 import {
-  catalogPageTexts,
+  listingDescription,
+  listingTitle,
   perfumeCountLabel,
   showResultsLabel,
 } from '../data-access/catalog-labels';
@@ -58,6 +62,7 @@ export class ProductListPage {
   protected readonly cardKey = cardKey;
   protected readonly gridClasses = productGridClasses;
   protected readonly storeInfo = inject(StoreInfoStore);
+  private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
 
   protected readonly searchText = linkedSignal<string, string>({
@@ -80,14 +85,19 @@ export class ProductListPage {
   );
 
   constructor() {
-    effect(() =>
+    effect(() => {
+      const filters = this.store.filters();
+      const brandName = this.store.activeBrandName();
       this.seo.setPage({
-        title: catalogPageTexts.listingTitle,
+        title: listingTitle(filters, brandName),
         storeName: this.storeInfo.storeName(),
-        description: catalogPageTexts.listingDescription,
-        canonicalPath: '/perfumes',
-      }),
-    );
+        description: listingDescription(filters, brandName),
+        canonicalPath: catalogListingPath,
+        sharePath: this.router
+          .createUrlTree([catalogListingPath], { queryParams: queryParamsFromFilters(filters) })
+          .toString(),
+      });
+    });
   }
 
   protected typeSearch(text: string): void {

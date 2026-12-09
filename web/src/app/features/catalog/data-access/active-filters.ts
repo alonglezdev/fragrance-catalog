@@ -1,6 +1,6 @@
 import { CatalogBrand } from '../../../core/api/api-models';
 import { genderLabels, maxPriceLabel, minPriceLabel, saleOnlyLabel } from './catalog-labels';
-import { ListingFilters } from './listing-filters';
+import { hasInvertedPrices, ListingFilters } from './listing-filters';
 
 /** A filter the customer applied, ready to show as a chip that removes it. */
 export interface ActiveFilter {
@@ -14,13 +14,16 @@ export interface ActiveFilter {
 
 /**
  * Filters that narrow the listing, in the order of the filter panel. The search is left out because its box already
- * shows it. A brand that is not in the list, as while brands load, is named by its slug.
+ * shows it, and so is a price range that cannot match anything, because it is not applied. A brand that is not in the list, as while brands load, is named by its slug.
  */
 export function activeFiltersOf(
   filters: ListingFilters,
   brands: readonly CatalogBrand[],
 ): ActiveFilter[] {
-  const { brandSlug, gender, minPrice, maxPrice, isOnSaleOnly } = filters;
+  const { brandSlug, gender, isOnSaleOnly } = filters;
+  const { minPrice, maxPrice } = hasInvertedPrices(filters)
+    ? { minPrice: null, maxPrice: null }
+    : filters;
   const active: ActiveFilter[] = [];
   if (brandSlug !== null) {
     const label = brands.find((brand) => brand.slug === brandSlug)?.name ?? brandSlug;

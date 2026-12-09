@@ -57,6 +57,11 @@ export class CatalogToolbarComponent {
     }
   }
 
+  protected clearSearch(event: Event): void {
+    this.searchChange.emit('');
+    (event.currentTarget as HTMLElement).closest('form')?.querySelector('input')?.focus();
+  }
+
   protected finishSearch(event: Event): void {
     event.preventDefault();
     (event.target as HTMLFormElement).querySelector('input')?.blur();

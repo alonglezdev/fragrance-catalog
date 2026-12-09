@@ -67,6 +67,69 @@ test.describe('public catalog', () => {
     await expect(search).toHaveValue('lattafa asad');
   });
 
+  test('marks an inverted price range in its fields and keeps the perfumes', async ({ page }) => {
+    await page.goto('/perfumes');
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    const panel = page.getByRole('dialog');
+
+    await panel.getByLabel('Desde').fill('2000');
+    await panel.getByLabel('Hasta').fill('500');
+
+    await expect(panel.getByRole('alert')).toContainText('no puede ser mayor');
+    await expect(panel.getByLabel('Desde')).toHaveAttribute('aria-invalid', 'true');
+    await expect(panel.getByLabel('Hasta')).toHaveAttribute('aria-invalid', 'true');
+    await expectNoAccessibilityViolations(page);
+    await panel.getByRole('button', { name: /^Ver / }).click();
+    await expect(page.locator('main a[href^="/perfumes/"]')).toHaveCount(24);
+    await expect(page.getByText('No pudimos cargar')).toHaveCount(0);
+  });
+
+  test('clears the filters without losing the search and the order', async ({ page }) => {
+    await page.goto('/perfumes?q=lattafa&genero=caballero&orden=precio-asc');
+    await page.getByRole('button', { name: /^Filtros/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Limpiar filtros' }).click();
+
+    await expect(page).toHaveURL(/\/perfumes\?q=lattafa&orden=precio-asc$/);
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Borrar búsqueda' }).click();
+    await expect(page).toHaveURL(/\/perfumes\?orden=precio-asc$/);
+    await expect(page.getByRole('searchbox')).toHaveValue('');
+  });
+
+  test('goes back over filters but not over each pause of a search', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link').click();
+    const search = page.getByRole('searchbox', { name: 'Buscar por perfume o marca' });
+    await search.pressSequentially('lat');
+    await expect(page).toHaveURL(/q=lat$/);
+    await search.pressSequentially('tafa');
+    await expect(page).toHaveURL(/q=lattafa$/);
+    await page.getByLabel('Ordenar por').selectOption({ label: 'Precio: menor a mayor' });
+    await expect(page).toHaveURL(/orden=precio-asc/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/perfumes\?q=lattafa$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('describes a filtered link in the page the server sends', async ({ request }) => {
+    const brands = (await (await request.get('/api/catalog/brands')).json()) as CatalogProduct[];
+    const brand = brands.find(({ name }) => /^[\w ]+$/.test(name));
+    test.skip(!brand, 'La base local no tiene marcas: corre un sync antes de las pruebas e2e.');
+
+    const html = await (
+      await request.get(`/perfumes?marca=${brand!.slug}&genero=caballero`)
+    ).text();
+
+    const title = `Perfumes ${brand!.name} para caballero`;
+    expect(html).toContain(`<title>${title}`);
+    expect(html).toContain(`property="og:title" content="${title}`);
+    expect(html).toContain(`name="description" content="${title}, con precios claros.`);
+    expect(html).toMatch(/property="og:url" content="[^"]*marca=/);
+  });
+
   test('returns to the same place after looking at a perfume', async ({ page }) => {
     await page.goto('/perfumes');
     const perfume = page.locator('main a[href^="/perfumes/"]').nth(16);

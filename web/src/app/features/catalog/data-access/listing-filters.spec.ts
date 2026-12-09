@@ -4,7 +4,9 @@ import {
   emptyListingFilters,
   filtersFromQueryParams,
   hasActiveFilters,
+  hasInvertedPrices,
   queryParamsFromFilters,
+  withoutFilters,
 } from './listing-filters';
 
 describe('listing filters', () => {
@@ -96,6 +98,41 @@ describe('listing filters', () => {
     expect(changeFilters(onPageThree, { brandSlug: 'lattafa' }).page).toBe(1);
     expect(changeFilters(onPageThree, { sort: 'PriceAscending' }).page).toBe(1);
     expect(changeFilters(onPageThree, { page: 4 }).page).toBe(4);
+  });
+
+  it('leaves an inverted price range out of the API query', () => {
+    const query = apiQueryFromFilters({ ...emptyListingFilters, minPrice: 2000, maxPrice: 500 });
+
+    expect(query).not.toHaveProperty('MinPrice');
+    expect(query).not.toHaveProperty('MaxPrice');
+  });
+
+  it('accepts a range with the same price on both ends', () => {
+    expect(hasInvertedPrices({ minPrice: 500, maxPrice: 500 })).toBe(false);
+    expect(hasInvertedPrices({ minPrice: 501, maxPrice: 500 })).toBe(true);
+    expect(hasInvertedPrices({ minPrice: 501, maxPrice: null })).toBe(false);
+  });
+
+  it('keeps the search and the order when it removes the filters', () => {
+    const narrowed = {
+      ...emptyListingFilters,
+      search: 'oud',
+      sort: 'PriceAscending' as const,
+      brandSlug: 'lattafa',
+      minPrice: 500,
+      isOnSaleOnly: true,
+      page: 3,
+    };
+
+    expect(withoutFilters(narrowed)).toEqual({
+      ...emptyListingFilters,
+      search: 'oud',
+      sort: 'PriceAscending',
+    });
+  });
+
+  it('does not count the search as a filter', () => {
+    expect(hasActiveFilters({ ...emptyListingFilters, search: 'oud' })).toBe(false);
   });
 
   it('knows whether anything narrows the listing', () => {
