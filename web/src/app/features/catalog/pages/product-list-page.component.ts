@@ -1,9 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  cardKey,
-  isPriorityCard as isCardOnFirstScreen,
-  productGridClasses,
-} from '../data-access/product-grid';
+import { productCards, productGridClasses } from '../data-access/product-grid';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -59,7 +55,7 @@ import {
 })
 export class ProductListPage {
   protected readonly store = inject(CatalogStore);
-  protected readonly cardKey = cardKey;
+  protected readonly cards = computed(() => productCards(this.store.products()));
   protected readonly gridClasses = productGridClasses;
   protected readonly storeInfo = inject(StoreInfoStore);
   private readonly router = inject(Router);
@@ -127,10 +123,6 @@ export class ProductListPage {
   protected goToPage(page: number): void {
     this.store.goToPage(page);
     this.focusResults();
-  }
-
-  protected isPriorityCard(index: number): boolean {
-    return isCardOnFirstScreen(index);
   }
 
   private focusResults(): void {

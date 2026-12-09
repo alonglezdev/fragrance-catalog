@@ -78,12 +78,8 @@
         </app-empty-state>
       } @else {
         <ul [class]="gridClasses.besideFilters" class="[&_a]:scroll-mt-20">
-          @for (
-            product of store.products();
-            track cardKey(product.slug, $index);
-            let index = $index
-          ) {
-            <li><app-product-card [product]="product" [isPriority]="isPriorityCard(index)" /></li>
+          @for (card of cards(); track card.key) {
+            <li><app-product-card [product]="card.product" [isPriority]="card.isPriority" /></li>
           }
         </ul>
         <app-pagination

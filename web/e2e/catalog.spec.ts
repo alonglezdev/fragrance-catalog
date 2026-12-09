@@ -18,6 +18,21 @@ function escapeRegExp(text: string): string {
 }
 
 test.describe('public catalog', () => {
+  let applicationErrors: string[];
+
+  test.beforeEach(({ page }) => {
+    applicationErrors = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error' && message.text().startsWith('ERROR')) {
+        applicationErrors.push(message.text());
+      }
+    });
+  });
+
+  test.afterEach(() => {
+    expect(applicationErrors).toEqual([]);
+  });
+
   test('home page renders on the server and is accessible', async ({ page }) => {
     const response = await page.goto('/');
 
@@ -158,6 +173,19 @@ test.describe('public catalog', () => {
     await expect(page.locator('main a[href^="/perfumes/"]')).toHaveCount(24);
     for (const card of await page.locator('main a[href^="/perfumes/"]').all()) {
       await expect(card).toContainText('$');
+    }
+  });
+
+  test('draws the cards that trade places when the order changes', async ({ page }) => {
+    await page.goto('/perfumes?q=lattafa');
+    const order = page.getByLabel('Ordenar por');
+    const cards = page.locator('main a[href^="/perfumes/"]');
+    for (const label of ['Precio: menor a mayor', 'Precio: mayor a menor', 'Nombre']) {
+      await order.selectOption({ label });
+      await page.waitForLoadState('networkidle');
+      for (const card of await cards.all()) {
+        await expect(card).toContainText('$');
+      }
     }
   });
 
