@@ -8,6 +8,7 @@ namespace FragranceCatalog.Application.Sync;
 /// It assumes a single API instance hosting the only job server: when no sync can be running, as right before the job server starts
 /// or right before a new sync begins, a running row can only be left over from a sync that stopped without closing it, such as one cut by a restart.
 /// With more than one instance this would close syncs that are still alive.
+/// An interrupted sync does not resume: when the API starts, the job behind it is deleted too, while syncs still waiting in the queue run normally.
 /// </summary>
 /// <param name="store">Catalog sync data.</param>
 /// <param name="timeProvider">Clock of the closing instant.</param>

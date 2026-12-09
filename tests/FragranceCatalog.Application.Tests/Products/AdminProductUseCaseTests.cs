@@ -62,6 +62,16 @@ public sealed class AdminProductUseCaseTests
     }
 
     [Fact]
+    public async Task ListAdminProducts_NameWithItsBrandAfterBy_RemovesTheBrandFromTheDisplayName()
+    {
+        _store.Records.Add(Record(775m) with { Name = "Yara by LATTAFA EDP 100ml Caballero" });
+
+        var products = await ListAsync(new AdminProductFilter());
+
+        products.ShouldHaveSingleItem().DisplayName.ShouldBe("Yara EDP");
+    }
+
+    [Fact]
     public async Task ListAdminProducts_RuleShownAsOffer_ReportsTheCompareAtPrice()
     {
         var record = Record(775m);

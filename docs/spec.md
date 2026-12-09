@@ -224,8 +224,9 @@ Marcadores del mensaje:
 - Solo productos con `IsAvailable && !IsDiscontinued && !IsHidden`.
 - Listado paginado con búsqueda por nombre del producto o de la marca (sin distinguir mayúsculas, como en el admin; muchos nombres de Magna no incluyen la marca) y filtros: marca, género, rango de precio de venta, solo en oferta (`IsOnSaleOnly`: productos con `CompareAtPrice`).
 - Detalle por slug: nombre, marca, género, tamaño, descripción, fotos, precio final.
-- **Nombre para mostrar (`DisplayName`)**: listado, detalle y el listado de productos del admin traen `Name` (el nombre completo, sin cambios) y `DisplayName`, calculado al vuelo (no se guarda) por la función pura `ProductDisplayName.Of(Name, SizeMl, Gender)`:
+- **Nombre para mostrar (`DisplayName`)**: listado, detalle y el listado de productos del admin traen `Name` (el nombre completo, sin cambios) y `DisplayName`, calculado al vuelo (no se guarda) por la función pura `ProductDisplayName.Of(Name, BrandName, SizeMl, Gender)`:
   - Quita el tamaño (mismo patrón que `SizeMl`, junto con un `c/u` que lo siga) solo si el nombre trae un único tamaño, igual a `SizeMl`, y no es un set unido con `+`; en un set cada tamaño describe una pieza distinta y se conserva.
+  - Quita `by <marca>` cuando lo que sigue a `by` es la marca del propio producto, sin distinguir mayúsculas y terminando en un límite de palabra (`Libre by Yves Saint Laurent` → `Libre`). Si sigue otro nombre (`Dolce by D&G` de Dolce & Gabbana, `Si by Armani` de Giorgio Armani), se conserva, porque entonces es parte del nombre del perfume.
   - Quita las palabras sueltas del género del propio producto (`Dama`/`Mujer` en Women, `Caballero`/`Hombre` en Men, `Unisex` en Unisex), sin distinguir mayúsculas. Con `Unspecified` no quita ninguna.
   - Limpia espacios dobles, espacios dentro de paréntesis, paréntesis vacíos y separadores sobrantes (`-`, `/`, `|`, `,`, `+`) al inicio o al final. Conserva todo lo demás (EDP, EDT, Extrait, Estuche...).
   - Si queda vacío, usa `Name`.
