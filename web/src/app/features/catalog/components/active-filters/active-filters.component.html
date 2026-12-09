@@ -1,0 +1,26 @@
+<ul
+  aria-label="Filtros activos"
+  class="no-scrollbar flex gap-2 overflow-x-auto pr-4 lg:flex-wrap lg:overflow-visible lg:pr-0"
+>
+  @for (filter of filters(); track filter.key) {
+    <li class="shrink-0">
+      <button
+        type="button"
+        class="relative scroll-mt-20 inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-border-strong bg-surface-raised px-3 text-small font-medium whitespace-nowrap text-ink hover:bg-surface-sunken focus-visible:-outline-offset-2"
+        (click)="remove.emit(filter)"
+      >
+        <span class="sr-only">Quitar filtro</span>&ngsp;{{ filter.label }}
+        <svg
+          viewBox="0 0 24 24"
+          class="size-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+        </svg>
+      </button>
+    </li>
+  }
+</ul>

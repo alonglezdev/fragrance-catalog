@@ -17,6 +17,9 @@ export interface ListingFilters {
   readonly page: number;
 }
 
+/** Lowest and highest price the customer accepts; null means no limit on that side. */
+export type PriceRange = Pick<ListingFilters, 'minPrice' | 'maxPrice'>;
+
 /** Perfumes per page of the listing. */
 export const listingPageSize = 24;
 
@@ -125,20 +128,24 @@ export function queryParamsFromFilters(filters: ListingFilters): Params {
   };
 }
 
-/** Turns the listing into the query of the API, leaving out what the customer did not choose. */
+/**
+ * Turns the listing into the query of the API, leaving out what the customer did not choose and a price range that
+ * cannot match anything.
+ */
 export function apiQueryFromFilters(filters: ListingFilters): CatalogProductsQuery {
   const query: CatalogProductsQuery = {
     Sort: filters.sort,
     Page: filters.page,
     PageSize: listingPageSize,
   };
+  const { minPrice, maxPrice } = hasInvertedPrices(filters) ? emptyListingFilters : filters;
   return {
     ...query,
     ...(filters.search ? { Search: filters.search } : {}),
     ...(filters.brandSlug ? { BrandSlug: filters.brandSlug } : {}),
     ...(filters.gender ? { Gender: filters.gender } : {}),
-    ...(filters.minPrice !== null ? { MinPrice: filters.minPrice } : {}),
-    ...(filters.maxPrice !== null ? { MaxPrice: filters.maxPrice } : {}),
+    ...(minPrice !== null ? { MinPrice: minPrice } : {}),
+    ...(maxPrice !== null ? { MaxPrice: maxPrice } : {}),
     ...(filters.isOnSaleOnly ? { IsOnSaleOnly: true } : {}),
   };
 }
@@ -156,10 +163,19 @@ export function changeFilters(
   };
 }
 
-/** Whether the customer narrowed the listing in any way, so "Limpiar filtros" makes sense. */
+/** Whether the lowest price is above the highest one, which no perfume can match. */
+export function hasInvertedPrices({ minPrice, maxPrice }: PriceRange): boolean {
+  return minPrice !== null && maxPrice !== null && minPrice > maxPrice;
+}
+
+/** Removes every filter and returns to the first page; the search and the order stay. */
+export function withoutFilters(filters: ListingFilters): ListingFilters {
+  return { ...emptyListingFilters, search: filters.search, sort: filters.sort };
+}
+
+/** Whether any filter narrows the listing, so "Limpiar filtros" makes sense. The search is not one of them. */
 export function hasActiveFilters(filters: ListingFilters): boolean {
   return (
-    filters.search !== '' ||
     filters.brandSlug !== null ||
     filters.gender !== null ||
     filters.minPrice !== null ||

@@ -1,11 +1,5 @@
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
   <app-select-field
-    label="Ordenar por"
-    [options]="sortOptions"
-    [value]="filters().sort"
-    (valueChange)="chooseSort($event)"
-  />
-  <app-select-field
     label="Marca"
     emptyOptionLabel="Todas las marcas"
     [options]="brandOptions()"
@@ -25,19 +19,30 @@
       label="Desde"
       prefix="$"
       [min]="0"
-      [value]="filters().minPrice"
+      [sharedErrorId]="priceErrorId()"
+      [value]="priceRange().minPrice"
       (valueChange)="typeMinPrice($event)"
     />
     <app-number-field
       label="Hasta"
       prefix="$"
       [min]="0"
-      [value]="filters().maxPrice"
+      [sharedErrorId]="priceErrorId()"
+      [value]="priceRange().maxPrice"
       (valueChange)="typeMaxPrice($event)"
     />
+    @if (priceErrorId(); as errorId) {
+      <p
+        [id]="errorId"
+        role="alert"
+        class="col-span-2 text-small font-medium text-balance text-danger"
+      >
+        {{ invertedPricesMessage }}
+      </p>
+    }
   </fieldset>
   <app-checkbox
-    label="Solo en oferta"
+    [label]="saleOnlyLabel"
     [checked]="filters().isOnSaleOnly"
     (checkedChange)="saleOnlyChange.emit($event)"
   />

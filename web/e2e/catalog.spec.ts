@@ -18,6 +18,21 @@ function escapeRegExp(text: string): string {
 }
 
 test.describe('public catalog', () => {
+  let applicationErrors: string[];
+
+  test.beforeEach(({ page }) => {
+    applicationErrors = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error' && message.text().startsWith('ERROR')) {
+        applicationErrors.push(message.text());
+      }
+    });
+  });
+
+  test.afterEach(() => {
+    expect(applicationErrors).toEqual([]);
+  });
+
   test('home page renders on the server and is accessible', async ({ page }) => {
     const response = await page.goto('/');
 
@@ -36,10 +51,13 @@ test.describe('public catalog', () => {
 
     await page.goto('/perfumes');
     await expectNoAccessibilityViolations(page);
-    await page.getByRole('button', { name: 'Filtros y orden' }).click();
-    await page.getByLabel('Marca', { exact: true }).selectOption(brand!.slug);
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    await page.getByRole('dialog').getByLabel('Marca', { exact: true }).selectOption(brand!.slug);
 
     await expect(page).toHaveURL(new RegExp(`marca=${brand!.slug}`));
+    await page.getByRole('button', { name: /^Ver .*perfumes?$/ }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Filtros 1 activo$/ })).toBeVisible();
     await expect(page.getByRole('list').getByRole('link').first()).toContainText(brand!.name);
 
     await page.getByLabel('Ordenar por').selectOption({ label: 'Precio: menor a mayor' });
@@ -47,6 +65,160 @@ test.describe('public catalog', () => {
     await page.goBack();
     await expect(page).not.toHaveURL(/orden=/);
     await expect(page).toHaveURL(new RegExp(`marca=${brand!.slug}`));
+
+    await page.getByRole('button', { name: `Quitar filtro ${brand!.name}` }).click();
+    await expect(page).not.toHaveURL(/marca=/);
+  });
+
+  test('keeps what the customer types, even with a pause after a space', async ({ page }) => {
+    await page.goto('/perfumes');
+    const search = page.getByRole('searchbox', { name: 'Buscar por perfume o marca' });
+
+    await search.pressSequentially('lattafa ');
+    await expect(page).toHaveURL(/q=lattafa$/);
+    await search.pressSequentially('asad');
+
+    await expect(page).toHaveURL(/q=lattafa(%20|\+)asad$/);
+    await expect(search).toHaveValue('lattafa asad');
+  });
+
+  test('marks an inverted price range in its fields and keeps the perfumes', async ({ page }) => {
+    await page.goto('/perfumes');
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    const panel = page.getByRole('dialog');
+
+    await panel.getByLabel('Desde').fill('2000');
+    await panel.getByLabel('Hasta').fill('500');
+
+    await expect(panel.getByRole('alert')).toContainText('no puede ser mayor');
+    await expect(panel.getByLabel('Desde')).toHaveAttribute('aria-invalid', 'true');
+    await expect(panel.getByLabel('Hasta')).toHaveAttribute('aria-invalid', 'true');
+    await expectNoAccessibilityViolations(page);
+    await panel.getByRole('button', { name: /^Ver / }).click();
+    await expect(page.locator('main a[href^="/perfumes/"]')).toHaveCount(24);
+    await expect(page.getByText('No pudimos cargar')).toHaveCount(0);
+  });
+
+  test('clears the filters without losing the search and the order', async ({ page }) => {
+    await page.goto('/perfumes?q=lattafa&genero=caballero&orden=precio-asc');
+    await page.getByRole('button', { name: /^Filtros/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Limpiar filtros' }).click();
+
+    await expect(page).toHaveURL(/\/perfumes\?q=lattafa&orden=precio-asc$/);
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Borrar búsqueda' }).click();
+    await expect(page).toHaveURL(/\/perfumes\?orden=precio-asc$/);
+    await expect(page.getByRole('searchbox')).toHaveValue('');
+  });
+
+  test('goes back over filters but not over each pause of a search', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link').click();
+    const search = page.getByRole('searchbox', { name: 'Buscar por perfume o marca' });
+    await search.pressSequentially('lat');
+    await expect(page).toHaveURL(/q=lat$/);
+    await search.pressSequentially('tafa');
+    await expect(page).toHaveURL(/q=lattafa$/);
+    await page.getByLabel('Ordenar por').selectOption({ label: 'Precio: menor a mayor' });
+    await expect(page).toHaveURL(/orden=precio-asc/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/perfumes\?q=lattafa$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('describes a filtered link in the page the server sends', async ({ request }) => {
+    const brands = (await (await request.get('/api/catalog/brands')).json()) as CatalogProduct[];
+    const brand = brands.find(({ name }) => /^[\w ]+$/.test(name));
+    test.skip(!brand, 'La base local no tiene marcas: corre un sync antes de las pruebas e2e.');
+
+    const html = await (
+      await request.get(`/perfumes?marca=${brand!.slug}&genero=caballero`)
+    ).text();
+
+    const title = `Perfumes ${brand!.name} para caballero`;
+    expect(html).toContain(`<title>${title}`);
+    expect(html).toContain(`property="og:title" content="${title}`);
+    expect(html).toContain(`name="description" content="${title}, con precios claros.`);
+    expect(html).toMatch(/property="og:url" content="[^"]*marca=/);
+  });
+
+  test('returns to the same place after looking at a perfume', async ({ page }) => {
+    await page.goto('/perfumes');
+    const perfume = page.locator('main a[href^="/perfumes/"]').nth(16);
+    await perfume.scrollIntoViewIfNeeded();
+    const placeBefore = await page.evaluate(() => window.scrollY);
+    await perfume.click();
+    await expect(page).toHaveURL(/\/perfumes\/.+/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    await page.goBack();
+
+    await expect
+      .poll(() => page.evaluate((before) => Math.abs(window.scrollY - before), placeBefore))
+      .toBeLessThan(5);
+  });
+
+  test('draws every card again when a filter comes and goes', async ({ page }) => {
+    await page.goto('/perfumes?genero=caballero');
+    await page.getByRole('button', { name: 'Quitar filtro Caballero' }).click();
+    await expect(page).not.toHaveURL(/genero=/);
+    await expect(page.locator('main a[href^="/perfumes/"]')).toHaveCount(24);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(/genero=caballero/);
+    await expect(page.locator('main a[href^="/perfumes/"]')).toHaveCount(24);
+    for (const card of await page.locator('main a[href^="/perfumes/"]').all()) {
+      await expect(card).toContainText('$');
+    }
+  });
+
+  test('draws the cards that trade places when the order changes', async ({ page }) => {
+    await page.goto('/perfumes?q=lattafa');
+    const order = page.getByLabel('Ordenar por');
+    const cards = page.locator('main a[href^="/perfumes/"]');
+    for (const label of ['Precio: menor a mayor', 'Precio: mayor a menor', 'Nombre']) {
+      await order.selectOption({ label });
+      await page.waitForLoadState('networkidle');
+      for (const card of await cards.all()) {
+        await expect(card).toContainText('$');
+      }
+    }
+  });
+
+  test('skips to the content without losing the filters', async ({ page }) => {
+    await page.goto('/perfumes?genero=dama');
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+
+    await expect(page).toHaveURL(/\/perfumes\?genero=dama$/);
+    await expect(page.locator('main')).toBeFocused();
+  });
+
+  test('sends a page that does not exist to the last one', async ({ page }) => {
+    await page.goto('/perfumes?genero=dama&pagina=999');
+
+    await expect(page).not.toHaveURL(/pagina=999/);
+    await expect(page).toHaveURL(/genero=dama&pagina=\d+$/);
+    await expect(page.getByRole('button', { name: 'Siguiente' })).toBeDisabled();
+  });
+
+  test('never grows wider than a phone, not even on a middle page', async ({ page, request }) => {
+    const listing = (await (await request.get('/api/catalog/products?PageSize=24')).json()) as {
+      totalPages: number;
+    };
+    const middlePage = Math.ceil(listing.totalPages / 2);
+
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/perfumes?pagina=${middlePage}`);
+      const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(contentWidth).toBeLessThanOrEqual(width);
+    }
   });
 
   test('opens a perfume and offers WhatsApp only when the store has a number', async ({

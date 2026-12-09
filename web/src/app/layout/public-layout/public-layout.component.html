@@ -1,5 +1,6 @@
 <a
   href="#contenido"
+  (click)="skipToContent($event, content)"
   class="sr-only z-50 rounded-control bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
 >
   Saltar al contenido
@@ -17,28 +18,30 @@
         Perfumes
       </a>
     </nav>
-    <form role="search" class="flex w-full md:ml-auto md:w-auto" (submit)="submitSearch($event)">
-      <label for="header-search" class="sr-only">Buscar perfumes</label>
-      <input
-        id="header-search"
-        type="search"
-        placeholder="Buscar perfumes"
-        autocomplete="off"
-        class="min-h-11 w-full rounded-l-control border border-border-strong bg-surface-raised px-3 text-body text-ink placeholder:text-muted md:w-64"
-        [value]="searchText()"
-        (input)="typeSearch($event)"
-      />
-      <button
-        type="submit"
-        class="min-h-11 rounded-r-control bg-primary px-4 text-small font-medium text-on-primary hover:bg-primary-strong"
-      >
-        Buscar
-      </button>
-    </form>
+    @if (!isOnListing()) {
+      <form role="search" class="flex w-full md:ml-auto md:w-auto" (submit)="submitSearch($event)">
+        <label for="header-search" class="sr-only">Buscar perfumes</label>
+        <input
+          id="header-search"
+          type="search"
+          placeholder="Buscar perfumes"
+          autocomplete="off"
+          class="min-h-11 w-full rounded-l-control border border-border-strong bg-surface-raised px-3 text-body text-ink placeholder:text-muted md:w-64"
+          [value]="searchText()"
+          (input)="typeSearch($event)"
+        />
+        <button
+          type="submit"
+          class="min-h-11 rounded-r-control bg-primary px-4 text-small font-medium text-on-primary hover:bg-primary-strong"
+        >
+          Buscar
+        </button>
+      </form>
+    }
   </div>
 </header>
 
-<main id="contenido" tabindex="-1" class="flex-1">
+<main #content id="contenido" tabindex="-1" class="flex-1">
   <router-outlet />
 </main>
 

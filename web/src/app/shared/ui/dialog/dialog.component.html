@@ -2,7 +2,7 @@
   #dialog
   [attr.aria-labelledby]="titleId"
   [attr.aria-describedby]="descriptionIdIfAny()"
-  class="m-auto w-11/12 max-w-lg rounded-card bg-surface-raised p-0 text-ink shadow-overlay backdrop:bg-backdrop"
+  [class]="dialogClasses()"
   (cancel)="closeOnEscape($event)"
   (close)="closeFromNativeDialog()"
 >
@@ -33,7 +33,7 @@
       </button>
     </div>
     <ng-content />
-    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <div [class]="actionsClasses()">
       <ng-content select="[appDialogActions]" />
     </div>
   </div>

@@ -1,62 +1,61 @@
-<div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 md:px-8">
-  <header class="flex flex-col gap-4">
-    <div class="flex items-baseline justify-between gap-4">
-      <h1 class="font-display text-title">Perfumes</h1>
-      @if (showsCount()) {
-        <p class="text-small text-muted" aria-live="polite">{{ resultCount() }}</p>
-      }
-    </div>
-    <app-text-field
-      type="search"
-      label="Buscar por perfume o marca"
-      placeholder="Ej. Khamrah, Lattafa"
-      [value]="searchText()"
-      (valueChange)="typeSearch($event)"
+<div class="mx-auto flex max-w-7xl flex-col px-4 pb-8 md:px-8 lg:gap-2 lg:py-8">
+  <h1 class="sr-only font-display text-title lg:not-sr-only">Perfumes</h1>
+  <app-catalog-toolbar
+    class="sticky top-0 z-10 -mx-4 border-b border-border bg-surface-light px-4 py-2 md:-mx-8 md:px-8 lg:static lg:mx-0 lg:border-0 lg:px-0"
+    [searchText]="searchText()"
+    [sort]="store.filters().sort"
+    [activeFilterCount]="store.activeFilters().length"
+    (searchChange)="typeSearch($event)"
+    (sortChange)="store.setSort($event)"
+    (filtersClick)="areFiltersOpen.set(true)"
+  />
+  <div class="flex min-h-13 items-center gap-3 py-1">
+    <p class="shrink-0 text-small text-muted" aria-live="polite">{{ resultCount() }}</p>
+    @if (store.activeFilters().length > 0) {
+      <app-active-filters
+        class="-mr-4 min-w-0 flex-1 md:-mr-8 lg:mr-0"
+        [filters]="store.activeFilters()"
+        (remove)="removeFilter($event)"
+      />
+    }
+  </div>
+
+  <ng-template #filterFields>
+    <app-catalog-filters
+      [filters]="store.filters()"
+      [priceRange]="store.priceRange()"
+      [hasPriceRangeError]="store.hasPriceRangeError()"
+      [brands]="store.brands()"
+      (brandChange)="store.setBrand($event)"
+      (genderChange)="store.setGender($event)"
+      (saleOnlyChange)="store.setOnSaleOnly($event)"
+      (priceRangeChange)="store.setPriceRange($event)"
     />
-    <button
-      appButton
-      type="button"
-      variant="secondary"
-      class="lg:hidden"
-      aria-controls="catalog-filters"
-      [attr.aria-expanded]="areFiltersOpen()"
-      (click)="toggleFilters()"
-    >
-      Filtros y orden
-    </button>
-  </header>
+  </ng-template>
 
   <div class="grid gap-6 lg:grid-cols-4 lg:gap-8">
-    <aside
-      id="catalog-filters"
-      aria-label="Filtros"
-      class="lg:col-span-1"
-      [class]="filtersPanelClasses()"
-    >
-      <app-catalog-filters
-        [filters]="store.filters()"
-        [brands]="store.brands()"
-        (brandChange)="store.setBrand($event)"
-        (genderChange)="store.setGender($event)"
-        (sortChange)="store.setSort($event)"
-        (saleOnlyChange)="store.setOnSaleOnly($event)"
-        (priceRangeChange)="changePriceRange($event)"
-      />
+    <aside aria-label="Filtros" class="hidden min-w-0 lg:col-span-1 lg:block">
+      <ng-container [ngTemplateOutlet]="filterFields" />
       @if (store.hasActiveFilters()) {
-        <button appButton type="button" variant="ghost" class="mt-4" (click)="store.clearFilters()">
+        <button appButton type="button" variant="ghost" class="mt-4" (click)="clearFilters()">
           Limpiar filtros
         </button>
       }
     </aside>
 
-    <section aria-label="Resultados" class="flex flex-col gap-6 lg:col-span-3">
+    <section
+      #results
+      tabindex="-1"
+      aria-label="Resultados"
+      class="flex min-w-0 flex-col gap-6 focus:outline-none lg:col-span-3"
+    >
       @if (store.isLoading()) {
         <app-product-grid-skeleton placement="besideFilters" />
       } @else if (store.errorMessage(); as errorMessage) {
         <app-empty-state title="No pudimos cargar los perfumes" [description]="errorMessage">
           <button appButton type="button" (click)="store.retry()">Reintentar</button>
           @if (store.hasActiveFilters()) {
-            <button appButton type="button" variant="secondary" (click)="store.clearFilters()">
+            <button appButton type="button" variant="secondary" (click)="clearFilters()">
               Limpiar filtros
             </button>
           }
@@ -67,23 +66,56 @@
           description="Prueba con otra búsqueda o quita algún filtro."
         >
           @if (store.hasActiveFilters()) {
-            <button appButton type="button" variant="secondary" (click)="store.clearFilters()">
+            <button appButton type="button" variant="secondary" (click)="clearFilters()">
               Limpiar filtros
             </button>
           }
+          @if (storeInfo.whatsAppUrl(); as whatsAppUrl) {
+            <a appButton [href]="whatsAppUrl" target="_blank" rel="noopener noreferrer">
+              ¿No encuentras tu perfume? Escríbenos
+            </a>
+          }
         </app-empty-state>
       } @else {
-        <ul [class]="gridClasses.besideFilters">
-          @for (product of store.products(); track product.slug; let index = $index) {
-            <li><app-product-card [product]="product" [isPriority]="isPriorityCard(index)" /></li>
+        <ul [class]="gridClasses.besideFilters" class="[&_a]:scroll-mt-20">
+          @for (card of cards(); track card.key) {
+            <li><app-product-card [product]="card.product" [isPriority]="card.isPriority" /></li>
           }
         </ul>
         <app-pagination
           [page]="store.filters().page"
           [totalPages]="store.totalPages()"
-          (pageChange)="store.goToPage($event)"
+          (pageChange)="goToPage($event)"
         />
       }
     </section>
   </div>
+
+  <app-dialog placement="bottom" title="Filtros" [(open)]="areFiltersOpen">
+    @if (areFiltersOpen()) {
+      <ng-container [ngTemplateOutlet]="filterFields" />
+    }
+    @if (store.hasActiveFilters()) {
+      <button
+        appButton
+        appDialogActions
+        type="button"
+        variant="secondary"
+        class="flex-1"
+        (click)="clearFiltersInPanel()"
+      >
+        Limpiar filtros
+      </button>
+    }
+    <button
+      #showButton
+      appButton
+      appDialogActions
+      type="button"
+      class="flex-1"
+      (click)="closeFilters()"
+    >
+      {{ showResults() }}
+    </button>
+  </app-dialog>
 </div>

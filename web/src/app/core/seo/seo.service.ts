@@ -11,6 +11,8 @@ export interface PageMetadata {
   readonly description: string;
   /** Path of the page without query, used as canonical URL. */
   readonly canonicalPath: string;
+  /** Path with the query a shared link keeps, when it shows something other than the canonical page. */
+  readonly sharePath?: string;
   /** Photo for link previews. */
   readonly imageUrl?: string | null;
   /** Open Graph type: website for lists, product for a perfume. */
@@ -49,7 +51,7 @@ export class SeoService {
     this.setProperty('og:title', fullTitle);
     this.setProperty('og:description', description);
     this.setProperty('og:type', page.type ?? 'website');
-    this.setProperty('og:url', canonicalUrl);
+    this.setProperty('og:url', page.sharePath ? this.absoluteUrl(page.sharePath) : canonicalUrl);
     this.setProperty('og:site_name', page.storeName);
     this.setName('twitter:card', page.imageUrl ? 'summary_large_image' : 'summary');
     this.setName('twitter:title', fullTitle);

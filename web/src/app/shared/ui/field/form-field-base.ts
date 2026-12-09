@@ -25,6 +25,8 @@ export abstract class FormFieldBase {
   readonly hint = input<string>();
   /** Error message to show, usually one the API reported; it wins over validation errors. */
   readonly error = input<string | null>();
+  /** Id of an error message shown elsewhere because it is about several fields, such as both ends of a range. */
+  readonly sharedErrorId = input<string | null>(null);
   /** Validation errors bound by Signal Forms; the first one shows once the field is touched. */
   readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
   /** Blocks the field. */
@@ -59,12 +61,16 @@ export abstract class FormFieldBase {
     return firstError.message ?? fallbackValidationMessage;
   });
 
-  protected readonly isInvalid = computed(() => this.displayedError() !== null);
+  protected readonly isInvalid = computed(
+    () => this.displayedError() !== null || this.sharedErrorId() !== null,
+  );
 
   protected readonly describedBy = computed(() => {
-    const ids = [this.hint() ? this.hintId : null, this.isInvalid() ? this.errorId : null].filter(
-      Boolean,
-    );
+    const ids = [
+      this.hint() ? this.hintId : null,
+      this.displayedError() !== null ? this.errorId : null,
+      this.sharedErrorId(),
+    ].filter(Boolean);
     return ids.length > 0 ? ids.join(' ') : null;
   });
 

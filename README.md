@@ -200,17 +200,24 @@ Preparar los datos, una sola vez:
 
 1. La base local necesita productos: dispara un sync como se explica en "Disparar un sync" y espera a que termine. Las pruebas no disparan syncs.
 2. Una cuenta de administrador local en `Admin:Accounts` (user secrets).
-3. `npx playwright install chromium` para bajar el navegador.
+3. Crea `web/.env.e2e.local` con esa cuenta. Es un archivo local: git lo ignora y **nunca se sube**.
+
+   ```
+   E2E_ADMIN_EMAIL=<correo>
+   E2E_ADMIN_PASSWORD=<contraseña>
+   ```
+
+4. `npx playwright install chromium` para bajar el navegador.
 
 Correrlas, con la API corriendo (si `npm start` no está corriendo, Playwright lo arranca):
 
 ```
-E2E_ADMIN_EMAIL=<correo> E2E_ADMIN_PASSWORD=<contraseña> npm run e2e
+cd web
+npm run e2e
 ```
 
-En PowerShell: `$env:E2E_ADMIN_EMAIL='<correo>'; $env:E2E_ADMIN_PASSWORD='<contraseña>'; npm run e2e`.
-
-- Sin esas variables, las pruebas del panel se omiten con un aviso y solo corren las del catálogo.
+- Si defines `E2E_ADMIN_EMAIL` y `E2E_ADMIN_PASSWORD` como variables de entorno, tienen prioridad sobre el archivo.
+- Sin el archivo ni las variables, las pruebas del panel se omiten con un aviso y solo corren las del catálogo.
 - El login se hace una sola vez por corrida, para no gastar intentos de la cuenta.
 - La prueba de precios cambia la ganancia mínima por la vista previa y al terminar deja el valor original.
 - La prueba del sync simula `POST /api/admin/sync` y `/api/admin/sync/current` con Playwright: nunca dispara un sync real.

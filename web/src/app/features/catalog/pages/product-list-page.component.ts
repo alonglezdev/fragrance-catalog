@@ -1,40 +1,51 @@
-import {
-  isPriorityCard as isCardOnFirstScreen,
-  productGridClasses,
-} from '../data-access/product-grid';
+import { NgTemplateOutlet } from '@angular/common';
+import { productCards, productGridClasses } from '../data-access/product-grid';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
+import { catalogListingPath } from '../../../core/navigation/catalog-links';
 import { SeoService } from '../../../core/seo/seo.service';
 import { StoreInfoStore } from '../../../core/store-info/store-info.store';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
+import { DialogComponent } from '../../../shared/ui/dialog/dialog.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { PaginationComponent } from '../../../shared/ui/pagination/pagination.component';
-import { TextFieldComponent } from '../../../shared/ui/text-field/text-field.component';
-import {
-  CatalogFiltersComponent,
-  PriceRange,
-} from '../components/catalog-filters/catalog-filters.component';
+import { ActiveFiltersComponent } from '../components/active-filters/active-filters.component';
+import { CatalogFiltersComponent } from '../components/catalog-filters/catalog-filters.component';
+import { CatalogToolbarComponent } from '../components/catalog-toolbar/catalog-toolbar.component';
 import { ProductCardComponent } from '../components/product-card/product-card.component';
 import { ProductGridSkeletonComponent } from '../components/product-grid-skeleton/product-grid-skeleton.component';
+import { ActiveFilter } from '../data-access/active-filters';
+import { queryParamsFromFilters } from '../data-access/listing-filters';
 import { CatalogStore } from '../data-access/catalog.store';
-import { catalogPageTexts, perfumeCountLabel } from '../data-access/catalog-labels';
+import {
+  listingDescription,
+  listingTitle,
+  perfumeCountLabel,
+  showResultsLabel,
+} from '../data-access/catalog-labels';
 
 /** Listing of perfumes with search, filters, order and pages, all kept in the address bar. */
 @Component({
   selector: 'app-product-list-page',
   imports: [
+    NgTemplateOutlet,
+    ActiveFiltersComponent,
     ButtonComponent,
+    DialogComponent,
     EmptyStateComponent,
     PaginationComponent,
-    TextFieldComponent,
     CatalogFiltersComponent,
+    CatalogToolbarComponent,
     ProductCardComponent,
     ProductGridSkeletonComponent,
   ],
@@ -44,29 +55,45 @@ import { catalogPageTexts, perfumeCountLabel } from '../data-access/catalog-labe
 })
 export class ProductListPage {
   protected readonly store = inject(CatalogStore);
+  protected readonly cards = computed(() => productCards(this.store.products()));
   protected readonly gridClasses = productGridClasses;
-  private readonly storeInfo = inject(StoreInfoStore);
+  protected readonly storeInfo = inject(StoreInfoStore);
+  private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
 
-  protected readonly searchText = linkedSignal(() => this.store.filters().search);
+  protected readonly searchText = linkedSignal<string, string>({
+    source: () => this.store.filters().search,
+    computation: (search, typed) => (typed?.value.trim() === search ? typed.value : search),
+  });
   protected readonly areFiltersOpen = signal(false);
-  protected readonly showsCount = computed(
-    () => !this.store.isLoading() && !this.store.errorMessage(),
+  private readonly knownCount = computed(() =>
+    this.store.isLoading() || this.store.errorMessage() ? null : this.store.totalCount(),
   );
-  protected readonly resultCount = computed(() => perfumeCountLabel(this.store.totalCount()));
-  protected readonly filtersPanelClasses = computed(() =>
-    this.areFiltersOpen() ? 'block lg:block' : 'hidden lg:block',
+  protected readonly resultCount = computed(() => {
+    const count = this.knownCount();
+    return count === null ? '' : perfumeCountLabel(count);
+  });
+  protected readonly showResults = computed(() => showResultsLabel(this.knownCount()));
+  private readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
+  private readonly showButton = viewChild.required<ButtonComponent, ElementRef<HTMLElement>>(
+    'showButton',
+    { read: ElementRef },
   );
 
   constructor() {
-    effect(() =>
+    effect(() => {
+      const filters = this.store.filters();
+      const brandName = this.store.activeBrandName();
       this.seo.setPage({
-        title: catalogPageTexts.listingTitle,
+        title: listingTitle(filters, brandName),
         storeName: this.storeInfo.storeName(),
-        description: catalogPageTexts.listingDescription,
-        canonicalPath: '/perfumes',
-      }),
-    );
+        description: listingDescription(filters, brandName),
+        canonicalPath: catalogListingPath,
+        sharePath: this.router
+          .createUrlTree([catalogListingPath], { queryParams: queryParamsFromFilters(filters) })
+          .toString(),
+      });
+    });
   }
 
   protected typeSearch(text: string): void {
@@ -74,15 +101,31 @@ export class ProductListPage {
     this.store.search(text);
   }
 
-  protected toggleFilters(): void {
-    this.areFiltersOpen.update((isOpen) => !isOpen);
+  protected closeFilters(): void {
+    this.areFiltersOpen.set(false);
   }
 
-  protected changePriceRange(range: PriceRange): void {
-    this.store.setPriceRange(range.minPrice, range.maxPrice);
+  protected removeFilter(filter: ActiveFilter): void {
+    this.store.removeFilter(filter);
+    this.focusResults();
   }
 
-  protected isPriorityCard(index: number): boolean {
-    return isCardOnFirstScreen(index);
+  protected clearFilters(): void {
+    this.store.clearFilters();
+    this.focusResults();
+  }
+
+  protected clearFiltersInPanel(): void {
+    this.store.clearFilters();
+    this.showButton().nativeElement.focus();
+  }
+
+  protected goToPage(page: number): void {
+    this.store.goToPage(page);
+    this.focusResults();
+  }
+
+  private focusResults(): void {
+    this.results().nativeElement.focus({ preventScroll: true });
   }
 }
