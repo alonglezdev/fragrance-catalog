@@ -19,7 +19,7 @@ internal sealed class CatalogPricing(PricingConfiguration configuration, StoreSe
     public CatalogProductDto ToDto(CatalogProductRecord product, PriceQuote quote) => new(
         product.Slug.Value,
         product.Name,
-        ProductDisplayName.Of(product.Name, product.SizeMl, product.Gender),
+        ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender),
         product.BrandName,
         product.BrandSlug.Value,
         product.Gender,

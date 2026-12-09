@@ -4,34 +4,68 @@ using System.Text.RegularExpressions;
 namespace FragranceCatalog.Domain.Products;
 
 /// <summary>
-/// Short name shown to customers and in the admin lists. The supplier repeats the size and the gender inside the
-/// name, and both are already shown on their own, so they are removed. Everything else stays (EDP, EDT, Extrait,
+/// Short name shown to customers and in the admin lists. The supplier repeats the size, the gender and often the brand
+/// ("Libre by Yves Saint Laurent") inside the name, and all three are already shown on their own, so they are removed.
+/// Everything else stays (EDP, EDT, Extrait,
 /// Estuche...). The full name is still used where the exact product must be identified, such as the WhatsApp
 /// message and the page title.
 /// </summary>
 public static partial class ProductDisplayName
 {
     private const string SetSeparator = "+";
+    private const string BrandSuffixWord = "by";
 
     /// <summary>
     /// Builds the display name. The size is removed only when the name states a single size equal to
     /// <paramref name="sizeMl"/> and is not a set joined with "+", because in a set each size describes a different
-    /// piece. Only the words of the product's own <paramref name="gender"/> are removed. Calculated on every read,
-    /// never stored.
+    /// piece. Only the words of the product's own <paramref name="gender"/> are removed. "by" followed by the product's
+    /// own brand is removed, ignoring case; "by" followed by another name ("Dolce by D&amp;G" of Dolce &amp; Gabbana)
+    /// stays, because it is then part of the fragrance's name. Calculated on every read, never stored.
     /// </summary>
     /// <param name="name">Full product name from the supplier.</param>
+    /// <param name="brandName">Name of the product's brand.</param>
     /// <param name="sizeMl">Bottle size read from the name, or null when unknown.</param>
     /// <param name="gender">Audience of the fragrance.</param>
     /// <returns>The cleaned name, or <paramref name="name"/> when nothing would be left.</returns>
-    public static string Of(string name, int? sizeMl, Gender gender)
+    public static string Of(string name, string brandName, int? sizeMl, Gender gender)
     {
         ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(brandName);
 
-        var withoutSize = RemoveSize(name, sizeMl);
+        var withoutBrand = RemoveBrandSuffix(name, brandName.Trim());
+        var withoutSize = RemoveSize(withoutBrand, sizeMl);
         var withoutGender = GenderWordOf(gender)?.Replace(withoutSize, string.Empty) ?? withoutSize;
         var displayName = Tidy(withoutGender);
 
         return displayName.Length == 0 ? name : displayName;
+    }
+
+    private static string RemoveBrandSuffix(string name, string brandName)
+    {
+        if (brandName.Length == 0)
+        {
+            return name;
+        }
+
+        var brandSuffix = BrandSuffixWords()
+            .Matches(name)
+            .FirstOrDefault(byWord => IsFollowedByBrand(name, byWord.Index + byWord.Length, brandName));
+
+        return brandSuffix is null ? name : name.Remove(brandSuffix.Index, brandSuffix.Length + brandName.Length);
+    }
+
+    private static bool IsFollowedByBrand(string name, int brandStart, string brandName)
+    {
+        var brandEnd = brandStart + brandName.Length;
+        if (brandEnd > name.Length)
+        {
+            return false;
+        }
+
+        var startsWithBrand = string.Compare(name, brandStart, brandName, 0, brandName.Length, StringComparison.OrdinalIgnoreCase) == 0;
+        var endsAtWordBoundary = brandEnd == name.Length || !char.IsLetterOrDigit(name[brandEnd]);
+
+        return startsWithBrand && endsAtWordBoundary;
     }
 
     private static string RemoveSize(string name, int? sizeMl)
@@ -66,6 +100,9 @@ public static partial class ProductDisplayName
 
         return RepeatedSpaces().Replace(withoutDanglingSeparators, " ").Trim();
     }
+
+    [GeneratedRegex(@"\b" + BrandSuffixWord + @"\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex BrandSuffixWords();
 
     [GeneratedRegex(ProductNamePatterns.Milliliters + @"(\s?c/u\b)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SizeWithEachUnit();

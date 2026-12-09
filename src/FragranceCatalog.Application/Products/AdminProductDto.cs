@@ -6,7 +6,7 @@ namespace FragranceCatalog.Application.Products;
 /// <summary>A product as the admin panel lists it, with internal data that must never reach the public catalog.</summary>
 /// <param name="Id">Identifier of the product.</param>
 /// <param name="Name">Product name.</param>
-/// <param name="DisplayName">Name without the size and gender the supplier repeats in it, for display; <paramref name="Name"/> stays the full name.</param>
+/// <param name="DisplayName">Name without the size, gender and "by brand" the supplier repeats in it, for display; <paramref name="Name"/> stays the full name.</param>
 /// <param name="BrandId">Brand of the product, to match it with brand rules and filters.</param>
 /// <param name="BrandName">Brand name.</param>
 /// <param name="Gender">Audience of the fragrance.</param>
