@@ -2,13 +2,30 @@ import {
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   input,
   model,
   viewChild,
 } from '@angular/core';
 
+/** Where a dialog sits: in the middle of the screen, or as a sheet that rises from the bottom, within reach of the thumb. */
+export type DialogPlacement = 'center' | 'bottom';
+
 let lastDialogNumber = 0;
+
+const dialogBaseClasses = 'bg-surface-raised p-0 text-ink shadow-overlay backdrop:bg-backdrop';
+
+const placementClasses: Readonly<Record<DialogPlacement, string>> = {
+  center: 'm-auto w-11/12 max-w-lg rounded-card',
+  bottom: 'mx-auto mt-auto mb-0 w-full max-w-2xl rounded-t-card',
+};
+
+const placementActionsClasses: Readonly<Record<DialogPlacement, string>> = {
+  center: 'flex flex-col-reverse gap-3 sm:flex-row sm:justify-end',
+  bottom:
+    'sticky bottom-0 -mx-5 -mb-5 flex gap-3 border-t border-border bg-surface-raised px-5 py-3 md:-mx-6 md:-mb-6 md:px-6',
+};
 
 /**
  * Modal window on the native dialog element: the rest of the page becomes inert while it is open, Escape and the close
@@ -27,6 +44,13 @@ export class DialogComponent {
   readonly title = input.required<string>();
   /** Text under the heading. */
   readonly description = input<string>();
+  /** Where the dialog sits on the screen; as a sheet, its actions stay in view while the content scrolls. */
+  readonly placement = input<DialogPlacement>('center');
+
+  protected readonly dialogClasses = computed(
+    () => `${dialogBaseClasses} ${placementClasses[this.placement()]}`,
+  );
+  protected readonly actionsClasses = computed(() => placementActionsClasses[this.placement()]);
 
   protected readonly titleId = `dialog-${++lastDialogNumber}-title`;
   protected readonly descriptionId = `dialog-${lastDialogNumber}-description`;

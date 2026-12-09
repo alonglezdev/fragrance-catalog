@@ -31,7 +31,7 @@
     />
   </fieldset>
   <app-checkbox
-    label="Solo en oferta"
+    [label]="saleOnlyLabel"
     [checked]="filters().isOnSaleOnly"
     (checkedChange)="saleOnlyChange.emit($event)"
   />

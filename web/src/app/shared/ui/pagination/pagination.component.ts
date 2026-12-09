@@ -4,7 +4,10 @@ import { pageWindow } from './page-window';
 const pageButtonBaseClasses =
   'min-h-11 min-w-11 rounded-control text-small font-medium tabular-nums';
 
-/** Page navigation with previous, next and the nearby page numbers. It emits the chosen page; it does not move by itself. */
+/**
+ * Page navigation with previous, next and the nearby page numbers, which a phone replaces with "Página 2 de 41". It emits the chosen page; it does not move by
+ * itself.
+ */
 @Component({
   selector: 'app-pagination',
   templateUrl: './pagination.component.html',

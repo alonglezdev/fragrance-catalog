@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   isPriorityCard as isCardOnFirstScreen,
   productGridClasses,
@@ -7,15 +8,19 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { SeoService } from '../../../core/seo/seo.service';
 import { StoreInfoStore } from '../../../core/store-info/store-info.store';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
+import { DialogComponent } from '../../../shared/ui/dialog/dialog.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { PaginationComponent } from '../../../shared/ui/pagination/pagination.component';
+import { ActiveFiltersComponent } from '../components/active-filters/active-filters.component';
 import {
   CatalogFiltersComponent,
   PriceRange,
@@ -23,14 +28,22 @@ import {
 import { CatalogToolbarComponent } from '../components/catalog-toolbar/catalog-toolbar.component';
 import { ProductCardComponent } from '../components/product-card/product-card.component';
 import { ProductGridSkeletonComponent } from '../components/product-grid-skeleton/product-grid-skeleton.component';
+import { ActiveFilter } from '../data-access/active-filters';
 import { CatalogStore } from '../data-access/catalog.store';
-import { catalogPageTexts, perfumeCountLabel } from '../data-access/catalog-labels';
+import {
+  catalogPageTexts,
+  perfumeCountLabel,
+  showResultsLabel,
+} from '../data-access/catalog-labels';
 
 /** Listing of perfumes with search, filters, order and pages, all kept in the address bar. */
 @Component({
   selector: 'app-product-list-page',
   imports: [
+    NgTemplateOutlet,
+    ActiveFiltersComponent,
     ButtonComponent,
+    DialogComponent,
     EmptyStateComponent,
     PaginationComponent,
     CatalogFiltersComponent,
@@ -50,14 +63,15 @@ export class ProductListPage {
 
   protected readonly searchText = linkedSignal(() => this.store.filters().search);
   protected readonly areFiltersOpen = signal(false);
-  protected readonly resultCount = computed(() =>
-    this.store.isLoading() || this.store.errorMessage()
-      ? ''
-      : perfumeCountLabel(this.store.totalCount()),
+  private readonly knownCount = computed(() =>
+    this.store.isLoading() || this.store.errorMessage() ? null : this.store.totalCount(),
   );
-  protected readonly filtersPanelClasses = computed(() =>
-    this.areFiltersOpen() ? 'block lg:block' : 'hidden lg:block',
-  );
+  protected readonly resultCount = computed(() => {
+    const count = this.knownCount();
+    return count === null ? '' : perfumeCountLabel(count);
+  });
+  protected readonly showResults = computed(() => showResultsLabel(this.knownCount()));
+  private readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
 
   constructor() {
     effect(() =>
@@ -75,8 +89,13 @@ export class ProductListPage {
     this.store.search(text);
   }
 
-  protected toggleFilters(): void {
-    this.areFiltersOpen.update((isOpen) => !isOpen);
+  protected closeFilters(): void {
+    this.areFiltersOpen.set(false);
+  }
+
+  protected removeFilter(filter: ActiveFilter): void {
+    this.store.removeFilter(filter);
+    this.results().nativeElement.focus({ preventScroll: true });
   }
 
   protected changePriceRange(range: PriceRange): void {

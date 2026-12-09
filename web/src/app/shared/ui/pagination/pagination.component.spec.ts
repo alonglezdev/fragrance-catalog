@@ -33,6 +33,12 @@ describe('PaginationComponent', () => {
     expect(screen.getByRole('button', { name: 'Siguiente' })).toHaveProperty('disabled', false);
   });
 
+  it('says where the customer is, for phones where the numbers do not fit', async () => {
+    await render(PaginationComponent, { inputs: { page: 21, totalPages: 41 } });
+
+    expect(screen.getByText('Página 21 de 41')).toBeTruthy();
+  });
+
   it('emits the page the user chose', async () => {
     const pageChange = vi.fn();
     await render(PaginationComponent, { inputs: { page: 2, totalPages: 5 }, on: { pageChange } });

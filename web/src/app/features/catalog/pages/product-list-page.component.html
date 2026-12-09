@@ -1,33 +1,39 @@
 <div class="mx-auto flex max-w-7xl flex-col px-4 pb-8 md:px-8 lg:gap-2 lg:py-8">
   <h1 class="sr-only font-display text-title lg:not-sr-only">Perfumes</h1>
   <app-catalog-toolbar
-    class="py-2"
+    class="sticky top-0 z-10 -mx-4 border-b border-border bg-surface-light px-4 py-2 md:-mx-8 md:px-8 lg:static lg:mx-0 lg:border-0 lg:px-0"
     [searchText]="searchText()"
     [sort]="store.filters().sort"
-    [areFiltersOpen]="areFiltersOpen()"
+    [activeFilterCount]="store.activeFilters().length"
     (searchChange)="typeSearch($event)"
     (sortChange)="store.setSort($event)"
-    (filtersClick)="toggleFilters()"
+    (filtersClick)="areFiltersOpen.set(true)"
   />
-  <p class="flex min-h-11 items-center text-small text-muted" aria-live="polite">
-    {{ resultCount() }}
-  </p>
+  <div class="flex min-h-13 items-center gap-3 py-1">
+    <p class="shrink-0 text-small text-muted" aria-live="polite">{{ resultCount() }}</p>
+    @if (store.activeFilters().length > 0) {
+      <app-active-filters
+        class="-mr-4 min-w-0 flex-1 md:-mr-8 lg:mr-0"
+        [filters]="store.activeFilters()"
+        (remove)="removeFilter($event)"
+      />
+    }
+  </div>
+
+  <ng-template #filterFields>
+    <app-catalog-filters
+      [filters]="store.filters()"
+      [brands]="store.brands()"
+      (brandChange)="store.setBrand($event)"
+      (genderChange)="store.setGender($event)"
+      (saleOnlyChange)="store.setOnSaleOnly($event)"
+      (priceRangeChange)="changePriceRange($event)"
+    />
+  </ng-template>
 
   <div class="grid gap-6 lg:grid-cols-4 lg:gap-8">
-    <aside
-      id="catalog-filters"
-      aria-label="Filtros"
-      class="lg:col-span-1"
-      [class]="filtersPanelClasses()"
-    >
-      <app-catalog-filters
-        [filters]="store.filters()"
-        [brands]="store.brands()"
-        (brandChange)="store.setBrand($event)"
-        (genderChange)="store.setGender($event)"
-        (saleOnlyChange)="store.setOnSaleOnly($event)"
-        (priceRangeChange)="changePriceRange($event)"
-      />
+    <aside aria-label="Filtros" class="hidden min-w-0 lg:col-span-1 lg:block">
+      <ng-container [ngTemplateOutlet]="filterFields" />
       @if (store.hasActiveFilters()) {
         <button appButton type="button" variant="ghost" class="mt-4" (click)="store.clearFilters()">
           Limpiar filtros
@@ -35,7 +41,12 @@
       }
     </aside>
 
-    <section aria-label="Resultados" class="flex flex-col gap-6 lg:col-span-3">
+    <section
+      #results
+      tabindex="-1"
+      aria-label="Resultados"
+      class="flex min-w-0 flex-col gap-6 focus:outline-none lg:col-span-3"
+    >
       @if (store.isLoading()) {
         <app-product-grid-skeleton placement="besideFilters" />
       } @else if (store.errorMessage(); as errorMessage) {
@@ -59,7 +70,7 @@
           }
         </app-empty-state>
       } @else {
-        <ul [class]="gridClasses.besideFilters">
+        <ul [class]="gridClasses.besideFilters" class="[&_a]:scroll-mt-20">
           @for (product of store.products(); track product.slug; let index = $index) {
             <li><app-product-card [product]="product" [isPriority]="isPriorityCard(index)" /></li>
           }
@@ -72,4 +83,25 @@
       }
     </section>
   </div>
+
+  <app-dialog placement="bottom" title="Filtros" [(open)]="areFiltersOpen">
+    @if (areFiltersOpen()) {
+      <ng-container [ngTemplateOutlet]="filterFields" />
+    }
+    @if (store.hasActiveFilters()) {
+      <button
+        appButton
+        appDialogActions
+        type="button"
+        variant="secondary"
+        class="flex-1"
+        (click)="store.clearFilters()"
+      >
+        Limpiar filtros
+      </button>
+    }
+    <button appButton appDialogActions type="button" class="flex-1" (click)="closeFilters()">
+      {{ showResults() }}
+    </button>
+  </app-dialog>
 </div>

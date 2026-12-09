@@ -41,9 +41,16 @@
   type="button"
   variant="secondary"
   class="min-h-12 shrink-0 lg:hidden"
-  aria-controls="catalog-filters"
-  [attr.aria-expanded]="areFiltersOpen()"
+  aria-haspopup="dialog"
   (click)="filtersClick.emit()"
 >
   Filtros
+  @if (activeFilterCount(); as count) {
+    <span
+      class="min-w-6 rounded-pill bg-ink px-1.5 text-center text-small text-ink-inverse tabular-nums"
+      aria-hidden="true"
+      >{{ count }}</span
+    >
+    <span class="sr-only">{{ activeFilterCountLabel(count) }}</span>
+  }
 </button>

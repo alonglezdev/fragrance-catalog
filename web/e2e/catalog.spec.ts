@@ -37,9 +37,12 @@ test.describe('public catalog', () => {
     await page.goto('/perfumes');
     await expectNoAccessibilityViolations(page);
     await page.getByRole('button', { name: 'Filtros', exact: true }).click();
-    await page.getByLabel('Marca', { exact: true }).selectOption(brand!.slug);
+    await page.getByRole('dialog').getByLabel('Marca', { exact: true }).selectOption(brand!.slug);
 
     await expect(page).toHaveURL(new RegExp(`marca=${brand!.slug}`));
+    await page.getByRole('button', { name: /^Ver .*perfumes?$/ }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Filtros 1 activo$/ })).toBeVisible();
     await expect(page.getByRole('list').getByRole('link').first()).toContainText(brand!.name);
 
     await page.getByLabel('Ordenar por').selectOption({ label: 'Precio: menor a mayor' });
@@ -47,6 +50,23 @@ test.describe('public catalog', () => {
     await page.goBack();
     await expect(page).not.toHaveURL(/orden=/);
     await expect(page).toHaveURL(new RegExp(`marca=${brand!.slug}`));
+
+    await page.getByRole('button', { name: `Quitar filtro ${brand!.name}` }).click();
+    await expect(page).not.toHaveURL(/marca=/);
+  });
+
+  test('never grows wider than a phone, not even on a middle page', async ({ page, request }) => {
+    const listing = (await (await request.get('/api/catalog/products?PageSize=24')).json()) as {
+      totalPages: number;
+    };
+    const middlePage = Math.ceil(listing.totalPages / 2);
+
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/perfumes?pagina=${middlePage}`);
+      const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(contentWidth).toBeLessThanOrEqual(width);
+    }
   });
 
   test('opens a perfume and offers WhatsApp only when the store has a number', async ({

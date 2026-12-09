@@ -8,7 +8,10 @@
     >
       Anterior
     </button>
-    <ul class="flex items-center gap-1">
+    <p class="px-2 text-small text-muted tabular-nums sm:hidden">
+      Página {{ page() }} de {{ totalPages() }}
+    </p>
+    <ul class="hidden items-center gap-1 sm:flex">
       @for (item of items(); track item.key) {
         <li>
           @if (item.kind === 'page') {

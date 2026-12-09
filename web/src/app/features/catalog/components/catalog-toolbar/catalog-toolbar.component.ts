@@ -3,7 +3,7 @@ import { CatalogSort } from '../../../../core/api/api-models';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { SelectOption } from '../../../../shared/ui/select-field/select-field.component';
 import { TextFieldComponent } from '../../../../shared/ui/text-field/text-field.component';
-import { sortLabels } from '../../data-access/catalog-labels';
+import { activeFilterCountLabel, sortLabels } from '../../data-access/catalog-labels';
 
 const sortOrder: readonly CatalogSort[] = ['Name', 'PriceAscending', 'PriceDescending'];
 
@@ -32,8 +32,8 @@ export class CatalogToolbarComponent {
   readonly searchText = input.required<string>();
   /** Order currently applied. */
   readonly sort = input.required<CatalogSort>();
-  /** Whether the filters the button controls are on screen. */
-  readonly areFiltersOpen = input(false);
+  /** How many filters are applied, shown on the filters button. */
+  readonly activeFilterCount = input(0);
   /** Emits the text as the customer types it. */
   readonly searchChange = output<string>();
   /** Emits the chosen order. */
@@ -41,6 +41,7 @@ export class CatalogToolbarComponent {
   /** Emits when the customer asks for the filters. */
   readonly filtersClick = output();
 
+  protected readonly activeFilterCountLabel = activeFilterCountLabel;
   protected readonly sortOptions: readonly SelectOption[] = sortOrder.map((sort) => ({
     value: sort,
     label: sortLabels[sort],

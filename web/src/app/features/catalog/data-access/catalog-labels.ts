@@ -1,4 +1,5 @@
 import { CatalogSort, Gender } from '../../../core/api/api-models';
+import { formatPrice } from '../../../shared/util/format-price';
 import { GenderFilter } from './listing-filters';
 
 /** How each gender is named to customers. */
@@ -18,6 +19,24 @@ export const sortLabels: Readonly<Record<CatalogSort, string>> = {
   PriceAscending: 'Precio: menor a mayor',
   PriceDescending: 'Precio: mayor a menor',
 };
+
+/** Name of the filter that leaves only perfumes on sale. */
+export const saleOnlyLabel = 'Solo en oferta';
+
+/** Lowest price the customer accepts, as "Desde $500". */
+export function minPriceLabel(price: number): string {
+  return `Desde ${formatPrice(price)}`;
+}
+
+/** Highest price the customer accepts, as "Hasta $1,500". */
+export function maxPriceLabel(price: number): string {
+  return `Hasta ${formatPrice(price)}`;
+}
+
+/** How many filters are applied, as "1 activo" or "3 activos", read after the name of the filters button. */
+export function activeFilterCountLabel(count: number): string {
+  return count === 1 ? '1 activo' : `${count} activos`;
+}
 
 /** Size of a bottle as customers read it, such as "100 ml", or empty when unknown. */
 export function sizeLabel(sizeMl: number | null): string {
@@ -61,4 +80,9 @@ export const catalogPageTexts = {
 /** How many perfumes the listing found, as "1 perfume" or "1,024 perfumes". */
 export function perfumeCountLabel(count: number): string {
   return count === 1 ? '1 perfume' : `${countFormat.format(count)} perfumes`;
+}
+
+/** Button that closes the filters to see what they found, as "Ver 39 perfumes"; without a count while it is unknown. */
+export function showResultsLabel(count: number | null): string {
+  return count === null ? 'Ver perfumes' : `Ver ${perfumeCountLabel(count)}`;
 }

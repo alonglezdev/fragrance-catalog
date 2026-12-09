@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime, Subject } from 'rxjs';
 import { CatalogSort } from '../../../core/api/api-models';
 import { firstErrorMessage } from '../../../core/errors/error-messages';
+import { ActiveFilter, activeFiltersOf } from './active-filters';
 import { CatalogApi } from './catalog.api';
 import {
   apiQueryFromFilters,
@@ -61,6 +62,8 @@ export class CatalogStore {
   );
   /** Whether the customer narrowed the listing. */
   readonly hasActiveFilters = computed(() => hasActiveFilters(this.filters()));
+  /** Filters applied now, other than the search. */
+  readonly activeFilters = computed(() => activeFiltersOf(this.filters(), this.brands()));
 
   constructor() {
     this.typedChanges
@@ -96,6 +99,11 @@ export class CatalogStore {
   /** Shows only perfumes on sale, or all of them. */
   setOnSaleOnly(isOnSaleOnly: boolean): void {
     this.applyChange({ isOnSaleOnly });
+  }
+
+  /** Removes one of the applied filters. */
+  removeFilter(filter: ActiveFilter): void {
+    this.applyChange(filter.removal);
   }
 
   /** Moves to another page of the same listing. */

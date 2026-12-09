@@ -6,7 +6,7 @@ import {
   SelectFieldComponent,
   SelectOption,
 } from '../../../../shared/ui/select-field/select-field.component';
-import { genderFilters, genderLabels } from '../../data-access/catalog-labels';
+import { genderFilters, genderLabels, saleOnlyLabel } from '../../data-access/catalog-labels';
 import { GenderFilter, ListingFilters } from '../../data-access/listing-filters';
 
 /** A price range the customer typed; null means no limit on that side. */
@@ -39,6 +39,7 @@ export class CatalogFiltersComponent {
   /** Emits the typed price range. */
   readonly priceRangeChange = output<PriceRange>();
 
+  protected readonly saleOnlyLabel = saleOnlyLabel;
   protected readonly brandOptions = computed<SelectOption[]>(() =>
     this.brands().map((brand) => ({ value: brand.slug, label: brand.name })),
   );

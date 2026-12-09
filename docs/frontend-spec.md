@@ -44,6 +44,7 @@ Una sola app de Angular con dos partes: el **catálogo público** para las clien
 
 - Búsqueda por texto (nombre y marca), filtros por marca, género, rango de precio y "en oferta", orden (nombre, precio menor a mayor, precio mayor a menor) y paginación de 24.
 - **Todo vive en los query params** (`/perfumes?marca=lattafa&genero=caballero&orden=precio-asc&pagina=2`), para poder compartir el enlace y que Atrás funcione. Cambiar un filtro regresa a la página 1.
+- En celular, búsqueda, orden y filtros van en una barra delgada que queda fija al bajar. El botón de filtros muestra cuántos hay activos y abre un panel inferior que se cierra con "Ver N perfumes"; los filtros activos se ven como chips que se quitan con un toque.
 - La búsqueda espera a que la usuaria deje de escribir (debounce) antes de consultar.
 - Tarjeta de producto: foto, marca, nombre, tamaño, precio y la etiqueta "En oferta" si aplica.
 - Estados: cargando (esqueletos con la forma de las tarjetas), sin resultados (mensaje y botón para limpiar filtros), error (mensaje y botón para reintentar).

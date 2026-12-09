@@ -3,7 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { render, screen, fireEvent } from '@testing-library/angular';
+import { render, screen, fireEvent, within } from '@testing-library/angular';
 import { apiErrorInterceptor } from '../../../core/http/api-error.interceptor';
 import { cdnImageLoader } from '../../../shared/util/cdn-image-loader';
 import { ProductListPage } from './product-list-page.component';
@@ -55,6 +55,19 @@ describe('ProductListPage', () => {
     await fixture.whenStable();
 
     expect(await screen.findByRole('heading', { name: 'No encontramos perfumes' })).toBeTruthy();
+  });
+
+  it('closes the filters with a button that says how many perfumes they found', async () => {
+    const { backend, fixture } = await renderPage();
+    productsRequest(backend).flush({ ...emptyPage, totalCount: 39, totalPages: 2 });
+    await fixture.whenStable();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Filtros' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ver 39 perfumes' }));
+    await fixture.whenStable();
+
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('shows placeholders while the perfumes load', async () => {
