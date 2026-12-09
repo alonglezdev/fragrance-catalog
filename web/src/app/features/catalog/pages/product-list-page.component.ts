@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  cardKey,
   isPriorityCard as isCardOnFirstScreen,
   productGridClasses,
 } from '../data-access/product-grid';
@@ -54,6 +55,7 @@ import {
 })
 export class ProductListPage {
   protected readonly store = inject(CatalogStore);
+  protected readonly cardKey = cardKey;
   protected readonly gridClasses = productGridClasses;
   protected readonly storeInfo = inject(StoreInfoStore);
   private readonly seo = inject(SeoService);
@@ -72,6 +74,10 @@ export class ProductListPage {
   });
   protected readonly showResults = computed(() => showResultsLabel(this.knownCount()));
   private readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
+  private readonly showButton = viewChild.required<ButtonComponent, ElementRef<HTMLElement>>(
+    'showButton',
+    { read: ElementRef },
+  );
 
   constructor() {
     effect(() =>
@@ -95,10 +101,29 @@ export class ProductListPage {
 
   protected removeFilter(filter: ActiveFilter): void {
     this.store.removeFilter(filter);
-    this.results().nativeElement.focus({ preventScroll: true });
+    this.focusResults();
+  }
+
+  protected clearFilters(): void {
+    this.store.clearFilters();
+    this.focusResults();
+  }
+
+  protected clearFiltersInPanel(): void {
+    this.store.clearFilters();
+    this.showButton().nativeElement.focus();
+  }
+
+  protected goToPage(page: number): void {
+    this.store.goToPage(page);
+    this.focusResults();
   }
 
   protected isPriorityCard(index: number): boolean {
     return isCardOnFirstScreen(index);
+  }
+
+  private focusResults(): void {
+    this.results().nativeElement.focus({ preventScroll: true });
   }
 }

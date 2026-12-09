@@ -24,7 +24,7 @@ const chosenSortClasses = 'border-ink bg-ink text-ink-inverse';
   selector: 'app-catalog-toolbar',
   imports: [ButtonComponent, TextFieldComponent],
   templateUrl: './catalog-toolbar.component.html',
-  host: { class: 'flex items-center gap-2' },
+  host: { class: 'flex flex-wrap items-center gap-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogToolbarComponent {

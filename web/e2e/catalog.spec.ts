@@ -83,6 +83,21 @@ test.describe('public catalog', () => {
       .toBeLessThan(5);
   });
 
+  test('draws every card again when a filter comes and goes', async ({ page }) => {
+    await page.goto('/perfumes?genero=caballero');
+    await page.getByRole('button', { name: 'Quitar filtro Caballero' }).click();
+    await expect(page).not.toHaveURL(/genero=/);
+    await expect(page.locator('main a[href^="/perfumes/"]')).toHaveCount(24);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(/genero=caballero/);
+    await expect(page.locator('main a[href^="/perfumes/"]')).toHaveCount(24);
+    for (const card of await page.locator('main a[href^="/perfumes/"]').all()) {
+      await expect(card).toContainText('$');
+    }
+  });
+
   test('skips to the content without losing the filters', async ({ page }) => {
     await page.goto('/perfumes?genero=dama');
 

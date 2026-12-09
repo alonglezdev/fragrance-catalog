@@ -56,7 +56,7 @@ export class CatalogStore {
   /** Number of pages that match. */
   readonly totalPages = computed(() => this.currentPage()?.totalPages ?? 0);
   /** Brands to filter by. */
-  readonly brands = computed(() => this.brandList.value());
+  readonly brands = computed(() => (this.brandList.hasValue() ? this.brandList.value() : []));
   private readonly isBeyondLastPage = computed(
     () => this.totalPages() > 0 && this.filters().page > this.totalPages(),
   );
@@ -139,6 +139,9 @@ export class CatalogStore {
   /** Loads the current page again after a failure. */
   retry(): void {
     this.productPage.reload();
+    if (this.brandList.error()) {
+      this.brandList.reload();
+    }
   }
 
   private applyChange(change: Partial<ListingFilters>): void {

@@ -11,7 +11,7 @@ import { ProductListPage } from './product-list-page.component';
 const emptyPage = { items: [], totalCount: 0, page: 1, pageSize: 24, totalPages: 0 };
 
 describe('ProductListPage', () => {
-  const renderPage = async (whatsAppUrl: string | null = null) => {
+  const renderPage = async (whatsAppUrl: string | null = null, { areBrandsDown = false } = {}) => {
     const result = await render(ProductListPage, {
       providers: [
         provideRouter([]),
@@ -22,7 +22,13 @@ describe('ProductListPage', () => {
     });
     const backend = TestBed.inject(HttpTestingController);
     TestBed.tick();
-    backend.match('/api/catalog/brands').forEach((request) => request.flush([]));
+    backend
+      .match('/api/catalog/brands')
+      .forEach((request) =>
+        areBrandsDown
+          ? request.flush('down', { status: 503, statusText: 'Service Unavailable' })
+          : request.flush([]),
+      );
     backend
       .match('/api/catalog/store')
       .forEach((request) =>
@@ -92,6 +98,14 @@ describe('ProductListPage', () => {
     await fixture.whenStable();
 
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('shows the perfumes even when the brands fail to load', async () => {
+    const { backend, fixture } = await renderPage(null, { areBrandsDown: true });
+    productsRequest(backend).flush(emptyPage);
+    await fixture.whenStable();
+
+    expect(await screen.findByRole('heading', { name: 'No encontramos perfumes' })).toBeTruthy();
   });
 
   it('shows placeholders while the perfumes load', async () => {

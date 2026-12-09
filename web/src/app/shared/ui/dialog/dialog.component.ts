@@ -18,13 +18,13 @@ const dialogBaseClasses = 'bg-surface-raised p-0 text-ink shadow-overlay backdro
 
 const placementClasses: Readonly<Record<DialogPlacement, string>> = {
   center: 'm-auto w-11/12 max-w-lg rounded-card',
-  bottom: 'mx-auto mt-auto mb-0 w-full max-w-2xl rounded-t-card',
+  bottom: 'mx-auto mt-auto mb-0 w-full max-w-2xl scroll-pb-20 rounded-t-card',
 };
 
 const placementActionsClasses: Readonly<Record<DialogPlacement, string>> = {
   center: 'flex flex-col-reverse gap-3 sm:flex-row sm:justify-end',
   bottom:
-    'sticky bottom-0 -mx-5 -mb-5 flex gap-3 border-t border-border bg-surface-raised px-5 py-3 md:-mx-6 md:-mb-6 md:px-6',
+    'sticky bottom-0 -mx-5 -mb-5 flex flex-wrap gap-3 border-t border-border bg-surface-raised px-5 py-3 md:-mx-6 md:-mb-6 md:px-6',
 };
 
 /**

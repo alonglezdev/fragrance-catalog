@@ -5,11 +5,14 @@ import { StoreInfoApi } from './store-info.api';
 @Injectable({ providedIn: 'root' })
 export class StoreInfoStore {
   private readonly storeInfo = inject(StoreInfoApi).storeInfo();
+  private readonly loadedInfo = computed(() =>
+    this.storeInfo.hasValue() ? this.storeInfo.value() : undefined,
+  );
 
   /** Name of the store, empty until it loads. */
-  readonly storeName = computed(() => this.storeInfo.value()?.storeName ?? '');
+  readonly storeName = computed(() => this.loadedInfo()?.storeName ?? '');
   /** Whether the store has a WhatsApp number for orders. */
-  readonly hasWhatsApp = computed(() => this.storeInfo.value()?.hasWhatsApp ?? false);
+  readonly hasWhatsApp = computed(() => this.loadedInfo()?.hasWhatsApp ?? false);
   /** Link that opens a chat with the store on WhatsApp, or null when it has no number. */
-  readonly whatsAppUrl = computed(() => this.storeInfo.value()?.whatsAppUrl ?? null);
+  readonly whatsAppUrl = computed(() => this.loadedInfo()?.whatsAppUrl ?? null);
 }

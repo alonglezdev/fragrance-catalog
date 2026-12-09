@@ -35,7 +35,7 @@
     <aside aria-label="Filtros" class="hidden min-w-0 lg:col-span-1 lg:block">
       <ng-container [ngTemplateOutlet]="filterFields" />
       @if (store.hasActiveFilters()) {
-        <button appButton type="button" variant="ghost" class="mt-4" (click)="store.clearFilters()">
+        <button appButton type="button" variant="ghost" class="mt-4" (click)="clearFilters()">
           Limpiar filtros
         </button>
       }
@@ -53,7 +53,7 @@
         <app-empty-state title="No pudimos cargar los perfumes" [description]="errorMessage">
           <button appButton type="button" (click)="store.retry()">Reintentar</button>
           @if (store.hasActiveFilters()) {
-            <button appButton type="button" variant="secondary" (click)="store.clearFilters()">
+            <button appButton type="button" variant="secondary" (click)="clearFilters()">
               Limpiar filtros
             </button>
           }
@@ -64,7 +64,7 @@
           description="Prueba con otra búsqueda o quita algún filtro."
         >
           @if (store.hasActiveFilters()) {
-            <button appButton type="button" variant="secondary" (click)="store.clearFilters()">
+            <button appButton type="button" variant="secondary" (click)="clearFilters()">
               Limpiar filtros
             </button>
           }
@@ -76,14 +76,18 @@
         </app-empty-state>
       } @else {
         <ul [class]="gridClasses.besideFilters" class="[&_a]:scroll-mt-20">
-          @for (product of store.products(); track product.slug; let index = $index) {
+          @for (
+            product of store.products();
+            track cardKey(product.slug, $index);
+            let index = $index
+          ) {
             <li><app-product-card [product]="product" [isPriority]="isPriorityCard(index)" /></li>
           }
         </ul>
         <app-pagination
           [page]="store.filters().page"
           [totalPages]="store.totalPages()"
-          (pageChange)="store.goToPage($event)"
+          (pageChange)="goToPage($event)"
         />
       }
     </section>
@@ -100,12 +104,19 @@
         type="button"
         variant="secondary"
         class="flex-1"
-        (click)="store.clearFilters()"
+        (click)="clearFiltersInPanel()"
       >
         Limpiar filtros
       </button>
     }
-    <button appButton appDialogActions type="button" class="flex-1" (click)="closeFilters()">
+    <button
+      #showButton
+      appButton
+      appDialogActions
+      type="button"
+      class="flex-1"
+      (click)="closeFilters()"
+    >
       {{ showResults() }}
     </button>
   </app-dialog>
