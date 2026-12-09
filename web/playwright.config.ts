@@ -1,3 +1,4 @@
+import './e2e/support/local-env';
 import { defineConfig, devices } from '@playwright/test';
 import { adminStorageStatePath } from './e2e/support/credentials';
 
@@ -5,7 +6,7 @@ const baseURL = process.env['E2E_BASE_URL'] ?? 'http://localhost:4200';
 
 /**
  * End-to-end tests against the dev server and the local API. Public tests always run; panel tests need
- * E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD and sign in once in the setup project.
+ * E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD, read from .env.e2e.local when it exists, and sign in once in the setup project.
  */
 export default defineConfig({
   testDir: './e2e',

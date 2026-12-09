@@ -11,7 +11,9 @@ Lee los tres antes de empezar cualquier fase.
 ## Forma de trabajo
 
 - Trabaja **solo en la fase que se te pida**. No adelantes trabajo de fases siguientes.
-- Al terminar una fase: `npm run lint`, `npm test` y `npm run build` sin errores ni warnings, y un resumen corto con archivos creados o modificados y decisiones que tomaste. Luego **detente** y espera revisión.
+- Al terminar cada cambio: `npm run lint`, `npm test`, `npm run build` y `npm run e2e` (todas las e2e, las públicas y las del panel) sin errores ni warnings. Si alguna e2e se omite o no se puede correr, se dice en el resumen.
+- Las e2e necesitan la API local corriendo. Las del panel leen la cuenta de `web/.env.e2e.local` (ver "Pruebas e2e" en el `README.md` de la raíz), que git ignora. **La contraseña nunca va en código, commits ni resúmenes.**
+- Al terminar una fase, además, un resumen corto con archivos creados o modificados y decisiones que tomaste. Luego **detente** y espera revisión.
 - Si algo del spec es ambiguo o contradictorio, pregunta antes de inventar.
 - No agregues paquetes npm fuera de la lista de abajo sin preguntar.
 - Un commit por fase, mensaje en inglés con Conventional Commits y scope `web` (`feat(web): add design system`).
@@ -137,5 +139,6 @@ npm start                 # dev server con proxy a la API
 npm test
 npm run lint
 npm run build
+npm run e2e               # todas las e2e; requiere la API corriendo en local
 npm run api:types         # regenera los tipos desde el OpenAPI de la API corriendo en local
 ```

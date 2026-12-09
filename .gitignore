@@ -5,6 +5,7 @@
 
 # dotenv files
 .env
+web/.env.e2e.local
 
 # User-specific files
 *.rsuser

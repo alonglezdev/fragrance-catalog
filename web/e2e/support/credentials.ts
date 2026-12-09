@@ -12,7 +12,7 @@ export const hasAdminCredentials =
   adminCredentials.email !== '' && adminCredentials.password !== '';
 
 export const missingCredentialsMessage =
-  'Pruebas del panel omitidas: define E2E_ADMIN_EMAIL y E2E_ADMIN_PASSWORD con una cuenta de administrador local.';
+  'Pruebas del panel omitidas: define E2E_ADMIN_EMAIL y E2E_ADMIN_PASSWORD en web/.env.e2e.local con una cuenta de administrador local.';
 
 export function ensureEmptyStorageState(): void {
   if (existsSync(adminStorageStatePath)) {
