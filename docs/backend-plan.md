@@ -361,11 +361,13 @@ En FragranceCatalog.Api:
     al arrancar la API.
   - Al arrancar, se ejecuta antes de que el servidor de Hangfire empiece a procesar jobs, para
     no cerrar un sync que acaba de empezar.
-  - Si Hangfire vuelve a encolar el job que se interrumpió, ese sync corre normal; no hace
-    falta evitarlo.
+  - El sync interrumpido no se retoma: en ese mismo paso del arranque se borran de Hangfire los
+    jobs de sync que estaban en proceso. Los que están en cola sin empezar se conservan y
+    corren normal, porque alguien los pidió.
   - Deja escrito en la XML Doc que esto asume una sola instancia de la API.
   - Prueba: con un run en Running antes de arrancar, después del arranque está Failed como
     interrumpido y POST /api/admin/sync acepta un sync nuevo.
+  - Prueba: al arrancar, un job de sync en proceso se borra y uno en cola se conserva.
 - Cada ejecución del job de sync crea su propio scope de DI, para que cada sync tenga su
   propia instancia de ISupplierCatalogSource (la pausa entre peticiones no se mezcla entre syncs).
 - Hangfire con Hangfire.PostgreSql: recurring job diario según SyncSettings (hora, zona

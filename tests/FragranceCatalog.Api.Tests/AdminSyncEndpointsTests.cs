@@ -2,7 +2,10 @@ using System.Net;
 using System.Text.Json;
 using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Domain.Sync;
+using FragranceCatalog.Infrastructure.Sync;
 using Hangfire;
+using Hangfire.Common;
+using Hangfire.States;
 using Hangfire.Storage;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -109,6 +112,25 @@ public sealed class AdminSyncEndpointsTests(PostgresContainerFixture postgres)
     }
 
     [Fact]
+    public async Task Startup_SyncJobsInProgressAndInQueue_DeletesTheOneInProgressAndKeepsTheQueuedOne()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
+        var jobs = api.Services.GetRequiredService<IBackgroundJobClient>();
+        using var connection = api.Services.GetRequiredService<JobStorage>().GetConnection();
+        var interruptedJobId = EnqueueSync(jobs);
+        using var fetchedJob = connection.FetchNextJob([EnqueuedState.DefaultQueue], Token);
+        jobs.ChangeState(interruptedJobId, new InProgressState()).ShouldBeTrue();
+        var queuedJobId = EnqueueSync(jobs);
+
+        await using var restartedApi = api.WithWebHostBuilder(_ => { });
+        _ = restartedApi.Services;
+
+        fetchedJob.JobId.ShouldBe(interruptedJobId);
+        connection.GetStateData(interruptedJobId).Name.ShouldBe(DeletedState.StateName);
+        connection.GetStateData(queuedJobId).Name.ShouldBe(EnqueuedState.StateName);
+    }
+
+    [Fact]
     public async Task GetRun_ClosedOrphanedRun_ReturnsItWithItsError()
     {
         await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
@@ -122,6 +144,9 @@ public sealed class AdminSyncEndpointsTests(PostgresContainerFixture postgres)
         detail.GetProperty("run").GetProperty("status").GetString().ShouldBe("Failed");
         detail.GetProperty("errors")[0].GetProperty("url").GetString().ShouldBe(CloseInterruptedSyncRuns.SyncErrorLocation);
     }
+
+    private static string EnqueueSync(IBackgroundJobClient jobs) =>
+        jobs.Enqueue<SupplierSyncJob>(job => job.RunAsync(SyncTrigger.Manual, CancellationToken.None));
 
     private static List<string> RecurringJobIdsOf(IServiceProvider services)
     {
@@ -142,5 +167,23 @@ public sealed class AdminSyncEndpointsTests(PostgresContainerFixture postgres)
     {
         await using var context = api.CreateDbContext();
         return await context.SyncRuns.AsNoTracking().Include(run => run.Errors).SingleAsync(run => run.Id == runId, Token);
+    }
+
+    private sealed class InProgressState : IState
+    {
+        public string Name => ProcessingState.StateName;
+
+        public string Reason => "Left in progress by a restart";
+
+        public bool IsFinal => false;
+
+        public bool IgnoreJobLoadException => false;
+
+        public Dictionary<string, string> SerializeData() => new()
+        {
+            ["StartedAt"] = JobHelper.SerializeDateTime(_interruptedSyncStartedAt.UtcDateTime),
+            ["ServerId"] = "stopped-server",
+            ["WorkerId"] = "stopped-worker",
+        };
     }
 }
