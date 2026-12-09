@@ -51,7 +51,7 @@
 
     <section aria-label="Resultados" class="flex flex-col gap-6 lg:col-span-3">
       @if (store.isLoading()) {
-        <app-product-grid-skeleton />
+        <app-product-grid-skeleton placement="besideFilters" />
       } @else if (store.errorMessage(); as errorMessage) {
         <app-empty-state title="No pudimos cargar los perfumes" [description]="errorMessage">
           <button appButton type="button" (click)="store.retry()">Reintentar</button>
@@ -73,7 +73,7 @@
           }
         </app-empty-state>
       } @else {
-        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 lg:gap-5">
+        <ul [class]="gridClasses.besideFilters">
           @for (product of store.products(); track product.slug; let index = $index) {
             <li><app-product-card [product]="product" [isPriority]="isPriorityCard(index)" /></li>
           }

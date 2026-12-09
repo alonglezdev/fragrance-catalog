@@ -1,14 +1,15 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogProduct } from '../../../../core/api/api-models';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { PricePipe } from '../../../../shared/util/price.pipe';
-import { photoAlt, sizeLabel } from '../../data-access/catalog-labels';
+import { genderAndSizeLabel } from '../../data-access/catalog-labels';
 
 /**
- * Card of a perfume in a list: photo, brand, name, size and price. A store offer adds the "Oferta" label and the price
- * before the offer, struck through. The whole card opens the perfume.
+ * Card of a perfume in a list: photo, brand, name, who it is for, size and price. A store offer adds a small "Oferta"
+ * label on the top left corner of the photo, where it is seen first and never splits the price row on a phone, and the
+ * price before the offer, struck through, next to the price. The whole card opens the perfume.
  */
 @Component({
   selector: 'app-product-card',
@@ -19,10 +20,27 @@ import { photoAlt, sizeLabel } from '../../data-access/catalog-labels';
 export class ProductCardComponent {
   /** The perfume to show. */
   readonly product = input.required<CatalogProduct>();
-  /** Loads the photo first, for the first card visible on the page. */
+  /** Loads the photo first, for the cards visible as soon as the page opens. */
   readonly isPriority = input(false);
 
+  private readonly hasPhotoFailed = linkedSignal({
+    source: () => this.product().mainImageUrl,
+    computation: () => false,
+  });
+
   protected readonly link = computed(() => ['/perfumes', this.product().slug]);
-  protected readonly size = computed(() => sizeLabel(this.product().sizeMl));
-  protected readonly alt = computed(() => photoAlt(this.product().brandName, this.product().name));
+  protected readonly genderAndSize = computed(() =>
+    genderAndSizeLabel(this.product().gender, this.product().sizeMl),
+  );
+  protected readonly photoUrl = computed(() =>
+    this.hasPhotoFailed() ? null : this.product().mainImageUrl,
+  );
+  protected readonly priceBeforeOffer = computed(() =>
+    this.product().isOnSale ? this.product().compareAtPrice : null,
+  );
+  protected readonly isOnOffer = computed(() => this.priceBeforeOffer() !== null);
+
+  protected showPhotoFallback(): void {
+    this.hasPhotoFailed.set(true);
+  }
 }

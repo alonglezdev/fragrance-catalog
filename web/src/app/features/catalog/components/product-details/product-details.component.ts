@@ -4,7 +4,7 @@ import { CatalogProductDetail } from '../../../../core/api/api-models';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { PricePipe } from '../../../../shared/util/price.pipe';
-import { genderLabels, sizeLabel } from '../../data-access/catalog-labels';
+import { genderAndSizeLabel } from '../../data-access/catalog-labels';
 import { listingParamNames } from '../../data-access/listing-filters';
 import { ProductGalleryComponent } from '../product-gallery/product-gallery.component';
 
@@ -23,8 +23,6 @@ export class ProductDetailsComponent {
     [listingParamNames.brand]: this.product().brandSlug,
   }));
   protected readonly details = computed(() =>
-    [genderLabels[this.product().gender], sizeLabel(this.product().sizeMl)]
-      .filter(Boolean)
-      .join(' · '),
+    genderAndSizeLabel(this.product().gender, this.product().sizeMl),
   );
 }

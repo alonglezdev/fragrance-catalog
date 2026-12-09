@@ -24,6 +24,11 @@ export function sizeLabel(sizeMl: number | null): string {
   return sizeMl === null ? '' : `${sizeMl} ml`;
 }
 
+/** Who a perfume is for and its size, as "Caballero · 100 ml", leaving out whichever is unknown. */
+export function genderAndSizeLabel(gender: Gender, sizeMl: number | null): string {
+  return [genderLabels[gender], sizeLabel(sizeMl)].filter(Boolean).join(' · ');
+}
+
 /** Alternative text of a perfume photo: brand and name, plus its position when there are several. */
 export function photoAlt(
   brandName: string,
