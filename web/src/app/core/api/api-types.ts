@@ -1752,7 +1752,7 @@ export interface components {
             id: string;
             /** @description Product name. */
             name: string;
-            /** @description Name without the size and gender the supplier repeats in it, for display; Name stays the full name. */
+            /** @description Name without the size, gender and "by brand" the supplier repeats in it, for display; Name stays the full name. */
             displayName: string;
             /**
              * Format: uuid
@@ -1883,7 +1883,7 @@ export interface components {
             slug: string;
             /** @description Product name. */
             name: string;
-            /** @description Name without the size and gender the supplier repeats in it, for display; Name stays the full name. */
+            /** @description Name without the size, gender and "by brand" the supplier repeats in it, for display; Name stays the full name. */
             displayName: string;
             /** @description Brand name. */
             brandName: string;
@@ -1921,7 +1921,7 @@ export interface components {
             slug: string;
             /** @description Product name. */
             name: string;
-            /** @description Name without the size and gender the supplier repeats in it, for display; Name stays the full name. */
+            /** @description Name without the size, gender and "by brand" the supplier repeats in it, for display; Name stays the full name. */
             displayName: string;
             /** @description Brand name. */
             brandName: string;
