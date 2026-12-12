@@ -54,9 +54,61 @@ export function sizeLabel(sizeMl: number | null): string {
   return sizeMl === null ? '' : `${sizeMl} ml`;
 }
 
-/** Who a perfume is for and its size, as "Caballero · 100 ml", leaving out whichever is unknown. */
-export function genderAndSizeLabel(gender: Gender, sizeMl: number | null): string {
-  return [genderLabels[gender], sizeLabel(sizeMl)].filter(Boolean).join(' · ');
+/** How a gift set is named instead of a size, as "Estuche de 3 piezas". */
+export function giftSetLabel(pieceCount: number): string {
+  return `Estuche de ${pieceCount} piezas`;
+}
+
+/** What a card or a perfume page needs to say who a perfume is for and how much it holds. */
+export interface PerfumeFacts {
+  readonly gender: Gender;
+  readonly sizeMl: number | null;
+  readonly isGiftSet: boolean;
+  readonly pieceCount: number | null;
+}
+
+/**
+ * Who a perfume is for and its size, as "Caballero · 100 ml", leaving out whichever is unknown. A gift set shows its
+ * pieces instead, as "Dama · Estuche de 3 piezas", because its size describes only one of them.
+ */
+export function perfumeFactsLabel(perfume: PerfumeFacts): string {
+  const amount =
+    perfume.isGiftSet && perfume.pieceCount !== null
+      ? giftSetLabel(perfume.pieceCount)
+      : sizeLabel(perfume.sizeMl);
+  return [genderLabels[perfume.gender], amount].filter(Boolean).join(' · ');
+}
+
+/** Texts of the page of one perfume. */
+export const perfumePageTexts = {
+  backToListing: 'Volver a los perfumes',
+  allPerfumes: 'Ver todos los perfumes',
+  whatsAppHint: 'Te atendemos por WhatsApp',
+  buyButtonName: 'Lo quiero (abre WhatsApp en otra pestaña)',
+  includedTitle: 'Incluye',
+  notesTitle: 'Notas olfativas',
+  familyLabel: 'Familia olfativa',
+  topNotesLabel: 'Salida',
+  heartNotesLabel: 'Corazón',
+  baseNotesLabel: 'Fondo',
+  descriptionTitle: 'Descripción',
+  relatedTitle: 'También te puede gustar',
+  previousPrice: 'Precio anterior',
+  photosRegion: 'Fotos del perfume',
+  noPhoto: 'Sin foto',
+} as const;
+
+/** What the store promises on every perfume page, next to the button that starts the order. */
+export const storePromises: readonly string[] = [
+  'Originales garantizados',
+  'Envíos a todo México',
+  'Entrega en Guadalajara',
+  'Pago por transferencia o efectivo',
+];
+
+/** Link to every perfume of a brand, as "Ver más de Lattafa". */
+export function moreOfBrandLabel(brandName: string): string {
+  return `Ver más de ${brandName}`;
 }
 
 /** Alternative text of a perfume photo: brand and name, plus its position when there are several. */

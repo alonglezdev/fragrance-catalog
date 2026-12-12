@@ -1,4 +1,4 @@
-import { listingDescription, listingTitle } from './catalog-labels';
+import { listingDescription, listingTitle, perfumeFactsLabel } from './catalog-labels';
 import { emptyListingFilters } from './listing-filters';
 
 describe('listing title and description', () => {
@@ -34,5 +34,30 @@ describe('listing title and description', () => {
 
     expect(title.length).toBeLessThan(80);
     expect(title).toContain('…');
+  });
+});
+
+describe('perfume facts', () => {
+  it('say who it is for and its size', () => {
+    expect(
+      perfumeFactsLabel({ gender: 'Men', sizeMl: 100, isGiftSet: false, pieceCount: null }),
+    ).toBe('Caballero · 100 ml');
+  });
+
+  it('name the pieces of a gift set instead of the size of one of them', () => {
+    expect(perfumeFactsLabel({ gender: 'Women', sizeMl: 80, isGiftSet: true, pieceCount: 3 })).toBe(
+      'Dama · Estuche de 3 piezas',
+    );
+  });
+
+  it('leave out what is unknown', () => {
+    expect(
+      perfumeFactsLabel({
+        gender: 'Unspecified',
+        sizeMl: null,
+        isGiftSet: false,
+        pieceCount: null,
+      }),
+    ).toBe('');
   });
 });

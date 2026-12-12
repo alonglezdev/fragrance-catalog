@@ -38,6 +38,19 @@ export class CatalogApi {
     return httpResource<CatalogBrand[]>(() => `${catalogPath}/brands`, { defaultValue: [] });
   }
 
+  /** Perfumes to suggest on the page of a perfume, in the order the API chose; empty while there is no slug. */
+  relatedProducts(slug: () => string | undefined): HttpResourceRef<CatalogProduct[]> {
+    return httpResource<CatalogProduct[]>(
+      () => {
+        const productSlug = slug();
+        return productSlug
+          ? `${catalogPath}/products/${encodeURIComponent(productSlug)}/related`
+          : undefined;
+      },
+      { defaultValue: [] },
+    );
+  }
+
   /** One perfume by its slug; the API answers 404 when it does not exist or is not visible. */
   product(slug: () => string | undefined): HttpResourceRef<CatalogProductDetail | undefined> {
     return httpResource<CatalogProductDetail>(() => {

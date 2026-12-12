@@ -4,16 +4,17 @@ import { RouterLink } from '@angular/router';
 import { CatalogProduct } from '../../../../core/api/api-models';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { PricePipe } from '../../../../shared/util/price.pipe';
-import { genderAndSizeLabel } from '../../data-access/catalog-labels';
+import { perfumeFactsLabel } from '../../data-access/catalog-labels';
+import { PhotoPlaceholderComponent } from '../photo-placeholder/photo-placeholder.component';
 
 /**
- * Card of a perfume in a list: photo, brand, name, who it is for, size and price. A store offer adds a small "Oferta"
+ * Card of a perfume in a list: photo, brand, name, who it is for, its size (or its pieces, for a gift set) and price. A store offer adds a small "Oferta"
  * label on the top left corner of the photo, where it is seen first and never splits the price row on a phone, and the
  * price before the offer, struck through, next to the price. The whole card opens the perfume.
  */
 @Component({
   selector: 'app-product-card',
-  imports: [NgOptimizedImage, RouterLink, BadgeComponent, PricePipe],
+  imports: [NgOptimizedImage, RouterLink, BadgeComponent, PricePipe, PhotoPlaceholderComponent],
   templateUrl: './product-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -29,9 +30,7 @@ export class ProductCardComponent {
   });
 
   protected readonly link = computed(() => ['/perfumes', this.product().slug]);
-  protected readonly genderAndSize = computed(() =>
-    genderAndSizeLabel(this.product().gender, this.product().sizeMl),
-  );
+  protected readonly facts = computed(() => perfumeFactsLabel(this.product()));
   protected readonly photoUrl = computed(() =>
     this.hasPhotoFailed() ? null : this.product().mainImageUrl,
   );

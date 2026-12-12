@@ -241,7 +241,7 @@ test.describe('public catalog', () => {
       .click();
 
     await expect(page).toHaveURL(new RegExp(`/perfumes/${first!.slug}$`));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(first!.name);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(first!.displayName);
     const buyButton = page.getByRole('link', { name: 'Lo quiero' });
     if (detail.whatsAppUrl) {
       await expect(buyButton).toHaveAttribute('href', detail.whatsAppUrl);
@@ -251,6 +251,20 @@ test.describe('public catalog', () => {
       await expect(buyButton).toHaveCount(0);
     }
     await expectNoAccessibilityViolations(page);
+  });
+
+  test('goes back from a perfume to the listing with the filters and order the customer chose', async ({
+    page,
+  }) => {
+    await page.goto('/perfumes?genero=dama&orden=precio-asc');
+    const firstCard = page.locator('app-product-card a').first();
+    test.skip(!(await firstCard.count()), 'La base local no tiene perfumes de dama.');
+    await firstCard.click();
+    await expect(page).toHaveURL(/\/perfumes\/[^?]+$/);
+
+    await page.getByRole('link', { name: 'Volver a los perfumes' }).click();
+
+    await expect(page).toHaveURL(/\/perfumes\?genero=dama&orden=precio-asc$/);
   });
 
   test('answers 404 for a perfume that does not exist', async ({ page }) => {

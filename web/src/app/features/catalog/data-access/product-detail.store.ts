@@ -5,9 +5,16 @@ import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { ApiError } from '../../../core/errors/api-error';
 import { firstErrorMessage } from '../../../core/errors/error-messages';
+import { catalogListingPath } from '../../../core/navigation/catalog-links';
+import { NavigationHistory } from '../../../core/navigation/navigation-history';
 import { CatalogApi } from './catalog.api';
 
 const slugParam = 'slug';
+
+const isListingUrl = (url: string): boolean => {
+  const path = url.split(/[?#]/)[0];
+  return path === catalogListingPath;
+};
 
 const isNotFoundError = (error: unknown): boolean =>
   (error instanceof ApiError || error instanceof HttpErrorResponse) &&
@@ -23,7 +30,10 @@ export class ProductDetailStore {
       initialValue: this.route.snapshot.paramMap.get(slugParam) ?? undefined,
     },
   );
-  private readonly productResource = inject(CatalogApi).product(this.slug);
+  private readonly catalogApi = inject(CatalogApi);
+  private readonly productResource = this.catalogApi.product(this.slug);
+  private readonly relatedResource = this.catalogApi.relatedProducts(this.slug);
+  private readonly previousUrl = inject(NavigationHistory).previousUrl;
 
   /** The perfume, once loaded. */
   readonly product = computed(() => this.productResource.value());
@@ -35,6 +45,19 @@ export class ProductDetailStore {
   readonly errorMessage = computed(() => {
     const error = this.productResource.error();
     return error && !this.isNotFound() ? firstErrorMessage(error) : null;
+  });
+
+  /** Perfumes to keep exploring; empty while they load or when they fail, since they are only a suggestion. */
+  readonly relatedProducts = computed(() =>
+    this.relatedResource.hasValue() ? this.relatedResource.value() : [],
+  );
+  /**
+   * Address of the listing the customer came from, with her filters, order and page, or null when she arrived from
+   * somewhere else, such as a shared link or another perfume.
+   */
+  readonly listingUrl = computed(() => {
+    const previousUrl = this.previousUrl();
+    return previousUrl !== null && isListingUrl(previousUrl) ? previousUrl : null;
   });
 
   /** Loads the perfume again after a failure. */

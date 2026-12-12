@@ -5,10 +5,12 @@ import {
   computed,
   ElementRef,
   input,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
-import { photoAlt } from '../../data-access/catalog-labels';
+import { perfumePageTexts, photoAlt } from '../../data-access/catalog-labels';
+import { PhotoPlaceholderComponent } from '../photo-placeholder/photo-placeholder.component';
 
 interface GalleryPhoto {
   readonly url: string;
@@ -16,10 +18,14 @@ interface GalleryPhoto {
   readonly position: number;
 }
 
-/** Photos of a perfume, swiped sideways on a phone, with dots to jump between them. The first one loads first. */
+/**
+ * Photos of a perfume, swiped sideways. On a phone, dots on the photo jump between them; from tablets up, thumbnails
+ * under it do, so a mouse does not have to drag. The first one loads first, and a photo that fails to load shows the
+ * same "Sin foto" plate as the cards.
+ */
 @Component({
   selector: 'app-product-gallery',
-  imports: [NgOptimizedImage],
+  imports: [NgOptimizedImage, PhotoPlaceholderComponent],
   templateUrl: './product-gallery.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -28,11 +34,16 @@ export class ProductGalleryComponent {
   readonly imageUrls = input.required<readonly string[]>();
   /** Brand of the perfume, for the alternative text. */
   readonly brandName = input.required<string>();
-  /** Name of the perfume, for the alternative text. */
+  /** Name of the perfume as shown, without the brand, for the alternative text. */
   readonly productName = input.required<string>();
 
   private readonly track = viewChild<ElementRef<HTMLElement>>('track');
+  private readonly failedUrls = linkedSignal<readonly string[], ReadonlySet<string>>({
+    source: () => this.imageUrls(),
+    computation: () => new Set<string>(),
+  });
 
+  protected readonly photosRegionLabel = perfumePageTexts.photosRegion;
   protected readonly activeIndex = signal(0);
   protected readonly photos = computed<GalleryPhoto[]>(() => {
     const urls = this.imageUrls();
@@ -44,6 +55,14 @@ export class ProductGalleryComponent {
   });
   protected readonly hasPhotos = computed(() => this.photos().length > 0);
   protected readonly hasSeveralPhotos = computed(() => this.imageUrls().length > 1);
+
+  protected hasFailed(url: string): boolean {
+    return this.failedUrls().has(url);
+  }
+
+  protected markAsFailed(url: string): void {
+    this.failedUrls.update((failed) => new Set([...failed, url]));
+  }
 
   protected updateActiveIndex(): void {
     const track = this.track()?.nativeElement;
@@ -60,11 +79,17 @@ export class ProductGalleryComponent {
   }
 
   protected dotClasses(index: number): string {
-    const base = 'size-2.5 rounded-pill transition-colors';
+    const base = 'size-2.5 rounded-pill ring-2 ring-surface-raised transition-colors';
     return index === this.activeIndex() ? `${base} bg-primary` : `${base} bg-border-strong`;
   }
 
-  protected dotLabel(photo: GalleryPhoto): string {
+  protected thumbnailClasses(index: number): string {
+    return index === this.activeIndex()
+      ? 'border-primary'
+      : 'border-border hover:border-border-strong';
+  }
+
+  protected photoLabel(photo: GalleryPhoto): string {
     return `Ver foto ${photo.position} de ${this.imageUrls().length}`;
   }
 

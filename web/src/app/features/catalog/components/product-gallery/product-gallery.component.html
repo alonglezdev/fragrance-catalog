@@ -1,46 +1,77 @@
 @if (hasPhotos()) {
   <div class="flex flex-col gap-3">
-    <div
-      #track
-      class="flex snap-x snap-mandatory overflow-x-auto rounded-card bg-surface-raised no-scrollbar"
-      tabindex="0"
-      role="region"
-      aria-label="Fotos del perfume"
-      (scroll)="updateActiveIndex()"
-    >
-      @for (photo of photos(); track photo.url; let isFirst = $first) {
-        <div class="relative aspect-square w-full shrink-0 snap-center">
-          <img
-            [ngSrc]="photo.url"
-            fill
-            [priority]="isFirst"
-            sizes="(min-width: 1024px) 45vw, 100vw"
-            [alt]="photo.alt"
-            class="object-contain"
-          />
+    <div class="relative">
+      <div
+        #track
+        class="flex snap-x snap-mandatory overflow-x-auto rounded-card bg-surface-raised no-scrollbar"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="photosRegionLabel"
+        (scroll)="updateActiveIndex()"
+      >
+        @for (photo of photos(); track photo.url; let isFirst = $first) {
+          <div class="relative aspect-square w-full shrink-0 snap-center">
+            @if (hasFailed(photo.url)) {
+              <app-photo-placeholder />
+            } @else {
+              <img
+                [ngSrc]="photo.url"
+                fill
+                [priority]="isFirst"
+                sizes="(min-width: 768px) 50vw, 100vw"
+                [alt]="photo.alt"
+                class="object-contain"
+                (error)="markAsFailed(photo.url)"
+              />
+            }
+          </div>
+        }
+      </div>
+      @if (hasSeveralPhotos()) {
+        <div class="absolute inset-x-0 bottom-0 flex justify-center md:hidden">
+          @for (photo of photos(); track photo.url; let index = $index) {
+            <button
+              type="button"
+              class="inline-flex size-11 items-center justify-center rounded-pill"
+              [attr.aria-label]="photoLabel(photo)"
+              [attr.aria-current]="ariaCurrentOf(index)"
+              (click)="showPhoto(index)"
+            >
+              <span [class]="dotClasses(index)"></span>
+            </button>
+          }
         </div>
       }
     </div>
     @if (hasSeveralPhotos()) {
-      <div class="flex justify-center gap-1">
+      <div class="hidden gap-3 md:flex">
         @for (photo of photos(); track photo.url; let index = $index) {
           <button
             type="button"
-            class="inline-flex size-8 items-center justify-center rounded-pill"
-            [attr.aria-label]="dotLabel(photo)"
+            class="relative size-16 overflow-hidden rounded-control border bg-surface-raised transition-colors"
+            [class]="thumbnailClasses(index)"
+            [attr.aria-label]="photoLabel(photo)"
             [attr.aria-current]="ariaCurrentOf(index)"
             (click)="showPhoto(index)"
           >
-            <span [class]="dotClasses(index)"></span>
+            @if (hasFailed(photo.url)) {
+              <span class="block h-full w-full bg-surface-sunken"></span>
+            } @else {
+              <img
+                [ngSrc]="photo.url"
+                width="64"
+                height="64"
+                alt=""
+                class="size-full object-contain p-1"
+              />
+            }
           </button>
         }
       </div>
     }
   </div>
 } @else {
-  <div
-    class="flex aspect-square items-center justify-center rounded-card bg-surface-raised text-muted"
-  >
-    Sin foto
+  <div class="aspect-square overflow-hidden rounded-card">
+    <app-photo-placeholder />
   </div>
 }

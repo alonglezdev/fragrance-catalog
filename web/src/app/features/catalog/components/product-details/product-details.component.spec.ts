@@ -13,7 +13,14 @@ const product: CatalogProductDetail = {
   brandSlug: 'rasasi',
   gender: 'Unisex',
   sizeMl: 100,
-  description: 'Una fragancia dulce y especiada.',
+  isGiftSet: false,
+  pieceCount: null,
+  pieces: [],
+  description: 'Una fragancia dulce y especiada.\nPresentación: 100 ml Extrait de Parfum',
+  family: 'Ámbar Vainilla',
+  topNotes: ['Canela', 'Pimienta'],
+  heartNotes: ['Rosa'],
+  baseNotes: ['Vainilla', 'Ámbar'],
   imageUrls: [
     'https://cdn.example.com/stencil/1280w/products/1/1/a.jpg',
     'https://cdn.example.com/stencil/1280w/products/1/2/b.jpg',
@@ -31,19 +38,68 @@ const renderDetails = (overrides: Partial<CatalogProductDetail> = {}) =>
   });
 
 describe('ProductDetailsComponent', () => {
-  it('shows the perfume with its price, details and description', async () => {
+  it('shows the perfume by its display name, with its price, details and description', async () => {
     await renderDetails();
 
-    expect(screen.getByRole('heading', { level: 1, name: product.name })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: product.displayName })).toBeTruthy();
     expect(screen.getByText('$1,390')).toBeTruthy();
     expect(screen.getByText('Unisex · 100 ml')).toBeTruthy();
     expect(screen.queryByText('Oferta')).toBeNull();
-    expect(screen.getByText('Una fragancia dulce y especiada.')).toBeTruthy();
+    expect(screen.getByText('Una fragancia dulce y especiada.').tagName).toBe('P');
+    expect(screen.getByText('Presentación: 100 ml Extrait de Parfum').tagName).toBe('P');
     expect(
       screen.getByRole('img', {
-        name: 'Rasasi Hawas Private Dulce Extrait de Parfum 100ml Unisex, foto 2 de 2',
+        name: 'Rasasi Hawas Private Dulce Extrait de Parfum, foto 2 de 2',
       }),
     ).toBeTruthy();
+  });
+
+  it('shows the olfactory family and each layer of notes as tags', async () => {
+    await renderDetails();
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Notas olfativas' })).toBeTruthy();
+    expect(screen.getByText('Ámbar Vainilla')).toBeTruthy();
+    expect(screen.getByText('Salida')).toBeTruthy();
+    expect(screen.getByText('Canela').tagName).toBe('LI');
+    expect(screen.getByText('Fondo')).toBeTruthy();
+  });
+
+  it('leaves out a layer without notes', async () => {
+    await renderDetails({ heartNotes: [] });
+
+    expect(screen.queryByText('Corazón')).toBeNull();
+    expect(screen.getByText('Salida')).toBeTruthy();
+  });
+
+  it('shows nothing about notes when the description has none', async () => {
+    await renderDetails({ family: null, topNotes: [], heartNotes: [], baseNotes: [] });
+
+    expect(screen.queryByRole('heading', { name: 'Notas olfativas' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Descripción' })).toBeTruthy();
+  });
+
+  it('shows the pieces of a gift set and says it is a set instead of its size', async () => {
+    await renderDetails({
+      displayName: '212 Heroes Estuche 3 Piezas',
+      gender: 'Women',
+      sizeMl: 80,
+      isGiftSet: true,
+      pieceCount: 3,
+      pieces: ['EDP 80ml', 'Locion Corporal 100ml', 'Miniatura 10ml'],
+    });
+
+    expect(screen.getByText('Dama · Estuche de 3 piezas')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Incluye' })).toBeTruthy();
+    expect(screen.getByText('Locion Corporal 100ml').tagName).toBe('LI');
+  });
+
+  it('shows what the store promises next to the order button', async () => {
+    await renderDetails();
+
+    expect(screen.getByText('Originales garantizados')).toBeTruthy();
+    expect(screen.getByText('Envíos a todo México')).toBeTruthy();
+    expect(screen.getByText('Entrega en Guadalajara')).toBeTruthy();
+    expect(screen.getByText('Pago por transferencia o efectivo')).toBeTruthy();
   });
 
   it('shows a store offer with the label and the previous price struck through', async () => {
@@ -54,10 +110,13 @@ describe('ProductDetailsComponent', () => {
     expect(screen.getByText('Precio anterior')).toBeTruthy();
   });
 
-  it('opens WhatsApp in a new tab from the "Lo quiero" button', async () => {
+  it('opens WhatsApp in a new tab from the "Lo quiero" button and says so', async () => {
     await renderDetails();
 
-    const button = screen.getByRole('link', { name: 'Lo quiero' });
+    const button = screen.getByRole('link', {
+      name: /^Lo quiero\s\(abre WhatsApp en otra pestaña\)$/,
+    });
+    expect(screen.getByText('Te atendemos por WhatsApp')).toBeTruthy();
 
     expect(button.getAttribute('href')).toBe(product.whatsAppUrl);
     expect(button.getAttribute('target')).toBe('_blank');
@@ -67,7 +126,8 @@ describe('ProductDetailsComponent', () => {
   it('shows the WhatsApp button only when the store has a number', async () => {
     await renderDetails({ whatsAppUrl: null });
 
-    expect(screen.queryByRole('link', { name: 'Lo quiero' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Lo quiero/ })).toBeNull();
+    expect(screen.queryByText('Te atendemos por WhatsApp')).toBeNull();
   });
 
   it('links the brand to the listing filtered by that brand', async () => {

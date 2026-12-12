@@ -9,7 +9,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description Text to find in the product or brand name, since many supplier names omit the brand; null for all. */
+                    /** @description Words that must all appear in the product or brand name, in any order and ignoring case and accents, since many supplier names omit the brand; null for all. */
                     Search?: string;
                     /** @description Only this brand, or null for all. */
                     BrandSlug?: string;
@@ -122,6 +122,52 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["CatalogProductDetailDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/products/{slug}/related": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CatalogProductDto"][];
                     };
                 };
                 /** @description Not Found */
@@ -958,7 +1004,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description Text to find in the product or brand name, or null for all. */
+                    /** @description Words that must all appear in the product or brand name, in any order and ignoring case and accents, or null for all. */
                     Search?: string;
                     /** @description Only this brand, or null for all. */
                     BrandId?: string;
@@ -1896,8 +1942,25 @@ export interface components {
              * @description Bottle size in milliliters, or null when unknown.
              */
             sizeMl: null | number;
-            /** @description Plain-text description; may be empty. */
+            /** @description Whether the product is a gift set of several pieces sold together; its SizeMl then describes only one piece, so it is shown by its pieces. */
+            isGiftSet: boolean;
+            /**
+             * Format: int32
+             * @description Number of pieces of the gift set, or null when it is not a set.
+             */
+            pieceCount: null | number;
+            /** @description Each piece of the gift set as the name states it ("EDP 80ml", "Locion Corporal 100ml"); empty when it is not a set. */
+            pieces: string[];
+            /** @description Plain-text description without the family, the notes and the "Detalles del producto:" heading, which are returned on their own; may be empty. */
             description: string;
+            /** @description Olfactory family as the supplier wrote it, such as "Floral frutal", or null when the description does not state it. */
+            family: null | string;
+            /** @description Notes perceived first; empty when the description does not list them. */
+            topNotes: string[];
+            /** @description Notes of the body of the fragrance; empty when the description does not list them. */
+            heartNotes: string[];
+            /** @description Notes that last the longest; empty when the description does not list them. */
+            baseNotes: string[];
             /** @description Photos in display order. */
             imageUrls: string[];
             /**
@@ -1934,6 +1997,15 @@ export interface components {
              * @description Bottle size in milliliters, or null when unknown.
              */
             sizeMl: null | number;
+            /** @description Whether the product is a gift set of several pieces sold together; its SizeMl then describes only one piece, so it is shown by its pieces. */
+            isGiftSet: boolean;
+            /**
+             * Format: int32
+             * @description Number of pieces of the gift set, or null when it is not a set.
+             */
+            pieceCount: null | number;
+            /** @description Each piece of the gift set as the name states it ("EDP 80ml", "Locion Corporal 100ml"); empty when it is not a set. */
+            pieces: string[];
             /**
              * Format: double
              * @description Final price for the customer.
