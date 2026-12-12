@@ -3,7 +3,11 @@ import { CatalogSort } from '../../../../core/api/api-models';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { SelectOption } from '../../../../shared/ui/select-field/select-field.component';
 import { TextFieldComponent } from '../../../../shared/ui/text-field/text-field.component';
-import { activeFilterCountLabel, sortLabels } from '../../data-access/catalog-labels';
+import {
+  activeFilterCountLabel,
+  sortFieldLabel,
+  sortLabels,
+} from '../../data-access/catalog-labels';
 
 const sortOrder: readonly CatalogSort[] = ['Name', 'PriceAscending', 'PriceDescending'];
 
@@ -11,14 +15,15 @@ const isCatalogSort = (value: string): value is CatalogSort =>
   (sortOrder as readonly string[]).includes(value);
 
 const sortBaseClasses =
-  'relative flex size-12 shrink-0 items-center justify-center rounded-control border sm:h-12 sm:w-auto sm:border-0 ' +
+  'relative flex size-12 shrink-0 items-center justify-center rounded-control border sm:h-12 sm:w-auto sm:gap-2 sm:border-0 sm:bg-transparent ' +
   'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus';
 const defaultSortClasses = 'border-border-strong bg-surface-raised text-ink';
 const chosenSortClasses = 'border-ink bg-ink text-ink-inverse';
 
 /**
- * Search, order and filters of the listing in one slim row. On a phone the order is only an icon over the native
- * select, which turns dark when the customer picked an order other than the usual one.
+ * Search, order and filters of the listing in one slim row. The order is named "Ordenar por" so it is not mistaken for a
+ * price filter: in sight from tablets up, and only for screen readers on a phone, where it is an icon over the native
+ * select that turns dark when the customer picked an order other than the usual one.
  */
 @Component({
   selector: 'app-catalog-toolbar',
@@ -42,6 +47,7 @@ export class CatalogToolbarComponent {
   readonly filtersClick = output();
 
   protected readonly activeFilterCountLabel = activeFilterCountLabel;
+  protected readonly sortLabel = sortFieldLabel;
   protected readonly sortOptions: readonly SelectOption[] = sortOrder.map((sort) => ({
     value: sort,
     label: sortLabels[sort],

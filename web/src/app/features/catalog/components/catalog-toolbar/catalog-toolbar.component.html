@@ -29,7 +29,10 @@
     </button>
   }
 </form>
-<div [class]="sortClasses()">
+<label [class]="sortClasses()">
+  <span class="sr-only sm:not-sr-only sm:shrink-0 sm:text-small sm:font-medium sm:text-ink">{{
+    sortLabel
+  }}</span>
   <svg
     viewBox="0 0 24 24"
     fill="none"
@@ -44,7 +47,6 @@
     <path d="M16 19V5M12.5 15.5 16 19l3.5-3.5" />
   </svg>
   <select
-    aria-label="Ordenar por"
     class="absolute inset-0 size-full cursor-pointer appearance-none text-body text-ink opacity-0 sm:static sm:appearance-auto sm:rounded-control sm:border sm:border-border-strong sm:bg-surface-raised sm:px-3 sm:opacity-100"
     (change)="chooseSort($event)"
   >
@@ -54,7 +56,7 @@
       </option>
     }
   </select>
-</div>
+</label>
 <button
   appButton
   type="button"

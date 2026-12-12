@@ -5,27 +5,33 @@
   [isHidden]="isLabelHidden()"
 />
 <div class="flex items-center gap-2">
-  @if (prefix()) {
-    <span class="text-body text-muted" aria-hidden="true">{{ prefix() }}</span>
-  }
-  <input
-    [id]="controlId"
-    type="number"
-    inputmode="decimal"
-    [value]="value()"
-    [disabled]="disabled()"
-    [readOnly]="readonly()"
-    [required]="required()"
-    [attr.name]="name() || null"
-    [attr.min]="min() ?? null"
-    [attr.max]="max() ?? null"
-    [attr.step]="step()"
-    [attr.aria-invalid]="ariaInvalid()"
-    [attr.aria-describedby]="describedBy()"
-    [class]="classes"
-    (input)="updateValue($event)"
-    (blur)="touch.emit()"
-  />
+  <div class="relative min-w-0 flex-1">
+    @if (prefix()) {
+      <span
+        class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-body text-muted"
+        aria-hidden="true"
+        >{{ prefix() }}</span
+      >
+    }
+    <input
+      [id]="controlId"
+      type="number"
+      inputmode="decimal"
+      [value]="value()"
+      [disabled]="disabled()"
+      [readOnly]="readonly()"
+      [required]="required()"
+      [attr.name]="name() || null"
+      [attr.min]="min() ?? null"
+      [attr.max]="max() ?? null"
+      [attr.step]="step()"
+      [attr.aria-invalid]="ariaInvalid()"
+      [attr.aria-describedby]="describedBy()"
+      [class]="classes()"
+      (input)="updateValue($event)"
+      (blur)="touch.emit()"
+    />
+  </div>
   @if (suffix()) {
     <span class="text-body text-muted" aria-hidden="true">{{ suffix() }}</span>
   }

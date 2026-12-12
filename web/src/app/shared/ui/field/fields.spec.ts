@@ -99,6 +99,27 @@ describe('form fields', () => {
     expect(amount()).toBe(12.5);
   });
 
+  it('shows the prefix inside the number field without adding it to the name', async () => {
+    await render(`<app-number-field label="Desde" prefix="$" [hasStepArrows]="false" />`, {
+      imports: [NumberFieldComponent],
+    });
+    const input = screen.getByRole('spinbutton', { name: 'Desde' });
+
+    expect(input.parentElement?.textContent?.trim()).toBe('$');
+    expect(input.getAttribute('inputmode')).toBe('decimal');
+    expect(input.className).toContain('[appearance:textfield]');
+  });
+
+  it('keeps the step arrows of a number field unless they are turned off', async () => {
+    await render(`<app-number-field label="Pausa" suffix="ms" />`, {
+      imports: [NumberFieldComponent],
+    });
+
+    expect(screen.getByRole('spinbutton', { name: 'Pausa' }).className).not.toContain(
+      '[appearance:textfield]',
+    );
+  });
+
   it('lets the user pick an option in a select field', async () => {
     const gender = signal('');
     await render(

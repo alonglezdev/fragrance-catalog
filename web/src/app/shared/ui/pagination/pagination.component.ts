@@ -1,15 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ButtonComponent } from '../button/button.component';
 import { pageWindow } from './page-window';
 
 const pageButtonBaseClasses =
   'min-h-11 min-w-11 rounded-control text-small font-medium tabular-nums';
 
 /**
- * Page navigation with previous, next and the nearby page numbers, which a phone replaces with "Página 2 de 41". It emits the chosen page; it does not move by
- * itself.
+ * Page navigation with previous, next and the nearby page numbers, which a phone replaces with "Página 2 de 41". Previous
+ * and next are secondary buttons, with a border, so on a phone they still read as actions beside the page text. It emits
+ * the chosen page; it does not move by itself.
  */
 @Component({
   selector: 'app-pagination',
+  imports: [ButtonComponent],
   templateUrl: './pagination.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -13,6 +13,9 @@ export const genderLabels: Readonly<Record<Gender, string>> = {
 /** Genders offered as filters and shortcuts, in the order they are shown. */
 export const genderFilters: readonly GenderFilter[] = ['Women', 'Men', 'Unisex'];
 
+/** Name of the order control, so customers do not take it for a price filter. */
+export const sortFieldLabel = 'Ordenar por';
+
 /** How each order of the listing is named to customers. */
 export const sortLabels: Readonly<Record<CatalogSort, string>> = {
   Name: 'Nombre',
