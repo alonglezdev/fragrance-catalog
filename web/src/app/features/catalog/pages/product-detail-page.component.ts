@@ -24,13 +24,18 @@ import {
   genderLabels,
   moreOfBrandLabel,
   perfumePageTexts,
+  perfumePageTitle,
   sizeLabel,
 } from '../data-access/catalog-labels';
 import { listingParamNames } from '../data-access/listing-filters';
 import { ProductDetailStore } from '../data-access/product-detail.store';
 
 const fallbackDescription = (product: CatalogProductDetail): string =>
-  [`${product.brandName} ${product.name}`, genderLabels[product.gender], sizeLabel(product.sizeMl)]
+  [
+    perfumePageTitle(product.brandName, product.name),
+    genderLabels[product.gender],
+    sizeLabel(product.sizeMl),
+  ]
     .filter(Boolean)
     .join(' · ');
 
@@ -107,7 +112,7 @@ export class ProductDetailPage {
       return;
     }
     this.seo.setPage({
-      title: `${product.brandName} ${product.name}`,
+      title: perfumePageTitle(product.brandName, product.name),
       storeName,
       description: product.description || fallbackDescription(product),
       canonicalPath: `/perfumes/${product.slug}`,

@@ -9,21 +9,17 @@
         [attr.aria-label]="photosRegionLabel"
         (scroll)="updateActiveIndex()"
       >
-        @for (photo of photos(); track photo.url; let isFirst = $first) {
+        @for (photo of photos(); track photo.url) {
           <div class="relative aspect-square w-full shrink-0 snap-center">
-            @if (hasFailed(photo.url)) {
-              <app-photo-placeholder />
-            } @else {
-              <img
-                [ngSrc]="photo.url"
-                fill
-                [priority]="isFirst"
-                sizes="(min-width: 768px) 50vw, 100vw"
-                [alt]="photo.alt"
-                class="object-contain"
-                (error)="markAsFailed(photo.url)"
-              />
-            }
+            <img
+              [ngSrc]="photo.url"
+              fill
+              [priority]="photo.isPriority"
+              sizes="(min-width: 768px) 50vw, 100vw"
+              [alt]="photo.alt"
+              class="object-contain"
+              (error)="markAsFailed(photo.url)"
+            />
           </div>
         }
       </div>
@@ -44,7 +40,7 @@
       }
     </div>
     @if (hasSeveralPhotos()) {
-      <div class="hidden gap-3 md:flex">
+      <div class="hidden flex-wrap gap-3 md:flex">
         @for (photo of photos(); track photo.url; let index = $index) {
           <button
             type="button"
@@ -54,17 +50,13 @@
             [attr.aria-current]="ariaCurrentOf(index)"
             (click)="showPhoto(index)"
           >
-            @if (hasFailed(photo.url)) {
-              <span class="block h-full w-full bg-surface-sunken"></span>
-            } @else {
-              <img
-                [ngSrc]="photo.url"
-                width="64"
-                height="64"
-                alt=""
-                class="size-full object-contain p-1"
-              />
-            }
+            <img
+              [ngSrc]="photo.url"
+              width="64"
+              height="64"
+              alt=""
+              class="size-full object-contain p-1"
+            />
           </button>
         }
       </div>

@@ -15,7 +15,7 @@
         >
           {{ product().brandName }}
         </a>
-        <h1 class="font-display text-balance text-ink" [class]="titleClasses()">
+        <h1 class="font-display text-balance break-words text-ink" [class]="titleClasses()">
           {{ product().displayName }}
         </h1>
         @if (facts()) {
@@ -62,7 +62,9 @@
         <h2 id="gift-set-title" class="font-display text-subtitle text-ink">
           {{ texts.includedTitle }}
         </h2>
-        <ul class="flex list-disc flex-col gap-1 pl-5 text-body text-ink marker:text-muted">
+        <ul
+          class="flex list-disc flex-col gap-1 pl-5 text-body break-words text-ink marker:text-muted"
+        >
           @for (piece of pieces(); track $index) {
             <li>{{ piece }}</li>
           }

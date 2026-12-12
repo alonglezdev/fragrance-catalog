@@ -54,9 +54,19 @@ export function sizeLabel(sizeMl: number | null): string {
   return sizeMl === null ? '' : `${sizeMl} ml`;
 }
 
-/** How a gift set is named instead of a size, as "Estuche de 3 piezas". */
+/** How a gift set is named instead of a size, as "Estuche de 3 piezas" or "Estuche de 1 pieza". */
 export function giftSetLabel(pieceCount: number): string {
-  return `Estuche de ${pieceCount} piezas`;
+  return pieceCount === 1 ? 'Estuche de 1 pieza' : `Estuche de ${pieceCount} piezas`;
+}
+
+/**
+ * Brand and name of a perfume for the title of its page and for search engines. The full name is kept so no word a
+ * customer could search for is lost, and the brand goes first only when the name does not already start with it.
+ */
+export function perfumePageTitle(brandName: string, name: string): string {
+  return name.toLocaleLowerCase('es-MX').startsWith(brandName.toLocaleLowerCase('es-MX'))
+    ? name
+    : `${brandName} ${name}`;
 }
 
 /** What a card or a perfume page needs to say who a perfume is for and how much it holds. */

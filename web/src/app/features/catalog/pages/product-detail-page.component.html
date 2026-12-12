@@ -51,7 +51,7 @@
       </app-empty-state>
     } @else if (store.product(); as product) {
       <app-product-details [product]="product" (buyButtonInView)="isBuyButtonInView.set($event)" />
-      @defer (on viewport) {
+      @defer (on viewport; on idle) {
         <div class="flex flex-col gap-4 border-t border-border pt-8 md:mt-6">
           @if (store.relatedProducts().length > 0) {
             <app-related-products [products]="store.relatedProducts()" />

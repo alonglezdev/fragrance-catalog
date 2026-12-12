@@ -3,10 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   input,
   linkedSignal,
-  signal,
   viewChild,
 } from '@angular/core';
 import { perfumePageTexts, photoAlt } from '../../data-access/catalog-labels';
@@ -14,14 +14,15 @@ import { PhotoPlaceholderComponent } from '../photo-placeholder/photo-placeholde
 
 interface GalleryPhoto {
   readonly url: string;
+  readonly isPriority: boolean;
   readonly alt: string;
   readonly position: number;
 }
 
 /**
  * Photos of a perfume, swiped sideways. On a phone, dots on the photo jump between them; from tablets up, thumbnails
- * under it do, so a mouse does not have to drag. The first one loads first, and a photo that fails to load shows the
- * same "Sin foto" plate as the cards.
+ * under it do, so a mouse does not have to drag. The first one loads first. A photo that fails to load leaves the
+ * gallery, and when none is left the same "Sin foto" plate as the cards takes its place. Going to another perfume starts again at its first photo.
  */
 @Component({
   selector: 'app-product-gallery',
@@ -44,24 +45,40 @@ export class ProductGalleryComponent {
   });
 
   protected readonly photosRegionLabel = perfumePageTexts.photosRegion;
-  protected readonly activeIndex = signal(0);
+  protected readonly activeIndex = linkedSignal({
+    source: () => this.imageUrls(),
+    computation: () => 0,
+  });
+  private readonly loadableUrls = computed(() =>
+    this.imageUrls().filter((url) => !this.failedUrls().has(url)),
+  );
+
   protected readonly photos = computed<GalleryPhoto[]>(() => {
-    const urls = this.imageUrls();
+    const urls = this.loadableUrls();
+    const firstUrl = this.imageUrls()[0];
     return urls.map((url, index) => ({
       url,
+      isPriority: url === firstUrl,
       position: index + 1,
       alt: photoAlt(this.brandName(), this.productName(), index + 1, urls.length),
     }));
   });
   protected readonly hasPhotos = computed(() => this.photos().length > 0);
-  protected readonly hasSeveralPhotos = computed(() => this.imageUrls().length > 1);
+  protected readonly hasSeveralPhotos = computed(() => this.photos().length > 1);
 
-  protected hasFailed(url: string): boolean {
-    return this.failedUrls().has(url);
+  constructor() {
+    effect(() => {
+      this.imageUrls();
+      const track = this.track()?.nativeElement;
+      if (track) {
+        track.scrollLeft = 0;
+      }
+    });
   }
 
   protected markAsFailed(url: string): void {
     this.failedUrls.update((failed) => new Set([...failed, url]));
+    this.activeIndex.set(0);
   }
 
   protected updateActiveIndex(): void {
@@ -90,7 +107,7 @@ export class ProductGalleryComponent {
   }
 
   protected photoLabel(photo: GalleryPhoto): string {
-    return `Ver foto ${photo.position} de ${this.imageUrls().length}`;
+    return `Ver foto ${photo.position} de ${this.photos().length}`;
   }
 
   protected ariaCurrentOf(index: number): 'true' | null {

@@ -14,10 +14,12 @@
         <dt class="text-small font-medium text-muted sm:w-20 sm:shrink-0 sm:pt-1.5">
           {{ layer.label }}
         </dt>
-        <dd>
+        <dd class="min-w-0">
           <ul class="flex flex-wrap gap-2">
             @for (note of layer.notes; track $index) {
-              <li class="rounded-pill border border-border px-3 py-1 text-small text-ink">
+              <li
+                class="max-w-full rounded-pill border border-border px-3 py-1 text-small break-words text-ink"
+              >
                 {{ note }}
               </li>
             }

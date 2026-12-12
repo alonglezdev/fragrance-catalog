@@ -38,18 +38,46 @@ describe('ProductGalleryComponent', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('shows the "Sin foto" plate in place of a photo that fails to load', async () => {
+  it('drops a photo that fails to load, with its way to jump to it', async () => {
     await renderGallery();
 
     fireEvent.error(screen.getByRole('img', { name: 'Lattafa Yara EDP, foto 1 de 2' }));
 
+    expect(screen.getByRole('img', { name: 'Lattafa Yara EDP' })).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('shows only the "Sin foto" plate when every photo fails to load', async () => {
+    await renderGallery();
+
+    fireEvent.error(screen.getByRole('img', { name: 'Lattafa Yara EDP, foto 1 de 2' }));
+    fireEvent.error(screen.getByRole('img', { name: 'Lattafa Yara EDP' }));
+
     expect(screen.getByText('Sin foto')).toBeTruthy();
-    expect(screen.queryByRole('img', { name: 'Lattafa Yara EDP, foto 1 de 2' })).toBeNull();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('shows the "Sin foto" plate when the perfume has no photos', async () => {
     await renderGallery([]);
 
     expect(screen.getByText('Sin foto')).toBeTruthy();
+  });
+
+  it('starts again at the first photo when it shows another perfume', async () => {
+    const { rerender } = await renderGallery();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Ver foto 2 de 2' })[0]!);
+
+    await rerender({
+      inputs: {
+        imageUrls: ['https://cdn.example.com/stencil/1280w/products/2/1/c.jpg', imageUrls[1]!],
+        brandName: 'Lattafa',
+        productName: 'Khamrah EDP',
+      },
+    });
+
+    expect(
+      screen.getAllByRole('button', { name: 'Ver foto 1 de 2' })[0]!.getAttribute('aria-current'),
+    ).toBe('true');
   });
 });

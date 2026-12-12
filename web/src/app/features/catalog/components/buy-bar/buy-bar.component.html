@@ -5,7 +5,7 @@
   [attr.aria-hidden]="ariaHiddenAttribute()"
 >
   <div class="mx-auto flex max-w-6xl items-center gap-4">
-    <p class="flex flex-col tabular-nums">
+    <p class="flex shrink-0 flex-col tabular-nums">
       <span class="text-subtitle font-semibold text-ink">{{ price() | price }}</span>
       @if (compareAtPrice(); as previousPrice) {
         <span class="sr-only">{{ texts.previousPrice }}</span>
