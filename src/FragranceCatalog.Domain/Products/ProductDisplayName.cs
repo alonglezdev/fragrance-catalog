@@ -24,7 +24,9 @@ public static partial class ProductDisplayName
     /// stays, because it is then part of the fragrance's name. The brand is also removed when the name starts with it as
     /// whole words, ignoring case, so the card does not repeat it under the brand line, unless "by" follows it ("Guess by
     /// Marciano"), because then the brand is part of the line's name, or when only the concentration would be left ("Coach
-    /// EDP"), because the brand is then the fragrance's name. Calculated on every read, never stored.
+    /// EDP"), because the brand is then the fragrance's name; the same holds when only the set words would be left
+    /// ("Coach Estuche 3 Piezas"). A gift set is named by its <see cref="GiftSet.Title"/>, without its list of pieces
+    /// ("212 Heroes Estuche 3 Piezas"), because the pieces are shown on their own. Calculated on every read, never stored.
     /// </summary>
     /// <param name="name">Full product name from the supplier.</param>
     /// <param name="brandName">Name of the product's brand.</param>
@@ -37,9 +39,9 @@ public static partial class ProductDisplayName
         ArgumentNullException.ThrowIfNull(brandName);
 
         var trimmedBrandName = brandName.Trim();
-        var withoutBrandSuffix = RemoveBrandSuffix(name, trimmedBrandName);
+        var withoutBrandSuffix = RemoveBrandSuffix(ProductGiftSet.Of(name, trimmedBrandName).Title, trimmedBrandName);
         var displayName = RemoveSizeAndGender(RemoveBrandPrefix(withoutBrandSuffix, trimmedBrandName), sizeMl, gender);
-        if (OnlyConcentration().IsMatch(displayName))
+        if (OnlyConcentration().IsMatch(displayName) || OnlyGiftSetWords().IsMatch(displayName))
         {
             displayName = RemoveSizeAndGender(withoutBrandSuffix, sizeMl, gender);
         }
@@ -136,6 +138,9 @@ public static partial class ProductDisplayName
         @"^(?:(?:eau\s+de\s+(?:parfum|toilette|cologne)|eau\s+fra[iî]che|extrait(?:\s+de\s+parfum)?|parfum|perfume|edp|edt|edc|cologne|elixir|intense|absolue?)(?:\s+|$))+$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OnlyConcentration();
+
+    [GeneratedRegex(@"^(?:navidad\s+)?estuche\s+\d+\s+piezas$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyGiftSetWords();
 
     [GeneratedRegex(ProductNamePatterns.Milliliters + @"(\s?c/u\b)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SizeWithEachUnit();

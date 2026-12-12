@@ -34,6 +34,7 @@ public sealed class GetProductBySlug(ICatalogStore store, IPricingReader reader,
         var product = details.Product;
         var quote = pricing.QuoteOf(product);
         var notes = ProductFragranceNotes.Of(details.Description);
+        var giftSet = ProductGiftSet.Of(product.Name, product.BrandName);
 
         return new CatalogProductDetailDto(
             product.Slug.Value,
@@ -43,6 +44,9 @@ public sealed class GetProductBySlug(ICatalogStore store, IPricingReader reader,
             product.BrandSlug.Value,
             product.Gender,
             product.SizeMl,
+            giftSet.IsGiftSet,
+            giftSet.PieceCount,
+            giftSet.Pieces,
             notes.Description,
             notes.Family,
             notes.TopNotes,

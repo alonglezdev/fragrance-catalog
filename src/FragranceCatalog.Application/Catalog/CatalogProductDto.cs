@@ -10,6 +10,9 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="BrandSlug">Public URL identifier of the brand.</param>
 /// <param name="Gender">Audience of the fragrance.</param>
 /// <param name="SizeMl">Bottle size in milliliters, or null when unknown.</param>
+/// <param name="IsGiftSet">Whether the product is a gift set of several pieces sold together; its <paramref name="SizeMl"/> then describes only one piece, so it is shown by its pieces.</param>
+/// <param name="PieceCount">Number of pieces of the gift set, or null when it is not a set.</param>
+/// <param name="Pieces">Each piece of the gift set as the name states it ("EDP 80ml", "Locion Corporal 100ml"); empty when it is not a set.</param>
 /// <param name="Price">Final price for the customer.</param>
 /// <param name="CompareAtPrice">Price before the store's offer, shown crossed out; null when the product has no offer.</param>
 /// <param name="IsOnSale">Whether the store has this product on offer, which is the same as having <paramref name="CompareAtPrice"/>; supplier discounts do not count.</param>
@@ -23,6 +26,9 @@ public sealed record CatalogProductDto(
     string BrandSlug,
     Gender Gender,
     int? SizeMl,
+    bool IsGiftSet,
+    int? PieceCount,
+    IReadOnlyList<string> Pieces,
     decimal Price,
     decimal? CompareAtPrice,
     bool IsOnSale,

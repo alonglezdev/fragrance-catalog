@@ -47,6 +47,33 @@ public sealed class CatalogUseCaseTests
     }
 
     [Fact]
+    public async Task SearchCatalog_GiftSet_ReturnsItsTitleAndPieces()
+    {
+        _store.Products.Add(Record("Lattafa Yara & Yara Candy Estuche 2 Piezas EDP 100ml + EDP 100ml Dama", 775m));
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        var product = page.Items.ShouldHaveSingleItem();
+        product.DisplayName.ShouldBe("Yara & Yara Candy Estuche 2 Piezas");
+        product.IsGiftSet.ShouldBeTrue();
+        product.PieceCount.ShouldBe(2);
+        product.Pieces.ShouldBe(["EDP 100ml", "EDP 100ml"]);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_SingleItem_IsNotAGiftSet()
+    {
+        _store.Products.Add(Record("Lattafa Asad Elixir EDP 100ml Caballero", 775m));
+
+        var page = await SearchAsync(new SearchCatalogRequest());
+
+        var product = page.Items.ShouldHaveSingleItem();
+        product.IsGiftSet.ShouldBeFalse();
+        product.PieceCount.ShouldBeNull();
+        product.Pieces.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task SearchCatalog_NameWithItsBrandAfterBy_RemovesTheBrandFromTheDisplayName()
     {
         _store.Products.Add(Record("Yara by Lattafa EDP 100ml Caballero", 775m));
@@ -344,6 +371,23 @@ public sealed class CatalogUseCaseTests
         result.Value.Name.ShouldBe("Lattafa Asad Elixir EDP 100ml Caballero");
         result.Value.DisplayName.ShouldBe("Asad Elixir EDP");
         result.Value.WhatsAppUrl.ShouldBe($"https://wa.me/{Number}?text={Uri.EscapeDataString("Lattafa Asad Elixir EDP 100ml Caballero")}");
+    }
+
+    [Fact]
+    public async Task GetProductBySlug_GiftSet_ReturnsItsPiecesButMessageKeepsFullName()
+    {
+        _store.Settings.Update("Noreli", Number, "{product}");
+        const string name = "Lattafa Pride Art of Universe Estuche 4 Piezas Unisex EDP 100ml + Miniaura 20ml + Body Spray 200ml + Atomizador recargable";
+        var record = Record(name, 775m);
+        _store.Details.Add(new CatalogProductDetails(record, "Fragancia", []));
+
+        var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
+
+        result.Value.DisplayName.ShouldBe("Pride Art of Universe Estuche 4 Piezas");
+        result.Value.IsGiftSet.ShouldBeTrue();
+        result.Value.PieceCount.ShouldBe(4);
+        result.Value.Pieces.ShouldBe(["EDP 100ml", "Miniaura 20ml", "Body Spray 200ml", "Atomizador recargable"]);
+        result.Value.WhatsAppUrl.ShouldBe($"https://wa.me/{Number}?text={Uri.EscapeDataString(name)}");
     }
 
     [Fact]
