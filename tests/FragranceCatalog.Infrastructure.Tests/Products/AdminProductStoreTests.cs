@@ -47,6 +47,40 @@ public sealed class AdminProductStoreTests(PostgresDatabaseFixture database)
     }
 
     [Fact]
+    public async Task ListAsync_WordsOfBrandAndNameInAnyOrder_FindsTheProduct()
+    {
+        var brand = NewBrand(Unique("Carolina Herrera"));
+        var product = NewProduct(brand, "212 VIP Rosé EDP 80ml Dama");
+        await SaveAsync(brand, product, NewProduct(brand, "Good Girl EDP 80ml Dama"));
+
+        var records = await ListAsync(new AdminProductFilter($"rose 212 {brand.Name.ToUpperInvariant()}"));
+
+        records.ShouldHaveSingleItem().Id.ShouldBe(product.Id);
+    }
+
+    [Fact]
+    public async Task ListAsync_OneWordFoundNowhere_FindsNothing()
+    {
+        var brand = NewBrand(Unique("Carolina Herrera"));
+        await SaveProductAsync(brand, "212 VIP Rosé EDP 80ml Dama");
+
+        var records = await ListAsync(new AdminProductFilter($"{brand.Name} 212 noir"));
+
+        records.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ListAsync_SearchWithoutAccents_FindsTheNameWithThem()
+    {
+        var marker = Unique("accent");
+        var product = await SaveProductAsync(NewBrand(), $"Loción Corporal {marker} 100ml");
+
+        var records = await ListAsync(new AdminProductFilter($"locion {marker}"));
+
+        records.ShouldHaveSingleItem().Id.ShouldBe(product.Id);
+    }
+
+    [Fact]
     public async Task ListAsync_BrandFilter_ReturnsCurrentCostAndFlags()
     {
         var brand = NewBrand();
@@ -146,11 +180,11 @@ public sealed class AdminProductStoreTests(PostgresDatabaseFixture database)
         return product;
     }
 
-    private async Task SaveAsync(Brand brand, Product product)
+    private async Task SaveAsync(Brand brand, params Product[] products)
     {
         await using var context = database.CreateDbContext();
         context.Brands.Add(brand);
-        context.Products.Add(product);
+        context.Products.AddRange(products);
         await context.SaveChangesAsync(Token);
     }
 }

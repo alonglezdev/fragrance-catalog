@@ -17,6 +17,8 @@ namespace FragranceCatalog.Infrastructure.Persistence;
 /// <param name="options">Provider and connection configured by <see cref="PersistenceServiceCollectionExtensions.AddPersistence"/>.</param>
 public sealed class FragranceCatalogDbContext(DbContextOptions<FragranceCatalogDbContext> options) : IdentityUserContext<IdentityUser>(options)
 {
+    private const string UnaccentExtension = "unaccent";
+
     /// <summary>Suppliers whose catalogs are imported.</summary>
     public DbSet<Supplier> Suppliers => Set<Supplier>();
 
@@ -48,6 +50,7 @@ public sealed class FragranceCatalogDbContext(DbContextOptions<FragranceCatalogD
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasPostgresExtension(UnaccentExtension);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(FragranceCatalogDbContext).Assembly);
         SnakeCaseNaming.Apply(modelBuilder);
     }

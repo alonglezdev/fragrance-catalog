@@ -61,12 +61,7 @@ internal sealed class CatalogStore(FragranceCatalogDbContext dbContext) : ICatal
 
     private IQueryable<Product> ApplyFilter(IQueryable<Product> products, CatalogProductFilter filter)
     {
-        if (LikePattern.ContainsOrNull(filter.Search) is { } pattern)
-        {
-            products = products.Where(product =>
-                EF.Functions.ILike(product.Name, pattern, LikePattern.Escape)
-                || dbContext.Brands.Any(brand => brand.Id == product.BrandId && EF.Functions.ILike(brand.Name, pattern, LikePattern.Escape)));
-        }
+        products = products.WhereNameOrBrandHasEveryWord(dbContext.Brands, filter.Search);
 
         if (filter.BrandSlug is { } brandSlug)
         {
