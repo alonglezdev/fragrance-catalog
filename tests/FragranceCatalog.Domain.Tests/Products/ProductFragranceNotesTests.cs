@@ -102,13 +102,40 @@ public sealed class ProductFragranceNotesTests
     [InlineData("Notas de fondo: Cedro, vainilla,...", new[] { "Cedro", "Vainilla" })]
     [InlineData("Notas de corazón: Acordes florales suaves, notas...", new[] { "Acordes florales suaves" })]
     [InlineData("Notas de corazón: Absoluto de narciso de Francia, esencia de vetiver de...", new[] { "Absoluto de narciso de Francia" })]
-    [InlineData("NOTAS DE CORAZON: Lavanda y geranio", new[] { "Lavanda", "Geranio" })]
+    [InlineData("NOTAS DE CORAZON: Lavanda, salvia y geranio", new[] { "Lavanda", "Salvia", "Geranio" })]
     [InlineData("Notas de corazón: Jazmín Sambac, lirio del valle y Rosa de Bulgaria — un bouquet floral blanco", new[] { "Jazmín Sambac", "Lirio del valle", "Rosa de Bulgaria" })]
     public void Of_TruncatedOrUnusualHeartOrBase_KeepsOnlyTheWholeNotes(string field, string[] expected)
     {
         var notes = ProductFragranceNotes.Of($"Descripción.\n{field}");
 
         notes.HeartNotes.Concat(notes.BaseNotes).ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("Notas de corazón: Acorde de pistache salado y cremoso", new[] { "Acorde de pistache salado y cremoso" })]
+    [InlineData("Notas de corazón: Toronja y absenta", new[] { "Toronja y absenta" })]
+    [InlineData("Notas de corazón: Notas frescas y chispeantes", new[] { "Notas frescas y chispeantes" })]
+    public void Of_AndWithoutCommas_KeepsOneNote(string field, string[] expected)
+    {
+        var notes = ProductFragranceNotes.Of($"Descripción.\n{field}");
+
+        notes.HeartNotes.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Of_AndInsideAnEarlierNoteOfAList_SplitsOnlyTheLastPart()
+    {
+        var notes = ProductFragranceNotes.Of("Notas de fondo: Maderas ambaradas y cálidas, vainilla y haba tonka");
+
+        notes.BaseNotes.ShouldBe(["Maderas ambaradas y cálidas", "Vainilla", "Haba tonka"]);
+    }
+
+    [Fact]
+    public void Of_GerundAfterTheNotes_CutsTheExplanation()
+    {
+        var notes = ProductFragranceNotes.Of("Notas de fondo: Pachulí, vetiver y ámbar gris, entregando una base cálida, amaderada y con buena duración.");
+
+        notes.BaseNotes.ShouldBe(["Pachulí", "Vetiver", "Ámbar gris"]);
     }
 
     [Fact]

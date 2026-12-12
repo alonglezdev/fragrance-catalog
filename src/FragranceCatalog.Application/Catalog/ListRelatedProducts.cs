@@ -1,12 +1,16 @@
 using FragranceCatalog.Application.Common;
 using FragranceCatalog.Application.Pricing;
+using FragranceCatalog.Domain.Pricing;
 using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Catalog;
 
 /// <summary>
-/// Perfumes suggested on a product page: first those of the same olfactory family and audience (of its own brand first),
-/// then those of the same brand, each group by name, never the product itself. The family is read from each description on every call, like the notes of the page.
+/// Perfumes suggested on a product page, never the product itself. First those of the same olfactory family and audience:
+/// up to <see cref="MaxSameBrandInFamily"/> of its own brand, so the row is not one brand only, and then other brands.
+/// When that does not reach <see cref="MaxRelatedProducts"/>, more of the same brand in the family, and then the same
+/// brand in other families. Within each group the sale price closest to the product's comes first, then the name. The
+/// family is read from each description on every call, like the notes of the page.
 /// </summary>
 /// <param name="store">Catalog data.</param>
 /// <param name="reader">Pricing configuration.</param>
@@ -15,6 +19,9 @@ public sealed class ListRelatedProducts(ICatalogStore store, IPricingReader read
 {
     /// <summary>Most perfumes suggested on one page, enough for a row without pushing the page down.</summary>
     public const int MaxRelatedProducts = 8;
+
+    /// <summary>Most perfumes of the product's own brand among those of its family, before other brands of the family are suggested.</summary>
+    public const int MaxSameBrandInFamily = 3;
 
     /// <summary>Finds the product and suggests up to <see cref="MaxRelatedProducts"/> visible perfumes with their price.</summary>
     /// <param name="slug">Public URL identifier of the product being viewed, as it came in the URL.</param>
@@ -29,36 +36,48 @@ public sealed class ListRelatedProducts(ICatalogStore store, IPricingReader read
             return Result.Failure<IReadOnlyList<CatalogProductDto>>([CatalogErrors.ProductNotFoundFor(slug)]);
         }
 
-        var candidates = await store.ListRelatedCandidatesAsync(details.Product, cancellationToken);
-        var related = ChooseRelated(details, candidates);
         var pricing = new CatalogPricing(
             await reader.GetConfigurationAsync(cancellationToken),
             await store.GetStoreSettingsAsync(cancellationToken),
             timeProvider.GetUtcNow());
+        var candidates = await store.ListRelatedCandidatesAsync(details.Product, cancellationToken);
+        var byClosestPrice = ByClosestPrice(details.Product, candidates, pricing);
+        var related = ChooseRelated(details.Product, FamilyKeyOf(details.Description), byClosestPrice);
 
         return Result.Success<IReadOnlyList<CatalogProductDto>>(
-            related.Select(product => pricing.ToDto(product, pricing.QuoteOf(product))).ToList());
+            related.Select(candidate => pricing.ToDto(candidate.Product, candidate.Quote)).ToList());
     }
 
-    private static List<CatalogProductRecord> ChooseRelated(CatalogProductDetails details, IReadOnlyList<RelatedProductCandidate> candidates)
+    private static List<PricedCandidate> ByClosestPrice(CatalogProductRecord viewed, IReadOnlyList<RelatedProductCandidate> candidates, CatalogPricing pricing)
     {
-        var product = details.Product;
-        var familyKey = FamilyKeyOf(details.Description);
-        var others = candidates.Where(candidate => candidate.Product.Id != product.Id).OrderBy(candidate => candidate.Product.Name, StringComparer.OrdinalIgnoreCase).ToList();
-
-        IEnumerable<RelatedProductCandidate> sameFamily = familyKey is null
-            ? []
-            : others.Where(candidate => candidate.Product.Gender == product.Gender && FamilyKeyOf(candidate.Description) == familyKey)
-                .OrderByDescending(candidate => candidate.Product.BrandId == product.BrandId);
-        var sameBrand = others.Where(candidate => candidate.Product.BrandId == product.BrandId);
-
-        return sameFamily.Concat(sameBrand)
-            .Select(candidate => candidate.Product)
-            .DistinctBy(candidate => candidate.Id)
-            .Take(MaxRelatedProducts)
+        var viewedPrice = pricing.QuoteOf(viewed).SalePrice;
+        return candidates
+            .Where(candidate => candidate.Product.Id != viewed.Id)
+            .Select(candidate => new PricedCandidate(candidate.Product, FamilyKeyOf(candidate.Description), pricing.QuoteOf(candidate.Product)))
+            .OrderBy(candidate => Math.Abs(candidate.Quote.SalePrice - viewedPrice))
+            .ThenBy(candidate => candidate.Product.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    private static IEnumerable<PricedCandidate> ChooseRelated(CatalogProductRecord viewed, string? familyKey, List<PricedCandidate> byClosestPrice)
+    {
+        var sameFamily = familyKey is null
+            ? []
+            : byClosestPrice.Where(candidate => candidate.Product.Gender == viewed.Gender && candidate.FamilyKey == familyKey).ToList();
+        var sameBrandInFamily = sameFamily.Where(candidate => candidate.Product.BrandId == viewed.BrandId).ToList();
+        var otherBrandsInFamily = sameFamily.Where(candidate => candidate.Product.BrandId != viewed.BrandId);
+        var sameBrand = byClosestPrice.Where(candidate => candidate.Product.BrandId == viewed.BrandId);
+
+        return sameBrandInFamily.Take(MaxSameBrandInFamily)
+            .Concat(otherBrandsInFamily)
+            .Concat(sameBrandInFamily.Skip(MaxSameBrandInFamily))
+            .Concat(sameBrand)
+            .DistinctBy(candidate => candidate.Product.Id)
+            .Take(MaxRelatedProducts);
     }
 
     private static string? FamilyKeyOf(string description) =>
         ProductFragranceNotes.FamilyKeyOf(ProductFragranceNotes.Of(description).Family);
+
+    private sealed record PricedCandidate(CatalogProductRecord Product, string? FamilyKey, PriceQuote Quote);
 }

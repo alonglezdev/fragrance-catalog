@@ -53,7 +53,7 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
             "212 Heroes EDP 100ml Dama",
             "3001",
             "Es una fragancia femenina.\nDetalles del producto:\n\nFamilia olfativa: Floral Frutal\nNotas de salida: Frambuesa, mandarina\n" +
-            "Notas de corazón: Jazmín\nNotas de fondo: Cedro y sándalo\nPresentación: 100 ml");
+            "Notas de corazón: Jazmín\nNotas de fondo: Cedro, sándalo y almizcle\nPresentación: 100 ml");
         using var client = _api.CreateHttpsClient();
 
         var detail = await client.GetFromJsonAsync<JsonElement>($"/api/catalog/products/{product.Slug.Value}", Token);
@@ -61,7 +61,7 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
         detail.GetProperty("family").GetString().ShouldBe("Floral Frutal");
         StringsOf(detail.GetProperty("topNotes")).ShouldBe(["Frambuesa", "Mandarina"]);
         StringsOf(detail.GetProperty("heartNotes")).ShouldBe(["Jazmín"]);
-        StringsOf(detail.GetProperty("baseNotes")).ShouldBe(["Cedro", "Sándalo"]);
+        StringsOf(detail.GetProperty("baseNotes")).ShouldBe(["Cedro", "Sándalo", "Almizcle"]);
         detail.GetProperty("description").GetString().ShouldBe("Es una fragancia femenina.\nPresentación: 100 ml");
     }
 

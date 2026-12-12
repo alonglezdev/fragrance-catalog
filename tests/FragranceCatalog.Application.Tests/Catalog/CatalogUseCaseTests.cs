@@ -305,7 +305,7 @@ public sealed class CatalogUseCaseTests
     {
         var record = Record("Asad", 775m);
         const string description = "Es una fragancia masculina.\nDetalles del producto:\n\nFamilia olfativa: Ámbar especiada\n" +
-            "Notas de salida: Pimienta negra, tabaco\nNotas de corazón: Café, pachulí\nNotas de fondo: Vainilla y ámbar\nPresentación: 100 ml";
+            "Notas de salida: Pimienta negra, tabaco\nNotas de corazón: Café, pachulí\nNotas de fondo: Vainilla, haba tonka y ámbar\nPresentación: 100 ml";
         _store.Details.Add(new CatalogProductDetails(record, description, []));
 
         var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
@@ -313,7 +313,7 @@ public sealed class CatalogUseCaseTests
         result.Value.Family.ShouldBe("Ámbar especiada");
         result.Value.TopNotes.ShouldBe(["Pimienta negra", "Tabaco"]);
         result.Value.HeartNotes.ShouldBe(["Café", "Pachulí"]);
-        result.Value.BaseNotes.ShouldBe(["Vainilla", "Ámbar"]);
+        result.Value.BaseNotes.ShouldBe(["Vainilla", "Haba tonka", "Ámbar"]);
         result.Value.Description.ShouldBe("Es una fragancia masculina.\nPresentación: 100 ml");
     }
 

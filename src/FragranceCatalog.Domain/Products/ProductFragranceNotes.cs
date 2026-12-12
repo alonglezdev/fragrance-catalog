@@ -8,7 +8,8 @@ namespace FragranceCatalog.Domain.Products;
 /// Reads the olfactory family and notes out of a supplier description. The supplier writes them as labeled fields
 /// ("Familia olfativa:", "Notas de salida:", "Nota de corazón:", a bare "Fondo:" under "Notas olfativas:"), one per line,
 /// joined with "•" or several in one line, sometimes followed by an explanation ("..., que aportan frescura") or cut off
-/// with "...". Labels are matched ignoring case and accents. Calculated on every read, never stored, like
+/// with "...". Notes are separated by commas, and "y" only separates the last two of a list that has commas ("Mango, coco
+/// y maracuyá"); without commas it is part of one note ("Acorde de pistache salado y cremoso"). Labels are matched ignoring case and accents. Calculated on every read, never stored, like
 /// <see cref="ProductDisplayName"/>.
 /// </summary>
 public static partial class ProductFragranceNotes
@@ -118,8 +119,7 @@ public static partial class ProductFragranceNotes
         var complete = truncation.Success ? value[..truncation.Index] : value;
         var withoutExplanation = Explanation().Split(complete, 2)[0].Trim().TrimEnd(TrailingPunctuation);
 
-        var notes = SplitOutsideParentheses(withoutExplanation)
-            .SelectMany(part => NoteJoiner().Split(part))
+        var notes = SplitLastPartOfList(SplitOutsideParentheses(withoutExplanation).ToList())
             .Select(note => note.Trim().TrimEnd(TrailingPunctuation))
             .Where(note => note.Length > 0)
             .ToList();
@@ -129,6 +129,16 @@ public static partial class ProductFragranceNotes
         }
 
         return notes.Select(Capitalized).ToList();
+    }
+
+    private static IEnumerable<string> SplitLastPartOfList(List<string> parts)
+    {
+        if (parts.Count < 2)
+        {
+            return parts;
+        }
+
+        return parts[..^1].Concat(NoteJoiner().Split(parts[^1]));
     }
 
     private static IEnumerable<string> SplitOutsideParentheses(string text)
@@ -189,7 +199,7 @@ public static partial class ProductFragranceNotes
     private static partial Regex Truncation();
 
     [GeneratedRegex(
-        @"\s+[—–-]\s|,\s*(?:aportando|creando|ofreciendo|dejando|brindando|añadiendo|para)\b|,?\s+que\s|\s+(?:aportan?|crean?|ofrecen?|forman?|brindan?|añaden?|evocan?|presentan?|resaltan?|envuelven?|combinan?|proporcionan?|despliegan?|dan|da)\s",
+        @"\s+[—–-]\s|,\s*(?:\w+(?:ando|endo)|para)\b|,?\s+que\s|\s+(?:aportan?|crean?|ofrecen?|forman?|brindan?|añaden?|evocan?|presentan?|resaltan?|envuelven?|combinan?|proporcionan?|despliegan?|dan|da)\s",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Explanation();
 

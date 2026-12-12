@@ -48,6 +48,56 @@ public sealed class RelatedProductsUseCaseTests
     }
 
     [Fact]
+    public async Task ListRelatedProducts_ManyOfItsBrandInTheFamily_TakesThreeAndThenOtherBrandsByClosestPrice()
+    {
+        var viewed = View(Record("Yara EDP", _lattafa, Gender.Women, cost: 775m), FloralFruity);
+        AddCandidates(
+            (Record("Yara Candy EDP", _lattafa, Gender.Women, cost: 790m), FloralFruity),
+            (Record("Yara Moi EDP", _lattafa, Gender.Women, cost: 700m), FloralFruity),
+            (Record("Yara Tous EDP", _lattafa, Gender.Women, cost: 600m), FloralFruity),
+            (Record("Ana Abiyedh EDP", _lattafa, Gender.Women, cost: 500m), FloralFruity),
+            (Record("Good Girl EDP", _carolinaHerrera, Gender.Women, cost: 2400m), FloralFruity),
+            (Record("212 Heroes EDP", _carolinaHerrera, Gender.Women, cost: 760m), FloralFruity),
+            (Record("212 VIP Rose EDP", _carolinaHerrera, Gender.Women, cost: 900m), FloralFruityWrittenOtherwise),
+            (Record("CH EDP", _carolinaHerrera, Gender.Women, cost: 300m), FloralFruity),
+            (Record("Very Good Girl EDP", _carolinaHerrera, Gender.Women, cost: 1500m), FloralFruity),
+            (Record("212 Sexy EDP", _carolinaHerrera, Gender.Women, cost: 1000m), FloralFruity));
+
+        var related = await ListAsync(viewed);
+
+        related.Select(product => product.Name).ShouldBe(
+        [
+            "Yara Candy EDP",
+            "Yara Moi EDP",
+            "Yara Tous EDP",
+            "212 Heroes EDP",
+            "212 VIP Rose EDP",
+            "212 Sexy EDP",
+            "CH EDP",
+            "Very Good Girl EDP",
+        ]);
+    }
+
+    [Fact]
+    public async Task ListRelatedProducts_FewInTheFamily_CompletesWithMoreOfItsBrandAndThenItsOtherFamilies()
+    {
+        var viewed = View(Record("Yara EDP", _lattafa, Gender.Women, cost: 775m), FloralFruity);
+        AddCandidates(
+            (Record("Yara Candy EDP", _lattafa, Gender.Women, cost: 790m), FloralFruity),
+            (Record("Yara Moi EDP", _lattafa, Gender.Women, cost: 700m), FloralFruity),
+            (Record("Yara Tous EDP", _lattafa, Gender.Women, cost: 600m), FloralFruity),
+            (Record("Ana Abiyedh EDP", _lattafa, Gender.Women, cost: 500m), FloralFruity),
+            (Record("212 Heroes EDP", _carolinaHerrera, Gender.Women, cost: 3000m), FloralFruity),
+            (Record("Asad EDP", _lattafa, Gender.Men, cost: 800m), FloralFruity),
+            (Record("Khamrah EDP", _lattafa, Gender.Women, cost: 1200m), WoodyAromatic));
+
+        var related = await ListAsync(viewed);
+
+        related.Select(product => product.Name).ShouldBe(
+            ["Yara Candy EDP", "Yara Moi EDP", "Yara Tous EDP", "212 Heroes EDP", "Ana Abiyedh EDP", "Asad EDP", "Khamrah EDP"]);
+    }
+
+    [Fact]
     public async Task ListRelatedProducts_ProductItself_IsNeverSuggested()
     {
         var viewed = View(Record("212 Heroes EDP", _carolinaHerrera, Gender.Women), FloralFruity);
@@ -105,7 +155,7 @@ public sealed class RelatedProductsUseCaseTests
         result.Errors.ShouldHaveSingleItem().Code.ShouldBe(CatalogErrors.ProductNotFound);
     }
 
-    private static CatalogProductRecord Record(string name, Guid brandId, Gender gender) => new(
+    private static CatalogProductRecord Record(string name, Guid brandId, Gender gender, decimal cost = 775m) => new(
         Guid.CreateVersion7(),
         Slug.FromText($"{name} {Guid.NewGuid():N}"),
         name,
@@ -114,7 +164,7 @@ public sealed class RelatedProductsUseCaseTests
         Slug.FromText(brandId == _lattafa ? "Lattafa" : "Carolina Herrera"),
         gender,
         100,
-        775m,
+        cost,
         null);
 
     private CatalogProductRecord View(CatalogProductRecord record, string description)
