@@ -23,7 +23,8 @@ public static partial class ProductDisplayName
     /// own brand is removed, ignoring case; "by" followed by another name ("Dolce by D&amp;G" of Dolce &amp; Gabbana)
     /// stays, because it is then part of the fragrance's name. The brand is also removed when the name starts with it as
     /// whole words, ignoring case, so the card does not repeat it under the brand line, unless "by" follows it ("Guess by
-    /// Marciano"), because then the brand is part of the line's name. Calculated on every read, never stored.
+    /// Marciano"), because then the brand is part of the line's name, or when only the concentration would be left ("Coach
+    /// EDP"), because the brand is then the fragrance's name. Calculated on every read, never stored.
     /// </summary>
     /// <param name="name">Full product name from the supplier.</param>
     /// <param name="brandName">Name of the product's brand.</param>
@@ -36,12 +37,21 @@ public static partial class ProductDisplayName
         ArgumentNullException.ThrowIfNull(brandName);
 
         var trimmedBrandName = brandName.Trim();
-        var withoutBrand = RemoveBrandPrefix(RemoveBrandSuffix(name, trimmedBrandName), trimmedBrandName);
-        var withoutSize = RemoveSize(withoutBrand, sizeMl);
-        var withoutGender = GenderWordOf(gender)?.Replace(withoutSize, string.Empty) ?? withoutSize;
-        var displayName = Tidy(withoutGender);
+        var withoutBrandSuffix = RemoveBrandSuffix(name, trimmedBrandName);
+        var displayName = RemoveSizeAndGender(RemoveBrandPrefix(withoutBrandSuffix, trimmedBrandName), sizeMl, gender);
+        if (OnlyConcentration().IsMatch(displayName))
+        {
+            displayName = RemoveSizeAndGender(withoutBrandSuffix, sizeMl, gender);
+        }
 
         return displayName.Length == 0 ? name : displayName;
+    }
+
+    private static string RemoveSizeAndGender(string name, int? sizeMl, Gender gender)
+    {
+        var withoutSize = RemoveSize(name, sizeMl);
+        var withoutGender = GenderWordOf(gender)?.Replace(withoutSize, string.Empty) ?? withoutSize;
+        return Tidy(withoutGender);
     }
 
     private static string RemoveBrandSuffix(string name, string brandName)
@@ -121,6 +131,11 @@ public static partial class ProductDisplayName
 
     [GeneratedRegex(@"^\s+" + BrandSuffixWord + @"\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeadingBrandSuffixWord();
+
+    [GeneratedRegex(
+        @"^(?:(?:eau\s+de\s+(?:parfum|toilette|cologne)|eau\s+fra[iî]che|extrait(?:\s+de\s+parfum)?|parfum|perfume|edp|edt|edc|cologne|elixir|intense|absolue?)(?:\s+|$))+$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyConcentration();
 
     [GeneratedRegex(ProductNamePatterns.Milliliters + @"(\s?c/u\b)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SizeWithEachUnit();

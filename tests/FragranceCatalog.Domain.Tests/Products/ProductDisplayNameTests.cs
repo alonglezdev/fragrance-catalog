@@ -207,4 +207,43 @@ public sealed class ProductDisplayNameTests
 
         displayName.ShouldBe("Lattafa Asad EDP");
     }
+
+    [Theory]
+    [InlineData("Coach EDP 90ml Dama", "Coach", 90, Gender.Women, "Coach EDP")]
+    [InlineData("Carlo Corinto EDT 400ml Caballero", "Carlo Corinto", 400, Gender.Men, "Carlo Corinto EDT")]
+    [InlineData("Dolce & Gabbana EDP 100ml Dama", "Dolce & Gabbana", 100, Gender.Women, "Dolce & Gabbana EDP")]
+    [InlineData("Tous EDT 90ml Dama", "tous", 90, Gender.Women, "Tous EDT")]
+    [InlineData("Brand Eau de Parfum 100ml Dama", "Brand", 100, Gender.Women, "Brand Eau de Parfum")]
+    [InlineData("Brand eau de toilette 100ml Caballero", "Brand", 100, Gender.Men, "Brand eau de toilette")]
+    [InlineData("Brand Extrait de Parfum 100ml Unisex", "Brand", 100, Gender.Unisex, "Brand Extrait de Parfum")]
+    [InlineData("Brand PARFUM INTENSE 100ml Dama", "Brand", 100, Gender.Women, "Brand PARFUM INTENSE")]
+    [InlineData("Brand Cologne 100ml Caballero", "Brand", 100, Gender.Men, "Brand Cologne")]
+    [InlineData("Brand EDP Intense 100ml Dama", "Brand", 100, Gender.Women, "Brand EDP Intense")]
+    [InlineData("Brand Elixir 100ml Caballero", "Brand", 100, Gender.Men, "Brand Elixir")]
+    public void Of_OnlyTheConcentrationAfterTheBrand_KeepsTheBrand(string name, string brandName, int sizeMl, Gender gender, string expected)
+    {
+        var displayName = ProductDisplayName.Of(name, brandName, sizeMl, gender);
+
+        displayName.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("Versace Bright Crystal Parfum 90ml Dama", "Versace", 90, Gender.Women, "Bright Crystal Parfum")]
+    [InlineData("Jean Paul Gaultier Divine Elixir EDP 100ml Dama", "Jean Paul Gaultier", 100, Gender.Women, "Divine Elixir EDP")]
+    [InlineData("Dolce & Gabbana Devotion Intense EDP 100ml Dama", "Dolce & Gabbana", 100, Gender.Women, "Devotion Intense EDP")]
+    [InlineData("Coach Dreams Sunset EDP 90ml Dama", "Coach", 90, Gender.Women, "Dreams Sunset EDP")]
+    public void Of_FragranceNameBesidesTheConcentration_RemovesTheBrand(string name, string brandName, int sizeMl, Gender gender, string expected)
+    {
+        var displayName = ProductDisplayName.Of(name, brandName, sizeMl, gender);
+
+        displayName.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Of_ConcentrationOnlyWithoutBrandPrefix_KeepsIt()
+    {
+        var displayName = ProductDisplayName.Of("EDT 100ml Caballero", "Azzaro", 100, Gender.Men);
+
+        displayName.ShouldBe("EDT");
+    }
 }
