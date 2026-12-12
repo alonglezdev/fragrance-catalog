@@ -1951,7 +1951,7 @@ export interface components {
             pieceCount: null | number;
             /** @description Each piece of the gift set as the name states it ("EDP 80ml", "Locion Corporal 100ml"); empty when it is not a set. */
             pieces: string[];
-            /** @description Plain-text description without the family, the notes and the "Detalles del producto:" heading, which are returned on their own; may be empty. */
+            /** @description Plain-text description, one paragraph per line, without the family, the notes and the "Detalles del producto:" heading, which are returned on their own, and, in a gift set, without what the set includes, which Pieces already lists; may be empty. */
             description: string;
             /** @description Olfactory family as the supplier wrote it, such as "Floral frutal", or null when the description does not state it. */
             family: null | string;

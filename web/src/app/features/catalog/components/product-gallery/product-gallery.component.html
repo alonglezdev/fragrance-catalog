@@ -1,44 +1,42 @@
 @if (hasPhotos()) {
   <div class="flex flex-col gap-3">
-    <div class="relative">
-      <div
-        #track
-        class="flex snap-x snap-mandatory overflow-x-auto rounded-card bg-surface-raised no-scrollbar"
-        tabindex="0"
-        role="region"
-        [attr.aria-label]="photosRegionLabel"
-        (scroll)="updateActiveIndex()"
-      >
-        @for (photo of photos(); track photo.url) {
-          <div class="relative aspect-square w-full shrink-0 snap-center">
-            <img
-              [ngSrc]="photo.url"
-              fill
-              [priority]="photo.isPriority"
-              sizes="(min-width: 768px) 50vw, 100vw"
-              [alt]="photo.alt"
-              class="object-contain"
-              (error)="markAsFailed(photo.url)"
-            />
-          </div>
-        }
-      </div>
-      @if (hasSeveralPhotos()) {
-        <div class="absolute inset-x-0 bottom-0 flex justify-center md:hidden">
-          @for (photo of photos(); track photo.url; let index = $index) {
-            <button
-              type="button"
-              class="inline-flex size-11 items-center justify-center rounded-pill"
-              [attr.aria-label]="photoLabel(photo)"
-              [attr.aria-current]="ariaCurrentOf(index)"
-              (click)="showPhoto(index)"
-            >
-              <span [class]="dotClasses(index)"></span>
-            </button>
-          }
+    <div
+      #track
+      class="flex snap-x snap-mandatory overflow-x-auto rounded-card bg-surface-raised no-scrollbar"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="photosRegionLabel"
+      (scroll)="updateActiveIndex()"
+    >
+      @for (photo of photos(); track photo.url) {
+        <div class="relative aspect-square w-full shrink-0 snap-center">
+          <img
+            [ngSrc]="photo.url"
+            fill
+            [priority]="photo.isPriority"
+            sizes="(min-width: 768px) 50vw, 100vw"
+            [alt]="photo.alt"
+            class="object-contain"
+            (error)="markAsFailed(photo.url)"
+          />
         </div>
       }
     </div>
+    @if (hasSeveralPhotos()) {
+      <div class="-my-3 flex justify-center md:hidden">
+        @for (photo of photos(); track photo.url; let index = $index) {
+          <button
+            type="button"
+            class="inline-flex size-11 items-center justify-center rounded-pill"
+            [attr.aria-label]="photoLabel(photo)"
+            [attr.aria-current]="ariaCurrentOf(index)"
+            (click)="showPhoto(index)"
+          >
+            <span [class]="dotClasses(index)"></span>
+          </button>
+        }
+      </div>
+    }
     @if (hasSeveralPhotos()) {
       <div class="hidden flex-wrap gap-3 md:flex">
         @for (photo of photos(); track photo.url; let index = $index) {

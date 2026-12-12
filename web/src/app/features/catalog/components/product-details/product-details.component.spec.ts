@@ -71,6 +71,13 @@ describe('ProductDetailsComponent', () => {
     expect(screen.getByText('Salida')).toBeTruthy();
   });
 
+  it('shows the family without the notes heading when the description has no notes', async () => {
+    await renderDetails({ topNotes: [], heartNotes: [], baseNotes: [] });
+
+    expect(screen.queryByRole('heading', { name: 'Notas olfativas' })).toBeNull();
+    expect(screen.getByText('Ámbar Vainilla')).toBeTruthy();
+  });
+
   it('shows nothing about notes when the description has none', async () => {
     await renderDetails({ family: null, topNotes: [], heartNotes: [], baseNotes: [] });
 

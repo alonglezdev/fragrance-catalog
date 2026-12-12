@@ -1,6 +1,4 @@
-<div
-  class="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-2 pb-10 md:gap-6 md:px-8 md:pt-6 md:pb-16"
->
+<div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 pt-2 pb-8 md:gap-6 md:px-8 md:pt-6">
   @if (store.isNotFound()) {
     <app-not-found-content />
   } @else {
@@ -8,7 +6,7 @@
       <a
         [href]="listingUrl"
         class="inline-flex min-h-11 items-center gap-1 self-start text-small font-medium text-muted underline-offset-4 hover:underline"
-        (click)="goBackToListing($event)"
+        (click)="goBackToListing($event, listingUrl)"
       >
         <svg
           viewBox="0 0 24 24"
@@ -63,13 +61,14 @@
           >
             {{ moreOfBrand(product.brandName) }}
           </a>
+          <div (appInView)="isPageEndInView.set($event)"></div>
         </div>
       } @placeholder {
         <div class="min-h-11"></div>
       }
-      <div (appInView)="isPageEndInView.set($event)"></div>
       @if (product.whatsAppUrl; as whatsAppUrl) {
         <app-buy-bar
+          class="contents"
           [whatsAppUrl]="whatsAppUrl"
           [price]="product.price"
           [compareAtPrice]="product.compareAtPrice"

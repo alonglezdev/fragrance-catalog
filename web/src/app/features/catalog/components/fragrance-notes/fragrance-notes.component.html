@@ -1,7 +1,12 @@
-<section aria-labelledby="fragrance-notes-title" class="flex flex-col gap-4">
-  <h2 id="fragrance-notes-title" class="font-display text-subtitle text-ink">
-    {{ texts.notesTitle }}
-  </h2>
+<section
+  [attr.aria-labelledby]="hasLayers() ? 'fragrance-notes-title' : null"
+  class="flex flex-col gap-4"
+>
+  @if (hasLayers()) {
+    <h2 id="fragrance-notes-title" class="font-display text-subtitle text-ink">
+      {{ texts.notesTitle }}
+    </h2>
+  }
   <dl class="flex flex-col gap-4">
     @if (family(); as familyName) {
       <div class="flex flex-col gap-1">

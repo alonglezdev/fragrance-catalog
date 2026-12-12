@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CatalogProductDetail } from '../../../core/api/api-models';
 import { SeoService } from '../../../core/seo/seo.service';
 import { StoreInfoStore } from '../../../core/store-info/store-info.store';
@@ -21,27 +21,24 @@ import { ProductDetailsComponent } from '../components/product-details/product-d
 import { RelatedProductsComponent } from '../components/related-products/related-products.component';
 import {
   catalogPageTexts,
-  genderLabels,
   moreOfBrandLabel,
+  perfumeFactsLabel,
   perfumePageTexts,
   perfumePageTitle,
-  sizeLabel,
 } from '../data-access/catalog-labels';
 import { listingParamNames } from '../data-access/listing-filters';
 import { ProductDetailStore } from '../data-access/product-detail.store';
 
-const fallbackDescription = (product: CatalogProductDetail): string =>
-  [
-    perfumePageTitle(product.brandName, product.name),
-    genderLabels[product.gender],
-    sizeLabel(product.sizeMl),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+const linkDescription = (product: CatalogProductDetail): string => {
+  const fullName = perfumePageTitle(product.brandName, product.name);
+  const details = product.description || perfumeFactsLabel(product);
+  return details ? `${fullName}. ${details}` : fullName;
+};
 
 /**
  * Page of one perfume. A slug that does not exist shows the not found page and answers 404, also on the server. A
- * customer who came from the listing goes back to it as she left it; the rest are offered every perfume. On a phone,
+ * customer who saw the listing in this visit goes back to the last one she saw, with its filters, even after going
+ * through related perfumes; the rest are offered every perfume. On a phone,
  * once "Lo quiero" scrolls away a fixed bar offers it again, until the end of the page, where it would cover the footer.
  */
 @Component({
@@ -66,6 +63,7 @@ export class ProductDetailPage {
   private readonly storeInfo = inject(StoreInfoStore);
   private readonly seo = inject(SeoService);
   private readonly location = inject(Location);
+  private readonly router = inject(Router);
 
   protected readonly texts = perfumePageTexts;
   protected readonly isBuyButtonInView = signal(true);
@@ -78,12 +76,16 @@ export class ProductDetailPage {
     effect(() => this.describePage());
   }
 
-  protected goBackToListing(event: MouseEvent): void {
+  protected goBackToListing(event: MouseEvent, listingUrl: string): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
       return;
     }
     event.preventDefault();
-    this.location.back();
+    if (this.store.isListingPreviousPage()) {
+      this.location.back();
+      return;
+    }
+    void this.router.navigateByUrl(listingUrl);
   }
 
   protected brandQueryParams(brandSlug: string): Record<string, string> {
@@ -112,9 +114,9 @@ export class ProductDetailPage {
       return;
     }
     this.seo.setPage({
-      title: perfumePageTitle(product.brandName, product.name),
+      title: perfumePageTitle(product.brandName, product.displayName),
       storeName,
-      description: product.description || fallbackDescription(product),
+      description: linkDescription(product),
       canonicalPath: `/perfumes/${product.slug}`,
       imageUrl: product.imageUrls[0] ?? null,
       type: 'product',
