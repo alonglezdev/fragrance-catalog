@@ -10,7 +10,11 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="BrandSlug">Public URL identifier of the brand.</param>
 /// <param name="Gender">Audience of the fragrance.</param>
 /// <param name="SizeMl">Bottle size in milliliters, or null when unknown.</param>
-/// <param name="Description">Plain-text description; may be empty.</param>
+/// <param name="Description">Plain-text description without the family, the notes and the "Detalles del producto:" heading, which are returned on their own; may be empty.</param>
+/// <param name="Family">Olfactory family as the supplier wrote it, such as "Floral frutal", or null when the description does not state it.</param>
+/// <param name="TopNotes">Notes perceived first; empty when the description does not list them.</param>
+/// <param name="HeartNotes">Notes of the body of the fragrance; empty when the description does not list them.</param>
+/// <param name="BaseNotes">Notes that last the longest; empty when the description does not list them.</param>
 /// <param name="ImageUrls">Photos in display order.</param>
 /// <param name="Price">Final price for the customer.</param>
 /// <param name="CompareAtPrice">Price before the store's offer, shown crossed out; null when the product has no offer.</param>
@@ -25,6 +29,10 @@ public sealed record CatalogProductDetailDto(
     Gender Gender,
     int? SizeMl,
     string Description,
+    string? Family,
+    IReadOnlyList<string> TopNotes,
+    IReadOnlyList<string> HeartNotes,
+    IReadOnlyList<string> BaseNotes,
     IReadOnlyList<string> ImageUrls,
     decimal Price,
     decimal? CompareAtPrice,

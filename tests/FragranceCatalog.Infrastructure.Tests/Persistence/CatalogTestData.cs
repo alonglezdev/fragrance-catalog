@@ -22,10 +22,11 @@ internal static class CatalogTestData
         decimal? salePrice = null,
         DateTimeOffset? capturedAt = null,
         Gender gender = Gender.Men,
-        bool isAvailable = true)
+        bool isAvailable = true,
+        string description = "Fragancia")
     {
         var productName = name ?? Unique("product");
-        var details = new SupplierProductDetails($"https://magnaperfumes.com/{Guid.NewGuid():N}/", productName, brand.Id, gender, 100, "Fragancia", isAvailable);
+        var details = new SupplierProductDetails($"https://magnaperfumes.com/{Guid.NewGuid():N}/", productName, brand.Id, gender, 100, description, isAvailable);
         return Product.Create(SeedData.MagnaSupplierId, Unique("id"), Slug.FromText(Unique("slug")), details, regularPrice, salePrice, capturedAt ?? CapturedAt);
     }
 }
