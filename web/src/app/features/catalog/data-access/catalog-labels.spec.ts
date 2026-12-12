@@ -1,4 +1,10 @@
-import { listingDescription, listingTitle } from './catalog-labels';
+import {
+  giftSetLabel,
+  listingDescription,
+  listingTitle,
+  perfumeFactsLabel,
+  perfumePageTitle,
+} from './catalog-labels';
 import { emptyListingFilters } from './listing-filters';
 
 describe('listing title and description', () => {
@@ -34,5 +40,49 @@ describe('listing title and description', () => {
 
     expect(title.length).toBeLessThan(80);
     expect(title).toContain('…');
+  });
+});
+
+describe('perfume facts', () => {
+  it('say who it is for and its size', () => {
+    expect(
+      perfumeFactsLabel({ gender: 'Men', sizeMl: 100, isGiftSet: false, pieceCount: null }),
+    ).toBe('Caballero · 100 ml');
+  });
+
+  it('name the pieces of a gift set instead of the size of one of them', () => {
+    expect(perfumeFactsLabel({ gender: 'Women', sizeMl: 80, isGiftSet: true, pieceCount: 3 })).toBe(
+      'Dama · Estuche de 3 piezas',
+    );
+  });
+
+  it('leave out what is unknown', () => {
+    expect(
+      perfumeFactsLabel({
+        gender: 'Unspecified',
+        sizeMl: null,
+        isGiftSet: false,
+        pieceCount: null,
+      }),
+    ).toBe('');
+  });
+});
+
+describe('gift set label', () => {
+  it('uses the singular for a set of one piece', () => {
+    expect(giftSetLabel(1)).toBe('Estuche de 1 pieza');
+    expect(giftSetLabel(4)).toBe('Estuche de 4 piezas');
+  });
+});
+
+describe('perfume page title', () => {
+  it('puts the brand before a name that does not have it', () => {
+    expect(perfumePageTitle('Lattafa', 'Yara EDP 100ml Dama')).toBe('Lattafa Yara EDP 100ml Dama');
+  });
+
+  it('does not repeat a brand the name already starts with, whatever its case', () => {
+    expect(perfumePageTitle('Lattafa', 'LATTAFA Yara EDP 100ml Dama')).toBe(
+      'LATTAFA Yara EDP 100ml Dama',
+    );
   });
 });

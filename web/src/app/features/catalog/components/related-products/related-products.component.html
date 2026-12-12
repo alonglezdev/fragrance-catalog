@@ -1,0 +1,12 @@
+<section aria-labelledby="related-products-title" class="flex flex-col gap-4">
+  <h2 id="related-products-title" class="font-display text-subtitle text-ink">{{ title }}</h2>
+  <ul
+    class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 no-scrollbar md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 lg:grid-cols-4"
+  >
+    @for (product of products(); track product.slug) {
+      <li class="w-5/12 shrink-0 snap-start md:w-auto">
+        <app-product-card [product]="product" />
+      </li>
+    }
+  </ul>
+</section>

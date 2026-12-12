@@ -13,6 +13,9 @@ const product: CatalogProduct = {
   brandSlug: 'lattafa',
   gender: 'Men',
   sizeMl: 100,
+  isGiftSet: false,
+  pieceCount: null,
+  pieces: [],
   compareAtPrice: null,
   price: 1197.9,
   isOnSale: false,
@@ -44,6 +47,20 @@ describe('ProductCardComponent', () => {
     await renderCard({ displayName: longName });
 
     expect(screen.getByRole('link', { name: new RegExp(longName) })).toBeTruthy();
+  });
+
+  it('shows the pieces of a gift set instead of the size of one of them', async () => {
+    await renderCard({
+      displayName: '212 Heroes Estuche 3 Piezas',
+      gender: 'Women',
+      sizeMl: 80,
+      isGiftSet: true,
+      pieceCount: 3,
+      pieces: ['EDP 80ml', 'Locion Corporal 100ml', 'Miniatura 10ml'],
+    });
+
+    expect(screen.getByText('Dama · Estuche de 3 piezas')).toBeTruthy();
+    expect(screen.queryByText(/80 ml/)).toBeNull();
   });
 
   it('shows only the gender or only the size when the other is unknown', async () => {

@@ -1,19 +1,44 @@
-<div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+<div
+  class="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-2 pb-10 md:gap-6 md:px-8 md:pt-6 md:pb-16"
+>
   @if (store.isNotFound()) {
     <app-not-found-content />
   } @else {
-    <a
-      routerLink="/perfumes"
-      class="self-start text-small font-medium text-muted underline-offset-4 hover:underline"
-    >
-      Ver todos los perfumes
-    </a>
+    @if (store.listingUrl(); as listingUrl) {
+      <a
+        [href]="listingUrl"
+        class="inline-flex min-h-11 items-center gap-1 self-start text-small font-medium text-muted underline-offset-4 hover:underline"
+        (click)="goBackToListing($event)"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="size-4"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+        {{ texts.backToListing }}
+      </a>
+    } @else {
+      <a
+        routerLink="/perfumes"
+        class="inline-flex min-h-11 items-center self-start text-small font-medium text-muted underline-offset-4 hover:underline"
+      >
+        {{ texts.allPerfumes }}
+      </a>
+    }
     @if (store.isLoading()) {
-      <div class="grid gap-6 md:grid-cols-2 md:gap-10" aria-hidden="true">
+      <div class="grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-14" aria-hidden="true">
         <app-skeleton class="aspect-square w-full rounded-card" />
         <div class="flex flex-col gap-4">
           <app-skeleton class="h-4 w-1/3" />
           <app-skeleton class="h-9 w-4/5" />
+          <app-skeleton class="h-5 w-1/3" />
           <app-skeleton class="h-8 w-1/4" />
           <app-skeleton class="h-13 w-full" />
           <app-skeleton class="h-24 w-full" />
@@ -25,7 +50,32 @@
         <button appButton type="button" (click)="store.retry()">Reintentar</button>
       </app-empty-state>
     } @else if (store.product(); as product) {
-      <app-product-details [product]="product" />
+      <app-product-details [product]="product" (buyButtonInView)="isBuyButtonInView.set($event)" />
+      @defer (on viewport; on idle) {
+        <div class="flex flex-col gap-4 border-t border-border pt-8 md:mt-6">
+          @if (store.relatedProducts().length > 0) {
+            <app-related-products [products]="store.relatedProducts()" />
+          }
+          <a
+            routerLink="/perfumes"
+            [queryParams]="brandQueryParams(product.brandSlug)"
+            class="inline-flex min-h-11 items-center self-start text-small font-medium text-ink underline underline-offset-4 hover:text-muted"
+          >
+            {{ moreOfBrand(product.brandName) }}
+          </a>
+        </div>
+      } @placeholder {
+        <div class="min-h-11"></div>
+      }
+      <div (appInView)="isPageEndInView.set($event)"></div>
+      @if (product.whatsAppUrl; as whatsAppUrl) {
+        <app-buy-bar
+          [whatsAppUrl]="whatsAppUrl"
+          [price]="product.price"
+          [compareAtPrice]="product.compareAtPrice"
+          [isShown]="isBuyBarShown()"
+        />
+      }
     }
   }
 </div>

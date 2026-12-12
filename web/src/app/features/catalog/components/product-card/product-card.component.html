@@ -14,26 +14,7 @@
         (error)="showPhotoFallback()"
       />
     } @else {
-      <div
-        class="flex h-full flex-col items-center justify-center gap-2 bg-surface-sunken text-muted"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.25"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="size-10"
-          aria-hidden="true"
-        >
-          <path d="M10 2.5h4v3h-4z" />
-          <path d="M9 5.5h6v2.5H9z" />
-          <rect x="5.5" y="8" width="13" height="13.5" rx="2.5" />
-          <path d="M9 14.5h6" />
-        </svg>
-        <span class="text-caption">Sin foto</span>
-      </div>
+      <app-photo-placeholder />
     }
     @if (isOnOffer()) {
       <app-badge tone="sale" size="compact" class="absolute top-2 left-2">Oferta</app-badge>
@@ -46,8 +27,8 @@
     <p class="line-clamp-2 min-h-two-lines text-small font-medium text-ink">
       {{ product().displayName }}
     </p>
-    @if (genderAndSize()) {
-      <p class="text-caption text-muted">{{ genderAndSize() }}</p>
+    @if (facts()) {
+      <p class="text-caption text-muted">{{ facts() }}</p>
     }
     <p class="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1 tabular-nums">
       <span class="text-body font-semibold text-ink">{{ product().price | price }}</span>

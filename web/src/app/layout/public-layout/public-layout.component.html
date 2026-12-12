@@ -18,7 +18,7 @@
         Perfumes
       </a>
     </nav>
-    @if (!isOnListing()) {
+    @if (!isSearchHidden()) {
       <form role="search" class="flex w-full md:ml-auto md:w-auto" (submit)="submitSearch($event)">
         <label for="header-search" class="sr-only">Buscar perfumes</label>
         <input

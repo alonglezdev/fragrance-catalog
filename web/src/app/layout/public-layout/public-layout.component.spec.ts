@@ -51,7 +51,7 @@ describe('PublicLayoutComponent', () => {
     expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 
-  it('hides the header search only on the listing, which has its own', async () => {
+  it('hides the header search on the listing, which has its own, and on a perfume, to keep the header compact', async () => {
     const { fixture } = await renderWithStore({
       storeName: 'Tienda',
       hasWhatsApp: false,
@@ -67,6 +67,9 @@ describe('PublicLayoutComponent', () => {
     expect(screen.queryByRole('searchbox', { name: 'Buscar perfumes' })).toBeNull();
 
     await goTo('/perfumes/khamrah');
+    expect(screen.queryByRole('searchbox', { name: 'Buscar perfumes' })).toBeNull();
+
+    await goTo('/');
     expect(screen.getByRole('searchbox', { name: 'Buscar perfumes' })).toBeTruthy();
   });
 });
