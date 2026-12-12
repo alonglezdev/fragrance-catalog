@@ -25,7 +25,7 @@ public sealed class ProductDisplayNameTests
     {
         var displayName = ProductDisplayName.Of("Trio Hawas Private (Dulce, Luceo y Terra 100ml c/u)", UnrelatedBrandName, 100, Gender.Unisex);
 
-        displayName.ShouldBe("Trio Hawas Private (Dulce, Luceo y Terra)");
+        displayName.ShouldBe("Trio Hawas Private");
     }
 
     [Theory]
@@ -33,13 +33,13 @@ public sealed class ProductDisplayNameTests
         "Million Gold Intense Estuche 3 Piezas Caballero EDP 100ml + Desodorante 150ml + Miniatura 10ml",
         100,
         Gender.Men,
-        "Million Gold Intense Estuche 3 Piezas EDP 100ml + Desodorante 150ml + Miniatura 10ml")]
+        "Million Gold Intense Estuche 3 Piezas")]
     [InlineData(
         "L'Interdit Estuche 2 Piezas Dama EDP 80ml + Lapiz Labial",
         80,
         Gender.Women,
-        "L'Interdit Estuche 2 Piezas EDP 80ml + Lapiz Labial")]
-    public void Of_SetOfPieces_KeepsEverySizeAndRemovesTheGender(string name, int sizeMl, Gender gender, string expected)
+        "L'Interdit Estuche 2 Piezas")]
+    public void Of_SetOfPieces_KeepsOnlyTheSetTitle(string name, int sizeMl, Gender gender, string expected)
     {
         var displayName = ProductDisplayName.Of(name, UnrelatedBrandName, sizeMl, gender);
 
@@ -47,13 +47,13 @@ public sealed class ProductDisplayNameTests
     }
 
     [Fact]
-    public void Of_LongestSetName_OnlyRemovesTheGender()
+    public void Of_LongestSetName_KeepsOnlyTheSetTitle()
     {
         const string name = "Bharara The Collection Miniatura Estuche 7 Piezas Caballero EDP 10ml King + EDP 10ml Double Bleu + EDP 10ml Bleu + EDP 10ml Don + EDP 10ml Niche Femme + EDP 10ml Niche + EDP 10ml Queen";
 
         var displayName = ProductDisplayName.Of(name, UnrelatedBrandName, 10, Gender.Men);
 
-        displayName.ShouldBe("Bharara The Collection Miniatura Estuche 7 Piezas EDP 10ml King + EDP 10ml Double Bleu + EDP 10ml Bleu + EDP 10ml Don + EDP 10ml Niche Femme + EDP 10ml Niche + EDP 10ml Queen");
+        displayName.ShouldBe("Bharara The Collection Miniatura Estuche 7 Piezas");
     }
 
     [Theory]
@@ -121,13 +121,13 @@ public sealed class ProductDisplayNameTests
     }
 
     [Fact]
-    public void Of_BrandSuffixInsideASet_RemovesItAndKeepsEveryPiece()
+    public void Of_BrandSuffixInsideASet_KeepsOnlyTheSetTitle()
     {
         const string name = "Can Can Estuche 4 Piezas Dama by Paris Hilton EDP 100ml + Locion Corporal 90ml + Gel de Baño 90ml + Miniatura 10ml";
 
         var displayName = ProductDisplayName.Of(name, "Paris Hilton", 100, Gender.Women);
 
-        displayName.ShouldBe("Can Can Estuche 4 Piezas EDP 100ml + Locion Corporal 90ml + Gel de Baño 90ml + Miniatura 10ml");
+        displayName.ShouldBe("Can Can Estuche 4 Piezas");
     }
 
     [Theory]
@@ -175,13 +175,29 @@ public sealed class ProductDisplayNameTests
     }
 
     [Fact]
-    public void Of_BrandPrefixInsideASet_RemovesItAndKeepsEveryPiece()
+    public void Of_BrandPrefixInsideASet_RemovesItFromTheSetTitle()
     {
         const string name = "Guess Seductive Estuche 4 Piezas Dama EDT 75ml + Locion Corporal 100ml + Cosmetiquera + Miniatura 15ml";
 
         var displayName = ProductDisplayName.Of(name, "Guess", 75, Gender.Women);
 
-        displayName.ShouldBe("Seductive Estuche 4 Piezas EDT 75ml + Locion Corporal 100ml + Cosmetiquera + Miniatura 15ml");
+        displayName.ShouldBe("Seductive Estuche 4 Piezas");
+    }
+
+    [Fact]
+    public void Of_SetWhoseTitleIsOnlyTheBrand_KeepsTheBrand()
+    {
+        var displayName = ProductDisplayName.Of("Ferrioni Estuche 4 Piezas Dama EDP 100ml + Locion Corporal 100ml + Shampoo Corporal 100ml + Miniatura 10ml", "Ferrioni", 100, Gender.Women);
+
+        displayName.ShouldBe("Ferrioni Estuche 4 Piezas");
+    }
+
+    [Fact]
+    public void Of_PerfumeWithTravelSize_KeepsTheTravelInTheTitle()
+    {
+        var displayName = ProductDisplayName.Of("Stallion Blue + Travel 20ml EDP 100ml Caballero", "Emper", 100, Gender.Men);
+
+        displayName.ShouldBe("Stallion Blue + Travel");
     }
 
     [Fact]

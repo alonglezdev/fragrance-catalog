@@ -16,17 +16,24 @@ internal sealed class CatalogPricing(PricingConfiguration configuration, StoreSe
     public string? WhatsAppUrlOf(CatalogProductRecord product, decimal price) =>
         WhatsAppLinkBuilder.Build(storeSettings, new WhatsAppProduct(product.BrandName, product.Name, product.SizeMl), price);
 
-    public CatalogProductDto ToDto(CatalogProductRecord product, PriceQuote quote) => new(
-        product.Slug.Value,
-        product.Name,
-        ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender),
-        product.BrandName,
-        product.BrandSlug.Value,
-        product.Gender,
-        product.SizeMl,
-        quote.SalePrice,
-        quote.CompareAtPrice,
-        quote.CompareAtPrice is not null,
-        product.MainImageUrl,
-        WhatsAppUrlOf(product, quote.SalePrice));
+    public CatalogProductDto ToDto(CatalogProductRecord product, PriceQuote quote)
+    {
+        var giftSet = ProductGiftSet.Of(product.Name, product.BrandName);
+        return new CatalogProductDto(
+            product.Slug.Value,
+            product.Name,
+            ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender),
+            product.BrandName,
+            product.BrandSlug.Value,
+            product.Gender,
+            product.SizeMl,
+            giftSet.IsGiftSet,
+            giftSet.PieceCount,
+            giftSet.Pieces,
+            quote.SalePrice,
+            quote.CompareAtPrice,
+            quote.CompareAtPrice is not null,
+            product.MainImageUrl,
+            WhatsAppUrlOf(product, quote.SalePrice));
+    }
 }
