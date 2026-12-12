@@ -13,7 +13,7 @@ namespace FragranceCatalog.Application.Catalog;
 /// <param name="IsGiftSet">Whether the product is a gift set of several pieces sold together; its <paramref name="SizeMl"/> then describes only one piece, so it is shown by its pieces.</param>
 /// <param name="PieceCount">Number of pieces of the gift set, or null when it is not a set.</param>
 /// <param name="Pieces">Each piece of the gift set as the name states it ("EDP 80ml", "Locion Corporal 100ml"); empty when it is not a set.</param>
-/// <param name="Description">Plain-text description without the family, the notes and the "Detalles del producto:" heading, which are returned on their own; may be empty.</param>
+/// <param name="Description">Plain-text description, one paragraph per line, without the family, the notes and the "Detalles del producto:" heading, which are returned on their own, and, in a gift set, without what the set includes, which <paramref name="Pieces"/> already lists; may be empty.</param>
 /// <param name="Family">Olfactory family as the supplier wrote it, such as "Floral frutal", or null when the description does not state it.</param>
 /// <param name="TopNotes">Notes perceived first; empty when the description does not list them.</param>
 /// <param name="HeartNotes">Notes of the body of the fragrance; empty when the description does not list them.</param>
