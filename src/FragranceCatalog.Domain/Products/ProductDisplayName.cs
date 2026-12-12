@@ -5,7 +5,8 @@ namespace FragranceCatalog.Domain.Products;
 
 /// <summary>
 /// Short name shown to customers and in the admin lists. The supplier repeats the size, the gender and often the brand
-/// ("Libre by Yves Saint Laurent") inside the name, and all three are already shown on their own, so they are removed.
+/// ("Libre by Yves Saint Laurent", "Lattafa Asad") inside the name, and all three are already shown on their own, so they
+/// are removed.
 /// Everything else stays (EDP, EDT, Extrait,
 /// Estuche...). The full name is still used where the exact product must be identified, such as the WhatsApp
 /// message and the page title.
@@ -20,7 +21,10 @@ public static partial class ProductDisplayName
     /// <paramref name="sizeMl"/> and is not a set joined with "+", because in a set each size describes a different
     /// piece. Only the words of the product's own <paramref name="gender"/> are removed. "by" followed by the product's
     /// own brand is removed, ignoring case; "by" followed by another name ("Dolce by D&amp;G" of Dolce &amp; Gabbana)
-    /// stays, because it is then part of the fragrance's name. Calculated on every read, never stored.
+    /// stays, because it is then part of the fragrance's name. The brand is also removed when the name starts with it as
+    /// whole words, ignoring case, so the card does not repeat it under the brand line, unless "by" follows it ("Guess by
+    /// Marciano"), because then the brand is part of the line's name, or when only the concentration would be left ("Coach
+    /// EDP"), because the brand is then the fragrance's name. Calculated on every read, never stored.
     /// </summary>
     /// <param name="name">Full product name from the supplier.</param>
     /// <param name="brandName">Name of the product's brand.</param>
@@ -32,12 +36,22 @@ public static partial class ProductDisplayName
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(brandName);
 
-        var withoutBrand = RemoveBrandSuffix(name, brandName.Trim());
-        var withoutSize = RemoveSize(withoutBrand, sizeMl);
-        var withoutGender = GenderWordOf(gender)?.Replace(withoutSize, string.Empty) ?? withoutSize;
-        var displayName = Tidy(withoutGender);
+        var trimmedBrandName = brandName.Trim();
+        var withoutBrandSuffix = RemoveBrandSuffix(name, trimmedBrandName);
+        var displayName = RemoveSizeAndGender(RemoveBrandPrefix(withoutBrandSuffix, trimmedBrandName), sizeMl, gender);
+        if (OnlyConcentration().IsMatch(displayName))
+        {
+            displayName = RemoveSizeAndGender(withoutBrandSuffix, sizeMl, gender);
+        }
 
         return displayName.Length == 0 ? name : displayName;
+    }
+
+    private static string RemoveSizeAndGender(string name, int? sizeMl, Gender gender)
+    {
+        var withoutSize = RemoveSize(name, sizeMl);
+        var withoutGender = GenderWordOf(gender)?.Replace(withoutSize, string.Empty) ?? withoutSize;
+        return Tidy(withoutGender);
     }
 
     private static string RemoveBrandSuffix(string name, string brandName)
@@ -52,6 +66,17 @@ public static partial class ProductDisplayName
             .FirstOrDefault(byWord => IsFollowedByBrand(name, byWord.Index + byWord.Length, brandName));
 
         return brandSuffix is null ? name : name.Remove(brandSuffix.Index, brandSuffix.Length + brandName.Length);
+    }
+
+    private static string RemoveBrandPrefix(string name, string brandName)
+    {
+        if (brandName.Length == 0 || !IsFollowedByBrand(name, 0, brandName))
+        {
+            return name;
+        }
+
+        var afterBrand = name[brandName.Length..];
+        return LeadingBrandSuffixWord().IsMatch(afterBrand) ? name : afterBrand;
     }
 
     private static bool IsFollowedByBrand(string name, int brandStart, string brandName)
@@ -103,6 +128,14 @@ public static partial class ProductDisplayName
 
     [GeneratedRegex(@"\b" + BrandSuffixWord + @"\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex BrandSuffixWords();
+
+    [GeneratedRegex(@"^\s+" + BrandSuffixWord + @"\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LeadingBrandSuffixWord();
+
+    [GeneratedRegex(
+        @"^(?:(?:eau\s+de\s+(?:parfum|toilette|cologne)|eau\s+fra[iî]che|extrait(?:\s+de\s+parfum)?|parfum|perfume|edp|edt|edc|cologne|elixir|intense|absolue?)(?:\s+|$))+$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyConcentration();
 
     [GeneratedRegex(ProductNamePatterns.Milliliters + @"(\s?c/u\b)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SizeWithEachUnit();

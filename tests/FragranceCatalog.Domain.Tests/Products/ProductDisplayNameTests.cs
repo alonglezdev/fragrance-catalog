@@ -4,7 +4,7 @@ namespace FragranceCatalog.Domain.Tests.Products;
 
 public sealed class ProductDisplayNameTests
 {
-    private const string UnrelatedBrandName = "Lattafa";
+    private const string UnrelatedBrandName = "Armaf";
 
     [Theory]
     [InlineData("Lattafa Asad Elixir EDP 100ml Caballero", 100, Gender.Men, "Lattafa Asad Elixir EDP")]
@@ -149,5 +149,101 @@ public sealed class ProductDisplayNameTests
         var displayName = ProductDisplayName.Of("Mod by Arianas EDP 100ml Dama", "Ariana", 100, Gender.Women);
 
         displayName.ShouldBe("Mod by Arianas EDP");
+    }
+
+    [Theory]
+    [InlineData("Lattafa Asad Elixir EDP 100ml Caballero", "Lattafa", 100, Gender.Men, "Asad Elixir EDP")]
+    [InlineData("Montblanc Legend Spirit EDT 200ml Caballero", "Montblanc", 200, Gender.Men, "Legend Spirit EDT")]
+    [InlineData("Valentino Donna Born In Roma EDP 100ml Dama", "Valentino", 100, Gender.Women, "Donna Born In Roma EDP")]
+    [InlineData("Narciso Rodriguez For Her EDT 100ml Dama", "Narciso Rodriguez", 100, Gender.Women, "For Her EDT")]
+    [InlineData("Dolce & Gabbana Light Blue EDT 100ml Caballero", "Dolce & Gabbana", 100, Gender.Men, "Light Blue EDT")]
+    [InlineData("CAROLINA HERRERA 212 VIP Men EDT 100ml Caballero", "Carolina Herrera", 100, Gender.Men, "212 VIP Men EDT")]
+    [InlineData("Afnan Mystique Bouquet EDP 80ml Dama", " afnan ", 80, Gender.Women, "Mystique Bouquet EDP")]
+    public void Of_NameStartingWithTheProductBrand_RemovesItIgnoringCase(string name, string brandName, int sizeMl, Gender gender, string expected)
+    {
+        var displayName = ProductDisplayName.Of(name, brandName, sizeMl, gender);
+
+        displayName.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Of_BrandPrefixFollowedBySeparator_RemovesTheSeparatorToo()
+    {
+        var displayName = ProductDisplayName.Of("Lattafa - Khamrah EDP 100ml Unisex", "Lattafa", 100, Gender.Unisex);
+
+        displayName.ShouldBe("Khamrah EDP");
+    }
+
+    [Fact]
+    public void Of_BrandPrefixInsideASet_RemovesItAndKeepsEveryPiece()
+    {
+        const string name = "Guess Seductive Estuche 4 Piezas Dama EDT 75ml + Locion Corporal 100ml + Cosmetiquera + Miniatura 15ml";
+
+        var displayName = ProductDisplayName.Of(name, "Guess", 75, Gender.Women);
+
+        displayName.ShouldBe("Seductive Estuche 4 Piezas EDT 75ml + Locion Corporal 100ml + Cosmetiquera + Miniatura 15ml");
+    }
+
+    [Fact]
+    public void Of_NameMadeOnlyOfBrandSizeAndGender_ReturnsTheFullName()
+    {
+        var displayName = ProductDisplayName.Of("Lattafa 100ml Caballero", "Lattafa", 100, Gender.Men);
+
+        displayName.ShouldBe("Lattafa 100ml Caballero");
+    }
+
+    [Fact]
+    public void Of_NameStartingWithALongerWordThanTheBrand_KeepsIt()
+    {
+        var displayName = ProductDisplayName.Of("Armafique Noir EDP 100ml Caballero", "Armaf", 100, Gender.Men);
+
+        displayName.ShouldBe("Armafique Noir EDP");
+    }
+
+    [Fact]
+    public void Of_NameStartingWithAnotherBrand_KeepsIt()
+    {
+        var displayName = ProductDisplayName.Of("Lattafa Asad EDP 100ml Caballero", "Maison Alhambra", 100, Gender.Men);
+
+        displayName.ShouldBe("Lattafa Asad EDP");
+    }
+
+    [Theory]
+    [InlineData("Coach EDP 90ml Dama", "Coach", 90, Gender.Women, "Coach EDP")]
+    [InlineData("Carlo Corinto EDT 400ml Caballero", "Carlo Corinto", 400, Gender.Men, "Carlo Corinto EDT")]
+    [InlineData("Dolce & Gabbana EDP 100ml Dama", "Dolce & Gabbana", 100, Gender.Women, "Dolce & Gabbana EDP")]
+    [InlineData("Tous EDT 90ml Dama", "tous", 90, Gender.Women, "Tous EDT")]
+    [InlineData("Brand Eau de Parfum 100ml Dama", "Brand", 100, Gender.Women, "Brand Eau de Parfum")]
+    [InlineData("Brand eau de toilette 100ml Caballero", "Brand", 100, Gender.Men, "Brand eau de toilette")]
+    [InlineData("Brand Extrait de Parfum 100ml Unisex", "Brand", 100, Gender.Unisex, "Brand Extrait de Parfum")]
+    [InlineData("Brand PARFUM INTENSE 100ml Dama", "Brand", 100, Gender.Women, "Brand PARFUM INTENSE")]
+    [InlineData("Brand Cologne 100ml Caballero", "Brand", 100, Gender.Men, "Brand Cologne")]
+    [InlineData("Brand EDP Intense 100ml Dama", "Brand", 100, Gender.Women, "Brand EDP Intense")]
+    [InlineData("Brand Elixir 100ml Caballero", "Brand", 100, Gender.Men, "Brand Elixir")]
+    public void Of_OnlyTheConcentrationAfterTheBrand_KeepsTheBrand(string name, string brandName, int sizeMl, Gender gender, string expected)
+    {
+        var displayName = ProductDisplayName.Of(name, brandName, sizeMl, gender);
+
+        displayName.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("Versace Bright Crystal Parfum 90ml Dama", "Versace", 90, Gender.Women, "Bright Crystal Parfum")]
+    [InlineData("Jean Paul Gaultier Divine Elixir EDP 100ml Dama", "Jean Paul Gaultier", 100, Gender.Women, "Divine Elixir EDP")]
+    [InlineData("Dolce & Gabbana Devotion Intense EDP 100ml Dama", "Dolce & Gabbana", 100, Gender.Women, "Devotion Intense EDP")]
+    [InlineData("Coach Dreams Sunset EDP 90ml Dama", "Coach", 90, Gender.Women, "Dreams Sunset EDP")]
+    public void Of_FragranceNameBesidesTheConcentration_RemovesTheBrand(string name, string brandName, int sizeMl, Gender gender, string expected)
+    {
+        var displayName = ProductDisplayName.Of(name, brandName, sizeMl, gender);
+
+        displayName.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Of_ConcentrationOnlyWithoutBrandPrefix_KeepsIt()
+    {
+        var displayName = ProductDisplayName.Of("EDT 100ml Caballero", "Azzaro", 100, Gender.Men);
+
+        displayName.ShouldBe("EDT");
     }
 }

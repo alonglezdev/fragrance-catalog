@@ -14,13 +14,12 @@ internal sealed class AdminProductStore(FragranceCatalogDbContext dbContext) : I
     {
         ArgumentNullException.ThrowIfNull(filter);
 
-        var pattern = LikePattern.ContainsOrNull(filter.Search);
+        var matchingProducts = dbContext.Products.AsNoTracking().WhereNameOrBrandHasEveryWord(dbContext.Brands, filter.Search);
         return await (
-            from product in dbContext.Products.AsNoTracking()
+            from product in matchingProducts
             join brand in dbContext.Brands on product.BrandId equals brand.Id
             where filter.IncludeDiscontinued || !product.IsDiscontinued
             where filter.BrandId == null || product.BrandId == filter.BrandId
-            where pattern == null || EF.Functions.ILike(product.Name, pattern, LikePattern.Escape) || EF.Functions.ILike(brand.Name, pattern, LikePattern.Escape)
             let currentPrice = product.SupplierPrices.OrderByDescending(price => price.CapturedAt).First()
             orderby product.Name
             select new AdminProductRecord(

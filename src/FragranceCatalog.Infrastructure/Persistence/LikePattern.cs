@@ -5,8 +5,15 @@ internal static class LikePattern
 {
     public const string Escape = "\\";
 
-    public static string? ContainsOrNull(string? text) =>
-        string.IsNullOrWhiteSpace(text) ? null : $"%{EscapeWildcards(text.Trim())}%";
+    private static readonly char[] WordSeparators = [' ', '\t', '\r', '\n'];
+
+    public static IReadOnlyList<string> ContainingEachWord(string? text) =>
+        string.IsNullOrWhiteSpace(text)
+            ? []
+            : text.Split(WordSeparators, StringSplitOptions.RemoveEmptyEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(word => $"%{EscapeWildcards(word)}%")
+                .ToList();
 
     private static string EscapeWildcards(string text) =>
         text.Replace(Escape, $"{Escape}{Escape}", StringComparison.Ordinal)

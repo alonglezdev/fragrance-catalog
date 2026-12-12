@@ -114,6 +114,59 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
     }
 
     [Fact]
+    public async Task ListVisibleProductsAsync_WordsOfBrandAndNameInAnyOrder_FindsTheProduct()
+    {
+        var marker = Unique("ch");
+        var brand = NewBrand($"Carolina Herrera {marker}");
+        var product = NewProduct(brand, "212 VIP Men EDT 100ml Caballero");
+        await SaveAsync(brand, product, NewProduct(brand, "Good Girl EDP 80ml Dama"));
+
+        var records = await ListAsync(new CatalogProductFilter($"212  {marker.ToUpperInvariant()} herrera carolina", null, null));
+
+        records.ShouldHaveSingleItem().Id.ShouldBe(product.Id);
+    }
+
+    [Fact]
+    public async Task ListVisibleProductsAsync_OneWordFoundNowhere_FindsNothing()
+    {
+        var marker = Unique("ch");
+        var brand = NewBrand($"Carolina Herrera {marker}");
+        await SaveAsync(brand, NewProduct(brand, "212 VIP Men EDT 100ml Caballero"));
+
+        var records = await ListAsync(new CatalogProductFilter($"{marker} 212 rosé", null, null));
+
+        records.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Loción Corporal", "locion")]
+    [InlineData("Locion Corporal", "LOCIÓN")]
+    [InlineData("Gel de Baño", "bano")]
+    public async Task ListVisibleProductsAsync_SearchWithOrWithoutAccents_FindsTheNameEitherWay(string nameStart, string search)
+    {
+        var marker = Unique("accent");
+        var brand = NewBrand();
+        var product = NewProduct(brand, $"{nameStart} {marker} 100ml");
+        await SaveAsync(brand, product, NewProduct(brand, $"Body Mist {marker} 250ml"));
+
+        var records = await ListAsync(new CatalogProductFilter($"{search} {marker}", null, null));
+
+        records.ShouldHaveSingleItem().Id.ShouldBe(product.Id);
+    }
+
+    [Fact]
+    public async Task ListVisibleProductsAsync_BrandWithAccentsSearchedWithout_FindsItsProducts()
+    {
+        var brand = NewBrand(Unique("Lancôme"));
+        var product = NewProduct(brand, "La Vie Est Belle EDP 100ml Dama");
+        await SaveAsync(brand, product);
+
+        var records = await ListAsync(new CatalogProductFilter($"{brand.Name.Replace('ô', 'o')} belle", null, null));
+
+        records.ShouldHaveSingleItem().Id.ShouldBe(product.Id);
+    }
+
+    [Fact]
     public async Task ListVisibleProductsAsync_BrandFilter_ExcludesOtherBrands()
     {
         var brand = NewBrand();

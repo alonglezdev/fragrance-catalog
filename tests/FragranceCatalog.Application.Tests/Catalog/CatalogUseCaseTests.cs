@@ -35,7 +35,7 @@ public sealed class CatalogUseCaseTests
     }
 
     [Fact]
-    public async Task SearchCatalog_NameWithSizeAndGender_ReturnsFullNameAndDisplayName()
+    public async Task SearchCatalog_NameWithBrandSizeAndGender_ReturnsFullNameAndDisplayName()
     {
         _store.Products.Add(Record("Lattafa Asad Elixir EDP 100ml Caballero", 775m));
 
@@ -43,7 +43,7 @@ public sealed class CatalogUseCaseTests
 
         var product = page.Items.ShouldHaveSingleItem();
         product.Name.ShouldBe("Lattafa Asad Elixir EDP 100ml Caballero");
-        product.DisplayName.ShouldBe("Lattafa Asad Elixir EDP");
+        product.DisplayName.ShouldBe("Asad Elixir EDP");
     }
 
     [Fact]
@@ -301,7 +301,7 @@ public sealed class CatalogUseCaseTests
     }
 
     [Fact]
-    public async Task GetProductBySlug_NameWithSizeAndGender_ShowsDisplayNameButMessageKeepsFullName()
+    public async Task GetProductBySlug_NameWithBrandSizeAndGender_ShowsDisplayNameButMessageKeepsFullName()
     {
         _store.Settings.Update("Noreli", Number, "{product}");
         var record = Record("Lattafa Asad Elixir EDP 100ml Caballero", 775m);
@@ -310,7 +310,7 @@ public sealed class CatalogUseCaseTests
         var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
 
         result.Value.Name.ShouldBe("Lattafa Asad Elixir EDP 100ml Caballero");
-        result.Value.DisplayName.ShouldBe("Lattafa Asad Elixir EDP");
+        result.Value.DisplayName.ShouldBe("Asad Elixir EDP");
         result.Value.WhatsAppUrl.ShouldBe($"https://wa.me/{Number}?text={Uri.EscapeDataString("Lattafa Asad Elixir EDP 100ml Caballero")}");
     }
 

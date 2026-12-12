@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace FragranceCatalog.Api.Tests;
 
@@ -28,6 +29,20 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
         var response = await client.GetAsync("/api/catalog/products", Token);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task SearchProducts_WordsOfBrandAndNameWithoutAccents_ReturnsProductWithoutBrandInItsDisplayName()
+    {
+        await AddProductAsync("Carolina Herrera", "Carolina Herrera 212 VIP Rosé EDP 100ml Dama", "2001");
+        await AddProductAsync("Carolina Herrera", "Carolina Herrera Good Girl EDP 100ml Dama", "2002");
+        using var client = _api.CreateHttpsClient();
+
+        var page = await client.GetFromJsonAsync<JsonElement>("/api/catalog/products?search=rose%20herrera%20212", Token);
+
+        var item = page.GetProperty("items").EnumerateArray().ShouldHaveSingleItem();
+        item.GetProperty("name").GetString().ShouldBe("Carolina Herrera 212 VIP Rosé EDP 100ml Dama");
+        item.GetProperty("displayName").GetString().ShouldBe("212 VIP Rosé EDP");
     }
 
     [Fact]
@@ -83,13 +98,20 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
         _ => [],
     };
 
-    private async Task<Product> AddProductAsync()
+    private Task<Product> AddProductAsync() => AddProductAsync("Lattafa", "Asad EDP 100ml", "1001");
+
+    private async Task<Product> AddProductAsync(string brandName, string name, string supplierProductId)
     {
         await using var context = _api.CreateDbContext();
-        var brand = Brand.Create("Lattafa", Slug.FromText("Lattafa"));
-        var details = new SupplierProductDetails(SupplierUrl, "Asad EDP 100ml", brand.Id, Gender.Men, 100, "Fragancia", true);
-        var product = Product.Create(SeedData.MagnaSupplierId, "1001", Slug.FromText("asad-edp-100ml"), details, SupplierCost, null, DateTimeOffset.UtcNow);
-        context.Brands.Add(brand);
+        var brand = await context.Brands.SingleOrDefaultAsync(existing => existing.Name == brandName, Token);
+        if (brand is null)
+        {
+            brand = Brand.Create(brandName, Slug.FromText(brandName));
+            context.Brands.Add(brand);
+        }
+
+        var details = new SupplierProductDetails(SupplierUrl, name, brand.Id, Gender.Women, 100, "Fragancia", true);
+        var product = Product.Create(SeedData.MagnaSupplierId, supplierProductId, Slug.FromText(name), details, SupplierCost, null, DateTimeOffset.UtcNow);
         context.Products.Add(product);
         await context.SaveChangesAsync(Token);
         return product;
