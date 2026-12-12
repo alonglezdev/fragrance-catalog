@@ -5,6 +5,7 @@ import { SelectOption } from '../../../../shared/ui/select-field/select-field.co
 import { TextFieldComponent } from '../../../../shared/ui/text-field/text-field.component';
 import {
   activeFilterCountLabel,
+  chosenSortLabel,
   sortFieldLabel,
   sortLabels,
 } from '../../data-access/catalog-labels';
@@ -15,15 +16,17 @@ const isCatalogSort = (value: string): value is CatalogSort =>
   (sortOrder as readonly string[]).includes(value);
 
 const sortBaseClasses =
-  'relative flex size-12 shrink-0 items-center justify-center rounded-control border sm:h-12 sm:w-auto sm:gap-2 sm:border-0 sm:bg-transparent ' +
+  'relative flex size-12 shrink-0 items-center justify-center rounded-control border ' +
+  'sm:w-auto sm:justify-between sm:gap-3 sm:border-border-strong sm:bg-surface-raised sm:px-3 sm:text-ink ' +
   'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus';
 const defaultSortClasses = 'border-border-strong bg-surface-raised text-ink';
 const chosenSortClasses = 'border-ink bg-ink text-ink-inverse';
 
 /**
- * Search, order and filters of the listing in one slim row. The order is named "Ordenar por" so it is not mistaken for a
- * price filter: in sight from tablets up, and only for screen readers on a phone, where it is an icon over the native
- * select that turns dark when the customer picked an order other than the usual one.
+ * Search, order and filters of the listing in one slim row. The order is a native select under its own face: on a
+ * phone an icon that turns dark when the customer picked an order other than the usual one; from tablets up a box as
+ * tall as the search that reads "Ordenar: Nombre", so it is not taken for a price filter while the open list keeps the
+ * plain options. Screen readers hear it as "Ordenar por".
  */
 @Component({
   selector: 'app-catalog-toolbar',
@@ -52,6 +55,7 @@ export class CatalogToolbarComponent {
     value: sort,
     label: sortLabels[sort],
   }));
+  protected readonly chosenSortText = computed(() => chosenSortLabel(this.sort()));
   protected readonly sortClasses = computed(
     () => `${sortBaseClasses} ${this.sort() === 'Name' ? defaultSortClasses : chosenSortClasses}`,
   );

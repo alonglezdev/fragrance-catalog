@@ -60,7 +60,7 @@ test.describe('public catalog', () => {
     await expect(page.getByRole('button', { name: /^Filtros 1 activo$/ })).toBeVisible();
     await expect(page.getByRole('list').getByRole('link').first()).toContainText(brand!.name);
 
-    await page.getByLabel('Ordenar por').selectOption({ label: 'Precio: menor a mayor' });
+    await page.getByLabel('Ordenar por').selectOption({ label: 'Precio, menor a mayor' });
     await expect(page).toHaveURL(/orden=precio-asc/);
     await page.goBack();
     await expect(page).not.toHaveURL(/orden=/);
@@ -120,7 +120,7 @@ test.describe('public catalog', () => {
     await expect(page).toHaveURL(/q=lat$/);
     await search.pressSequentially('tafa');
     await expect(page).toHaveURL(/q=lattafa$/);
-    await page.getByLabel('Ordenar por').selectOption({ label: 'Precio: menor a mayor' });
+    await page.getByLabel('Ordenar por').selectOption({ label: 'Precio, menor a mayor' });
     await expect(page).toHaveURL(/orden=precio-asc/);
 
     await page.goBack();
@@ -180,7 +180,7 @@ test.describe('public catalog', () => {
     await page.goto('/perfumes?q=lattafa');
     const order = page.getByLabel('Ordenar por');
     const cards = page.locator('main a[href^="/perfumes/"]');
-    for (const label of ['Precio: menor a mayor', 'Precio: mayor a menor', 'Nombre']) {
+    for (const label of ['Precio, menor a mayor', 'Precio, mayor a menor', 'Nombre']) {
       await order.selectOption({ label });
       await page.waitForLoadState('networkidle');
       for (const card of await cards.all()) {

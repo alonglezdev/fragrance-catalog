@@ -13,15 +13,20 @@ export const genderLabels: Readonly<Record<Gender, string>> = {
 /** Genders offered as filters and shortcuts, in the order they are shown. */
 export const genderFilters: readonly GenderFilter[] = ['Women', 'Men', 'Unisex'];
 
-/** Name of the order control, so customers do not take it for a price filter. */
+/** Accessible name of the order control, so screen readers do not take it for a price filter. */
 export const sortFieldLabel = 'Ordenar por';
 
 /** How each order of the listing is named to customers. */
 export const sortLabels: Readonly<Record<CatalogSort, string>> = {
   Name: 'Nombre',
-  PriceAscending: 'Precio: menor a mayor',
-  PriceDescending: 'Precio: mayor a menor',
+  PriceAscending: 'Precio, menor a mayor',
+  PriceDescending: 'Precio, mayor a menor',
 };
+
+/** Chosen order as the closed control shows it, such as "Ordenar: Nombre", so it reads as an order and not a filter. */
+export function chosenSortLabel(sort: CatalogSort): string {
+  return `Ordenar: ${sortLabels[sort]}`;
+}
 
 /** Name of the filter that leaves only perfumes on sale. */
 export const saleOnlyLabel = 'Solo en oferta';
