@@ -54,7 +54,7 @@ public sealed class CatalogUseCaseTests
         var page = await SearchAsync(new SearchCatalogRequest());
 
         var product = page.Items.ShouldHaveSingleItem();
-        product.DisplayName.ShouldBe("Yara & Yara Candy Estuche 2 Piezas");
+        product.DisplayName.ShouldBe("Yara & Yara Candy");
         product.IsGiftSet.ShouldBeTrue();
         product.PieceCount.ShouldBe(2);
         product.Pieces.ShouldBe(["EDP 100ml", "EDP 100ml"]);
@@ -383,11 +383,24 @@ public sealed class CatalogUseCaseTests
 
         var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
 
-        result.Value.DisplayName.ShouldBe("Pride Art of Universe Estuche 4 Piezas");
+        result.Value.DisplayName.ShouldBe("Pride Art of Universe");
         result.Value.IsGiftSet.ShouldBeTrue();
         result.Value.PieceCount.ShouldBe(4);
         result.Value.Pieces.ShouldBe(["EDP 100ml", "Miniaura 20ml", "Body Spray 200ml", "Atomizador recargable"]);
         result.Value.WhatsAppUrl.ShouldBe($"https://wa.me/{Number}?text={Uri.EscapeDataString(name)}");
+    }
+
+    [Fact]
+    public async Task GetProductBySlug_GiftSet_LeavesOutOfTheDescriptionWhatItIncludes()
+    {
+        var record = Record("212 Heroes Estuche 3 Piezas Dama EDP 80ml + Locion Corporal 100ml + Miniatura 10ml", 1450m);
+        const string description = "Es un set femenino, moderno y vibrante.\nDetalles del producto:• Familia olfativa: Floral frutal• Estilo: Fresco, juvenil, femenino y vibrante• Incluye: EDP 80ml + Loción Corporal 100ml + Miniatura 10ml• Presentación: Estuche de 3 piezas";
+        _store.Details.Add(new CatalogProductDetails(record, description, []));
+
+        var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
+
+        result.Value.Family.ShouldBe("Floral frutal");
+        result.Value.Description.ShouldBe("Es un set femenino, moderno y vibrante.\nEstilo: Fresco, juvenil, femenino y vibrante");
     }
 
     [Fact]
