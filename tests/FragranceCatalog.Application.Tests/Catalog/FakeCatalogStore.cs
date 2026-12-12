@@ -16,6 +16,8 @@ internal sealed class FakeCatalogStore : ICatalogStore
 
     public List<Brand> Brands { get; } = [];
 
+    public List<RelatedProductCandidate> RelatedCandidates { get; } = [];
+
     public CatalogProductFilter? ReceivedFilter { get; private set; }
 
     public Task<IReadOnlyList<CatalogProductRecord>> ListVisibleProductsAsync(CatalogProductFilter filter, CancellationToken cancellationToken)
@@ -29,6 +31,9 @@ internal sealed class FakeCatalogStore : ICatalogStore
 
     public Task<CatalogProductDetails?> FindVisibleProductAsync(Slug slug, CancellationToken cancellationToken) =>
         Task.FromResult(Details.SingleOrDefault(details => details.Product.Slug == slug));
+
+    public Task<IReadOnlyList<RelatedProductCandidate>> ListRelatedCandidatesAsync(CatalogProductRecord product, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<RelatedProductCandidate>>(RelatedCandidates);
 
     public Task<IReadOnlyList<Brand>> ListBrandsWithVisibleProductsAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Brand>>(Brands);

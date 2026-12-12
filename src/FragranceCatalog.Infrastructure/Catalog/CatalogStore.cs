@@ -49,6 +49,17 @@ internal sealed class CatalogStore(FragranceCatalogDbContext dbContext) : ICatal
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<RelatedProductCandidate>> ListRelatedCandidatesAsync(CatalogProductRecord product, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+
+        var candidates = VisibleProducts.Where(candidate => candidate.Gender == product.Gender || candidate.BrandId == product.BrandId);
+        var records = await ToRecords(candidates).ToListAsync(cancellationToken);
+        var descriptions = await candidates.ToDictionaryAsync(candidate => candidate.Id, candidate => candidate.Description, cancellationToken);
+        return records.Select(record => new RelatedProductCandidate(record, descriptions[record.Id])).ToList();
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Brand>> ListBrandsWithVisibleProductsAsync(CancellationToken cancellationToken) =>
         await dbContext.Brands.AsNoTracking()
             .Where(brand => VisibleProducts.Any(product => product.BrandId == brand.Id))

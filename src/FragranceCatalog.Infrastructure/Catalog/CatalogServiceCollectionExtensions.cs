@@ -19,6 +19,7 @@ public static class CatalogServiceCollectionExtensions
         return services
             .AddScoped<ICatalogStore, CatalogStore>()
             .AddScoped<SearchCatalog>()
+            .AddScoped<ListRelatedProducts>()
             .AddScoped<GetProductBySlug>()
             .AddScoped<ListBrands>()
             .AddScoped<ListFeaturedProducts>()

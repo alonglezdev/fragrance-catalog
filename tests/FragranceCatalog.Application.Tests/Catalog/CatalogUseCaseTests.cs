@@ -301,6 +301,38 @@ public sealed class CatalogUseCaseTests
     }
 
     [Fact]
+    public async Task GetProductBySlug_DescriptionWithNotes_ReturnsThemApartFromTheDescription()
+    {
+        var record = Record("Asad", 775m);
+        const string description = "Es una fragancia masculina.\nDetalles del producto:\n\nFamilia olfativa: Ámbar especiada\n" +
+            "Notas de salida: Pimienta negra, tabaco\nNotas de corazón: Café, pachulí\nNotas de fondo: Vainilla y ámbar\nPresentación: 100 ml";
+        _store.Details.Add(new CatalogProductDetails(record, description, []));
+
+        var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
+
+        result.Value.Family.ShouldBe("Ámbar especiada");
+        result.Value.TopNotes.ShouldBe(["Pimienta negra", "Tabaco"]);
+        result.Value.HeartNotes.ShouldBe(["Café", "Pachulí"]);
+        result.Value.BaseNotes.ShouldBe(["Vainilla", "Ámbar"]);
+        result.Value.Description.ShouldBe("Es una fragancia masculina.\nPresentación: 100 ml");
+    }
+
+    [Fact]
+    public async Task GetProductBySlug_DescriptionWithoutNotes_ReturnsItUnchangedAndEmptyNotes()
+    {
+        var record = Record("Asad", 775m);
+        _store.Details.Add(new CatalogProductDetails(record, "Fragancia", []));
+
+        var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
+
+        result.Value.Description.ShouldBe("Fragancia");
+        result.Value.Family.ShouldBeNull();
+        result.Value.TopNotes.ShouldBeEmpty();
+        result.Value.HeartNotes.ShouldBeEmpty();
+        result.Value.BaseNotes.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task GetProductBySlug_NameWithBrandSizeAndGender_ShowsDisplayNameButMessageKeepsFullName()
     {
         _store.Settings.Update("Noreli", Number, "{product}");

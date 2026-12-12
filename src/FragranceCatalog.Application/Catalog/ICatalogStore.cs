@@ -20,6 +20,14 @@ public interface ICatalogStore
     /// <param name="cancellationToken">Stops the read.</param>
     Task<CatalogProductDetails?> FindVisibleProductAsync(Slug slug, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Reads the visible products that share the audience or the brand of <paramref name="product"/>, with their
+    /// descriptions, so the related perfumes can be chosen by olfactory family. It may include the product itself.
+    /// </summary>
+    /// <param name="product">The product being viewed.</param>
+    /// <param name="cancellationToken">Stops the read.</param>
+    Task<IReadOnlyList<RelatedProductCandidate>> ListRelatedCandidatesAsync(CatalogProductRecord product, CancellationToken cancellationToken);
+
     /// <summary>Reads the brands with at least one visible product, so a customer never lands on an empty brand.</summary>
     /// <param name="cancellationToken">Stops the read.</param>
     Task<IReadOnlyList<Brand>> ListBrandsWithVisibleProductsAsync(CancellationToken cancellationToken);

@@ -167,6 +167,32 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
     }
 
     [Fact]
+    public async Task ListRelatedCandidatesAsync_Product_ReturnsVisibleProductsOfTheSameGenderOrBrandWithDescriptions()
+    {
+        const string description = "Familia olfativa: Floral Frutal\nNotas de salida: Frambuesa";
+        var brand = NewBrand();
+        var otherBrand = NewBrand();
+        var viewed = NewProduct(brand, gender: Gender.Unisex);
+        var sameBrandOtherGender = NewProduct(brand, gender: Gender.Women, description: description);
+        var sameGenderOtherBrand = NewProduct(otherBrand, gender: Gender.Unisex, description: description);
+        var otherBrandAndGender = NewProduct(otherBrand, gender: Gender.Women);
+        var hidden = NewProduct(brand, gender: Gender.Unisex);
+        hidden.Hide();
+        await SaveAsync(brand, viewed, sameBrandOtherGender, hidden);
+        await SaveAsync(otherBrand, sameGenderOtherBrand, otherBrandAndGender);
+        var viewedRecord = (await ListAsync(ForBrand(brand))).Single(record => record.Id == viewed.Id);
+        await using var context = database.CreateDbContext();
+
+        var candidates = await new CatalogStore(context).ListRelatedCandidatesAsync(viewedRecord, Token);
+
+        var byId = candidates.ToDictionary(candidate => candidate.Product.Id);
+        byId[sameBrandOtherGender.Id].Description.ShouldBe(description);
+        byId[sameGenderOtherBrand.Id].Description.ShouldBe(description);
+        byId.Keys.ShouldNotContain(otherBrandAndGender.Id);
+        byId.Keys.ShouldNotContain(hidden.Id);
+    }
+
+    [Fact]
     public async Task ListVisibleProductsAsync_BrandFilter_ExcludesOtherBrands()
     {
         var brand = NewBrand();

@@ -4,7 +4,7 @@ using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Catalog;
 
-/// <summary>Public page of one product. A hidden, sold-out or discontinued product answers exactly like one that never existed.</summary>
+/// <summary>Public page of one product, with the olfactory family and notes read out of its description. A hidden, sold-out or discontinued product answers exactly like one that never existed.</summary>
 /// <param name="store">Catalog data.</param>
 /// <param name="reader">Pricing configuration.</param>
 /// <param name="timeProvider">Instant the price is calculated for.</param>
@@ -33,6 +33,7 @@ public sealed class GetProductBySlug(ICatalogStore store, IPricingReader reader,
     {
         var product = details.Product;
         var quote = pricing.QuoteOf(product);
+        var notes = ProductFragranceNotes.Of(details.Description);
 
         return new CatalogProductDetailDto(
             product.Slug.Value,
@@ -42,7 +43,11 @@ public sealed class GetProductBySlug(ICatalogStore store, IPricingReader reader,
             product.BrandSlug.Value,
             product.Gender,
             product.SizeMl,
-            details.Description,
+            notes.Description,
+            notes.Family,
+            notes.TopNotes,
+            notes.HeartNotes,
+            notes.BaseNotes,
             details.ImageUrls,
             quote.SalePrice,
             quote.CompareAtPrice,

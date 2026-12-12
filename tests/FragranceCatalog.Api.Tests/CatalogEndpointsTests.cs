@@ -46,6 +46,51 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
     }
 
     [Fact]
+    public async Task GetProduct_DescriptionWithNotes_ReturnsFamilyAndNotesApart()
+    {
+        var product = await AddProductAsync(
+            "Carolina Herrera",
+            "212 Heroes EDP 100ml Dama",
+            "3001",
+            "Es una fragancia femenina.\nDetalles del producto:\n\nFamilia olfativa: Floral Frutal\nNotas de salida: Frambuesa, mandarina\n" +
+            "Notas de corazón: Jazmín\nNotas de fondo: Cedro y sándalo\nPresentación: 100 ml");
+        using var client = _api.CreateHttpsClient();
+
+        var detail = await client.GetFromJsonAsync<JsonElement>($"/api/catalog/products/{product.Slug.Value}", Token);
+
+        detail.GetProperty("family").GetString().ShouldBe("Floral Frutal");
+        StringsOf(detail.GetProperty("topNotes")).ShouldBe(["Frambuesa", "Mandarina"]);
+        StringsOf(detail.GetProperty("heartNotes")).ShouldBe(["Jazmín"]);
+        StringsOf(detail.GetProperty("baseNotes")).ShouldBe(["Cedro", "Sándalo"]);
+        detail.GetProperty("description").GetString().ShouldBe("Es una fragancia femenina.\nPresentación: 100 ml");
+    }
+
+    [Fact]
+    public async Task ListRelatedProducts_VisibleProduct_ReturnsTheSameBrandWithoutSupplierData()
+    {
+        var viewed = await AddProductAsync("Carolina Herrera", "212 Heroes EDP 100ml Dama", "4001");
+        await AddProductAsync("Carolina Herrera", "Good Girl EDP 100ml Dama", "4002");
+        using var client = _api.CreateHttpsClient();
+
+        var response = await client.GetAsync($"/api/catalog/products/{viewed.Slug.Value}/related", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var related = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Token)).RootElement;
+        related.EnumerateArray().ShouldHaveSingleItem().GetProperty("name").GetString().ShouldBe("Good Girl EDP 100ml Dama");
+        PropertyNamesOf(related).Where(HasForbiddenPart).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ListRelatedProducts_UnknownSlug_ReturnsNotFound()
+    {
+        using var client = _api.CreateHttpsClient();
+
+        var response = await client.GetAsync("/api/catalog/products/does-not-exist/related", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task GetStore_WithoutSignIn_ReturnsNameWithoutTemplate()
     {
         using var client = _api.CreateHttpsClient();
@@ -100,7 +145,9 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
 
     private Task<Product> AddProductAsync() => AddProductAsync("Lattafa", "Asad EDP 100ml", "1001");
 
-    private async Task<Product> AddProductAsync(string brandName, string name, string supplierProductId)
+    private static List<string?> StringsOf(JsonElement array) => array.EnumerateArray().Select(item => item.GetString()).ToList();
+
+    private async Task<Product> AddProductAsync(string brandName, string name, string supplierProductId, string description = "Fragancia")
     {
         await using var context = _api.CreateDbContext();
         var brand = await context.Brands.SingleOrDefaultAsync(existing => existing.Name == brandName, Token);
@@ -110,7 +157,7 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
             context.Brands.Add(brand);
         }
 
-        var details = new SupplierProductDetails(SupplierUrl, name, brand.Id, Gender.Women, 100, "Fragancia", true);
+        var details = new SupplierProductDetails(SupplierUrl, name, brand.Id, Gender.Women, 100, description, true);
         var product = Product.Create(SeedData.MagnaSupplierId, supplierProductId, Slug.FromText(name), details, SupplierCost, null, DateTimeOffset.UtcNow);
         context.Products.Add(product);
         await context.SaveChangesAsync(Token);

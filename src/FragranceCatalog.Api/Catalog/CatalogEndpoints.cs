@@ -13,6 +13,7 @@ internal static class CatalogEndpoints
         catalog.MapGet("/products", SearchProductsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
         catalog.MapGet("/products/featured", ListFeaturedProductsAsync);
         catalog.MapGet("/products/{slug}", GetProductAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
+        catalog.MapGet("/products/{slug}/related", ListRelatedProductsAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
         catalog.MapGet("/brands", ListBrandsAsync);
         catalog.MapGet("/store", GetStoreInfoAsync);
         return endpoints;
@@ -34,6 +35,12 @@ internal static class CatalogEndpoints
         GetProductBySlug getProductBySlug,
         CancellationToken cancellationToken) =>
         (await getProductBySlug.ExecuteAsync(slug, cancellationToken)).ToOkResult();
+
+    private static async Task<Results<Ok<IReadOnlyList<CatalogProductDto>>, ProblemHttpResult>> ListRelatedProductsAsync(
+        string slug,
+        ListRelatedProducts listRelatedProducts,
+        CancellationToken cancellationToken) =>
+        (await listRelatedProducts.ExecuteAsync(slug, cancellationToken)).ToOkResult();
 
     private static async Task<Ok<IReadOnlyList<CatalogBrandDto>>> ListBrandsAsync(ListBrands listBrands, CancellationToken cancellationToken) =>
         TypedResults.Ok(await listBrands.ExecuteAsync(cancellationToken));
