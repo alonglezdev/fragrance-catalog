@@ -29,7 +29,8 @@
     </button>
   }
 </form>
-<div [class]="sortClasses()">
+<label [class]="sortClasses()">
+  <span class="sr-only">{{ sortLabel }}</span>
   <svg
     viewBox="0 0 24 24"
     fill="none"
@@ -43,9 +44,23 @@
     <path d="M8 5v14M4.5 8.5 8 5l3.5 3.5" />
     <path d="M16 19V5M12.5 15.5 16 19l3.5-3.5" />
   </svg>
+  <span class="hidden text-body whitespace-nowrap sm:inline" aria-hidden="true">{{
+    chosenSortText()
+  }}</span>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="hidden size-4 text-muted sm:block"
+    aria-hidden="true"
+  >
+    <path d="m6 9 6 6 6-6" />
+  </svg>
   <select
-    aria-label="Ordenar por"
-    class="absolute inset-0 size-full cursor-pointer appearance-none text-body text-ink opacity-0 sm:static sm:appearance-auto sm:rounded-control sm:border sm:border-border-strong sm:bg-surface-raised sm:px-3 sm:opacity-100"
+    class="absolute inset-0 size-full cursor-pointer appearance-none text-body text-ink opacity-0"
     (change)="chooseSort($event)"
   >
     @for (option of sortOptions; track option.value) {
@@ -54,7 +69,7 @@
       </option>
     }
   </select>
-</div>
+</label>
 <button
   appButton
   type="button"

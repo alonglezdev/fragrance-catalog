@@ -1,8 +1,9 @@
 @if (hasSeveralPages()) {
   <nav [attr.aria-label]="label()" class="flex items-center justify-center gap-1">
     <button
+      appButton
+      variant="secondary"
       type="button"
-      class="min-h-11 rounded-control px-3 text-small font-medium text-ink hover:bg-surface-sunken disabled:opacity-40"
       [disabled]="isFirstPage()"
       (click)="goToPrevious()"
     >
@@ -31,8 +32,9 @@
       }
     </ul>
     <button
+      appButton
+      variant="secondary"
       type="button"
-      class="min-h-11 rounded-control px-3 text-small font-medium text-ink hover:bg-surface-sunken disabled:opacity-40"
       [disabled]="isLastPage()"
       (click)="goToNext()"
     >

@@ -37,7 +37,7 @@
     <aside aria-label="Filtros" class="hidden min-w-0 lg:col-span-1 lg:block">
       <ng-container [ngTemplateOutlet]="filterFields" />
       @if (store.hasActiveFilters()) {
-        <button appButton type="button" variant="ghost" class="mt-4" (click)="clearFilters()">
+        <button appButton type="button" variant="secondary" class="mt-4" (click)="clearFilters()">
           Limpiar filtros
         </button>
       }
