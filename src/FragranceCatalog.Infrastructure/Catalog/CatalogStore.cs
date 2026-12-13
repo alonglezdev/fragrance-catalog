@@ -1,6 +1,7 @@
 using FragranceCatalog.Application.Catalog;
 using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Domain.Store;
+using FragranceCatalog.Domain.Sync;
 using FragranceCatalog.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,6 +28,37 @@ internal sealed class CatalogStore(FragranceCatalogDbContext dbContext) : ICatal
         var records = await ToRecords(VisibleProducts.Where(product => product.IsFeatured)).ToListAsync(cancellationToken);
         return records.OrderBy(record => record.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
+
+    /// <inheritdoc />
+    public Task<DateTimeOffset?> FindFirstSuccessfulSyncFinishedAtAsync(CancellationToken cancellationToken) =>
+        dbContext.SyncRuns.AsNoTracking()
+            .Where(run => run.Status == SyncStatus.Succeeded)
+            .MinAsync(run => run.FinishedAt, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CatalogProductRecord>> ListNewestVisibleProductsAsync(DateTimeOffset createdAfter, int count, CancellationToken cancellationToken)
+    {
+        var createdAfterUtc = createdAfter.ToUniversalTime();
+        var newestIds = await VisibleProducts
+            .Where(product => product.CreatedAt > createdAfterUtc)
+            .OrderByDescending(product => product.CreatedAt)
+            .ThenBy(product => product.Name)
+            .ThenBy(product => product.Id)
+            .Take(count)
+            .Select(product => product.Id)
+            .ToListAsync(cancellationToken);
+        var records = await ToRecords(VisibleProducts.Where(product => newestIds.Contains(product.Id))).ToDictionaryAsync(record => record.Id, cancellationToken);
+        return newestIds.Select(id => records[id]).ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<BrandProductCount>> ListBrandProductCountsAsync(CancellationToken cancellationToken) =>
+        await (
+            from brand in dbContext.Brands.AsNoTracking()
+            let visibleProductCount = VisibleProducts.Count(product => product.BrandId == brand.Id)
+            where visibleProductCount > 0
+            select new BrandProductCount(brand.Slug, brand.Name, visibleProductCount))
+            .ToListAsync(cancellationToken);
 
     /// <inheritdoc />
     public async Task<CatalogProductDetails?> FindVisibleProductAsync(Slug slug, CancellationToken cancellationToken)

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using FragranceCatalog.Domain.Products;
+using FragranceCatalog.Domain.Sync;
 using FragranceCatalog.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -148,6 +149,49 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
         problem.GetProperty("errors")[0].GetProperty("code").GetString().ShouldBe("ProductNotFound");
     }
 
+    [Fact]
+    public async Task ListNewArrivals_FirstLoadOnly_ReturnsEmptyList()
+    {
+        await AddProductAsync("Lattafa", "Asad EDP 100ml", "3001");
+        await AddProductAsync("Lattafa", "Yara EDP 100ml", "3002");
+        await AddSucceededSyncAsync(DateTimeOffset.UtcNow);
+        using var client = _api.CreateHttpsClient();
+
+        var products = await client.GetFromJsonAsync<JsonElement>("/api/catalog/products/new", Token);
+
+        products.GetArrayLength().ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task ListNewArrivals_ProductAddedAfterFirstSync_ReturnsItWithoutSupplierData()
+    {
+        await AddSucceededSyncAsync(DateTimeOffset.UtcNow.AddDays(-1));
+        await AddProductAsync("Lattafa", "Asad EDP 100ml", "3003");
+        using var client = _api.CreateHttpsClient();
+
+        var products = await client.GetFromJsonAsync<JsonElement>("/api/catalog/products/new", Token);
+
+        var item = products.EnumerateArray().ShouldHaveSingleItem();
+        item.GetProperty("name").GetString().ShouldBe("Asad EDP 100ml");
+        item.GetProperty("brandSlug").GetString().ShouldBe("lattafa");
+        PropertyNamesOf(products).Where(HasForbiddenPart).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ListPopularBrands_BrandsWithProducts_ReturnsThemByProductCount()
+    {
+        await AddProductAsync("Armaf", "Club de Nuit EDT 105ml", "4001");
+        await AddProductAsync("Lattafa", "Asad EDP 100ml", "4002");
+        await AddProductAsync("Lattafa", "Yara EDP 100ml", "4003");
+        using var client = _api.CreateHttpsClient();
+
+        var brands = await client.GetFromJsonAsync<JsonElement>("/api/catalog/brands/popular", Token);
+
+        brands.EnumerateArray()
+            .Select(brand => (brand.GetProperty("slug").GetString(), brand.GetProperty("name").GetString(), brand.GetProperty("productCount").GetInt32()))
+            .ShouldBe([("lattafa", "Lattafa", 2), ("armaf", "Armaf", 1)]);
+    }
+
     private static bool HasForbiddenPart(string name) =>
         _forbiddenNameParts.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase));
 
@@ -161,6 +205,15 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
     private Task<Product> AddProductAsync() => AddProductAsync("Lattafa", "Asad EDP 100ml", "1001");
 
     private static List<string?> StringsOf(JsonElement array) => array.EnumerateArray().Select(item => item.GetString()).ToList();
+
+    private async Task AddSucceededSyncAsync(DateTimeOffset finishedAt)
+    {
+        var run = SyncRun.Start(SyncTrigger.Manual, finishedAt.AddMinutes(-15));
+        run.Complete(new SyncChangeCounts(0, 0, 0, 0), finishedAt);
+        await using var context = _api.CreateDbContext();
+        context.SyncRuns.Add(run);
+        await context.SaveChangesAsync(Token);
+    }
 
     private async Task<Product> AddProductAsync(string brandName, string name, string supplierProductId, string description = "Fragancia")
     {
