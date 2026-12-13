@@ -38,6 +38,7 @@ export class ProductShelfComponent {
   readonly products = input.required<readonly CatalogProduct[]>();
   readonly isLoading = input(false);
   readonly hasError = input(false);
+  readonly errorHint = input('');
   readonly link = input<ShelfLink | null>(null);
   readonly hasPriorityPhotos = input(false);
   readonly retry = output();

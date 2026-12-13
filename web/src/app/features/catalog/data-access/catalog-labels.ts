@@ -109,12 +109,20 @@ export const perfumePageTexts = {
   noPhoto: 'Sin foto',
 } as const;
 
+/** Facts the store can claim, as PRODUCT.md confirms them; nothing beyond these is promised to the customer. */
+export const storeFacts = {
+  originals: 'Originales garantizados',
+  nationwideShipping: 'Envíos a todo México',
+  localDelivery: 'Entrega en Guadalajara',
+  payment: 'Pago por transferencia o efectivo',
+} as const;
+
 /** What the store promises on every perfume page, next to the button that starts the order. */
 export const storePromises: readonly string[] = [
-  'Originales garantizados',
-  'Envíos a todo México',
-  'Entrega en Guadalajara',
-  'Pago por transferencia o efectivo',
+  storeFacts.originals,
+  storeFacts.nationwideShipping,
+  storeFacts.localDelivery,
+  storeFacts.payment,
 ];
 
 /** Link to every perfume of a brand, as "Ver más de Lattafa". */
@@ -156,6 +164,7 @@ export const catalogPageTexts = {
 /** Texts of the home page sections. */
 export const homeTexts = {
   heading: 'Perfumes originales para dama, caballero y unisex',
+  howToBuy: 'Pídelo por WhatsApp y te atiende una persona.',
   genderShortcuts: 'Perfumes por género',
   offersTitle: 'Ofertas',
   allOffers: 'Ver todas las ofertas',
@@ -170,11 +179,24 @@ export const homeTexts = {
   noBrandsHint: 'Cuando haya perfumes disponibles, sus marcas aparecerán aquí.',
   seeAllPerfumes: 'Ver todos los perfumes',
   connectionHint: 'Revisa tu conexión e inténtalo de nuevo.',
+  serverHint: 'Tuvimos un problema de nuestro lado. Inténtalo de nuevo en un momento.',
   retry: 'Reintentar',
   contactTitle: '¿Buscas algo que no ves?',
-  contactButton: 'Escríbenos',
+  contactButton: 'Escríbenos por WhatsApp',
   contactButtonName: 'Escríbenos por WhatsApp (abre en otra pestaña)',
 } as const;
+
+/** Facts the home page states under its heading, shorter than those of a perfume page so the strip stays short. */
+export const homeFacts: readonly string[] = [
+  storeFacts.originals,
+  storeFacts.nationwideShipping,
+  storeFacts.payment,
+];
+
+/** Hint under an error that loaded nothing: blames the connection only when the request never reached the store. */
+export function loadErrorHint(isConnectionFailure: boolean): string {
+  return isConnectionFailure ? homeTexts.connectionHint : homeTexts.serverHint;
+}
 
 /** Link to the whole catalog under a row of perfumes, as "Ver los 973 perfumes". */
 export function allPerfumesLabel(count: number): string {

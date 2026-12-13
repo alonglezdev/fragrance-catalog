@@ -1,6 +1,10 @@
 import { IMAGE_LOADER } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
@@ -44,12 +48,22 @@ interface HomeData {
   readonly offerCount?: number;
   readonly featured?: CatalogProduct[] | 'down';
   readonly newArrivals?: CatalogProduct[] | 'down';
-  readonly catalog?: CatalogProduct[] | 'down';
+  readonly catalog?: CatalogProduct[] | 'down' | 'offline';
   readonly brands?: PopularBrand[];
   readonly whatsAppUrl?: string | null;
 }
 
 const down = { status: 503, statusText: 'Service Unavailable' };
+
+const flushCatalog = (request: TestRequest, catalog: CatalogProduct[] | 'down' | 'offline') => {
+  if (catalog === 'offline') {
+    request.error(new ProgressEvent('error'));
+  } else if (catalog === 'down') {
+    request.flush('down', down);
+  } else {
+    request.flush(page(catalog, 973));
+  }
+};
 
 const settle = async (): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve));
@@ -109,9 +123,7 @@ describe('HomePage', () => {
           request.url === '/api/catalog/products' &&
           request.params.get('Sort') === 'PriceDescending',
       )
-      .forEach((request) =>
-        catalog === 'down' ? request.flush('down', down) : request.flush(page(catalog, 973)),
-      );
+      .forEach((request) => flushCatalog(request, catalog));
     await result.fixture.whenStable();
     return { ...result, backend };
   };
@@ -220,10 +232,34 @@ describe('HomePage', () => {
     expect(link.getAttribute('href')).toBe('https://wa.me/523312345678');
   });
 
+  it('tells how to buy and the store facts under the heading', async () => {
+    await renderPage({ whatsAppUrl: 'https://wa.me/523312345678' });
+
+    expect(screen.getByText('Pídelo por WhatsApp y te atiende una persona.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Originales garantizados · Envíos a todo México · Pago por transferencia o efectivo',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('does not promise WhatsApp under the heading when the store has no number', async () => {
+    await renderPage();
+
+    expect(screen.queryByText(/Pídelo por WhatsApp/)).toBeNull();
+    expect(screen.getByText(/Originales garantizados/)).toBeTruthy();
+  });
+
   it('does not invite to write when the store has no number', async () => {
     await renderPage();
 
     expect(screen.queryByRole('heading', { name: '¿Buscas algo que no ves?' })).toBeNull();
+  });
+
+  it('asks to check the connection only when the request never reached the store', async () => {
+    await renderPage({ newArrivals: 'down', catalog: 'offline' });
+
+    expect(screen.getByText('Revisa tu conexión e inténtalo de nuevo.')).toBeTruthy();
   });
 
   it('shows one error when every row fails and loads them all again on retry', async () => {
@@ -236,6 +272,9 @@ describe('HomePage', () => {
     expect(
       screen.getAllByRole('heading', { name: 'No pudimos cargar estos perfumes' }),
     ).toHaveLength(1);
+    expect(
+      screen.getByText('Tuvimos un problema de nuestro lado. Inténtalo de nuevo en un momento.'),
+    ).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'No pudimos cargar estos perfumes' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));

@@ -14,7 +14,9 @@ import {
   catalogPageTexts,
   genderFilters,
   genderLabels,
+  homeFacts,
   homeTexts,
+  loadErrorHint,
   perfumeCountLabel,
 } from '../data-access/catalog-labels';
 import { HomeShelf, HomeStore } from '../data-access/home.store';
@@ -55,6 +57,13 @@ export class HomePage {
   private readonly seo = inject(SeoService);
 
   protected readonly texts = homeTexts;
+  protected readonly facts = homeFacts.join(' · ');
+  protected readonly discoveryErrorHint = computed(() =>
+    loadErrorHint(this.store.isDiscoveryOffline()),
+  );
+  protected readonly brandsErrorHint = computed(() =>
+    loadErrorHint(this.store.isPopularBrandsOffline()),
+  );
   protected readonly brandPlaceholders = Array.from(
     { length: brandPlaceholderCount },
     (_, index) => index,

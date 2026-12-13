@@ -1,6 +1,7 @@
 import { HttpResourceRef } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
 import { CatalogPage, CatalogProductsQuery } from '../../../core/api/api-models';
+import { isConnectionFailure } from '../../../core/errors/api-error';
 import { CatalogApi } from './catalog.api';
 
 /** Most perfumes a row of the home page shows; the rest are one tap away in the listing. */
@@ -97,6 +98,9 @@ export class HomeStore {
       this.isLoadingDiscovery() || this.hasDiscoveryError() || this.discoveryProducts().length > 0,
   );
 
+  /** Whether the discovery row failed because the request never reached the store, rather than the store failing. */
+  readonly isDiscoveryOffline = computed(() => isConnectionFailure(this.catalogPage.error()));
+
   /** The first row on the page, whose first photos load before any other. */
   readonly firstShelf = computed<HomeShelf>(() => {
     if (this.showsOffers()) {
@@ -111,6 +115,10 @@ export class HomeStore {
   readonly isLoadingPopularBrands = computed(() => this.popularBrandList.isLoading());
   /** Whether the popular brands failed to load. */
   readonly hasPopularBrandsError = computed(() => hasFailed(this.popularBrandList));
+  /** Whether the popular brands failed because the request never reached the store. */
+  readonly isPopularBrandsOffline = computed(() =>
+    isConnectionFailure(this.popularBrandList.error()),
+  );
   /** Whether the brands section is shown; with no brand to list it is left out. */
   readonly showsPopularBrands = computed(
     () =>

@@ -31,7 +31,7 @@
     </ul>
     <p class="sr-only" role="status">Cargando perfumes</p>
   } @else if (hasError()) {
-    <app-empty-state [title]="texts.shelfErrorTitle" [description]="texts.connectionHint">
+    <app-empty-state [title]="texts.shelfErrorTitle" [description]="errorHint()">
       <button appButton type="button" variant="secondary" (click)="retry.emit()">
         {{ texts.retry }}
       </button>

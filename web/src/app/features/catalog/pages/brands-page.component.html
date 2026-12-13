@@ -9,7 +9,7 @@
     </ul>
     <p class="sr-only" role="status">Cargando marcas</p>
   } @else if (store.hasError()) {
-    <app-empty-state [title]="texts.brandsErrorTitle" [description]="texts.connectionHint">
+    <app-empty-state [title]="texts.brandsErrorTitle" [description]="errorHint()">
       <button appButton type="button" variant="secondary" (click)="store.retry()">
         {{ texts.retry }}
       </button>

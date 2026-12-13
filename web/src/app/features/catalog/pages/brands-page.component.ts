@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../core/seo/seo.service';
 import { StoreInfoStore } from '../../../core/store-info/store-info.store';
@@ -7,7 +7,7 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
 import { SkeletonComponent } from '../../../shared/ui/skeleton/skeleton.component';
 import { otherInitial } from '../data-access/brand-index';
 import { BrandsStore } from '../data-access/brands.store';
-import { catalogPageTexts, homeTexts } from '../data-access/catalog-labels';
+import { catalogPageTexts, homeTexts, loadErrorHint } from '../data-access/catalog-labels';
 import { listingParamNames } from '../data-access/listing-filters';
 
 const brandPlaceholderCount = 24;
@@ -27,6 +27,7 @@ export class BrandsPage {
 
   protected readonly title = catalogPageTexts.brandsTitle;
   protected readonly texts = homeTexts;
+  protected readonly errorHint = computed(() => loadErrorHint(this.store.isOffline()));
   protected readonly placeholders = Array.from(
     { length: brandPlaceholderCount },
     (_, index) => index,
