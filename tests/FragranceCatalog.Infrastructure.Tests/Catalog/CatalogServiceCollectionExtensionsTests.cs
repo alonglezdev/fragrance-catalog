@@ -14,6 +14,8 @@ public sealed class CatalogServiceCollectionExtensionsTests
     [InlineData(typeof(GetProductBySlug))]
     [InlineData(typeof(ListBrands))]
     [InlineData(typeof(ListFeaturedProducts))]
+    [InlineData(typeof(ListNewArrivals))]
+    [InlineData(typeof(ListPopularBrands))]
     [InlineData(typeof(GetStoreInfo))]
     public void AddPublicCatalog_WithPersistence_ResolvesUseCase(Type useCaseType)
     {

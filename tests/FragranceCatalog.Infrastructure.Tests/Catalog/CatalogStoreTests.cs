@@ -1,5 +1,6 @@
 using FragranceCatalog.Application.Catalog;
 using FragranceCatalog.Domain.Products;
+using FragranceCatalog.Domain.Sync;
 using FragranceCatalog.Infrastructure.Catalog;
 using FragranceCatalog.Infrastructure.Pricing;
 using FragranceCatalog.Infrastructure.Tests.Persistence;
@@ -309,6 +310,82 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
 
         result.Value.Items.Select(product => (product.Name, product.Price)).ShouldBe([("Caro", 2300m), ("Barato", 975m)]);
         result.Value.TotalCount.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task FindFirstSuccessfulSyncFinishedAtAsync_FailedAndSucceededRuns_ReturnsTheEarliestSuccess()
+    {
+        var earliestSuccessFinishedAt = new DateTimeOffset(1990, 1, 1, 6, 0, 0, TimeSpan.Zero);
+        await SaveRunsAsync(
+            FinishedRun(earliestSuccessFinishedAt.AddYears(-1), hasSucceeded: false),
+            FinishedRun(earliestSuccessFinishedAt, hasSucceeded: true),
+            FinishedRun(earliestSuccessFinishedAt.AddYears(1), hasSucceeded: true));
+        await using var context = database.CreateDbContext();
+
+        var finishedAt = await new CatalogStore(context).FindFirstSuccessfulSyncFinishedAtAsync(Token);
+
+        finishedAt.ShouldBe(earliestSuccessFinishedAt);
+    }
+
+    [Fact]
+    public async Task ListNewestVisibleProductsAsync_ProductsAroundTheCutoff_ReturnsVisibleOnesAfterItNewestFirst()
+    {
+        var cutoff = new DateTimeOffset(2100, 6, 1, 0, 0, 0, TimeSpan.Zero);
+        var brand = NewBrand();
+        var beforeCutoff = NewProduct(brand, capturedAt: cutoff);
+        var older = NewProduct(brand, capturedAt: cutoff.AddDays(1));
+        var middle = NewProduct(brand, capturedAt: cutoff.AddDays(2));
+        var newest = NewProduct(brand, capturedAt: cutoff.AddDays(3));
+        var hidden = NewProduct(brand, capturedAt: cutoff.AddDays(4));
+        hidden.Hide();
+        await SaveAsync(brand, beforeCutoff, older, middle, newest, hidden);
+        await using var context = database.CreateDbContext();
+
+        var records = await new CatalogStore(context).ListNewestVisibleProductsAsync(cutoff, 2, Token);
+
+        records.Select(record => record.Id).ShouldBe([newest.Id, middle.Id]);
+        records[0].BrandSlug.ShouldBe(brand.Slug);
+    }
+
+    [Fact]
+    public async Task ListBrandProductCountsAsync_HiddenProducts_CountOnlyVisibleOnesAndSkipEmptyBrands()
+    {
+        var brand = NewBrand();
+        var hidden = NewProduct(brand);
+        hidden.Hide();
+        await SaveAsync(brand, NewProduct(brand), NewProduct(brand), hidden);
+        var brandWithOnlyHidden = NewBrand();
+        var onlyProduct = NewProduct(brandWithOnlyHidden);
+        onlyProduct.Hide();
+        await SaveAsync(brandWithOnlyHidden, onlyProduct);
+        await using var context = database.CreateDbContext();
+
+        var counts = await new CatalogStore(context).ListBrandProductCountsAsync(Token);
+
+        counts.ShouldContain(new BrandProductCount(brand.Slug, brand.Name, 2));
+        counts.ShouldNotContain(count => count.Slug == brandWithOnlyHidden.Slug);
+    }
+
+    private static SyncRun FinishedRun(DateTimeOffset finishedAt, bool hasSucceeded)
+    {
+        var run = SyncRun.Start(SyncTrigger.Manual, finishedAt.AddMinutes(-15));
+        if (hasSucceeded)
+        {
+            run.Complete(new SyncChangeCounts(0, 0, 0, 0), finishedAt);
+        }
+        else
+        {
+            run.Fail(finishedAt);
+        }
+
+        return run;
+    }
+
+    private async Task SaveRunsAsync(params SyncRun[] runs)
+    {
+        await using var context = database.CreateDbContext();
+        context.SyncRuns.AddRange(runs);
+        await context.SaveChangesAsync(Token);
     }
 
     private static CatalogProductFilter ForBrand(Brand brand) => new(null, brand.Slug, null);

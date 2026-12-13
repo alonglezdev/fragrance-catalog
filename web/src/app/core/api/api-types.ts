@@ -97,6 +97,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalog/products/new": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CatalogProductDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog/products/{slug}": {
         parameters: {
             query?: never;
@@ -212,6 +247,41 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["CatalogBrandDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/brands/popular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PopularBrandDto"][];
                     };
                 };
             };
@@ -2200,6 +2270,18 @@ export interface components {
              * @default false
              */
             showAsOffer: boolean;
+        };
+        /** @description A brand in the public list of popular brands. */
+        PopularBrandDto: {
+            /** @description Public URL identifier, to open the list filtered by the brand. */
+            slug: string;
+            /** @description Brand name. */
+            name: string;
+            /**
+             * Format: int32
+             * @description How many of its perfumes customers can see.
+             */
+            productCount: number;
         };
         /**
          * @description A pricing change to try out. Any combination of parts can be proposed; what is left null stays as it is now.

@@ -23,6 +23,8 @@ public static class CatalogServiceCollectionExtensions
             .AddScoped<GetProductBySlug>()
             .AddScoped<ListBrands>()
             .AddScoped<ListFeaturedProducts>()
+            .AddScoped<ListNewArrivals>()
+            .AddScoped<ListPopularBrands>()
             .AddScoped<GetStoreInfo>();
     }
 }

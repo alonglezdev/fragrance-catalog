@@ -12,9 +12,11 @@ internal static class CatalogEndpoints
         var catalog = endpoints.MapGroup("/api/catalog").WithTags("Catalog").AllowAnonymous();
         catalog.MapGet("/products", SearchProductsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest);
         catalog.MapGet("/products/featured", ListFeaturedProductsAsync);
+        catalog.MapGet("/products/new", ListNewArrivalsAsync);
         catalog.MapGet("/products/{slug}", GetProductAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
         catalog.MapGet("/products/{slug}/related", ListRelatedProductsAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
         catalog.MapGet("/brands", ListBrandsAsync);
+        catalog.MapGet("/brands/popular", ListPopularBrandsAsync);
         catalog.MapGet("/store", GetStoreInfoAsync);
         return endpoints;
     }
@@ -29,6 +31,16 @@ internal static class CatalogEndpoints
         ListFeaturedProducts listFeaturedProducts,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await listFeaturedProducts.ExecuteAsync(cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<CatalogProductDto>>> ListNewArrivalsAsync(
+        ListNewArrivals listNewArrivals,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await listNewArrivals.ExecuteAsync(cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<PopularBrandDto>>> ListPopularBrandsAsync(
+        ListPopularBrands listPopularBrands,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await listPopularBrands.ExecuteAsync(cancellationToken));
 
     private static async Task<Results<Ok<CatalogProductDetailDto>, ProblemHttpResult>> GetProductAsync(
         string slug,

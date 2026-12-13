@@ -18,7 +18,31 @@ internal sealed class FakeCatalogStore : ICatalogStore
 
     public List<RelatedProductCandidate> RelatedCandidates { get; } = [];
 
+    public List<(CatalogProductRecord Record, DateTimeOffset CreatedAt)> CreatedProducts { get; } = [];
+
+    public List<BrandProductCount> BrandCounts { get; } = [];
+
+    public DateTimeOffset? FirstSuccessfulSyncFinishedAt { get; set; }
+
     public CatalogProductFilter? ReceivedFilter { get; private set; }
+
+    public Task<DateTimeOffset?> FindFirstSuccessfulSyncFinishedAtAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(FirstSuccessfulSyncFinishedAt);
+
+    public Task<IReadOnlyList<CatalogProductRecord>> ListNewestVisibleProductsAsync(DateTimeOffset createdAfter, int count, CancellationToken cancellationToken)
+    {
+        var newest = CreatedProducts
+            .Where(product => product.CreatedAt > createdAfter)
+            .OrderByDescending(product => product.CreatedAt)
+            .ThenBy(product => product.Record.Name, StringComparer.Ordinal)
+            .Take(count)
+            .Select(product => product.Record)
+            .ToList();
+        return Task.FromResult<IReadOnlyList<CatalogProductRecord>>(newest);
+    }
+
+    public Task<IReadOnlyList<BrandProductCount>> ListBrandProductCountsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<BrandProductCount>>(BrandCounts);
 
     public Task<IReadOnlyList<CatalogProductRecord>> ListVisibleProductsAsync(CatalogProductFilter filter, CancellationToken cancellationToken)
     {
