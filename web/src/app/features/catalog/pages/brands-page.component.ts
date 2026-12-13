@@ -6,6 +6,7 @@ import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/ui/skeleton/skeleton.component';
 import { otherInitial } from '../data-access/brand-index';
+import { ContactInvitationComponent } from '../components/contact-invitation/contact-invitation.component';
 import { BrandsStore } from '../data-access/brands.store';
 import { catalogPageTexts, homeTexts, loadErrorHint } from '../data-access/catalog-labels';
 import { listingParamNames } from '../data-access/listing-filters';
@@ -15,7 +16,13 @@ const brandPlaceholderCount = 24;
 /** Page with every brand that has visible perfumes, from A to Z; each opens the listing of that brand. */
 @Component({
   selector: 'app-brands-page',
-  imports: [RouterLink, ButtonComponent, EmptyStateComponent, SkeletonComponent],
+  imports: [
+    RouterLink,
+    ButtonComponent,
+    EmptyStateComponent,
+    SkeletonComponent,
+    ContactInvitationComponent,
+  ],
   templateUrl: './brands-page.component.html',
   providers: [BrandsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,7 +30,7 @@ const brandPlaceholderCount = 24;
 export class BrandsPage {
   protected readonly store = inject(BrandsStore);
   private readonly seo = inject(SeoService);
-  private readonly storeInfo = inject(StoreInfoStore);
+  protected readonly storeInfo = inject(StoreInfoStore);
 
   protected readonly title = catalogPageTexts.brandsTitle;
   protected readonly texts = homeTexts;
@@ -46,6 +53,10 @@ export class BrandsPage {
 
   protected groupHeadingId(initial: string): string {
     return `brands-${initial === otherInitial ? 'other' : initial.toLocaleLowerCase('es-MX')}`;
+  }
+
+  protected letterLabel(initial: string): string | null {
+    return initial === otherInitial ? homeTexts.otherInitialLabel : null;
   }
 
   protected brandQueryParams(slug: string): Record<string, string> {

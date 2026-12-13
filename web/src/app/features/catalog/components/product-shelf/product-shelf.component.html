@@ -37,10 +37,14 @@
       </button>
     </app-empty-state>
   } @else {
-    <ul [class]="classes.track">
+    <ul [class]="trackClasses()">
       @for (card of cards(); track card.key) {
-        <li [class]="classes.item">
-          <app-product-card [product]="card.product" [isPriority]="card.isPriority" />
+        <li [class]="itemClasses()">
+          <app-product-card
+            [product]="card.product"
+            [isPriority]="card.isPriority"
+            [orientation]="cardOrientation()"
+          />
         </li>
       }
     </ul>

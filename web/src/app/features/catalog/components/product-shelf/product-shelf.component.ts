@@ -5,7 +5,11 @@ import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
 import { homeTexts } from '../../data-access/catalog-labels';
-import { priorityCardCount, shelfClasses } from '../../data-access/product-grid';
+import {
+  compactShelfMaxCount,
+  priorityCardCount,
+  shelfClasses,
+} from '../../data-access/product-grid';
 import { ProductCardComponent } from '../product-card/product-card.component';
 
 /** Link from a row of perfumes to the listing that holds the rest. */
@@ -18,7 +22,8 @@ const placeholderCount = 4;
 
 /**
  * A titled row of perfumes on the home page. On a phone it slides sideways and lets the next card peek out, so the
- * customer sees there is more; from a tablet up it is a grid of four columns. A row of one or two keeps the card size.
+ * customer sees there is more; from a tablet up it is a grid of four columns. A row of one or two shows wide cards with
+ * the photo beside the text, so it does not look half loaded.
  */
 @Component({
   selector: 'app-product-shelf',
@@ -46,6 +51,16 @@ export class ProductShelfComponent {
   protected readonly texts = homeTexts;
   protected readonly classes = shelfClasses;
   protected readonly placeholders = Array.from({ length: placeholderCount }, (_, index) => index);
+  protected readonly isCompact = computed(() => this.products().length <= compactShelfMaxCount);
+  protected readonly trackClasses = computed(() =>
+    this.isCompact() ? shelfClasses.compactTrack : shelfClasses.track,
+  );
+  protected readonly itemClasses = computed(() =>
+    this.isCompact() ? shelfClasses.compactItem : shelfClasses.item,
+  );
+  protected readonly cardOrientation = computed(() =>
+    this.isCompact() ? 'horizontal' : 'vertical',
+  );
   protected readonly cards = computed(() =>
     this.products().map((product, index) => {
       const isPriority = this.hasPriorityPhotos() && index < priorityCardCount;

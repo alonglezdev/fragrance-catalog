@@ -42,9 +42,7 @@ export class HomeStore {
       hasFailed(this.newArrivals) ||
       (this.newArrivals.status() === 'resolved' && listOf(this.newArrivals).length === 0),
   );
-  private readonly catalogPage = this.api.products(() =>
-    this.isNewArrivalsUnavailable() ? catalogQuery : undefined,
-  );
+  private readonly catalogPage = this.api.products(() => catalogQuery);
   private readonly popularBrandList = this.api.popularBrands();
 
   /** Perfumes on offer, at most one row. */
@@ -83,14 +81,18 @@ export class HomeStore {
       ? (pageOf(this.catalogPage)?.items ?? [])
       : listOf(this.newArrivals).slice(0, shelfProductCount),
   );
-  /** How many perfumes the whole catalog has, for the link under the catalog row. */
+  /** How many perfumes the whole catalog has, for the link at the end of the discovery row. */
   readonly catalogCount = computed(() => pageOf(this.catalogPage)?.totalCount ?? 0);
   /** Whether the discovery row is loading, including the fallback to the catalog. */
   readonly isLoadingDiscovery = computed(
-    () => this.newArrivals.isLoading() || this.catalogPage.isLoading(),
+    () =>
+      this.newArrivals.isLoading() ||
+      (this.discoveryKind() === 'catalog' && this.catalogPage.isLoading()),
   );
-  /** Whether the discovery row failed; only when even the catalog could not load. */
-  readonly hasDiscoveryError = computed(() => hasFailed(this.catalogPage));
+  /** Whether the discovery row failed; only when the new arrivals are missing and even the catalog could not load. */
+  readonly hasDiscoveryError = computed(
+    () => this.discoveryKind() === 'catalog' && hasFailed(this.catalogPage),
+  );
 
   /** Whether the discovery row is shown; only a catalog with no perfume at all leaves it out. */
   readonly showsDiscovery = computed(

@@ -5,6 +5,7 @@ import { StoreInfoStore } from '../../../core/store-info/store-info.store';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/ui/skeleton/skeleton.component';
+import { ContactInvitationComponent } from '../components/contact-invitation/contact-invitation.component';
 import {
   ProductShelfComponent,
   ShelfLink,
@@ -46,6 +47,7 @@ const brandPlaceholderCount = 12;
     EmptyStateComponent,
     SkeletonComponent,
     ProductShelfComponent,
+    ContactInvitationComponent,
   ],
   templateUrl: './home-page.component.html',
   providers: [HomeStore],
@@ -80,13 +82,11 @@ export class HomePage {
   );
   protected readonly discoveryLink = computed<ShelfLink | null>(() => {
     const catalogCount = this.store.catalogCount();
-    if (this.store.discoveryKind() === 'newArrivals' || catalogCount === 0) {
+    if (catalogCount === 0) {
       return null;
     }
-    return {
-      label: allPerfumesLabel(catalogCount),
-      queryParams: mostExpensiveFirstListing,
-    };
+    const queryParams = this.store.discoveryKind() === 'catalog' ? mostExpensiveFirstListing : {};
+    return { label: allPerfumesLabel(catalogCount), queryParams };
   });
 
   constructor() {

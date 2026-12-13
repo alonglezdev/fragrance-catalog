@@ -1,14 +1,15 @@
 <a
   [routerLink]="link()"
-  class="group flex h-full flex-col overflow-hidden rounded-card bg-surface-raised shadow-card transition duration-200 hover:shadow-overlay active:scale-98 active:shadow-card"
+  [class]="layout().root"
+  class="group flex h-full overflow-hidden rounded-card bg-surface-raised shadow-card transition duration-200 hover:shadow-overlay active:scale-98 active:shadow-card"
 >
-  <div class="relative aspect-square overflow-hidden bg-surface-raised">
+  <div [class]="layout().photo" class="relative aspect-square overflow-hidden bg-surface-raised">
     @if (photoUrl(); as imageUrl) {
       <img
         [ngSrc]="imageUrl"
         fill
         [priority]="isPriority()"
-        sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
+        [sizes]="layout().sizes"
         alt=""
         class="object-contain transition-transform duration-300 group-hover:scale-105"
         (error)="showPhotoFallback()"
@@ -20,17 +21,17 @@
       <app-badge tone="sale" size="compact" class="absolute top-2 left-2">Oferta</app-badge>
     }
   </div>
-  <div class="flex flex-1 flex-col gap-1 p-3">
+  <div [class]="layout().details" class="flex flex-1 flex-col gap-1">
     <p class="text-caption font-semibold tracking-wide text-muted uppercase">
       {{ product().brandName }}
     </p>
-    <p class="line-clamp-2 min-h-two-lines text-small font-medium text-ink">
+    <p class="line-clamp-2 min-h-two-lines text-small font-medium text-pretty text-ink">
       {{ product().displayName }}
     </p>
     @if (facts()) {
       <p class="text-caption text-muted">{{ facts() }}</p>
     }
-    <p class="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1 tabular-nums">
+    <p [class]="layout().price" class="flex flex-wrap items-baseline gap-x-2 pt-1 tabular-nums">
       <span class="text-body font-semibold text-ink">{{ product().price | price }}</span>
       @if (priceBeforeOffer(); as previousPrice) {
         &ngsp;<span class="sr-only">Precio anterior</span>&ngsp;<s class="text-small text-muted">{{

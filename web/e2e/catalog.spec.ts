@@ -60,7 +60,16 @@ test.describe('public catalog', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Marcas' })).toBeVisible();
     await expectNoAccessibilityViolations(page);
 
-    const brandLink = page.getByRole('main').getByRole('listitem').getByRole('link').first();
+    await page
+      .getByRole('navigation', { name: 'Marcas por letra' })
+      .getByRole('link', { name: 'A', exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/marcas#brands-a$/);
+
+    const brandLink = page
+      .getByRole('region', { name: 'A', exact: true })
+      .getByRole('link')
+      .first();
     const brandName = (await brandLink.textContent())?.trim() ?? '';
     await brandLink.click();
 

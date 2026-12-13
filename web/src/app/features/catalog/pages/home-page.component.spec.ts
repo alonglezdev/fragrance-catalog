@@ -140,12 +140,14 @@ describe('HomePage', () => {
   });
 
   it('shows the new arrivals instead of the catalog when there are some', async () => {
-    const { backend } = await renderPage({ newArrivals: [khamrah] });
+    await renderPage({ newArrivals: [khamrah] });
 
     expect(screen.getByRole('heading', { name: 'Recién llegados' })).toBeTruthy();
     expect(screen.getByText('Khamrah EDP')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Explora el catálogo' })).toBeNull();
-    backend.expectNone((request) => request.params.get('Sort') === 'PriceDescending');
+    expect(screen.getByRole('link', { name: 'Ver los 973 perfumes' }).getAttribute('href')).toBe(
+      '/perfumes',
+    );
   });
 
   it('falls back to the catalog when the new arrivals fail', async () => {

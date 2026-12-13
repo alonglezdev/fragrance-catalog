@@ -19,6 +19,21 @@
       <a appButton variant="secondary" routerLink="/perfumes">{{ texts.seeAllPerfumes }}</a>
     </app-empty-state>
   } @else {
+    <nav [attr.aria-label]="texts.letterIndex">
+      <ul class="flex flex-wrap gap-1">
+        @for (group of store.groups(); track group.initial) {
+          <li>
+            <a
+              routerLink="/marcas"
+              [fragment]="groupHeadingId(group.initial)"
+              [attr.aria-label]="letterLabel(group.initial)"
+              class="inline-flex size-11 items-center justify-center rounded-control font-display text-subtitle text-ink hover:bg-surface-sunken hover:text-primary"
+              >{{ group.initial }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
     <div class="flex flex-col gap-8">
       @for (group of store.groups(); track group.initial) {
         <section
@@ -46,3 +61,9 @@
     </div>
   }
 </div>
+
+@if (storeInfo.whatsAppUrl(); as whatsAppUrl) {
+  <div class="border-t border-border">
+    <app-contact-invitation [whatsAppUrl]="whatsAppUrl" />
+  </div>
+}

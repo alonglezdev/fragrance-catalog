@@ -178,6 +178,8 @@ export const homeTexts = {
   noBrandsTitle: 'Todavía no hay marcas',
   noBrandsHint: 'Cuando haya perfumes disponibles, sus marcas aparecerán aquí.',
   seeAllPerfumes: 'Ver todos los perfumes',
+  letterIndex: 'Marcas por letra',
+  otherInitialLabel: 'Marcas que empiezan con un número o un signo',
   connectionHint: 'Revisa tu conexión e inténtalo de nuevo.',
   serverHint: 'Tuvimos un problema de nuestro lado. Inténtalo de nuevo en un momento.',
   retry: 'Reintentar',

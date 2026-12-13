@@ -22,7 +22,15 @@ export const shelfClasses = {
     '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-2 no-scrollbar ' +
     'md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:p-0 lg:gap-5',
   item: 'w-5/12 shrink-0 snap-start md:w-auto',
+  compactTrack: 'grid gap-3 md:grid-cols-2 lg:gap-5',
+  compactItem: '',
 } as const;
+
+/**
+ * Most perfumes a row lays out as wide horizontal cards instead of sliding ones; with so few, a sliding row or a grid
+ * of four would look half loaded.
+ */
+export const compactShelfMaxCount = 2;
 
 /** Cards in the first row of a phone, the only photos visible on arrival there. */
 export const priorityCardCount = 2;

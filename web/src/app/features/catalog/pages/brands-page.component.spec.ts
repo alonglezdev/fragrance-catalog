@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { CatalogBrand } from '../../../core/api/api-models';
 import { BrandsPage } from './brands-page.component';
 
@@ -34,6 +34,23 @@ describe('BrandsPage', () => {
     expect(screen.getByRole('link', { name: 'Armaf' }).getAttribute('href')).toBe(
       '/perfumes?marca=armaf',
     );
+  });
+
+  it('lists the letters that have brands, each jumping to its group', async () => {
+    await renderPage([
+      { slug: 'lattafa', name: 'Lattafa' },
+      { slug: 'armaf', name: 'Armaf' },
+      { slug: '4711', name: '4711' },
+    ]);
+
+    const index = screen.getByRole('navigation', { name: 'Marcas por letra' });
+    const letters = within(index).getAllByRole('link');
+
+    expect(letters.map((letter) => letter.textContent?.trim())).toEqual(['A', 'L', '#']);
+    expect(letters[1]?.getAttribute('href')).toBe('/marcas#brands-l');
+    expect(
+      within(index).getByRole('link', { name: 'Marcas que empiezan con un número o un signo' }),
+    ).toBeTruthy();
   });
 
   it('says there are no brands yet when the catalog has none', async () => {
