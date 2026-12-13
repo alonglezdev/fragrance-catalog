@@ -15,6 +15,21 @@ const renderGallery = (urls: readonly string[] = imageUrls) =>
   });
 
 describe('ProductGalleryComponent', () => {
+  const scrollTo = vi.fn();
+
+  beforeEach(() => {
+    scrollTo.mockReset();
+    Object.defineProperty(Element.prototype, 'scrollTo', {
+      configurable: true,
+      writable: true,
+      value: scrollTo,
+    });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollTo');
+  });
+
   it('names each photo with brand, name and position', async () => {
     await renderGallery();
 
@@ -62,6 +77,17 @@ describe('ProductGalleryComponent', () => {
     await renderGallery([]);
 
     expect(screen.getByText('Sin foto')).toBeTruthy();
+  });
+
+  it('slides to the photo the customer picks', async () => {
+    await renderGallery();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Ver foto 2 de 2' })[0]!);
+
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    expect(
+      screen.getAllByRole('button', { name: 'Ver foto 2 de 2' })[0]!.getAttribute('aria-current'),
+    ).toBe('true');
   });
 
   it('starts again at the first photo when it shows another perfume', async () => {
