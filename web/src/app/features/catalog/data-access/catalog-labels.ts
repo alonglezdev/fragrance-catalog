@@ -60,8 +60,9 @@ export function giftSetLabel(pieceCount: number): string {
 }
 
 /**
- * Brand and name of a perfume for the title of its page and for search engines. The full name is kept so no word a
- * customer could search for is lost, and the brand goes first only when the name does not already start with it.
+ * Brand and a name of a perfume, with the brand first only when the name does not already start with it. The page and
+ * shared links use it with the clean name as their title, and with the full name of the supplier at the start of their
+ * description, so no word a customer could search for is lost.
  */
 export function perfumePageTitle(brandName: string, name: string): string {
   return name.toLocaleLowerCase('es-MX').startsWith(brandName.toLocaleLowerCase('es-MX'))

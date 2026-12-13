@@ -33,7 +33,7 @@ export class ProductDetailStore {
   private readonly catalogApi = inject(CatalogApi);
   private readonly productResource = this.catalogApi.product(this.slug);
   private readonly relatedResource = this.catalogApi.relatedProducts(this.slug);
-  private readonly previousUrl = inject(NavigationHistory).previousUrl;
+  private readonly navigationHistory = inject(NavigationHistory);
 
   /** The perfume, once loaded. */
   readonly product = computed(() => this.productResource.value());
@@ -52,12 +52,14 @@ export class ProductDetailStore {
     this.relatedResource.hasValue() ? this.relatedResource.value() : [],
   );
   /**
-   * Address of the listing the customer came from, with her filters, order and page, or null when she arrived from
-   * somewhere else, such as a shared link or another perfume.
+   * Address of the last listing the customer saw in this visit, with her filters, order and page, even after going
+   * through other perfumes; null when she has not seen the listing, such as when she arrived by a shared link.
    */
-  readonly listingUrl = computed(() => {
-    const previousUrl = this.previousUrl();
-    return previousUrl !== null && isListingUrl(previousUrl) ? previousUrl : null;
+  readonly listingUrl = computed(() => this.navigationHistory.lastUrlOf(catalogListingPath));
+  /** Whether the page right before this one was the listing, so going back also returns to where she was in it. */
+  readonly isListingPreviousPage = computed(() => {
+    const previousUrl = this.navigationHistory.previousUrl();
+    return previousUrl !== null && isListingUrl(previousUrl);
   });
 
   /** Loads the perfume again after a failure. */

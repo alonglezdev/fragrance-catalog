@@ -242,7 +242,8 @@ Marcadores del mensaje:
   - Quita las palabras sueltas del género del propio producto (`Dama`/`Mujer` en Women, `Caballero`/`Hombre` en Men, `Unisex` en Unisex), sin distinguir mayúsculas. Con `Unspecified` no quita ninguna.
   - Limpia espacios dobles, espacios dentro de paréntesis, paréntesis vacíos y separadores sobrantes (`-`, `/`, `|`, `,`, `+`) al inicio o al final. Conserva todo lo demás (EDP, EDT, Extrait, Estuche...).
   - Si queda vacío, usa `Name`.
-  - El mensaje de WhatsApp (`{product}`) y el título SEO usan `Name`, para que la dueña identifique el perfume exacto y no se pierdan palabras de búsqueda.
+  - El mensaje de WhatsApp (`{product}`) usa `Name`, para que la dueña identifique el perfume exacto.
+  - El título de la página y del enlace compartido es la marca más `DisplayName` (sin repetir la marca si el nombre ya empieza con ella): `Carolina Herrera 212 Heroes | Noreli`. La descripción del enlace empieza con el nombre completo (`Name`), para que no se pierdan palabras de búsqueda, y sigue con la descripción.
 - **Estuches (`IsGiftSet`, `PieceCount`, `Pieces`)**: listado y detalle los traen, calculados al vuelo (no se guardan) por la función pura `ProductGiftSet.Of(Name, BrandName)`. En un estuche `SizeMl` describe solo una pieza, así que el frontend muestra "Estuche de N piezas" en lugar del tamaño. Reconoce tres formas del nombre:
   - `X Estuche N Piezas [género] A + B + C` (también `X Navidad Estuche N Piezas`): título hasta `Piezas`, `PieceCount` = N y las piezas separadas por `+`.
   - Perfume con tamaño de viaje, `X + Travel [tamaño] [concentración tamaño] [género]`: título `X + Travel` (el nombre mostrado queda `X`), 2 piezas (`EDP 100ml`, `Travel 20ml`).

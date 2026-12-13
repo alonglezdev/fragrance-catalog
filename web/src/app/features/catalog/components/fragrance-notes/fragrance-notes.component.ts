@@ -8,7 +8,8 @@ interface NoteLayer {
 
 /**
  * How a perfume smells: its olfactory family, highlighted, and the pyramid of top, heart and base notes as tags, in the
- * order they are perceived. A layer without notes is left out.
+ * order they are perceived. A layer without notes is left out, and with only the family there is no "Notas olfativas"
+ * heading, because there are no notes to announce.
  */
 @Component({
   selector: 'app-fragrance-notes',
@@ -33,4 +34,5 @@ export class FragranceNotesComponent {
       { label: perfumePageTexts.baseNotesLabel, notes: this.baseNotes() },
     ].filter((layer) => layer.notes.length > 0),
   );
+  protected readonly hasLayers = computed(() => this.layers().length > 0);
 }

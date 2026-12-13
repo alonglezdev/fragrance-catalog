@@ -242,6 +242,11 @@ test.describe('public catalog', () => {
 
     await expect(page).toHaveURL(new RegExp(`/perfumes/${first!.slug}$`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(first!.displayName);
+    await expect(page).toHaveTitle(
+      new RegExp(
+        `^${escapeRegExp(first!.brandName)} .*${escapeRegExp(first!.displayName)}|^${escapeRegExp(first!.displayName)}`,
+      ),
+    );
     const buyButton = page.getByRole('link', { name: 'Lo quiero' });
     if (detail.whatsAppUrl) {
       await expect(buyButton).toHaveAttribute('href', detail.whatsAppUrl);
@@ -261,6 +266,26 @@ test.describe('public catalog', () => {
     test.skip(!(await firstCard.count()), 'La base local no tiene perfumes de dama.');
     await firstCard.click();
     await expect(page).toHaveURL(/\/perfumes\/[^?]+$/);
+
+    await page.getByRole('link', { name: 'Volver a los perfumes' }).click();
+
+    await expect(page).toHaveURL(/\/perfumes\?genero=dama&orden=precio-asc$/);
+  });
+
+  test('goes back to the listing with its filters after going through a related perfume', async ({
+    page,
+  }) => {
+    await page.goto('/perfumes?genero=dama&orden=precio-asc');
+    const firstCard = page.locator('app-product-card a').first();
+    test.skip(!(await firstCard.count()), 'La base local no tiene perfumes de dama.');
+    await firstCard.click();
+    await expect(page).toHaveURL(/\/perfumes\/[^?]+$/);
+    const firstPerfumeUrl = page.url();
+    const relatedCard = page.locator('app-related-products a').first();
+    await relatedCard.scrollIntoViewIfNeeded();
+    test.skip(!(await relatedCard.count()), 'El perfume no tiene relacionados en la base local.');
+    await relatedCard.click();
+    await expect(page).not.toHaveURL(firstPerfumeUrl);
 
     await page.getByRole('link', { name: 'Volver a los perfumes' }).click();
 
