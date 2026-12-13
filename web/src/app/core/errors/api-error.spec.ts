@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ApiError, isConnectionFailure, isUnauthorized } from './api-error';
+import { ApiError, isConnectionFailure, isServerFailure, isUnauthorized } from './api-error';
 
 describe('isUnauthorized', () => {
   it('recognizes a 401 with or without ProblemDetails', () => {
@@ -23,5 +23,17 @@ describe('isConnectionFailure', () => {
     expect(isConnectionFailure(new HttpErrorResponse({ status: 503 }))).toBe(false);
     expect(isConnectionFailure(new ApiError(500, []))).toBe(false);
     expect(isConnectionFailure(undefined)).toBe(false);
+  });
+});
+
+describe('isServerFailure', () => {
+  it('recognizes a failure of the server, with or without ProblemDetails', () => {
+    expect(isServerFailure(new HttpErrorResponse({ status: 503 }))).toBe(true);
+    expect(isServerFailure(new ApiError(500, []))).toBe(true);
+  });
+
+  it('does not take a refused request or a lost connection for one', () => {
+    expect(isServerFailure(new ApiError(400, []))).toBe(false);
+    expect(isServerFailure(new HttpErrorResponse({ status: 0 }))).toBe(false);
   });
 });

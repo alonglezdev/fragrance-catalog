@@ -26,3 +26,11 @@ export function isUnauthorized(error: unknown): boolean {
 export function isConnectionFailure(error: unknown): boolean {
   return (error instanceof ApiError || error instanceof HttpErrorResponse) && error.status === 0;
 }
+
+/** Whether the API answered with a failure of its own, such as a 500 or a 503, rather than refusing what was sent. */
+export function isServerFailure(error: unknown): boolean {
+  return (
+    (error instanceof ApiError || error instanceof HttpErrorResponse) &&
+    error.status >= HttpStatusCode.InternalServerError
+  );
+}

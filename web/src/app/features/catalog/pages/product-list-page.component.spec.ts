@@ -87,6 +87,26 @@ describe('ProductListPage', () => {
     expect(await screen.findByRole('heading', { name: 'No encontramos perfumes' })).toBeTruthy();
   });
 
+  it('says the store failed, not the connection, when the server answers with an error', async () => {
+    const { backend, fixture } = await renderPage();
+    productsRequest(backend).flush('down', { status: 503, statusText: 'Service Unavailable' });
+    await fixture.whenStable();
+
+    expect(
+      await screen.findByText(
+        'Tuvimos un problema de nuestro lado. Inténtalo de nuevo en un momento.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('asks to check the connection when the request never reached the store', async () => {
+    const { backend, fixture } = await renderPage();
+    productsRequest(backend).error(new ProgressEvent('error'));
+    await fixture.whenStable();
+
+    expect(await screen.findByText('Revisa tu conexión e inténtalo de nuevo.')).toBeTruthy();
+  });
+
   it('closes the filters with a button that says how many perfumes they found', async () => {
     const { backend, fixture } = await renderPage();
     productsRequest(backend).flush({ ...emptyPage, totalCount: 39, totalPages: 2 });
