@@ -1,0 +1,38 @@
+# Backlog
+
+Trabajo identificado que todavía no se programa. Cada sección dice de dónde salió y en qué orden conviene atacarlo.
+
+## Panel de administración
+
+Sale de la crítica de diseño del panel (Resumen, Productos, Sync, Ajustes y Precios) del 12 dic 2026, en celular y escritorio con datos reales. Nota: 19/40. Precios aguanta; las demás secciones no siguen su voz ni sus componentes.
+
+Reporte completo, con los 41 hallazgos, archivos y líneas: `.impeccable/critique/2026-12-13T02-00-49Z__web-src-app-features-admin.md` (local, fuera de git). Los identificadores `F` de abajo son los de ese reporte.
+
+### Ronda 1: proteger el dinero y decir la verdad
+
+- **Cambios sin guardar (F5).** Hoy no hay `canDeactivate` en ninguna ruta: el ✕, la flecha de regreso, la navegación y "Cerrar sesión" descartan sin preguntar una excepción a medias, la ganancia general o los ajustes. Llevar el estado "con cambios" en cada formulario y confirmar con `app-confirm-dialog` ("¿Descartar los cambios?" · Descartar / Seguir editando). Ocultar "Cerrar sesión" en las pantallas enfocadas.
+- **Errores del sync en español (F2, F18).** El detalle de un sync fallido muestra la pseudo-URL `sync` y el mensaje crudo de la API en inglés ("The sync was interrupted before it finished."). Traducir por código de error, contar hasta dónde llegó ("Se interrumpió: revisó 275 de 973 perfumes"), ocultar las pseudo-URL, enlazar el perfume cuando el error es de uno y dar el paso siguiente ("Vuelve a intentarlo con Actualizar ahora"). En el historial, corregir "1 errores" y resumir las filas fallidas por la causa en lugar de "0 nuevos · 0 con otro costo · 0 descontinuados".
+- **Aviso de actualización diaria apagada (F3).** Resumen y Sync dicen "Terminó bien" aunque la actualización diaria esté apagada y el último sync tenga días. Mostrar "Actualización diaria apagada · Última hace N días" con enlace a Ajustes; cuando esté encendida, "Próxima: hoy 04:00".
+- **Avisos de pérdida y "Sí, vender con pérdida" (F4, F16).** Una excepción puede vender por debajo del costo (hoy un destacado pierde $1,225) y la lista de Precios la muestra neutra. Agregar una línea de peligro en la tarjeta de la excepción ("Pierdes $1,225 en este perfume") y, en excepciones de marca, cuántos perfumes quedan bajo el mínimo. En la revisión, un precio bajo costo pide confirmar explícitamente "Sí, vender con pérdida" antes de guardar. Una sola regla de color en todo el panel: ganancia negativa es peligro, ganancia bajo el mínimo es advertencia (hoy el probador la pinta naranja y Productos rojo).
+
+### Ronda 2: un solo panel, con el lenguaje de Precios
+
+- **Consistencia con Precios (F6, F7, F9, F10, F11, F32).**
+  - Encabezado compartido: el `step-header` de Precios pasa a `shared/ui` como encabezado de página con flecha de regreso y línea de propósito opcional, usado por todas las secciones (el detalle de sync hoy usa un enlace de texto).
+  - Ancho: un mismo contenedor y el título siempre alineado a la izquierda del área de contenido; hoy Precios va en `max-w-2xl` centrado y el resto en `4xl` o `6xl`, y el título salta al cambiar de sección.
+  - Vocabulario: "excepción del perfume", "excepción de la marca" y "ganancia general" en todo el panel; Productos todavía dice "regla" y "rango base". "Crear regla" pasa a "Crear excepción", y a "Editar excepción" si el perfume ya tiene una (F8).
+  - Un solo botón principal por vista: Ajustes tiene dos botones vino. Usar la barra de acción de Precios o dejar activo solo el del formulario con cambios. El chip de filtro elegido deja de ir en vino.
+- **Select de unidad de Ganancia general (F1).** La frase de cada rango necesita unos 660 px y en escritorio solo hay 594, así que el select `$`/`%` baja solo a otra línea en todos los anchos de escritorio. Unir número y unidad en un grupo que no se parte (control segmentado `$ | %` en lugar del select), y la frase en dos cláusulas que no se cortan por dentro: "De [$0] a menos de [$1,000]" y "→ sumar [200 | $ %]". De paso, sacar la etiqueta oculta y los mensajes vacíos del espaciado del flex, que desalinean unos 7 px las palabras de la frase.
+- **Productos.**
+  - Nombre limpio del perfume, el que ve la clienta, en lugar del nombre crudo del proveedor (F35).
+  - Filtros y página en la URL, como en el catálogo público, para no volver a la página 1 sin filtros al regresar o recargar (F14).
+  - Tarjetas compactas en celular: hoy cada una mide unos 330 px con tres botones y la página llega a 6,784 px. Acciones en un menú ⋯ y los filtros detrás de "Filtros (n)" (F12, F13).
+
+### Ronda 3: Resumen como "Necesita tu atención"
+
+- **Resumen (F21).** Pasar de dos tarjetas de estado a una lista de pendientes con acción directa: perfumes con pérdida, excepciones que terminan esta semana, salud del sync y las primeras alertas. Incluye el número de alertas en la navegación (F22).
+
+### Después
+
+- **Acciones en lote (F37).** Seleccionar varios perfumes para ocultar o destacar de una vez. Primero en escritorio.
+- **Historial de cambios (F38).** Quién cambió la ganancia general o una excepción y cuándo ("Cambiado por Nelly, 7 dic"), porque hay dos administradoras.
