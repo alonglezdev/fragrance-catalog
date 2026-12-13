@@ -1,0 +1,16 @@
+<section aria-labelledby="contact-title">
+  <div
+    class="mx-auto flex max-w-7xl flex-col items-start gap-4 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-8 md:py-14"
+  >
+    <h2 id="contact-title" class="font-display text-title text-ink">{{ texts.contactTitle }}</h2>
+    <a
+      appButton
+      size="lg"
+      [href]="whatsAppUrl()"
+      target="_blank"
+      rel="noopener noreferrer"
+      [attr.aria-label]="texts.contactButtonName"
+      >{{ texts.contactButton }}</a
+    >
+  </div>
+</section>

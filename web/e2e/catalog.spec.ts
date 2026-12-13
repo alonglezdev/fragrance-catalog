@@ -41,6 +41,42 @@ test.describe('public catalog', () => {
     await expectNoAccessibilityViolations(page);
   });
 
+  test('shows perfumes on the first screen of a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    const firstCard = page.getByRole('main').getByRole('link', { name: /\$/ }).first();
+
+    await expect(firstCard).toBeInViewport();
+  });
+
+  test('goes from the popular brands to every brand and to the perfumes of one', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Ver todas las marcas' }).click();
+
+    await expect(page).toHaveURL(/\/marcas$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Marcas' })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+
+    await page
+      .getByRole('navigation', { name: 'Marcas por letra' })
+      .getByRole('link', { name: 'A', exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/marcas#brands-a$/);
+
+    const brandLink = page
+      .getByRole('region', { name: 'A', exact: true })
+      .getByRole('link')
+      .first();
+    const brandName = (await brandLink.textContent())?.trim() ?? '';
+    await brandLink.click();
+
+    await expect(page).toHaveURL(/\/perfumes\?marca=/);
+    await expect(page).toHaveTitle(new RegExp(escapeRegExp(brandName)));
+  });
+
   test('filters the listing through the address bar and the back button', async ({
     page,
     request,

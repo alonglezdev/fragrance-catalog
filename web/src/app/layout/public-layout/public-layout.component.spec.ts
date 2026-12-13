@@ -28,7 +28,9 @@ describe('PublicLayoutComponent', () => {
       whatsAppUrl: 'https://wa.me/523312345678',
     });
 
-    const link = screen.getByRole('link', { name: 'Escríbenos por WhatsApp' });
+    const link = screen.getByRole('link', {
+      name: 'Escríbenos por WhatsApp (abre en otra pestaña)',
+    });
 
     expect(link.getAttribute('href')).toBe('https://wa.me/523312345678');
     expect(link.getAttribute('target')).toBe('_blank');
@@ -37,7 +39,9 @@ describe('PublicLayoutComponent', () => {
   it('hides the WhatsApp link when the store has no number', async () => {
     await renderWithStore({ storeName: 'Tienda', hasWhatsApp: false, whatsAppUrl: null });
 
-    expect(screen.queryByRole('link', { name: 'Escríbenos por WhatsApp' })).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: 'Escríbenos por WhatsApp (abre en otra pestaña)' }),
+    ).toBeNull();
   });
 
   it('skips to the content without leaving the page', async () => {

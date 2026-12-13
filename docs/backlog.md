@@ -2,6 +2,15 @@
 
 Trabajo identificado que todavía no se programa. Cada sección dice de dónde salió y en qué orden conviene atacarlo.
 
+## Catálogo público
+
+Sale del rediseño del inicio (12 dic 2026).
+
+- **Respaldo de "Explora el catálogo" con una selección por marca.** Cuando no hay recién llegados, el inicio muestra los 8 perfumes más caros del listado. Una selección con un perfume por cada marca popular se vería más variada, pero necesita un endpoint nuevo en la API.
+- **Orden de los recién llegados que entraron al mismo tiempo.** Los 19 perfumes del sync del 7 dic tienen la misma fecha de creación, así que "más nuevos primero" hoy sale por orden alfabético (el desempate es el nombre). Si se quiere otro criterio dentro de un mismo sync (por ejemplo, intercalar marcas o poner primero los que no son estuches), se decide en la API.
+
+- **Título de temporada para Recién llegados.** En diciembre casi todos los recién llegados son estuches; la fila podría llamarse "Estuches para regalar" en esa temporada. Falta decidir cómo se define la temporada (fechas fijas o un ajuste del panel).
+
 ## Panel de administración
 
 Sale de la crítica de diseño del panel (Resumen, Productos, Sync, Ajustes y Precios) del 12 dic 2026, en celular y escritorio con datos reales. Nota: 19/40. Precios aguanta; las demás secciones no siguen su voz ni sus componentes.
@@ -33,6 +42,8 @@ Reporte completo, con los 41 hallazgos, archivos y líneas: `.impeccable/critiqu
 - **Resumen (F21).** Pasar de dos tarjetas de estado a una lista de pendientes con acción directa: perfumes con pérdida, excepciones que terminan esta semana, salud del sync y las primeras alertas. Incluye el número de alertas en la navegación (F22).
 
 ### Después
+
+- **Destacados que no salen en el inicio.** Si la dueña destaca un perfume que también está en oferta, el inicio lo muestra solo en Ofertas y no en Destacados. Avisarle en el panel ("Sale en Ofertas del inicio, no en Destacados") para que no piense que no se guardó.
 
 - **Acciones en lote (F37).** Seleccionar varios perfumes para ocultar o destacar de una vez. Primero en escritorio.
 - **Historial de cambios (F38).** Quién cambió la ganancia general o una excepción y cuándo ("Cambiado por Nelly, 7 dic"), porque hay dos administradoras.

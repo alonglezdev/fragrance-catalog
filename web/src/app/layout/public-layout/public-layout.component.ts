@@ -20,6 +20,7 @@ const listingPage: IsActiveMatchOptions = {
   matrixParams: 'ignored',
 };
 
+const whatsAppLinkName = 'Escríbenos por WhatsApp (abre en otra pestaña)';
 /**
  * Shell of the public catalog: header with the store name and a search box, the page, and the footer. The listing has
  * its own search, so the box of the header hides there; it also hides on the page of a perfume, where the header stays
@@ -35,6 +36,7 @@ const listingPage: IsActiveMatchOptions = {
 })
 export class PublicLayoutComponent {
   protected readonly storeInfo = inject(StoreInfoStore);
+  protected readonly whatsAppLinkName = whatsAppLinkName;
   private readonly router = inject(Router);
 
   protected readonly searchText = signal('');

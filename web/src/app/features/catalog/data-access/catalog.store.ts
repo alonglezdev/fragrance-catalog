@@ -12,9 +12,11 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { debounceTime, Subject } from 'rxjs';
 import { CatalogSort } from '../../../core/api/api-models';
+import { isConnectionFailure, isServerFailure } from '../../../core/errors/api-error';
 import { firstErrorMessage } from '../../../core/errors/error-messages';
 import { ActiveFilter, activeFiltersOf } from './active-filters';
 import { CatalogApi } from './catalog.api';
+import { loadErrorHint } from './catalog-labels';
 import { ListingCache } from './listing-cache';
 import {
   apiQueryFromFilters,
@@ -90,10 +92,19 @@ export class CatalogStore {
   readonly isLoading = computed(
     () => (this.productPage.isLoading() && !this.currentPage()) || this.isBeyondLastPage(),
   );
-  /** Message of the last failed load, or null. */
+  /**
+   * Message of the last failed load, or null. Like the rest of the catalog, it blames the connection only when the
+   * request never reached the store, and says when the store failed; a refused filter keeps the message of its code.
+   */
   readonly errorMessage = computed(() => {
     const error = this.productPage.error();
-    return error ? firstErrorMessage(error) : null;
+    if (!error) {
+      return null;
+    }
+    if (isConnectionFailure(error) || isServerFailure(error)) {
+      return loadErrorHint(isConnectionFailure(error));
+    }
+    return firstErrorMessage(error);
   });
   /** Whether the load finished without any perfume to show. */
   readonly isEmpty = computed(
