@@ -12,6 +12,17 @@ export const productGridClasses: Readonly<Record<ProductGridPlacement, string>> 
   besideFilters: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-5 xl:grid-cols-4',
 };
 
+/**
+ * A row of perfumes on the home page: on a phone it scrolls sideways with each card a little under half the width, so
+ * a third one peeks out; from a tablet up it becomes a grid of four columns.
+ */
+export const shelfClasses = {
+  track:
+    '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 no-scrollbar ' +
+    'md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 lg:gap-5',
+  item: 'w-5/12 shrink-0 snap-start md:w-auto',
+} as const;
+
 /** Cards in the first row of a phone, the only photos visible on arrival there. */
 export const priorityCardCount = 2;
 

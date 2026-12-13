@@ -2,6 +2,13 @@
 
 Trabajo identificado que todavía no se programa. Cada sección dice de dónde salió y en qué orden conviene atacarlo.
 
+## Catálogo público
+
+Sale del rediseño del inicio (12 dic 2026).
+
+- **Respaldo de "Explora el catálogo" con una selección por marca.** Cuando no hay recién llegados, el inicio muestra los 8 perfumes más caros del listado. Una selección con un perfume por cada marca popular se vería más variada, pero necesita un endpoint nuevo en la API.
+- **Orden de los recién llegados que entraron al mismo tiempo.** Los 19 perfumes del sync del 7 dic tienen la misma fecha de creación, así que "más nuevos primero" hoy sale por orden alfabético (el desempate es el nombre). Si se quiere otro criterio dentro de un mismo sync (por ejemplo, intercalar marcas o poner primero los que no son estuches), se decide en la API.
+
 ## Panel de administración
 
 Sale de la crítica de diseño del panel (Resumen, Productos, Sync, Ajustes y Precios) del 12 dic 2026, en celular y escritorio con datos reales. Nota: 19/40. Precios aguanta; las demás secciones no siguen su voz ni sus componentes.

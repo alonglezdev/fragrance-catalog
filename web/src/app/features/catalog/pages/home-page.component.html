@@ -1,36 +1,105 @@
-<section class="theme-inverse px-4 py-12 md:px-8 md:py-20">
-  <div class="mx-auto flex max-w-5xl flex-col gap-6">
-    <h1 class="font-display text-display">{{ heroTitle() }}</h1>
-    <nav aria-label="Perfumes por género" class="flex flex-wrap gap-3">
+<section class="theme-inverse border-b border-border" aria-labelledby="home-title">
+  <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 md:px-8 md:py-10">
+    <h1
+      id="home-title"
+      class="max-w-2xl font-display text-title text-balance text-ink md:text-display"
+    >
+      {{ texts.heading }}
+    </h1>
+    <nav [attr.aria-label]="texts.genderShortcuts" class="flex flex-wrap items-center gap-2">
       @for (shortcut of genderShortcuts; track shortcut.label) {
-        <a appButton size="lg" routerLink="/perfumes" [queryParams]="shortcut.queryParams">{{
-          shortcut.label
-        }}</a>
+        <a
+          appButton
+          variant="secondary"
+          routerLink="/perfumes"
+          [queryParams]="shortcut.queryParams"
+          >{{ shortcut.label }}</a
+        >
       }
-      <a appButton size="lg" variant="secondary" routerLink="/perfumes">Ver todos</a>
     </nav>
   </div>
 </section>
 
-@if (store.showsFeatured()) {
-  <section class="px-4 py-10 md:px-8 md:py-14" aria-labelledby="featured-title">
-    <div class="mx-auto flex max-w-6xl flex-col gap-6">
-      <h2 id="featured-title" class="font-display text-title">Destacados</h2>
-      @if (store.isLoadingFeatured()) {
-        <app-product-grid-skeleton placement="fullWidth" [count]="featuredPlaceholderCount" />
-      } @else if (store.hasFeaturedError()) {
-        <app-empty-state
-          title="No pudimos cargar los destacados"
-          description="Revisa tu conexión e inténtalo de nuevo."
+<div class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 md:gap-14 md:px-8 md:py-12">
+  @if (store.showsOffers()) {
+    <app-product-shelf
+      headingId="offers-title"
+      [title]="texts.offersTitle"
+      [products]="store.offers()"
+      [isLoading]="store.isLoadingOffers()"
+      [hasError]="store.hasOffersError()"
+      [link]="offersLink()"
+      [hasPriorityPhotos]="isFirstShelf('offers')"
+      (retry)="store.retryOffers()"
+    />
+  }
+
+  @if (store.showsFeatured()) {
+    <app-product-shelf
+      headingId="featured-title"
+      [title]="texts.featuredTitle"
+      [products]="store.featuredProducts()"
+      [isLoading]="store.isLoadingFeatured()"
+      [hasError]="store.hasFeaturedError()"
+      [hasPriorityPhotos]="isFirstShelf('featured')"
+      (retry)="store.retryFeatured()"
+    />
+  }
+
+  <app-product-shelf
+    headingId="discovery-title"
+    [title]="discoveryTitle()"
+    [products]="store.discoveryProducts()"
+    [isLoading]="store.isLoadingDiscovery()"
+    [hasError]="store.hasDiscoveryError()"
+    [link]="discoveryLink()"
+    [hasPriorityPhotos]="isFirstShelf('discovery')"
+    (retry)="store.retryDiscovery()"
+  />
+</div>
+
+@if (store.showsPopularBrands()) {
+  <section class="bg-surface-sunken" aria-labelledby="brands-title">
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 md:px-8 md:py-12">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 id="brands-title" class="font-display text-title text-ink">
+          {{ texts.popularBrandsTitle }}
+        </h2>
+        <a
+          routerLink="/marcas"
+          class="inline-flex min-h-11 shrink-0 items-center text-small font-medium text-ink underline underline-offset-4 hover:text-primary"
         >
-          <button appButton type="button" variant="secondary" (click)="store.retryFeatured()">
-            Reintentar
+          {{ texts.allBrands }}
+        </a>
+      </div>
+      @if (store.isLoadingPopularBrands()) {
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
+          @for (placeholder of brandPlaceholders; track placeholder) {
+            <li><app-skeleton class="h-16 w-full rounded-control" /></li>
+          }
+        </ul>
+        <p class="sr-only" role="status">Cargando marcas</p>
+      } @else if (store.hasPopularBrandsError()) {
+        <app-empty-state [title]="texts.brandsErrorTitle" [description]="texts.connectionHint">
+          <button appButton type="button" variant="secondary" (click)="store.retryPopularBrands()">
+            {{ texts.retry }}
           </button>
         </app-empty-state>
       } @else {
-        <ul [class]="gridClasses.fullWidth">
-          @for (product of store.featuredProducts(); track product.slug; let index = $index) {
-            <li><app-product-card [product]="product" [isPriority]="isPriorityCard(index)" /></li>
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          @for (brand of store.popularBrands(); track brand.slug) {
+            <li>
+              <a
+                routerLink="/perfumes"
+                [queryParams]="brandQueryParams(brand.slug)"
+                class="flex h-full min-h-16 flex-col justify-center gap-0.5 rounded-control border border-border bg-surface-raised px-4 py-3 hover:border-primary"
+              >
+                <span class="text-small font-medium text-ink">{{ brand.name }}</span>&ngsp;
+                <span class="text-caption text-muted tabular-nums">{{
+                  brandCountLabel(brand.productCount)
+                }}</span>
+              </a>
+            </li>
           }
         </ul>
       }
@@ -38,38 +107,21 @@
   </section>
 }
 
-<section class="bg-surface-sunken px-4 py-10 md:px-8 md:py-14" aria-labelledby="brands-title">
-  <div class="mx-auto flex max-w-6xl flex-col gap-6">
-    <h2 id="brands-title" class="font-display text-title">Marcas</h2>
-    @if (store.isLoadingBrands()) {
-      <div class="flex flex-wrap gap-2" aria-hidden="true">
-        @for (placeholder of brandPlaceholders; track placeholder) {
-          <app-skeleton class="h-11 w-28 rounded-pill" />
-        }
-      </div>
-    } @else if (store.hasBrandsError()) {
-      <app-empty-state
-        title="No pudimos cargar las marcas"
-        description="Revisa tu conexión e inténtalo de nuevo."
+@if (storeInfo.whatsAppUrl(); as whatsAppUrl) {
+  <section aria-labelledby="contact-title">
+    <div
+      class="mx-auto flex max-w-7xl flex-col items-start gap-4 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-8 md:py-14"
+    >
+      <h2 id="contact-title" class="font-display text-title text-ink">{{ texts.contactTitle }}</h2>
+      <a
+        appButton
+        size="lg"
+        [href]="whatsAppUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="texts.contactButtonName"
+        >{{ texts.contactButton }}</a
       >
-        <button appButton type="button" variant="secondary" (click)="store.retryBrands()">
-          Reintentar
-        </button>
-      </app-empty-state>
-    } @else {
-      <ul class="flex flex-wrap gap-2">
-        @for (brand of store.brands(); track brand.slug) {
-          <li>
-            <a
-              routerLink="/perfumes"
-              [queryParams]="brandQueryParams(brand.slug)"
-              class="inline-flex min-h-11 items-center rounded-pill border border-border-strong bg-surface-raised px-4 text-small font-medium text-ink hover:border-primary hover:text-primary"
-            >
-              {{ brand.name }}
-            </a>
-          </li>
-        }
-      </ul>
-    }
-  </div>
-</section>
+    </div>
+  </section>
+}

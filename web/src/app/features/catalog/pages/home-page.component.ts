@@ -1,7 +1,3 @@
-import {
-  isPriorityCard as isCardOnFirstScreen,
-  productGridClasses,
-} from '../data-access/product-grid';
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../core/seo/seo.service';
@@ -9,16 +5,37 @@ import { StoreInfoStore } from '../../../core/store-info/store-info.store';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/ui/skeleton/skeleton.component';
-import { ProductCardComponent } from '../components/product-card/product-card.component';
-import { ProductGridSkeletonComponent } from '../components/product-grid-skeleton/product-grid-skeleton.component';
-import { catalogPageTexts, genderFilters, genderLabels } from '../data-access/catalog-labels';
-import { genderUrlValue, listingParamNames } from '../data-access/listing-filters';
-import { HomeStore } from '../data-access/home.store';
+import {
+  ProductShelfComponent,
+  ShelfLink,
+} from '../components/product-shelf/product-shelf.component';
+import {
+  allPerfumesLabel,
+  catalogPageTexts,
+  genderFilters,
+  genderLabels,
+  homeTexts,
+  perfumeCountLabel,
+} from '../data-access/catalog-labels';
+import { HomeShelf, HomeStore } from '../data-access/home.store';
+import {
+  emptyListingFilters,
+  genderUrlValue,
+  listingParamNames,
+  queryParamsFromFilters,
+} from '../data-access/listing-filters';
 
-const featuredPlaceholderCount = 4;
+const offersListing = queryParamsFromFilters({ ...emptyListingFilters, isOnSaleOnly: true });
+const mostExpensiveFirstListing = queryParamsFromFilters({
+  ...emptyListingFilters,
+  sort: 'PriceDescending',
+});
 const brandPlaceholderCount = 12;
 
-/** Home page: shortcuts by gender, featured perfumes and brands. */
+/**
+ * Home page: a short strip with shortcuts by gender, then perfumes from the first screen. Offers, the perfumes the owner
+ * features and the discovery row come first, then the popular brands and an invitation to write on WhatsApp.
+ */
 @Component({
   selector: 'app-home-page',
   imports: [
@@ -26,8 +43,7 @@ const brandPlaceholderCount = 12;
     ButtonComponent,
     EmptyStateComponent,
     SkeletonComponent,
-    ProductCardComponent,
-    ProductGridSkeletonComponent,
+    ProductShelfComponent,
   ],
   templateUrl: './home-page.component.html',
   providers: [HomeStore],
@@ -35,11 +51,10 @@ const brandPlaceholderCount = 12;
 })
 export class HomePage {
   protected readonly store = inject(HomeStore);
-  protected readonly gridClasses = productGridClasses;
   protected readonly storeInfo = inject(StoreInfoStore);
   private readonly seo = inject(SeoService);
 
-  protected readonly featuredPlaceholderCount = featuredPlaceholderCount;
+  protected readonly texts = homeTexts;
   protected readonly brandPlaceholders = Array.from(
     { length: brandPlaceholderCount },
     (_, index) => index,
@@ -48,9 +63,22 @@ export class HomePage {
     label: genderLabels[gender],
     queryParams: { [listingParamNames.gender]: genderUrlValue(gender) },
   }));
-  protected readonly heroTitle = computed(
-    () => this.storeInfo.storeName() || catalogPageTexts.homeHeroFallbackTitle,
+  protected readonly offersLink = computed<ShelfLink | null>(() =>
+    this.store.hasMoreOffers() ? { label: homeTexts.allOffers, queryParams: offersListing } : null,
   );
+  protected readonly discoveryTitle = computed(() =>
+    this.store.discoveryKind() === 'catalog' ? homeTexts.catalogTitle : homeTexts.newArrivalsTitle,
+  );
+  protected readonly discoveryLink = computed<ShelfLink | null>(() => {
+    const catalogCount = this.store.catalogCount();
+    if (this.store.discoveryKind() === 'newArrivals' || catalogCount === 0) {
+      return null;
+    }
+    return {
+      label: allPerfumesLabel(catalogCount),
+      queryParams: mostExpensiveFirstListing,
+    };
+  });
 
   constructor() {
     effect(() =>
@@ -63,11 +91,15 @@ export class HomePage {
     );
   }
 
+  protected isFirstShelf(shelf: HomeShelf): boolean {
+    return this.store.firstShelf() === shelf;
+  }
+
   protected brandQueryParams(slug: string): Record<string, string> {
     return { [listingParamNames.brand]: slug };
   }
 
-  protected isPriorityCard(index: number): boolean {
-    return isCardOnFirstScreen(index);
+  protected brandCountLabel(count: number): string {
+    return perfumeCountLabel(count);
   }
 }

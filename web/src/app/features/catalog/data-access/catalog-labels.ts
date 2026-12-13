@@ -142,7 +142,8 @@ export const catalogPageTexts = {
   homeTitle: 'Perfumes para dama, caballero y unisex',
   homeDescription:
     'Perfumes para dama, caballero y unisex de las mejores marcas, con precios claros.',
-  homeHeroFallbackTitle: 'Perfumes',
+  brandsTitle: 'Marcas',
+  brandsDescription: 'Todas las marcas de perfumes del catálogo, de la A a la Z.',
   listingTitle: 'Perfumes',
   listingDescription:
     'Busca y filtra perfumes por marca, género y precio. Elige el tuyo y pídelo en un mensaje.',
@@ -151,6 +152,31 @@ export const catalogPageTexts = {
   pageNotFoundDescription: 'La página que buscas no existe.',
   productNotFoundDescription: 'Este perfume no está disponible.',
 } as const;
+
+/** Texts of the home page sections. */
+export const homeTexts = {
+  heading: 'Perfumes originales para dama, caballero y unisex',
+  genderShortcuts: 'Perfumes por género',
+  offersTitle: 'Ofertas',
+  allOffers: 'Ver todas las ofertas',
+  featuredTitle: 'Destacados',
+  newArrivalsTitle: 'Recién llegados',
+  catalogTitle: 'Explora el catálogo',
+  popularBrandsTitle: 'Marcas populares',
+  allBrands: 'Ver todas las marcas',
+  shelfErrorTitle: 'No pudimos cargar estos perfumes',
+  brandsErrorTitle: 'No pudimos cargar las marcas',
+  connectionHint: 'Revisa tu conexión e inténtalo de nuevo.',
+  retry: 'Reintentar',
+  contactTitle: '¿Buscas algo que no ves?',
+  contactButton: 'Escríbenos',
+  contactButtonName: 'Escríbenos por WhatsApp (abre en otra pestaña)',
+} as const;
+
+/** Link to the whole catalog under a row of perfumes, as "Ver los 973 perfumes". */
+export function allPerfumesLabel(count: number): string {
+  return count === 1 ? 'Ver el perfume' : `Ver los ${countFormat.format(count)} perfumes`;
+}
 
 /** How many perfumes the listing found, as "1 perfume" or "1,024 perfumes". */
 export function perfumeCountLabel(count: number): string {

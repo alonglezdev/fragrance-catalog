@@ -18,6 +18,11 @@ export const catalogRoutes: Routes = [
       import('./pages/product-detail-page.component').then((module) => module.ProductDetailPage),
   },
   {
+    path: 'marcas',
+    loadComponent: () =>
+      import('./pages/brands-page.component').then((module) => module.BrandsPage),
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('./pages/not-found-page.component').then((module) => module.NotFoundPage),

@@ -1,0 +1,44 @@
+<div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 md:px-8 md:py-12">
+  <h1 class="font-display text-display text-ink">{{ title }}</h1>
+
+  @if (store.isLoading()) {
+    <ul class="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
+      @for (placeholder of placeholders; track placeholder) {
+        <li class="flex min-h-11 items-center"><app-skeleton class="h-4 w-3/4" /></li>
+      }
+    </ul>
+    <p class="sr-only" role="status">Cargando marcas</p>
+  } @else if (store.hasError()) {
+    <app-empty-state [title]="texts.brandsErrorTitle" [description]="texts.connectionHint">
+      <button appButton type="button" variant="secondary" (click)="store.retry()">
+        {{ texts.retry }}
+      </button>
+    </app-empty-state>
+  } @else {
+    <div class="flex flex-col gap-8">
+      @for (group of store.groups(); track group.initial) {
+        <section
+          [attr.aria-labelledby]="groupHeadingId(group.initial)"
+          class="flex flex-col gap-2 border-t border-border pt-4"
+        >
+          <h2 [id]="groupHeadingId(group.initial)" class="font-display text-subtitle text-muted">
+            {{ group.initial }}
+          </h2>
+          <ul class="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-4">
+            @for (brand of group.brands; track brand.slug) {
+              <li>
+                <a
+                  routerLink="/perfumes"
+                  [queryParams]="brandQueryParams(brand.slug)"
+                  class="flex min-h-11 items-center text-body text-ink hover:text-primary hover:underline"
+                >
+                  {{ brand.name }}
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  }
+</div>

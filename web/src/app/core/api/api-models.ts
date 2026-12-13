@@ -10,6 +10,8 @@ export type CatalogProductDetail = Schemas['CatalogProductDetailDto'];
 export type CatalogPage = Schemas['CatalogPageDto'];
 /** A brand that has at least one visible perfume. */
 export type CatalogBrand = Schemas['CatalogBrandDto'];
+/** A brand among those with the most visible perfumes, with how many it has. */
+export type PopularBrand = Schemas['PopularBrandDto'];
 /** Order of the public listing. */
 export type CatalogSort = Schemas['CatalogSort'];
 /** Name of the store, whether it takes orders by WhatsApp and the link to its chat. */
