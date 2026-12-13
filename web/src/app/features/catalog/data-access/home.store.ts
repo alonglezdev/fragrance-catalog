@@ -52,12 +52,11 @@ export class HomeStore {
   readonly offerCount = computed(() => pageOf(this.offerPage)?.totalCount ?? 0);
   /** Whether the offers are loading. */
   readonly isLoadingOffers = computed(() => this.offerPage.isLoading());
-  /** Whether the offers failed to load. */
-  readonly hasOffersError = computed(() => hasFailed(this.offerPage));
-  /** Whether the offers row is shown; with no perfume on offer it is left out. */
-  readonly showsOffers = computed(
-    () => this.isLoadingOffers() || this.hasOffersError() || this.offers().length > 0,
-  );
+  /**
+   * Whether the offers row is shown. With no perfume on offer it is left out, and also when the offers fail: the row is
+   * optional, and the error of the discovery row already offers to load every row again.
+   */
+  readonly showsOffers = computed(() => this.isLoadingOffers() || this.offers().length > 0);
   /** Whether the offers row links to the listing, because the catalog has more offers than the row shows. */
   readonly hasMoreOffers = computed(() => this.offerCount() > this.offers().length);
 
@@ -68,11 +67,9 @@ export class HomeStore {
   });
   /** Whether the featured perfumes are loading. */
   readonly isLoadingFeatured = computed(() => this.featured.isLoading());
-  /** Whether the featured perfumes failed to load. */
-  readonly hasFeaturedError = computed(() => hasFailed(this.featured));
-  /** Whether the featured row is shown; with nothing new to feature it is left out. */
+  /** Whether the featured row is shown; with nothing new to feature, or when it fails, it is left out like the offers. */
   readonly showsFeatured = computed(
-    () => this.isLoadingFeatured() || this.hasFeaturedError() || this.featuredProducts().length > 0,
+    () => this.isLoadingFeatured() || this.featuredProducts().length > 0,
   );
 
   /** What the discovery row shows: the new arrivals, or the catalog when there are none or they failed. */
@@ -93,6 +90,12 @@ export class HomeStore {
   );
   /** Whether the discovery row failed; only when even the catalog could not load. */
   readonly hasDiscoveryError = computed(() => hasFailed(this.catalogPage));
+
+  /** Whether the discovery row is shown; only a catalog with no perfume at all leaves it out. */
+  readonly showsDiscovery = computed(
+    () =>
+      this.isLoadingDiscovery() || this.hasDiscoveryError() || this.discoveryProducts().length > 0,
+  );
 
   /** The first row on the page, whose first photos load before any other. */
   readonly firstShelf = computed<HomeShelf>(() => {
@@ -116,20 +119,11 @@ export class HomeStore {
       this.popularBrands().length > 0,
   );
 
-  /** Loads the offers again. */
-  retryOffers(): void {
-    this.offerPage.reload();
-  }
-
-  /** Loads the featured perfumes again. */
-  retryFeatured(): void {
-    this.featured.reload();
-  }
-
-  /** Loads the discovery row again, starting from the new arrivals. */
-  retryDiscovery(): void {
-    this.newArrivals.reload();
-    this.catalogPage.reload();
+  /** Loads again every row of perfumes that failed, starting the discovery row from the new arrivals. */
+  retryPerfumes(): void {
+    [this.offerPage, this.featured, this.newArrivals, this.catalogPage]
+      .filter(hasFailed)
+      .forEach((resource) => resource.reload());
   }
 
   /** Loads the popular brands again. */

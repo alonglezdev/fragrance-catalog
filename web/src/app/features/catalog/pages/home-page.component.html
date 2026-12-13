@@ -27,10 +27,8 @@
       [title]="texts.offersTitle"
       [products]="store.offers()"
       [isLoading]="store.isLoadingOffers()"
-      [hasError]="store.hasOffersError()"
       [link]="offersLink()"
       [hasPriorityPhotos]="isFirstShelf('offers')"
-      (retry)="store.retryOffers()"
     />
   }
 
@@ -40,22 +38,22 @@
       [title]="texts.featuredTitle"
       [products]="store.featuredProducts()"
       [isLoading]="store.isLoadingFeatured()"
-      [hasError]="store.hasFeaturedError()"
       [hasPriorityPhotos]="isFirstShelf('featured')"
-      (retry)="store.retryFeatured()"
     />
   }
 
-  <app-product-shelf
-    headingId="discovery-title"
-    [title]="discoveryTitle()"
-    [products]="store.discoveryProducts()"
-    [isLoading]="store.isLoadingDiscovery()"
-    [hasError]="store.hasDiscoveryError()"
-    [link]="discoveryLink()"
-    [hasPriorityPhotos]="isFirstShelf('discovery')"
-    (retry)="store.retryDiscovery()"
-  />
+  @if (store.showsDiscovery()) {
+    <app-product-shelf
+      headingId="discovery-title"
+      [title]="discoveryTitle()"
+      [products]="store.discoveryProducts()"
+      [isLoading]="store.isLoadingDiscovery()"
+      [hasError]="store.hasDiscoveryError()"
+      [link]="discoveryLink()"
+      [hasPriorityPhotos]="isFirstShelf('discovery')"
+      (retry)="store.retryPerfumes()"
+    />
+  }
 </div>
 
 @if (store.showsPopularBrands()) {
@@ -94,7 +92,9 @@
                 [queryParams]="brandQueryParams(brand.slug)"
                 class="flex h-full min-h-16 flex-col justify-center gap-0.5 rounded-control border border-border bg-surface-raised px-4 py-3 hover:border-primary"
               >
-                <span class="text-small font-medium text-ink">{{ brand.name }}</span>&ngsp;
+                <span class="text-small font-medium break-words text-ink">{{
+                  brand.name
+                }}</span>&ngsp;
                 <span class="text-caption text-muted tabular-nums">{{
                   brandCountLabel(brand.productCount)
                 }}</span>

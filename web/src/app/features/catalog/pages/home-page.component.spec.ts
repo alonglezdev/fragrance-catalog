@@ -40,7 +40,7 @@ const page = (items: CatalogProduct[], totalCount = items.length) => ({
 });
 
 interface HomeData {
-  readonly offers?: CatalogProduct[];
+  readonly offers?: CatalogProduct[] | 'down';
   readonly offerCount?: number;
   readonly featured?: CatalogProduct[] | 'down';
   readonly newArrivals?: CatalogProduct[] | 'down';
@@ -81,11 +81,14 @@ describe('HomePage', () => {
       .forEach((request) =>
         request.flush({ storeName: 'Tienda', hasWhatsApp: whatsAppUrl !== null, whatsAppUrl }),
       );
-    backend
-      .expectOne(
-        (request) => request.url === '/api/catalog/products' && request.params.has('IsOnSaleOnly'),
-      )
-      .flush(page(offers, offerCount));
+    const offersRequest = backend.expectOne(
+      (request) => request.url === '/api/catalog/products' && request.params.has('IsOnSaleOnly'),
+    );
+    if (offers === 'down') {
+      offersRequest.flush('down', down);
+    } else {
+      offersRequest.flush(page(offers, offerCount));
+    }
     const featuredRequest = backend.expectOne('/api/catalog/products/featured');
     if (featured === 'down') {
       featuredRequest.flush('down', down);
@@ -179,12 +182,20 @@ describe('HomePage', () => {
     expect(screen.getAllByText('Khamrah EDP')).toHaveLength(1);
   });
 
-  it('keeps the other rows when the featured perfumes fail', async () => {
-    await renderPage({ featured: 'down' });
+  it('leaves out the offers and the featured rows when they fail, and keeps the rest', async () => {
+    await renderPage({ offers: 'down', featured: 'down' });
 
-    expect(screen.getByRole('heading', { name: 'Destacados' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'No pudimos cargar estos perfumes' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Ofertas' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Destacados' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'No pudimos cargar estos perfumes' })).toBeNull();
     expect(screen.getByText('Sauvage Parfum')).toBeTruthy();
+  });
+
+  it('leaves out the discovery row only when the catalog has no perfume at all', async () => {
+    await renderPage({ catalog: [] });
+
+    expect(screen.queryByRole('heading', { name: 'Explora el catálogo' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Marcas populares' })).toBeTruthy();
   });
 
   it('lists the popular brands with their count and a link to every brand', async () => {
@@ -215,12 +226,22 @@ describe('HomePage', () => {
     expect(screen.queryByRole('heading', { name: '¿Buscas algo que no ves?' })).toBeNull();
   });
 
-  it('shows the error of a row and loads it again when the customer retries', async () => {
-    const { backend, fixture } = await renderPage({ newArrivals: 'down', catalog: 'down' });
+  it('shows one error when every row fails and loads them all again on retry', async () => {
+    const { backend, fixture } = await renderPage({
+      offers: 'down',
+      featured: 'down',
+      newArrivals: 'down',
+      catalog: 'down',
+    });
+    expect(
+      screen.getAllByRole('heading', { name: 'No pudimos cargar estos perfumes' }),
+    ).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'No pudimos cargar estos perfumes' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     TestBed.tick();
+    backend.expectOne((request) => request.params.has('IsOnSaleOnly')).flush(page([asad]));
+    backend.expectOne('/api/catalog/products/featured').flush([]);
     backend.expectOne('/api/catalog/products/new').flush([khamrah]);
     await settle();
     backend
@@ -229,5 +250,6 @@ describe('HomePage', () => {
     await fixture.whenStable();
 
     expect(screen.getByText('Khamrah EDP')).toBeTruthy();
+    expect(screen.getByText('Asad EDP')).toBeTruthy();
   });
 });

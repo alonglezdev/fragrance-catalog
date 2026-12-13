@@ -16,6 +16,11 @@ export class BrandsStore {
   /** Whether the brands failed to load. */
   readonly hasError = computed(() => this.brandList.status() === 'error');
 
+  /** Whether the brands loaded and there is none, as in a catalog with nothing visible yet. */
+  readonly isEmpty = computed(
+    () => !this.isLoading() && !this.hasError() && this.groups().length === 0,
+  );
+
   /** Loads the brands again. */
   retry(): void {
     this.brandList.reload();

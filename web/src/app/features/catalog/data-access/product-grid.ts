@@ -14,12 +14,13 @@ export const productGridClasses: Readonly<Record<ProductGridPlacement, string>> 
 
 /**
  * A row of perfumes on the home page: on a phone it scrolls sideways with each card a little under half the width, so
- * a third one peeks out; from a tablet up it becomes a grid of four columns.
+ * a third one peeks out; from a tablet up it becomes a grid of four columns. The padding of the sliding row keeps the
+ * focus ring of a card inside it, since a row that scrolls also clips what sticks out above and below.
  */
 export const shelfClasses = {
   track:
-    '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 no-scrollbar ' +
-    'md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 lg:gap-5',
+    '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-2 no-scrollbar ' +
+    'md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:p-0 lg:gap-5',
   item: 'w-5/12 shrink-0 snap-start md:w-auto',
 } as const;
 
