@@ -18,6 +18,7 @@ describe('listing filters', () => {
       'precio-min': '500',
       'precio-max': '2000',
       oferta: 'si',
+      estuche: 'si',
       orden: 'precio-desc',
       pagina: '3',
     });
@@ -29,6 +30,7 @@ describe('listing filters', () => {
       minPrice: 500,
       maxPrice: 2000,
       isOnSaleOnly: true,
+      isGiftSetOnly: true,
       sort: 'PriceDescending',
       page: 3,
     });
@@ -59,6 +61,7 @@ describe('listing filters', () => {
       'precio-min': null,
       'precio-max': null,
       oferta: null,
+      estuche: null,
       orden: null,
       pagina: null,
     });
@@ -70,6 +73,7 @@ describe('listing filters', () => {
       search: 'oud',
       minPrice: 100,
       isOnSaleOnly: true,
+      isGiftSetOnly: true,
       sort: 'PriceAscending' as const,
       page: 4,
     };
@@ -89,6 +93,15 @@ describe('listing filters', () => {
       Page: 2,
       PageSize: 24,
       Gender: 'Unisex',
+    });
+  });
+
+  it('asks the API for gift sets only when the customer chose them', () => {
+    expect(apiQueryFromFilters({ ...emptyListingFilters, isGiftSetOnly: true })).toEqual({
+      Sort: 'Name',
+      Page: 1,
+      PageSize: 24,
+      IsGiftSetOnly: true,
     });
   });
 
@@ -121,6 +134,7 @@ describe('listing filters', () => {
       brandSlug: 'lattafa',
       minPrice: 500,
       isOnSaleOnly: true,
+      isGiftSetOnly: true,
       page: 3,
     };
 
@@ -141,5 +155,6 @@ describe('listing filters', () => {
       false,
     );
     expect(hasActiveFilters({ ...emptyListingFilters, isOnSaleOnly: true })).toBe(true);
+    expect(hasActiveFilters({ ...emptyListingFilters, isGiftSetOnly: true })).toBe(true);
   });
 });

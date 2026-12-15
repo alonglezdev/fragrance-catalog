@@ -9,6 +9,7 @@ const everyFilter: ListingFilters = {
   minPrice: 500,
   maxPrice: 1500,
   isOnSaleOnly: true,
+  isGiftSetOnly: true,
   page: 3,
 };
 
@@ -22,6 +23,7 @@ describe('activeFiltersOf', () => {
       'Desde $500',
       'Hasta $1,500',
       'Solo en oferta',
+      'Solo estuches',
     ]);
   });
 
@@ -37,6 +39,18 @@ describe('activeFiltersOf', () => {
     expect(changeFilters(everyFilter, maxPrice!.removal)).toEqual({
       ...everyFilter,
       maxPrice: null,
+      page: 1,
+    });
+  });
+
+  it('removes the gift sets filter and keeps the offers one', () => {
+    const giftSets = activeFiltersOf(everyFilter, []).find(
+      (filter) => filter.key === 'isGiftSetOnly',
+    );
+
+    expect(changeFilters(everyFilter, giftSets!.removal)).toEqual({
+      ...everyFilter,
+      isGiftSetOnly: false,
       page: 1,
     });
   });

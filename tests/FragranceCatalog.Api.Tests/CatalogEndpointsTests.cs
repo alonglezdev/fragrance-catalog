@@ -62,6 +62,20 @@ public sealed class CatalogEndpointsTests(PostgresContainerFixture postgres) : I
     }
 
     [Fact]
+    public async Task SearchProducts_GiftSetOnly_ReturnsOnlyGiftSets()
+    {
+        await AddProductAsync("Carolina Herrera", "212 Heroes Estuche 3 Piezas Dama EDP 80ml + Locion Corporal 100ml + Miniatura 10ml", "2004");
+        await AddProductAsync("Carolina Herrera", "Carolina Herrera Good Girl EDP 100ml Dama", "2005");
+        using var client = _api.CreateHttpsClient();
+
+        var page = await client.GetFromJsonAsync<JsonElement>("/api/catalog/products?isGiftSetOnly=true", Token);
+
+        var item = page.GetProperty("items").EnumerateArray().ShouldHaveSingleItem();
+        item.GetProperty("isGiftSet").GetBoolean().ShouldBeTrue();
+        page.GetProperty("totalCount").GetInt32().ShouldBe(1);
+    }
+
+    [Fact]
     public async Task GetProduct_DescriptionWithNotes_ReturnsFamilyAndNotesApart()
     {
         var product = await AddProductAsync(

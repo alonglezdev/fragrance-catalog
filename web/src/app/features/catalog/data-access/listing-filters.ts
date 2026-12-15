@@ -13,6 +13,7 @@ export interface ListingFilters {
   readonly minPrice: number | null;
   readonly maxPrice: number | null;
   readonly isOnSaleOnly: boolean;
+  readonly isGiftSetOnly: boolean;
   readonly sort: CatalogSort;
   readonly page: number;
 }
@@ -31,6 +32,7 @@ export const listingParamNames = {
   minPrice: 'precio-min',
   maxPrice: 'precio-max',
   onSale: 'oferta',
+  giftSet: 'estuche',
   sort: 'orden',
   page: 'pagina',
 } as const;
@@ -60,6 +62,7 @@ const urlValueBySort: Readonly<Record<CatalogSort, string>> = {
 };
 
 const onSaleUrlValue = 'si';
+const giftSetUrlValue = 'si';
 const defaultSort: CatalogSort = 'Name';
 const firstPage = 1;
 
@@ -71,6 +74,7 @@ export const emptyListingFilters: ListingFilters = {
   minPrice: null,
   maxPrice: null,
   isOnSaleOnly: false,
+  isGiftSetOnly: false,
   sort: defaultSort,
   page: firstPage,
 };
@@ -109,6 +113,7 @@ export function filtersFromQueryParams(params: Params): ListingFilters {
     minPrice: amountParam(params, listingParamNames.minPrice),
     maxPrice: amountParam(params, listingParamNames.maxPrice),
     isOnSaleOnly: textParam(params, listingParamNames.onSale) === onSaleUrlValue,
+    isGiftSetOnly: textParam(params, listingParamNames.giftSet) === giftSetUrlValue,
     sort: knownValue(sortByUrlValue, textParam(params, listingParamNames.sort)) ?? defaultSort,
     page: pageParam(params),
   };
@@ -123,6 +128,7 @@ export function queryParamsFromFilters(filters: ListingFilters): Params {
     [listingParamNames.minPrice]: filters.minPrice,
     [listingParamNames.maxPrice]: filters.maxPrice,
     [listingParamNames.onSale]: filters.isOnSaleOnly ? onSaleUrlValue : null,
+    [listingParamNames.giftSet]: filters.isGiftSetOnly ? giftSetUrlValue : null,
     [listingParamNames.sort]: filters.sort === defaultSort ? null : urlValueBySort[filters.sort],
     [listingParamNames.page]: filters.page === firstPage ? null : filters.page,
   };
@@ -147,6 +153,7 @@ export function apiQueryFromFilters(filters: ListingFilters): CatalogProductsQue
     ...(minPrice !== null ? { MinPrice: minPrice } : {}),
     ...(maxPrice !== null ? { MaxPrice: maxPrice } : {}),
     ...(filters.isOnSaleOnly ? { IsOnSaleOnly: true } : {}),
+    ...(filters.isGiftSetOnly ? { IsGiftSetOnly: true } : {}),
   };
 }
 
@@ -180,6 +187,7 @@ export function hasActiveFilters(filters: ListingFilters): boolean {
     filters.gender !== null ||
     filters.minPrice !== null ||
     filters.maxPrice !== null ||
-    filters.isOnSaleOnly
+    filters.isOnSaleOnly ||
+    filters.isGiftSetOnly
   );
 }

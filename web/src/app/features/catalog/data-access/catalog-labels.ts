@@ -31,6 +31,9 @@ export function chosenSortLabel(sort: CatalogSort): string {
 /** Name of the filter that leaves only perfumes on sale. */
 export const saleOnlyLabel = 'Solo en oferta';
 
+/** Name of the filter that leaves only gift sets, several pieces sold together. */
+export const giftSetOnlyLabel = 'Solo estuches';
+
 /** Lowest price the customer accepts, as "Desde $500". */
 export function minPriceLabel(price: number): string {
   return `Desde ${formatPrice(price)}`;
@@ -233,6 +236,7 @@ const listingSubject = (filters: ListingFilters, brandName: string | null): stri
     catalogPageTexts.listingTitle,
     brandName,
     filters.gender ? genderTitles[filters.gender] : null,
+    filters.isGiftSetOnly ? 'en estuche' : null,
     filters.isOnSaleOnly ? 'en oferta' : null,
   ]
     .filter(Boolean)

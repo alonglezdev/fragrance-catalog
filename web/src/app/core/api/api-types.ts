@@ -21,6 +21,8 @@ export interface paths {
                     MaxPrice?: number;
                     /** @description Only products the store has on offer, that is, with a crossed-out price. */
                     IsOnSaleOnly?: boolean;
+                    /** @description Only gift sets, several pieces sold together, recognized from the product name. */
+                    IsGiftSetOnly?: boolean;
                     /** @description Order of the results. */
                     Sort?: components["schemas"]["CatalogSort"];
                     /** @description Page to return, starting at 1. */

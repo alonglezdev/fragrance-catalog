@@ -129,6 +129,31 @@ public sealed class CatalogUseCaseTests
     }
 
     [Fact]
+    public async Task SearchCatalog_GiftSetOnly_KeepsOnlyGiftSets()
+    {
+        _store.Products.Add(Record("Asad Estuche 3 Piezas EDP 100ml + Locion 100ml + Miniatura 10ml", 775m));
+        _store.Products.Add(Record("Khamrah EDP 100ml Unisex", 775m));
+
+        var page = await SearchAsync(new SearchCatalogRequest(IsGiftSetOnly: true));
+
+        page.Items.ShouldHaveSingleItem().IsGiftSet.ShouldBeTrue();
+        page.TotalCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task SearchCatalog_GiftSetOnlyAndOnSaleOnly_KeepsOnlyGiftSetsOnOffer()
+    {
+        var giftSetOnOffer = Record("Asad Estuche 2 Piezas EDP 100ml + Locion 100ml", 775m);
+        _pricing.Rules.Add(PricingRule.ForProduct(giftSetOnOffer.Id, PriceAction.FixedPrice, 900m, null, null, _now, showAsOffer: true));
+        _store.Products.Add(giftSetOnOffer);
+        _store.Products.Add(Record("Yara Estuche 2 Piezas EDP 100ml + Locion 100ml", 775m));
+
+        var page = await SearchAsync(new SearchCatalogRequest(IsOnSaleOnly: true, IsGiftSetOnly: true));
+
+        page.Items.ShouldHaveSingleItem().Slug.ShouldBe(giftSetOnOffer.Slug.Value);
+    }
+
+    [Fact]
     public async Task SearchCatalog_ProductRule_PriceMatchesTheRule()
     {
         var record = Record("Asad", 775m);
