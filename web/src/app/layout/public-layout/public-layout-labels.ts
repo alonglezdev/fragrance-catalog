@@ -28,10 +28,12 @@ export const footerBrandCount = 6;
 /** Texts of the header of the catalog. */
 export const headerTexts = {
   categoriesName: 'Categorías',
+  brandsLink: 'Marcas',
   searchLabel: 'Buscar perfumes',
   searchPlaceholder: 'Buscar perfume o marca',
   searchButton: 'Buscar',
   whatsAppName: 'Escríbenos por WhatsApp (abre en otra pestaña)',
+  whatsAppLabel: 'WhatsApp',
   skipToContent: 'Saltar al contenido',
   homeFallbackName: 'Inicio',
 } as const;
@@ -41,8 +43,9 @@ export const footerTexts = {
   tagline: 'Perfumes originales a buen precio, con atención personal.',
   socialName: 'Redes de la tienda',
   categoriesTitle: 'Categorías',
+  categoriesName: 'Categorías del sitio',
   brandsTitle: 'Marcas populares',
-  contactTitle: 'Contacto',
+  contactTitle: 'Compra y contacto',
   whatsAppPrefix: 'WhatsApp',
   localDelivery: 'Entrega local en Guadalajara',
   nationwideShipping: 'Envíos a todo México',

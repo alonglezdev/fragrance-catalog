@@ -52,10 +52,11 @@
         [href]="whatsAppUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="order-2 -mr-2 inline-flex size-11 items-center justify-center rounded-pill text-ink transition-colors hover:bg-surface-raised md:order-3"
+        class="order-2 -mr-2 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-pill text-small font-medium text-ink transition-colors hover:bg-surface-raised md:order-3 md:-mr-3 md:px-3"
         [attr.aria-label]="texts.whatsAppName"
       >
         <app-social-icon network="whatsapp" class="size-6" />
+        <span class="hidden md:inline">{{ texts.whatsAppLabel }}</span>
       </a>
     }
     @if (!isOnPerfume()) {
@@ -64,19 +65,20 @@
         [attr.aria-label]="texts.categoriesName"
       >
         <ul class="-mx-4 flex gap-x-4 overflow-x-auto px-4 md:mx-0 md:gap-x-8 md:px-0">
-          @for (category of categories; track category.label) {
+          @for (link of navLinks(); track link.label) {
             <li class="shrink-0">
               <a
-                [routerLink]="listingPath"
-                [queryParams]="category.queryParams"
-                routerLinkActive="underline decoration-accent decoration-2 underline-offset-8"
-                #categoryLink="routerLinkActive"
-                [routerLinkActiveOptions]="categoryMatch"
-                ariaCurrentWhenActive="page"
+                [routerLink]="link.path"
+                [queryParams]="link.queryParams"
+                [attr.aria-current]="link.isCurrent ? 'page' : null"
                 class="-mx-1 inline-flex min-h-11 items-center px-1 text-small font-medium transition-colors -outline-offset-2 hover:text-ink"
-                [class.text-ink]="categoryLink.isActive"
-                [class.text-muted]="!categoryLink.isActive"
-                >{{ category.label }}</a
+                [class.text-ink]="link.isCurrent"
+                [class.text-muted]="!link.isCurrent"
+                [class.underline]="link.isCurrent"
+                [class.decoration-accent]="link.isCurrent"
+                [class.decoration-2]="link.isCurrent"
+                [class.underline-offset-8]="link.isCurrent"
+                >{{ link.label }}</a
               >
             </li>
           }

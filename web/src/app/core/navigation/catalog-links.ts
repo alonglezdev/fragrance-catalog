@@ -1,7 +1,11 @@
+import { Params } from '@angular/router';
 import { Gender } from '../api/api-models';
 
 /** Address of the perfume listing. */
 export const catalogListingPath = '/perfumes';
+
+/** Address of the page with every brand, from A to Z. */
+export const catalogBrandsPath = '/marcas';
 
 /** Query param of the listing that carries the search, shared by the header search box and the listing. */
 export const catalogSearchParam = 'q';
@@ -13,6 +17,8 @@ export const catalogSearchParam = 'q';
 export const catalogFilterParams = {
   brand: 'marca',
   gender: 'genero',
+  minPrice: 'precio-min',
+  maxPrice: 'precio-max',
   onSale: 'oferta',
   giftSet: 'estuche',
 } as const;
@@ -26,3 +32,21 @@ export const catalogGenderValues: Readonly<Record<Exclude<Gender, 'Unspecified'>
   Men: 'caballero',
   Unisex: 'unisex',
 };
+
+const narrowingParamNames: readonly string[] = [
+  catalogSearchParam,
+  ...Object.values(catalogFilterParams),
+];
+
+/**
+ * Whether the listing address narrows the perfumes by exactly these params and nothing else, such as "genero=dama"
+ * alone. The order and the page do not narrow the listing, so they do not count.
+ */
+export function narrowsOnlyBy(expected: Params, current: Params): boolean {
+  const currentNarrowing = narrowingParamNames.filter((name) => current[name] !== undefined);
+  const expectedNames = Object.keys(expected);
+  return (
+    currentNarrowing.length === expectedNames.length &&
+    expectedNames.every((name) => String(current[name]) === String(expected[name]))
+  );
+}

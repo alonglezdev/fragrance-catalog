@@ -4,12 +4,18 @@ import {
   isActive,
   IsActiveMatchOptions,
   NavigationEnd,
+  Params,
+  PRIMARY_OUTLET,
   Router,
   RouterLink,
-  RouterLinkActive,
 } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { catalogListingPath, catalogSearchParam } from '../../core/navigation/catalog-links';
+import {
+  catalogBrandsPath,
+  catalogListingPath,
+  catalogSearchParam,
+  narrowsOnlyBy,
+} from '../../core/navigation/catalog-links';
 import { StoreInfoStore } from '../../core/store-info/store-info.store';
 import { SocialIconComponent } from '../../shared/ui/social-icon/social-icon.component';
 import { catalogCategories, headerTexts } from '../public-layout/public-layout-labels';
@@ -21,23 +27,24 @@ const listingPage: IsActiveMatchOptions = {
   matrixParams: 'ignored',
 };
 
-const categoryListing: IsActiveMatchOptions = {
-  paths: 'exact',
-  queryParams: 'subset',
-  fragment: 'ignored',
-  matrixParams: 'ignored',
-};
+interface HeaderNavLink {
+  readonly label: string;
+  readonly path: string;
+  readonly queryParams: Params | null;
+  readonly isCurrent: boolean;
+}
 
 /**
  * Header of the public catalog. The first row holds the store name, the search box on wide screens and the WhatsApp
- * chat; the second row lists the categories, marking the ones the listing shows. The listing has its own search, so
+ * chat; the second row lists the categories and the brands page. A category is marked only when it is the one filter
+ * of the listing, since a listing narrowed by more than that is no longer the category. The listing has its own search, so
  * the box hides there; on the page of a perfume the box and the categories hide, so the photo, the price and
  * "Lo quiero" fit in the first screen of a phone. The header does not stick to the top: the listing already sticks its
  * own search and filters there.
  */
 @Component({
   selector: 'app-public-header',
-  imports: [RouterLink, RouterLinkActive, SocialIconComponent],
+  imports: [RouterLink, SocialIconComponent],
   templateUrl: './public-header.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -47,9 +54,6 @@ export class PublicHeaderComponent {
   protected readonly homeLinkName = computed(() =>
     this.storeInfo.storeName() ? null : headerTexts.homeFallbackName,
   );
-  protected readonly categories = catalogCategories;
-  protected readonly listingPath = catalogListingPath;
-  protected readonly categoryMatch = categoryListing;
   private readonly router = inject(Router);
 
   protected readonly searchText = signal('');
@@ -67,6 +71,28 @@ export class PublicHeaderComponent {
     this.currentUrl().startsWith(`${catalogListingPath}/`),
   );
   protected readonly isSearchHidden = computed(() => this.isOnListing() || this.isOnPerfume());
+
+  protected readonly navLinks = computed<HeaderNavLink[]>(() => {
+    const url = this.router.parseUrl(this.currentUrl());
+    const path =
+      '/' +
+      (url.root.children[PRIMARY_OUTLET]?.segments ?? []).map((segment) => segment.path).join('/');
+    const isOnListing = path === catalogListingPath;
+    return [
+      ...catalogCategories.map((category) => ({
+        label: category.label,
+        path: catalogListingPath,
+        queryParams: category.queryParams,
+        isCurrent: isOnListing && narrowsOnlyBy(category.queryParams, url.queryParams),
+      })),
+      {
+        label: headerTexts.brandsLink,
+        path: catalogBrandsPath,
+        queryParams: null,
+        isCurrent: path === catalogBrandsPath,
+      },
+    ];
+  });
 
   protected typeSearch(event: Event): void {
     this.searchText.set((event.target as HTMLInputElement).value);

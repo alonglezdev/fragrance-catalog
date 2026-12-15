@@ -42,16 +42,33 @@ test.describe('header and footer on a phone', () => {
     await expectNoAccessibilityViolations(page);
   });
 
-  test('fits the categories of the header in the width of a small phone', async ({ page }) => {
+  test('slides the categories of the header sideways on a small phone', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto('/');
+    const brandsLink = headerCategories(page).getByRole('link', { name: 'Marcas', exact: true });
 
-    const lastCategory = headerCategories(page).getByRole('link', { name: 'Estuches' });
+    await expect(brandsLink).toHaveAttribute('href', '/marcas');
+    await headerCategories(page)
+      .getByRole('list')
+      .evaluate((list) => {
+        list.scrollLeft = list.scrollWidth;
+      });
 
-    await expect(lastCategory).toBeInViewport({ ratio: 1 });
+    await expect(brandsLink).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       360,
     );
+  });
+
+  test('marks Marcas on the brands page', async ({ page }) => {
+    await page.goto('/');
+
+    await headerCategories(page).getByRole('link', { name: 'Marcas', exact: true }).click();
+
+    await expect(page).toHaveURL(/\/marcas$/);
+    await expect(
+      headerCategories(page).getByRole('link', { name: 'Marcas', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   test('opens a category, marks it and hides the categories on a perfume', async ({ page }) => {
@@ -71,9 +88,9 @@ test.describe('header and footer on a phone', () => {
 
   test('stacks the footer columns, with categories and brands side by side', async ({ page }) => {
     await page.goto('/');
-    const categories = footer(page).getByRole('navigation', { name: 'Categorías' });
+    const categories = footer(page).getByRole('navigation', { name: 'Categorías del sitio' });
     const brands = footer(page).getByRole('navigation', { name: 'Marcas populares' });
-    const contact = footer(page).getByRole('region', { name: 'Contacto' });
+    const contact = footer(page).getByRole('region', { name: 'Compra y contacto' });
     await footer(page).scrollIntoViewIfNeeded();
 
     await expectCategoryLinks(categories);
@@ -96,6 +113,9 @@ test.describe('header and footer on a desktop', () => {
     const search = header(page).getByRole('searchbox', { name: 'Buscar perfumes' });
 
     expect(Math.abs((await topOf(search)) - (await topOf(name)))).toBeLessThan(16);
+    await expect(
+      header(page).getByRole('link', { name: /^Escríbenos por WhatsApp/ }),
+    ).toContainText('WhatsApp');
     expect(await topOf(headerCategories(page))).toBeGreaterThan(await topOf(search));
     await search.fill('lattafa');
     await search.press('Enter');
@@ -108,7 +128,7 @@ test.describe('header and footer on a desktop', () => {
     const titles = footer(page).getByRole('heading', { level: 2 });
     await footer(page).scrollIntoViewIfNeeded();
 
-    await expect(titles).toHaveText(['Categorías', 'Marcas populares', 'Contacto']);
+    await expect(titles).toHaveText(['Categorías', 'Marcas populares', 'Compra y contacto']);
     const tops = await Promise.all((await titles.all()).map(topOf));
     expect(new Set(tops).size).toBe(1);
     await expectNoAccessibilityViolations(page);

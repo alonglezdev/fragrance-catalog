@@ -36,9 +36,14 @@ const renderHeader = async (storeInfo: StoreInfo = storeWithoutWhatsApp) => {
 };
 
 const categories = () => screen.queryByRole('navigation', { name: 'Categorías' });
+const currentLinks = () =>
+  within(categories()!)
+    .getAllByRole('link')
+    .filter((link) => link.getAttribute('aria-current') === 'page')
+    .map((link) => link.textContent?.trim());
 
 describe('PublicHeaderComponent', () => {
-  it('links each category to the listing with its filter in the address', async () => {
+  it('links each category to the listing with its filter, and ends with the brands page', async () => {
     await renderHeader();
 
     const links = within(categories()!).getAllByRole('link');
@@ -49,19 +54,32 @@ describe('PublicHeaderComponent', () => {
       ['Unisex', '/perfumes?genero=unisex'],
       ['Ofertas', '/perfumes?oferta=si'],
       ['Estuches', '/perfumes?estuche=si'],
+      ['Marcas', '/marcas'],
     ]);
   });
 
-  it('marks the category the listing shows, even with other filters and an order', async () => {
+  it('marks the category when it is the only filter, whatever the order', async () => {
     const { goTo } = await renderHeader();
 
     await goTo('/perfumes?genero=caballero&orden=precio-asc');
 
-    const nav = categories()!;
-    expect(within(nav).getByRole('link', { name: 'Caballero' }).getAttribute('aria-current')).toBe(
-      'page',
-    );
-    expect(within(nav).getByRole('link', { name: 'Dama' }).getAttribute('aria-current')).toBeNull();
+    expect(currentLinks()).toEqual(['Caballero']);
+  });
+
+  it('marks no category when the listing has more than one filter', async () => {
+    const { goTo } = await renderHeader();
+
+    await goTo('/perfumes?genero=dama&oferta=si');
+
+    expect(currentLinks()).toEqual([]);
+  });
+
+  it('marks Marcas on the brands page', async () => {
+    const { goTo } = await renderHeader();
+
+    await goTo('/marcas');
+
+    expect(currentLinks()).toEqual(['Marcas']);
   });
 
   it('hides the search on the listing, and the search and categories on a perfume', async () => {

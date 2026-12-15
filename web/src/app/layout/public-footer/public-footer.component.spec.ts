@@ -98,7 +98,7 @@ describe('PublicFooterComponent', () => {
   it('links each category to the listing with its filter in the address', async () => {
     await renderFooter(storeWithoutContact);
 
-    const nav = screen.getByRole('navigation', { name: 'Categorías' });
+    const nav = screen.getByRole('navigation', { name: 'Categorías del sitio' });
     const links = within(nav).getAllByRole('link');
 
     expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
@@ -129,13 +129,13 @@ describe('PublicFooterComponent', () => {
 
     expect(screen.queryByRole('navigation', { name: 'Marcas populares' })).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByRole('navigation', { name: 'Categorías' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Categorías del sitio' })).toBeTruthy();
   });
 
   it('shows the WhatsApp number the way customers write it, and the hours', async () => {
     await renderFooter(storeWithEveryContact);
 
-    const contact = screen.getByRole('region', { name: 'Contacto' });
+    const contact = screen.getByRole('region', { name: 'Compra y contacto' });
     const whatsApp = within(contact).getByRole('link', {
       name: 'WhatsApp 33 1234 5678 (abre en otra pestaña)',
     });
@@ -150,7 +150,7 @@ describe('PublicFooterComponent', () => {
   it('leaves out the WhatsApp number and the hours when the store has none', async () => {
     await renderFooter(storeWithoutContact);
 
-    const contact = screen.getByRole('region', { name: 'Contacto' });
+    const contact = screen.getByRole('region', { name: 'Compra y contacto' });
 
     expect(within(contact).queryByRole('link')).toBeNull();
     expect(within(contact).getAllByRole('listitem')).toHaveLength(3);
