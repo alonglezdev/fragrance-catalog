@@ -9,6 +9,12 @@ public sealed class GetStoreInfo(ICatalogStore store)
     public async Task<StoreInfoDto> ExecuteAsync(CancellationToken cancellationToken)
     {
         var settings = await store.GetStoreSettingsAsync(cancellationToken);
-        return new StoreInfoDto(settings.StoreName, settings.HasWhatsAppNumber, WhatsAppLinkBuilder.BuildStoreChat(settings));
+        return new StoreInfoDto(
+            settings.StoreName,
+            settings.HasWhatsAppNumber,
+            WhatsAppLinkBuilder.BuildStoreChat(settings),
+            settings.InstagramUrl,
+            settings.FacebookUrl,
+            settings.BusinessHours);
     }
 }

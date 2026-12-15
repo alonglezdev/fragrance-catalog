@@ -20,4 +20,13 @@ public enum StoreSettingsErrorCode
 
     /// <summary>The WhatsApp message uses a placeholder that does not exist.</summary>
     UnknownPlaceholder,
+
+    /// <summary>The Instagram link is not an absolute https link on instagram.com.</summary>
+    InvalidInstagramUrl,
+
+    /// <summary>The Facebook link is not an absolute https link on facebook.com.</summary>
+    InvalidFacebookUrl,
+
+    /// <summary>The business hours text is longer than one footer line allows.</summary>
+    BusinessHoursTooLong,
 }

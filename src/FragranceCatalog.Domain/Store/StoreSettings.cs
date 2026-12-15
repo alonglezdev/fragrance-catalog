@@ -30,6 +30,18 @@ public sealed partial class StoreSettings
     /// <summary>Message customers send until the administrator changes it.</summary>
     public const string DefaultMessageTemplate = "Hola, me interesa el {product} ({price})";
 
+    /// <summary>Longest Instagram or Facebook profile link allowed.</summary>
+    public const int MaxSocialProfileUrlLength = 200;
+
+    /// <summary>Longest business hours text allowed, short enough to fit one line of the footer.</summary>
+    public const int MaxBusinessHoursLength = 80;
+
+    /// <summary>Host of Instagram profile links.</summary>
+    public const string InstagramHost = "instagram.com";
+
+    /// <summary>Host of Facebook page links.</summary>
+    public const string FacebookHost = "facebook.com";
+
     /// <summary>Placeholder replaced with the brand and product name.</summary>
     public const string ProductPlaceholder = "{product}";
 
@@ -41,6 +53,8 @@ public sealed partial class StoreSettings
 
     /// <summary>Placeholder replaced with the formatted sale price.</summary>
     public const string PricePlaceholder = "{price}";
+
+    private const string WwwSubdomain = "www.";
 
     private static readonly char[] _phoneFormattingCharacters = [' ', '-', '(', ')', '+'];
     private static readonly HashSet<string> _supportedPlaceholders = [ProductPlaceholder, BrandPlaceholder, SizePlaceholder, PricePlaceholder];
@@ -64,6 +78,15 @@ public sealed partial class StoreSettings
 
     /// <summary>Pre-written message with placeholders that opens in WhatsApp when a customer asks for a product.</summary>
     public string WhatsAppMessageTemplate { get; private set; }
+
+    /// <summary>Link to the store's Instagram profile shown in the footer, or null when the store has none.</summary>
+    public string? InstagramUrl { get; private set; }
+
+    /// <summary>Link to the store's Facebook page shown in the footer, or null when the store has none.</summary>
+    public string? FacebookUrl { get; private set; }
+
+    /// <summary>When the store answers messages, as free text such as "Lunes a sábado de 10 a 7", or null when not stated.</summary>
+    public string? BusinessHours { get; private set; }
 
     /// <summary>Whether customers can be sent to WhatsApp; without a number the buy button is hidden.</summary>
     public bool HasWhatsAppNumber => WhatsAppNumber.Length > 0;
@@ -106,6 +129,30 @@ public sealed partial class StoreSettings
         WhatsAppNumber = NormalizeWhatsAppNumber(whatsAppNumber);
         WhatsAppMessageTemplate = whatsAppMessageTemplate;
     }
+
+    /// <summary>Replaces the social profile links and business hours the footer shows; blank values are stored as null so the footer hides them.</summary>
+    /// <param name="instagramUrl">Absolute https link on instagram.com, or blank for none.</param>
+    /// <param name="facebookUrl">Absolute https link on facebook.com, or blank for none.</param>
+    /// <param name="businessHours">Free text up to <see cref="MaxBusinessHoursLength"/> characters, or blank for none.</param>
+    public void UpdatePublicContact(string? instagramUrl, string? facebookUrl, string? businessHours)
+    {
+        Guard.ThrowIfInvalid(ValidatePublicContact(instagramUrl, facebookUrl, businessHours));
+
+        InstagramUrl = TrimToNull(instagramUrl);
+        FacebookUrl = TrimToNull(facebookUrl);
+        BusinessHours = TrimToNull(businessHours);
+    }
+
+    /// <summary>Lists every problem of the proposed social links and business hours; an empty list means <see cref="UpdatePublicContact"/> will accept them.</summary>
+    /// <param name="instagramUrl">Instagram link, or blank for none.</param>
+    /// <param name="facebookUrl">Facebook link, or blank for none.</param>
+    /// <param name="businessHours">Business hours text, or blank for none.</param>
+    public static IReadOnlyList<StoreSettingsError> ValidatePublicContact(string? instagramUrl, string? facebookUrl, string? businessHours) =>
+    [
+        .. ValidateSocialProfileUrl(instagramUrl, InstagramHost, StoreSettingsErrorCode.InvalidInstagramUrl),
+        .. ValidateSocialProfileUrl(facebookUrl, FacebookHost, StoreSettingsErrorCode.InvalidFacebookUrl),
+        .. ValidateBusinessHours(businessHours),
+    ];
 
     /// <summary>Lists every problem of the proposed settings; an empty list means <see cref="Update"/> will accept them.</summary>
     /// <param name="storeName">Store name.</param>
@@ -160,6 +207,39 @@ public sealed partial class StoreSettings
 
         return errors;
     }
+
+    private static IEnumerable<StoreSettingsError> ValidateSocialProfileUrl(string? url, string expectedHost, StoreSettingsErrorCode errorCode)
+    {
+        var trimmed = TrimToNull(url);
+        if (trimmed is null)
+        {
+            return [];
+        }
+
+        return IsHttpsLinkOnHost(trimmed, expectedHost) ? [] : [new StoreSettingsError(errorCode, url!)];
+    }
+
+    private static bool IsHttpsLinkOnHost(string url, string expectedHost)
+    {
+        if (url.Length > MaxSocialProfileUrlLength || !Uri.TryCreate(url, UriKind.Absolute, out var uri))
+        {
+            return false;
+        }
+
+        var isExpectedHost = uri.Host.Equals(expectedHost, StringComparison.OrdinalIgnoreCase)
+            || uri.Host.Equals(WwwSubdomain + expectedHost, StringComparison.OrdinalIgnoreCase);
+        return uri.Scheme == Uri.UriSchemeHttps && isExpectedHost && uri.UserInfo.Length == 0;
+    }
+
+    private static IEnumerable<StoreSettingsError> ValidateBusinessHours(string? businessHours)
+    {
+        var trimmed = TrimToNull(businessHours);
+        return trimmed is not null && trimmed.Length > MaxBusinessHoursLength
+            ? [new StoreSettingsError(StoreSettingsErrorCode.BusinessHoursTooLong, trimmed.Length.ToString(CultureInfo.InvariantCulture))]
+            : [];
+    }
+
+    private static string? TrimToNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     [GeneratedRegex(@"\{[^{}]*\}")]
     private static partial Regex Placeholder();

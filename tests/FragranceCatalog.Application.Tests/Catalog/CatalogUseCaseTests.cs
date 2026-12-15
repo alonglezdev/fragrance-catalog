@@ -454,7 +454,7 @@ public sealed class CatalogUseCaseTests
     {
         var info = await new GetStoreInfo(_store).ExecuteAsync(Token);
 
-        info.ShouldBe(new StoreInfoDto(StoreSettings.DefaultStoreName, false, null));
+        info.ShouldBe(new StoreInfoDto(StoreSettings.DefaultStoreName, false, null, null, null, null));
     }
 
     [Fact]
@@ -464,7 +464,19 @@ public sealed class CatalogUseCaseTests
 
         var info = await new GetStoreInfo(_store).ExecuteAsync(Token);
 
-        info.ShouldBe(new StoreInfoDto("Mi Tienda", true, $"https://wa.me/{Number}"));
+        info.ShouldBe(new StoreInfoDto("Mi Tienda", true, $"https://wa.me/{Number}", null, null, null));
+    }
+
+    [Fact]
+    public async Task GetStoreInfo_WithPublicContact_ReportsSocialLinksAndBusinessHours()
+    {
+        _store.Settings.UpdatePublicContact("https://www.instagram.com/noreli", "https://facebook.com/noreli", "Lunes a sábado de 10 a 7");
+
+        var info = await new GetStoreInfo(_store).ExecuteAsync(Token);
+
+        info.InstagramUrl.ShouldBe("https://www.instagram.com/noreli");
+        info.FacebookUrl.ShouldBe("https://facebook.com/noreli");
+        info.BusinessHours.ShouldBe("Lunes a sábado de 10 a 7");
     }
 
     private static CatalogProductRecord Record(string name, decimal cost) => new(
