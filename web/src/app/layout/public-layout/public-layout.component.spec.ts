@@ -20,7 +20,12 @@ const renderWithStore = async (storeInfo: StoreInfo) => {
   return result;
 };
 
-const withoutPublicContact = { instagramUrl: null, facebookUrl: null, businessHours: null };
+const withoutPublicContact = {
+  whatsAppNumber: null,
+  instagramUrl: null,
+  facebookUrl: null,
+  businessHours: null,
+};
 
 describe('PublicLayoutComponent', () => {
   it('links the footer to the WhatsApp chat of the store', async () => {

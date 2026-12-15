@@ -13,6 +13,7 @@ public sealed class GetStoreInfo(ICatalogStore store)
             settings.StoreName,
             settings.HasWhatsAppNumber,
             WhatsAppLinkBuilder.BuildStoreChat(settings),
+            settings.HasWhatsAppNumber ? settings.WhatsAppNumber : null,
             settings.InstagramUrl,
             settings.FacebookUrl,
             settings.BusinessHours);

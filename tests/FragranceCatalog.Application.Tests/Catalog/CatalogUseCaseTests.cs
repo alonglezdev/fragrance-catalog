@@ -479,7 +479,7 @@ public sealed class CatalogUseCaseTests
     {
         var info = await new GetStoreInfo(_store).ExecuteAsync(Token);
 
-        info.ShouldBe(new StoreInfoDto(StoreSettings.DefaultStoreName, false, null, null, null, null));
+        info.ShouldBe(new StoreInfoDto(StoreSettings.DefaultStoreName, false, null, null, null, null, null));
     }
 
     [Fact]
@@ -489,7 +489,7 @@ public sealed class CatalogUseCaseTests
 
         var info = await new GetStoreInfo(_store).ExecuteAsync(Token);
 
-        info.ShouldBe(new StoreInfoDto("Mi Tienda", true, $"https://wa.me/{Number}", null, null, null));
+        info.ShouldBe(new StoreInfoDto("Mi Tienda", true, $"https://wa.me/{Number}", Number, null, null, null));
     }
 
     [Fact]

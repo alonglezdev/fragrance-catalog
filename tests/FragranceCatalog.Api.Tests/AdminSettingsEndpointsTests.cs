@@ -51,6 +51,7 @@ public sealed class AdminSettingsEndpointsTests(PostgresContainerFixture postgre
         publicStore.GetProperty("storeName").GetString().ShouldBe("Mi Tienda");
         publicStore.GetProperty("hasWhatsApp").GetBoolean().ShouldBeTrue();
         publicStore.GetProperty("whatsAppUrl").GetString().ShouldBe("https://wa.me/523312345678");
+        publicStore.GetProperty("whatsAppNumber").GetString().ShouldBe("523312345678");
     }
 
     [Fact]

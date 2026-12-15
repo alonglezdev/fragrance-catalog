@@ -2612,6 +2612,8 @@ export interface components {
             hasWhatsApp: boolean;
             /** @description Link to a chat with the store without a product message, for the footer; null when there is no number. */
             whatsAppUrl: null | string;
+            /** @description Digits of the WhatsApp number with country code, already public inside WhatsAppUrl, so the footer can show it; null when there is no number. */
+            whatsAppNumber: null | string;
             /** @description Instagram profile link for the footer; null when not configured. */
             instagramUrl: null | string;
             /** @description Facebook page link for the footer; null when not configured. */
