@@ -17,6 +17,8 @@ import { exampleWhatsAppMessage } from '../../data-access/whatsapp-message';
 
 type StoreField = keyof StoreSettingsValues;
 
+type StoreDraft = Readonly<Record<StoreField, string>>;
+
 const storeFieldCodes: FieldCodes<StoreField> = {
   storeName: ['StoreNameRequired', 'StoreNameTooLong'],
   whatsAppNumber: ['InvalidWhatsAppNumber'],
@@ -25,11 +27,28 @@ const storeFieldCodes: FieldCodes<StoreField> = {
     'MessageTemplateTooLong',
     'UnknownPlaceholder',
   ],
+  instagramUrl: ['InvalidInstagramUrl'],
+  facebookUrl: ['InvalidFacebookUrl'],
+  businessHours: ['BusinessHoursTooLong'],
+};
+
+const draftOf = (settings: StoreSettings): StoreDraft => ({
+  storeName: settings.storeName,
+  whatsAppNumber: settings.whatsAppNumber,
+  whatsAppMessageTemplate: settings.whatsAppMessageTemplate,
+  instagramUrl: settings.instagramUrl ?? '',
+  facebookUrl: settings.facebookUrl ?? '',
+  businessHours: settings.businessHours ?? '',
+});
+
+const blankToNull = (value: string): string | null => {
+  const trimmed = value.trim();
+  return trimmed === '' ? null : trimmed;
 };
 
 const messageTemplateRows = 3;
 
-/** Settings of the store: its name, the WhatsApp number and the message, with a preview of that message. */
+/** Settings of the store: its name, the WhatsApp number and the message with its preview, and the social links and hours the footer shows. */
 @Component({
   selector: 'app-store-settings-form',
   imports: [ButtonComponent, TextFieldComponent, TextareaFieldComponent],
@@ -49,7 +68,7 @@ export class StoreSettingsFormComponent {
   protected readonly limits = storeSettingLimits;
   protected readonly placeholders = messagePlaceholders;
   protected readonly templateRows = messageTemplateRows;
-  protected readonly draft = linkedSignal<StoreSettingsValues>(() => ({ ...this.settings() }));
+  protected readonly draft = linkedSignal<StoreDraft>(() => draftOf(this.settings()));
   protected readonly isSubmitted = linkedSignal({
     source: this.settings,
     computation: () => false,
@@ -60,7 +79,7 @@ export class StoreSettingsFormComponent {
     exampleWhatsAppMessage(this.draft().whatsAppMessageTemplate),
   );
 
-  protected change(change: Partial<StoreSettingsValues>): void {
+  protected change(change: Partial<StoreDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...change }));
   }
 
@@ -89,6 +108,9 @@ export class StoreSettingsFormComponent {
       storeName: draft.storeName.trim(),
       whatsAppNumber: draft.whatsAppNumber.trim(),
       whatsAppMessageTemplate: draft.whatsAppMessageTemplate,
+      instagramUrl: blankToNull(draft.instagramUrl),
+      facebookUrl: blankToNull(draft.facebookUrl),
+      businessHours: blankToNull(draft.businessHours),
     });
   }
 }

@@ -36,6 +36,11 @@ const messagesByCode: Readonly<Record<ApiErrorCode, MessageTemplate>> = {
   MessageTemplateTooLong: 'El mensaje de WhatsApp puede tener hasta 500 caracteres.',
   UnknownPlaceholder: (placeholder) =>
     `El marcador ${placeholder} no existe. Usa {product}, {brand}, {size} o {price}.`,
+  InvalidInstagramUrl:
+    'El enlace de Instagram debe empezar con https://instagram.com/ (por ejemplo https://instagram.com/tutienda).',
+  InvalidFacebookUrl:
+    'El enlace de Facebook debe empezar con https://facebook.com/ (por ejemplo https://facebook.com/tutienda).',
+  BusinessHoursTooLong: 'El horario puede tener hasta 80 caracteres.',
   DailySyncTimeNotWholeMinute: 'La hora debe ser en minutos exactos, sin segundos.',
   FailureThresholdPercentOutOfRange: 'El porcentaje de fallas debe estar entre 1 y 100.',
   DelayBetweenRequestsOutOfRange: 'La pausa entre peticiones debe estar entre 250 y 10,000 ms.',

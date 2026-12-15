@@ -59,6 +59,35 @@
       </p>
     </div>
   </div>
+  <div class="grid gap-4 md:grid-cols-2">
+    <app-text-field
+      type="url"
+      label="Instagram"
+      placeholder="https://instagram.com/tutienda"
+      hint="Opcional. Si lo dejas vacío, no aparece en el pie."
+      [value]="draft().instagramUrl"
+      [error]="errorOf('instagramUrl')"
+      (valueChange)="change({ instagramUrl: $event })"
+    />
+    <app-text-field
+      type="url"
+      label="Facebook"
+      placeholder="https://facebook.com/tutienda"
+      hint="Opcional. Si lo dejas vacío, no aparece en el pie."
+      [value]="draft().facebookUrl"
+      [error]="errorOf('facebookUrl')"
+      (valueChange)="change({ facebookUrl: $event })"
+    />
+  </div>
+  <app-text-field
+    label="Horario de atención"
+    placeholder="Lunes a sábado de 10 a 7"
+    hint="Opcional. Se muestra en el pie, junto al WhatsApp."
+    [maxLength]="limits.businessHoursMaxLength"
+    [value]="draft().businessHours"
+    [error]="errorOf('businessHours')"
+    (valueChange)="change({ businessHours: $event })"
+  />
   <div>
     <button appButton type="submit" [loading]="isSaving()">Guardar datos de la tienda</button>
   </div>

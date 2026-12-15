@@ -20,12 +20,15 @@ const renderWithStore = async (storeInfo: StoreInfo) => {
   return result;
 };
 
+const withoutPublicContact = { instagramUrl: null, facebookUrl: null, businessHours: null };
+
 describe('PublicLayoutComponent', () => {
   it('links the footer to the WhatsApp chat of the store', async () => {
     await renderWithStore({
       storeName: 'Tienda',
       hasWhatsApp: true,
       whatsAppUrl: 'https://wa.me/523312345678',
+      ...withoutPublicContact,
     });
 
     const link = screen.getByRole('link', {
@@ -37,7 +40,12 @@ describe('PublicLayoutComponent', () => {
   });
 
   it('hides the WhatsApp link when the store has no number', async () => {
-    await renderWithStore({ storeName: 'Tienda', hasWhatsApp: false, whatsAppUrl: null });
+    await renderWithStore({
+      storeName: 'Tienda',
+      hasWhatsApp: false,
+      whatsAppUrl: null,
+      ...withoutPublicContact,
+    });
 
     expect(
       screen.queryByRole('link', { name: 'Escríbenos por WhatsApp (abre en otra pestaña)' }),
@@ -45,7 +53,12 @@ describe('PublicLayoutComponent', () => {
   });
 
   it('skips to the content without leaving the page', async () => {
-    await renderWithStore({ storeName: 'Tienda', hasWhatsApp: false, whatsAppUrl: null });
+    await renderWithStore({
+      storeName: 'Tienda',
+      hasWhatsApp: false,
+      whatsAppUrl: null,
+      ...withoutPublicContact,
+    });
 
     const wasNotCancelled = fireEvent.click(
       screen.getByRole('link', { name: 'Saltar al contenido' }),
@@ -60,6 +73,7 @@ describe('PublicLayoutComponent', () => {
       storeName: 'Tienda',
       hasWhatsApp: false,
       whatsAppUrl: null,
+      ...withoutPublicContact,
     });
     const router = TestBed.inject(Router);
     const goTo = async (url: string) => {

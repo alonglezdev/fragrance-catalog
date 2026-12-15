@@ -19,6 +19,9 @@ const storeSettings = {
   storeName: 'Tienda de prueba',
   whatsAppNumber: '523312345678',
   whatsAppMessageTemplate: 'Hola, me interesa el {product} ({price})',
+  instagramUrl: 'https://instagram.com/tienda',
+  facebookUrl: null,
+  businessHours: null,
 };
 
 describe('SettingsPage', () => {
@@ -105,6 +108,53 @@ describe('SettingsPage', () => {
     expect(
       screen.getByText('El marcador {color} no existe. Usa {product}, {brand}, {size} o {price}.'),
     ).toBeTruthy();
+  });
+
+  it('sends the social links and hours trimmed, and blank ones as null', async () => {
+    const { backend } = await renderPage();
+
+    fireEvent.input(screen.getByLabelText('Instagram'), { target: { value: '   ' } });
+    fireEvent.input(screen.getByLabelText('Facebook'), {
+      target: { value: ' https://facebook.com/tienda ' },
+    });
+    fireEvent.input(screen.getByLabelText('Horario de atención'), {
+      target: { value: 'Lunes a sábado de 10 a 7' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de la tienda' }));
+    const save = await waitForRequest(backend, '/api/admin/settings/store');
+
+    expect(save.request.body).toEqual({
+      storeName: 'Tienda de prueba',
+      whatsAppNumber: '523312345678',
+      whatsAppMessageTemplate: 'Hola, me interesa el {product} ({price})',
+      instagramUrl: null,
+      facebookUrl: 'https://facebook.com/tienda',
+      businessHours: 'Lunes a sábado de 10 a 7',
+    });
+  });
+
+  it('marks the social link and hours fields the API rejects', async () => {
+    const { backend, fixture } = await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de la tienda' }));
+    const save = await waitForRequest(backend, '/api/admin/settings/store');
+    save.flush(
+      {
+        status: 400,
+        errors: [
+          { code: 'InvalidInstagramUrl', value: 'http://x', position: null },
+          { code: 'InvalidFacebookUrl', value: 'http://y', position: null },
+          { code: 'BusinessHoursTooLong', value: '81', position: null },
+        ],
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await settle(fixture);
+
+    expect(screen.getByLabelText('Instagram').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText('Facebook').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('El horario puede tener hasta 80 caracteres.')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('sends the sync time in whole minutes and shows errors that belong to no field above the form', async () => {

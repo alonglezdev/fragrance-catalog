@@ -1928,7 +1928,7 @@ export interface components {
          * @description Stable name of a business error; the panel shows a message for each one.
          * @enum {string}
          */
-        ApiErrorCode: "BasePercentOutOfRange" | "BrandNotFound" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort";
+        ApiErrorCode: "BasePercentOutOfRange" | "BrandNotFound" | "BusinessHoursTooLong" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidFacebookUrl" | "InvalidInstagramUrl" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort";
         /**
          * @description Shape of every error response, as the OpenAPI document describes it so the frontend can generate its types.
          *     The API writes it through ProblemDetails; this type exists only to document it.
@@ -2610,6 +2610,12 @@ export interface components {
             hasWhatsApp: boolean;
             /** @description Link to a chat with the store without a product message, for the footer; null when there is no number. */
             whatsAppUrl: null | string;
+            /** @description Instagram profile link for the footer; null when not configured. */
+            instagramUrl: null | string;
+            /** @description Facebook page link for the footer; null when not configured. */
+            facebookUrl: null | string;
+            /** @description When the store answers messages; null when not stated. */
+            businessHours: null | string;
         };
         /** @description Store settings as the admin panel shows them, including the template the public endpoint must not expose. */
         StoreSettingsDto: {
@@ -2619,6 +2625,12 @@ export interface components {
             whatsAppNumber: string;
             /** @description Message with placeholders. */
             whatsAppMessageTemplate: string;
+            /** @description Instagram profile link, or null when not configured. */
+            instagramUrl: null | string;
+            /** @description Facebook page link, or null when not configured. */
+            facebookUrl: null | string;
+            /** @description When the store answers messages, or null when not stated. */
+            businessHours: null | string;
         };
         /** @description Store settings proposed by the administrator. */
         StoreSettingsValues: {
@@ -2628,6 +2640,12 @@ export interface components {
             whatsAppNumber: string;
             /** @description Message with placeholders. */
             whatsAppMessageTemplate: string;
+            /** @description Instagram profile link, or empty or null to hide it from the footer. */
+            instagramUrl?: null | string;
+            /** @description Facebook page link, or empty or null to hide it from the footer. */
+            facebookUrl?: null | string;
+            /** @description When the store answers messages, or empty or null to hide it from the footer. */
+            businessHours?: null | string;
         };
         /** @description One sync with the reason of every failure, for the admin detail page. */
         SyncRunDetailDto: {
