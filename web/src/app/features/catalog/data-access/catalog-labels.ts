@@ -166,8 +166,9 @@ export const catalogPageTexts = {
 
 /** Texts of the home page sections. */
 export const homeTexts = {
-  heading: 'Perfumes originales para dama, caballero y unisex',
-  howToBuy: 'Pídelo por WhatsApp y te atiende una persona.',
+  heading: 'Perfumes originales',
+  howToBuy: 'Pídelo por WhatsApp y te lo enviamos a todo México.',
+  shippingOnly: 'Te lo enviamos a todo México.',
   offersTitle: 'Ofertas',
   allOffers: 'Ver todas las ofertas',
   featuredTitle: 'Destacados',
@@ -189,13 +190,6 @@ export const homeTexts = {
   contactButton: 'Escríbenos por WhatsApp',
   contactButtonName: 'Escríbenos por WhatsApp (abre en otra pestaña)',
 } as const;
-
-/** Facts the home page states under its heading, shorter than those of a perfume page so the strip stays short. */
-export const homeFacts: readonly string[] = [
-  storeFacts.originals,
-  storeFacts.nationwideShipping,
-  storeFacts.payment,
-];
 
 /** Hint under an error that loaded nothing: blames the connection only when the request never reached the store. */
 export function loadErrorHint(isConnectionFailure: boolean): string {

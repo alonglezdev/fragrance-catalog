@@ -13,7 +13,6 @@ import {
 import {
   allPerfumesLabel,
   catalogPageTexts,
-  homeFacts,
   homeTexts,
   loadErrorHint,
   perfumeCountLabel,
@@ -33,9 +32,10 @@ const mostExpensiveFirstListing = queryParamsFromFilters({
 const brandPlaceholderCount = 12;
 
 /**
- * Home page: a short strip with a way into the whole catalog, then perfumes from the first screen. The header already
- * offers the categories, so the strip does not repeat them. Offers, the perfumes the owner
- * features and the discovery row come first, then the popular brands and an invitation to write on WhatsApp.
+ * Home page: a short strip with the heading, how to buy and a way into the whole catalog, then perfumes from the first
+ * screen. The categories live in the header and the store facts in the footer and on each perfume, so the strip
+ * repeats neither. Offers, the perfumes the owner features and the discovery row come first, then the popular brands
+ * and an invitation to write on WhatsApp.
  */
 @Component({
   selector: 'app-home-page',
@@ -57,7 +57,9 @@ export class HomePage {
   private readonly seo = inject(SeoService);
 
   protected readonly texts = homeTexts;
-  protected readonly facts = homeFacts.join(' · ');
+  protected readonly intro = computed(() =>
+    this.storeInfo.hasWhatsApp() ? homeTexts.howToBuy : homeTexts.shippingOnly,
+  );
   protected readonly discoveryErrorHint = computed(() =>
     loadErrorHint(this.store.isDiscoveryOffline()),
   );
