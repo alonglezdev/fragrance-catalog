@@ -168,7 +168,6 @@ export const catalogPageTexts = {
 export const homeTexts = {
   heading: 'Perfumes originales para dama, caballero y unisex',
   howToBuy: 'Pídelo por WhatsApp y te atiende una persona.',
-  genderShortcuts: 'Perfumes por género',
   offersTitle: 'Ofertas',
   allOffers: 'Ver todas las ofertas',
   featuredTitle: 'Destacados',

@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { catalogFilterParams, catalogListingPath } from '../../core/navigation/catalog-links';
+import {
+  catalogBrandsPath,
+  catalogFilterParams,
+  catalogListingPath,
+} from '../../core/navigation/catalog-links';
 import { PopularBrandsStore } from '../../core/popular-brands/popular-brands.store';
 import { StoreInfoStore } from '../../core/store-info/store-info.store';
 import {
@@ -46,6 +50,7 @@ export class PublicFooterComponent {
   protected readonly texts = footerTexts;
   protected readonly categories = catalogCategories;
   protected readonly listingPath = catalogListingPath;
+  protected readonly brandsPath = catalogBrandsPath;
 
   protected readonly socialLinks = computed<SocialLink[]>(() => {
     const storeName = this.storeInfo.storeName();

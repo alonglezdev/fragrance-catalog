@@ -11,17 +11,9 @@
         <span>{{ facts }}</span>
       </p>
     </div>
-    <nav [attr.aria-label]="texts.genderShortcuts" class="flex flex-wrap items-center gap-2">
-      @for (shortcut of genderShortcuts; track shortcut.label) {
-        <a
-          appButton
-          variant="secondary"
-          routerLink="/perfumes"
-          [queryParams]="shortcut.queryParams"
-          >{{ shortcut.label }}</a
-        >
-      }
-    </nav>
+    <a appButton variant="secondary" routerLink="/perfumes" class="self-start">{{
+      texts.seeAllPerfumes
+    }}</a>
   </div>
 </section>
 

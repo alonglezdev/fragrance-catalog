@@ -110,7 +110,7 @@ describe('PublicFooterComponent', () => {
     ]);
   });
 
-  it('lists at most six popular brands, each linked to its perfumes', async () => {
+  it('lists at most six popular brands, each linked to its perfumes, then every brand', async () => {
     await renderFooter(
       storeWithoutContact,
       Array.from({ length: 8 }, (_, index) => brand(index + 1)),
@@ -119,9 +119,11 @@ describe('PublicFooterComponent', () => {
     const nav = screen.getByRole('navigation', { name: 'Marcas populares' });
     const links = within(nav).getAllByRole('link');
 
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(7);
     expect(links[0]?.textContent?.trim()).toBe('Marca 1');
     expect(links[0]?.getAttribute('href')).toBe('/perfumes?marca=marca-1');
+    expect(links[6]?.textContent?.trim()).toBe('Ver todas las marcas');
+    expect(links[6]?.getAttribute('href')).toBe('/marcas');
   });
 
   it('hides the popular brands column when the brands fail to load', async () => {

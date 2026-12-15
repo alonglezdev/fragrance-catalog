@@ -54,7 +54,7 @@ test.describe('public catalog', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Ver todas las marcas' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Ver todas las marcas' }).click();
 
     await expect(page).toHaveURL(/\/marcas$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Marcas' })).toBeVisible();

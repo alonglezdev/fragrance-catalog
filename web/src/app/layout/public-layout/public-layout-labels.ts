@@ -45,6 +45,7 @@ export const footerTexts = {
   categoriesTitle: 'Categorías',
   categoriesName: 'Categorías del sitio',
   brandsTitle: 'Marcas populares',
+  allBrands: 'Ver todas las marcas',
   contactTitle: 'Compra y contacto',
   whatsAppPrefix: 'WhatsApp',
   localDelivery: 'Entrega local en Guadalajara',

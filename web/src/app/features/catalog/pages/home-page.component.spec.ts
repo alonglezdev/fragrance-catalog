@@ -245,6 +245,15 @@ describe('HomePage', () => {
     ).toBeTruthy();
   });
 
+  it('offers one way into the whole catalog under the heading, not the categories', async () => {
+    await renderPage();
+
+    expect(screen.getByRole('link', { name: 'Ver todos los perfumes' }).getAttribute('href')).toBe(
+      '/perfumes',
+    );
+    expect(screen.queryByRole('link', { name: 'Dama' })).toBeNull();
+  });
+
   it('does not promise WhatsApp under the heading when the store has no number', async () => {
     await renderPage();
 

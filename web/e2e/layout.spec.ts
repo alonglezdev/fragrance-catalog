@@ -37,6 +37,11 @@ test.describe('header and footer on a phone', () => {
     await page.goto('/');
 
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+    const allPerfumes = page
+      .getByRole('main')
+      .getByRole('link', { name: 'Ver todos los perfumes' });
+    await expect(allPerfumes).toBeInViewport({ ratio: 1 });
+    await expect(allPerfumes).toHaveAttribute('href', '/perfumes');
     await expectCategoryLinks(headerCategories(page));
     await expect(header(page).getByRole('searchbox', { name: 'Buscar perfumes' })).toBeVisible();
     await expectNoAccessibilityViolations(page);
@@ -94,8 +99,13 @@ test.describe('header and footer on a phone', () => {
     await footer(page).scrollIntoViewIfNeeded();
 
     await expectCategoryLinks(categories);
-    await expect(brands.getByRole('link')).not.toHaveCount(0);
-    expect(await brands.getByRole('link').count()).toBeLessThanOrEqual(maxFooterBrands);
+    const brandLinks = brands.locator('a[href^="/perfumes?marca="]');
+    await expect(brandLinks).not.toHaveCount(0);
+    expect(await brandLinks.count()).toBeLessThanOrEqual(maxFooterBrands);
+    await expect(brands.getByRole('link', { name: 'Ver todas las marcas' })).toHaveAttribute(
+      'href',
+      '/marcas',
+    );
     expect(await topOf(brands)).toBe(await topOf(categories));
     expect(await topOf(contact)).toBeGreaterThan(await topOf(categories));
     await expect(footer(page)).toContainText(`© ${new Date().getFullYear()}`);

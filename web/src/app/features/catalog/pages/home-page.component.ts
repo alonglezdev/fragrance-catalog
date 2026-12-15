@@ -13,8 +13,6 @@ import {
 import {
   allPerfumesLabel,
   catalogPageTexts,
-  genderFilters,
-  genderLabels,
   homeFacts,
   homeTexts,
   loadErrorHint,
@@ -23,7 +21,6 @@ import {
 import { HomeShelf, HomeStore } from '../data-access/home.store';
 import {
   emptyListingFilters,
-  genderUrlValue,
   listingParamNames,
   queryParamsFromFilters,
 } from '../data-access/listing-filters';
@@ -36,7 +33,8 @@ const mostExpensiveFirstListing = queryParamsFromFilters({
 const brandPlaceholderCount = 12;
 
 /**
- * Home page: a short strip with shortcuts by gender, then perfumes from the first screen. Offers, the perfumes the owner
+ * Home page: a short strip with a way into the whole catalog, then perfumes from the first screen. The header already
+ * offers the categories, so the strip does not repeat them. Offers, the perfumes the owner
  * features and the discovery row come first, then the popular brands and an invitation to write on WhatsApp.
  */
 @Component({
@@ -70,10 +68,6 @@ export class HomePage {
     { length: brandPlaceholderCount },
     (_, index) => index,
   );
-  protected readonly genderShortcuts = genderFilters.map((gender) => ({
-    label: genderLabels[gender],
-    queryParams: { [listingParamNames.gender]: genderUrlValue(gender) },
-  }));
   protected readonly offersLink = computed<ShelfLink | null>(() =>
     this.store.hasMoreOffers() ? { label: homeTexts.allOffers, queryParams: offersListing } : null,
   );
