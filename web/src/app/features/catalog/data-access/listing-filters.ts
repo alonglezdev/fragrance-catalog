@@ -1,6 +1,11 @@
 import { Params } from '@angular/router';
 import { CatalogProductsQuery, CatalogSort, Gender } from '../../../core/api/api-models';
-import { catalogSearchParam } from '../../../core/navigation/catalog-links';
+import {
+  catalogFilterOnValue,
+  catalogFilterParams,
+  catalogGenderValues,
+  catalogSearchParam,
+} from '../../../core/navigation/catalog-links';
 
 /** Genders a customer can filter by. */
 export type GenderFilter = Exclude<Gender, 'Unspecified'>;
@@ -27,27 +32,21 @@ export const listingPageSize = 24;
 /** Names of the listing parameters in the address bar, in Spanish so a shared link reads well. */
 export const listingParamNames = {
   search: catalogSearchParam,
-  brand: 'marca',
-  gender: 'genero',
+  brand: catalogFilterParams.brand,
+  gender: catalogFilterParams.gender,
   minPrice: 'precio-min',
   maxPrice: 'precio-max',
-  onSale: 'oferta',
-  giftSet: 'estuche',
+  onSale: catalogFilterParams.onSale,
+  giftSet: catalogFilterParams.giftSet,
   sort: 'orden',
   page: 'pagina',
 } as const;
 
-const genderByUrlValue: Readonly<Record<string, GenderFilter>> = {
-  dama: 'Women',
-  caballero: 'Men',
-  unisex: 'Unisex',
-};
+const urlValueByGender = catalogGenderValues;
 
-const urlValueByGender: Readonly<Record<GenderFilter, string>> = {
-  Women: 'dama',
-  Men: 'caballero',
-  Unisex: 'unisex',
-};
+const genderByUrlValue: Readonly<Record<string, GenderFilter>> = Object.fromEntries(
+  Object.entries(urlValueByGender).map(([gender, urlValue]) => [urlValue, gender as GenderFilter]),
+);
 
 const sortByUrlValue: Readonly<Record<string, CatalogSort>> = {
   nombre: 'Name',
@@ -61,8 +60,8 @@ const urlValueBySort: Readonly<Record<CatalogSort, string>> = {
   PriceDescending: 'precio-desc',
 };
 
-const onSaleUrlValue = 'si';
-const giftSetUrlValue = 'si';
+const onSaleUrlValue = catalogFilterOnValue;
+const giftSetUrlValue = catalogFilterOnValue;
 const defaultSort: CatalogSort = 'Name';
 const firstPage = 1;
 

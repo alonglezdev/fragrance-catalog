@@ -94,7 +94,9 @@ test.describe('public catalog', () => {
     await page.getByRole('button', { name: /^Ver .*perfumes?$/ }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Filtros 1 activo$/ })).toBeVisible();
-    await expect(page.getByRole('list').getByRole('link').first()).toContainText(brand!.name);
+    await expect(page.getByRole('main').getByRole('list').getByRole('link').first()).toContainText(
+      brand!.name,
+    );
 
     await page.getByLabel('Ordenar por').selectOption({ label: 'Precio, menor a mayor' });
     await expect(page).toHaveURL(/orden=precio-asc/);
@@ -170,7 +172,7 @@ test.describe('public catalog', () => {
 
   test('goes back over filters but not over each pause of a search', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link').click();
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     const search = page.getByRole('searchbox', { name: 'Buscar por perfume o marca' });
     await search.pressSequentially('lat');
     await expect(page).toHaveURL(/q=lat$/);

@@ -6,7 +6,6 @@ import {
   CatalogProduct,
   CatalogProductDetail,
   CatalogProductsQuery,
-  PopularBrand,
 } from '../../../core/api/api-models';
 
 const catalogPath = '/api/catalog';
@@ -37,13 +36,6 @@ export class CatalogApi {
   /** Perfumes the store added after its first import, the newest first; empty when there are none. */
   newArrivals(): HttpResourceRef<CatalogProduct[]> {
     return httpResource<CatalogProduct[]>(() => `${catalogPath}/products/new`, {
-      defaultValue: [],
-    });
-  }
-
-  /** Brands with the most visible perfumes, from most to fewest. */
-  popularBrands(): HttpResourceRef<PopularBrand[]> {
-    return httpResource<PopularBrand[]>(() => `${catalogPath}/brands/popular`, {
       defaultValue: [],
     });
   }
