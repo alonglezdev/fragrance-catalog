@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { pricingConfiguration } from '../../../../../../testing/pricing';
 import { ErrorMessage } from '../../../../../core/errors/error-messages';
 import { rangeDraftsOf } from '../../data-access/range-drafts';
@@ -52,5 +52,18 @@ describe('PriceRangeEditorComponent', () => {
 
     expect(summary(4).getAttribute('aria-expanded')).toBe('true');
     expect(summary(4).textContent).toMatch(/De … en adelante\s*→\s*\+ …/);
+  });
+
+  it('switches a range between pesos and percent with the segmented control next to its amount', async () => {
+    const { fixture } = await renderEditor();
+
+    const unit = screen.getByRole('radiogroup', { name: 'Pesos o porcentaje, rango 1' });
+    fireEvent.click(within(unit).getByRole('radio', { name: 'porcentaje' }));
+    await fixture.whenStable();
+
+    expect(
+      (within(unit).getByRole('radio', { name: 'porcentaje' }) as HTMLInputElement).checked,
+    ).toBe(true);
+    expect(summary(1).textContent).toMatch(/→\s*\+ 200%/);
   });
 });

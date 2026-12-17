@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** Help text and error message under a field, with the ids its control points to through aria-describedby. */
+/**
+ * Help text and error message under a field, with the ids its control points to through aria-describedby. Without
+ * either it hides, so it adds no gap under the field.
+ */
 @Component({
   selector: 'app-field-messages',
   template: `
@@ -11,7 +14,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       <p [id]="errorId()" class="text-small font-medium text-danger">{{ error() }}</p>
     }
   `,
-  host: { class: 'flex flex-col gap-1' },
+  host: { class: 'flex flex-col gap-1 empty:hidden' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FieldMessagesComponent {

@@ -9,6 +9,7 @@ import {
   RoundingMode,
 } from '../../../../core/api/api-models';
 import { ChoiceOption } from '../../../../shared/ui/choice-group/choice-group.component';
+import { SegmentedOption } from '../../../../shared/ui/segmented-control/segmented-control.component';
 import { SelectOption } from '../../../../shared/ui/select-field/select-field.component';
 import { countText } from '../../../../shared/util/count-text';
 import { formatPrice } from '../../../../shared/util/format-price';
@@ -81,9 +82,9 @@ const roundingInWords: Readonly<Record<RoundingMode, string>> = {
 };
 
 /** Options of the unit of a range: an amount in pesos or a percent of the cost. */
-export const rangeUnitOptions: readonly SelectOption[] = [
-  { value: 'AddAmount', label: '$' },
-  { value: 'AddPercent', label: '%' },
+export const rangeUnitOptions: readonly SegmentedOption[] = [
+  { value: 'AddAmount', label: '$', accessibleLabel: 'pesos' },
+  { value: 'AddPercent', label: '%', accessibleLabel: 'porcentaje' },
 ];
 
 /** Texts of the search that picks a perfume or a brand. */

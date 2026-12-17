@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/** Label of a field, with a visual mark when it is required. */
+/**
+ * Label of a field, with a visual mark when it is required. Its host takes no box, so a hidden label adds no gap to the
+ * field it heads.
+ */
 @Component({
   selector: 'app-field-label',
   template: `
@@ -11,6 +14,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       }
     </label>
   `,
+  host: { class: 'contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FieldLabelComponent {
