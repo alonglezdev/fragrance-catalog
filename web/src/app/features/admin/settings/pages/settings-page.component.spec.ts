@@ -62,6 +62,7 @@ describe('SettingsPage', () => {
   it('opens the advanced sync settings when the API rejects one of them', async () => {
     const { backend, fixture, container } = await renderPage();
 
+    fireEvent.click(screen.getByRole('switch', { name: 'Actualizar todos los días' }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes de actualización' }));
     const save = await waitForRequest(backend, '/api/admin/settings/sync');
     save.flush(
@@ -77,6 +78,23 @@ describe('SettingsPage', () => {
     expect(screen.getByText('El porcentaje de fallas debe estar entre 1 y 100.')).toBeTruthy();
   });
 
+  it('keeps each save button quiet and off until its form changes, then makes only that one the main action', async () => {
+    const { fixture } = await renderPage();
+    const saveSync = screen.getByRole('button', { name: 'Guardar ajustes de actualización' });
+    const saveStore = screen.getByRole('button', { name: 'Guardar datos de la tienda' });
+
+    expect(saveSync.hasAttribute('disabled')).toBe(true);
+    expect(saveStore.hasAttribute('disabled')).toBe(true);
+    expect(saveSync.className).not.toContain('bg-primary');
+
+    fireEvent.input(screen.getByLabelText('Horario de atención'), { target: { value: 'Diario' } });
+    await settle(fixture);
+
+    expect(saveStore.hasAttribute('disabled')).toBe(false);
+    expect(saveStore.className).toContain('bg-primary');
+    expect(saveSync.className).not.toContain('bg-primary');
+  });
+
   it('previews the WhatsApp message with an example perfume', async () => {
     await renderPage();
 
@@ -90,6 +108,7 @@ describe('SettingsPage', () => {
   it('marks the fields the API rejects', async () => {
     const { backend, fixture } = await renderPage();
 
+    fireEvent.input(screen.getByLabelText('Horario de atención'), { target: { value: 'Diario' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de la tienda' }));
     const save = await waitForRequest(backend, '/api/admin/settings/store');
     expect(save.request.method).toBe('PUT');
@@ -137,6 +156,7 @@ describe('SettingsPage', () => {
   it('marks the social link and hours fields the API rejects', async () => {
     const { backend, fixture } = await renderPage();
 
+    fireEvent.input(screen.getByLabelText('Horario de atención'), { target: { value: 'Diario' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de la tienda' }));
     const save = await waitForRequest(backend, '/api/admin/settings/store');
     save.flush(
@@ -161,9 +181,10 @@ describe('SettingsPage', () => {
   it('sends the sync time in whole minutes and shows errors that belong to no field above the form', async () => {
     const { backend, fixture } = await renderPage();
 
+    fireEvent.click(screen.getByRole('switch', { name: 'Actualizar todos los días' }));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes de actualización' }));
     const save = await waitForRequest(backend, '/api/admin/settings/sync');
-    expect(save.request.body).toEqual(syncSettings);
+    expect(save.request.body).toEqual({ ...syncSettings, isDailySyncEnabled: false });
     save.flush({ status: 409, title: 'Conflict' }, { status: 409, statusText: 'Conflict' });
     await settle(fixture);
 

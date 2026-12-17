@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { PricingRule } from '../../../../../core/api/api-models';
 import { BadgeComponent } from '../../../../../shared/ui/badge/badge.component';
 import { MenuComponent, MenuItem } from '../../../../../shared/ui/menu/menu.component';
+import { FilterChipDirective } from '../../../../../shared/ui/filter-chip/filter-chip.directive';
 import { profitNoticeClasses } from '../../../../../shared/util/profit-tone';
 import {
   ExceptionFilter,
@@ -31,9 +32,6 @@ const filters: readonly ExceptionFilter[] = ['active', 'all'];
 
 const impactLineClasses = 'mt-1 rounded-control px-3 py-2 text-small font-medium';
 
-const chipBaseClasses =
-  'inline-flex min-h-11 items-center rounded-pill border px-4 text-small font-medium';
-
 /**
  * The exceptions as cards, filtered by chips between the active ones (chosen at first) and all. Each card says in words
  * what the exception does and warns when it sells at a loss or under the minimum profit, and its menu offers editing,
@@ -41,7 +39,7 @@ const chipBaseClasses =
  */
 @Component({
   selector: 'app-exception-list',
-  imports: [BadgeComponent, MenuComponent],
+  imports: [FilterChipDirective, BadgeComponent, MenuComponent],
   templateUrl: './exception-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -79,12 +77,6 @@ export class ExceptionListComponent {
   protected readonly emptyText = computed(() =>
     this.rules().length === 0 ? exceptionEmptyTexts.none : exceptionEmptyTexts.noneActive,
   );
-
-  protected chipClasses(isChosen: boolean): string {
-    return isChosen
-      ? `${chipBaseClasses} border-primary bg-primary text-on-primary`
-      : `${chipBaseClasses} border-muted bg-surface-raised text-ink hover:bg-surface-sunken`;
-  }
 
   protected choose(rule: PricingRule, action: string): void {
     if (isExceptionAction(action)) {

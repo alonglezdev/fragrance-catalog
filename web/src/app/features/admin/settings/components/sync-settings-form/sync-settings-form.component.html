@@ -70,6 +70,15 @@
     </div>
   </details>
   <div>
-    <button appButton type="submit" [loading]="isSaving()">Guardar ajustes de actualización</button>
+    <button
+      appButton
+      type="submit"
+      class="w-full sm:w-auto"
+      [variant]="saveVariant()"
+      [disabled]="!isDirty()"
+      [loading]="isSaving()"
+    >
+      Guardar ajustes de actualización
+    </button>
   </div>
 </form>

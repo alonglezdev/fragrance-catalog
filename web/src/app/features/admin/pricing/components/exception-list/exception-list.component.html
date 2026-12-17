@@ -1,12 +1,7 @@
 <div class="flex flex-col gap-4">
   <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar excepciones">
     @for (chip of chips(); track chip.filter) {
-      <button
-        type="button"
-        [class]="chipClasses(chip.isChosen)"
-        [attr.aria-pressed]="chip.isChosen"
-        (click)="filter.set(chip.filter)"
-      >
+      <button appFilterChip [isChosen]="chip.isChosen" (click)="filter.set(chip.filter)">
         {{ chip.label }}
       </button>
     }
