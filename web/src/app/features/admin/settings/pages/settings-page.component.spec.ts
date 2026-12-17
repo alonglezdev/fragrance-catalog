@@ -62,7 +62,7 @@ describe('SettingsPage', () => {
   it('opens the advanced sync settings when the API rejects one of them', async () => {
     const { backend, fixture, container } = await renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes del sync' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes de actualización' }));
     const save = await waitForRequest(backend, '/api/admin/settings/sync');
     save.flush(
       {
@@ -161,13 +161,13 @@ describe('SettingsPage', () => {
   it('sends the sync time in whole minutes and shows errors that belong to no field above the form', async () => {
     const { backend, fixture } = await renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes del sync' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes de actualización' }));
     const save = await waitForRequest(backend, '/api/admin/settings/sync');
     expect(save.request.body).toEqual(syncSettings);
     save.flush({ status: 409, title: 'Conflict' }, { status: 409, statusText: 'Conflict' });
     await settle(fixture);
 
-    const section = screen.getByRole('region', { name: 'Sincronización' });
+    const section = screen.getByRole('region', { name: 'Actualizaciones' });
     expect(within(section).getByRole('alert').textContent).toContain(
       'Alguien más cambió esto. Recarga la página.',
     );

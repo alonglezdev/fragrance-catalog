@@ -23,7 +23,7 @@ test.describe('admin sync errors', () => {
   test('explains a failed sync in Spanish and leads to the perfume that failed', async ({
     page,
   }) => {
-    await page.goto('/admin/sync');
+    await page.goto('/admin/actualizaciones');
     const failedRun = page.getByRole('link', {
       name: /Se interrumpió · revisó 275 de 973 perfumes/,
     });
@@ -49,5 +49,12 @@ test.describe('admin sync errors', () => {
       .click();
     await expect(page).toHaveURL(/\/admin\/productos\?q=/);
     await expect(page.getByText(seeded.perfumeName).first()).toBeVisible();
+  });
+
+  test('takes the old sync address to the same update in Actualizaciones', async ({ page }) => {
+    await page.goto(`/admin/sync/${seeded.runId}`);
+
+    await expect(page).toHaveURL(new RegExp(`/admin/actualizaciones/${seeded.runId}$`));
+    await expect(page.getByRole('link', { name: 'Regresar a actualizaciones' })).toBeVisible();
   });
 });

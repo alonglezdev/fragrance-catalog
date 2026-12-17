@@ -2,14 +2,14 @@
   <app-page-header title="Resumen" description="Cómo va tu catálogo hoy." />
   <div class="grid gap-4 md:grid-cols-2">
     <app-card>
-      <h2 class="font-display text-subtitle">Sincronización</h2>
+      <h2 class="font-display text-subtitle">Actualizaciones</h2>
       @if (store.isLoadingSync()) {
         <div role="status" class="mt-2">
-          <span class="sr-only">Cargando el estado del sync</span>
+          <span class="sr-only">Cargando el estado de las actualizaciones</span>
           <app-skeleton class="h-8 w-48" />
         </div>
       } @else if (store.hasSyncError()) {
-        <p class="mt-2 text-body text-muted">No pudimos leer el estado del sync.</p>
+        <p class="mt-2 text-body text-muted">No pudimos leer el estado de las actualizaciones.</p>
         <button
           appButton
           type="button"
@@ -36,7 +36,9 @@
           ></span>
         </div>
       } @else if (store.latestSyncSummary(); as summary) {
-        <p class="mt-2 text-body"><span class="text-muted">Último sync:</span> {{ summary }}</p>
+        <p class="mt-2 text-body">
+          <span class="text-muted">Última actualización:</span> {{ summary }}
+        </p>
       } @else {
         <p class="mt-2 text-body text-muted">Todavía no hay actualizaciones.</p>
       }
@@ -58,7 +60,7 @@
         [routerLink]="syncPath"
         class="mt-4 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
       >
-        Ir a sincronización
+        Ir a actualizaciones
       </a>
     </app-card>
     <app-card>

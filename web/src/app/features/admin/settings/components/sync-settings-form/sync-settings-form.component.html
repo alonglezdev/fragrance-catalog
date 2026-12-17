@@ -35,7 +35,7 @@
     </summary>
     <div class="grid gap-4 border-t border-border p-3 md:grid-cols-2">
       <app-number-field
-        label="Fallas que cancelan el sync"
+        label="Fallas que cancelan la actualización"
         hint="Entre 1 y 100 %."
         suffix="%"
         [min]="limits.failureThresholdPercent.min"
@@ -70,6 +70,6 @@
     </div>
   </details>
   <div>
-    <button appButton type="submit" [loading]="isSaving()">Guardar ajustes del sync</button>
+    <button appButton type="submit" [loading]="isSaving()">Guardar ajustes de actualización</button>
   </div>
 </form>

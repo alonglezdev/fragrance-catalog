@@ -44,7 +44,7 @@ test.describe('admin sync', () => {
       return route.fulfill({ json: next });
     });
 
-    await page.goto('/admin/sync');
+    await page.goto('/admin/actualizaciones');
     const startButton = page.getByRole('button', { name: 'Actualizar ahora' });
     await expect(startButton).toBeEnabled();
     await startButton.click();
