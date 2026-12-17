@@ -16,6 +16,7 @@ namespace FragranceCatalog.Application.Sync;
 /// <param name="Stage">Step the run reached, or the one it ended in.</param>
 /// <param name="TotalProductCount">Product pages the supplier listed, or null if the sitemap was never read.</param>
 /// <param name="ProcessedProductCount">Product pages handled, read or failed.</param>
+/// <param name="FailureReason">Why the run failed, or null unless it failed.</param>
 public sealed record SyncRunDto(
     Guid Id,
     DateTimeOffset StartedAt,
@@ -29,7 +30,8 @@ public sealed record SyncRunDto(
     int ErrorCount,
     SyncStage Stage,
     int? TotalProductCount,
-    int ProcessedProductCount)
+    int ProcessedProductCount,
+    SyncFailureReason? FailureReason)
 {
     /// <summary>Copies the run.</summary>
     /// <param name="run">The run.</param>
@@ -50,6 +52,7 @@ public sealed record SyncRunDto(
             run.ErrorCount,
             run.Stage,
             run.TotalProductCount,
-            run.ProcessedProductCount);
+            run.ProcessedProductCount,
+            run.FailureReason);
     }
 }

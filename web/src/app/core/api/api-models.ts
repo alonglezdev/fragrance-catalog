@@ -91,6 +91,12 @@ export type SyncRunPage = Schemas['SyncRunPageDto'];
 export type SyncRunDetail = Schemas['SyncRunDetailDto'];
 /** A page that failed during a sync. */
 export type SyncRunError = Schemas['SyncRunErrorDto'];
+/** What went wrong in one error of a sync. */
+export type SyncErrorKind = Schemas['SyncErrorKind'];
+/** Why a sync ended as failed. */
+export type SyncFailureReason = NonNullable<Schemas['SyncFailureReason']>;
+/** The catalog perfume a failed supplier page belongs to. */
+export type SyncErrorProduct = Schemas['SyncErrorProductDto'];
 /** Outcome of a sync. */
 export type SyncStatus = Schemas['SyncStatus'];
 /** Whether a sync ran on schedule or by hand. */

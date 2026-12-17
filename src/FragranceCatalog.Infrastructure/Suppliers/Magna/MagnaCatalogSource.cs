@@ -1,4 +1,5 @@
 using FragranceCatalog.Application.Sync;
+using FragranceCatalog.Domain.Sync;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
@@ -67,7 +68,7 @@ public sealed class MagnaCatalogSource(
         catch (Exception exception) when (exception is HttpRequestException or TimeoutException or ExecutionRejectedException)
         {
             logger.DownloadFailed(exception, url);
-            throw new SupplierCatalogException($"Could not download {url}: {exception.Message}", exception);
+            throw new SupplierCatalogException(SyncErrorKind.ProductPageUnavailable, $"Could not download {url}: {exception.Message}", exception);
         }
     }
 

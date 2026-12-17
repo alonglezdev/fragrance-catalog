@@ -48,8 +48,11 @@ public sealed class SyncSupplierCatalog(
         {
             var isCancelled = exception is OperationCanceledException && cancellationToken.IsCancellationRequested;
             LogStopped(run, exception, isCancelled);
-            RecordError(run, CloseInterruptedSyncRuns.SyncErrorLocation, isCancelled ? CancelledMessage : exception.Message);
-            await SaveAsFailedAsync(run);
+            var (kind, reason) = isCancelled
+                ? (SyncErrorKind.Cancelled, SyncFailureReason.Cancelled)
+                : (SyncErrorKind.Unexpected, SyncFailureReason.Unexpected);
+            RecordError(run, kind, CloseInterruptedSyncRuns.SyncErrorLocation, isCancelled ? CancelledMessage : exception.Message);
+            await SaveAsFailedAsync(run, reason);
             throw;
         }
     }
@@ -71,7 +74,7 @@ public sealed class SyncSupplierCatalog(
         var productUrls = await ReadProductUrlsAsync(run, pacing, cancellationToken);
         if (productUrls.Count == 0)
         {
-            return await SaveAsFailedAsync(run);
+            return await SaveAsFailedAsync(run, WhyNoProductsWereListed(run));
         }
 
         var supplierProducts = await DownloadProductsAsync(run, productUrls, pacing, progress, cancellationToken);
@@ -79,7 +82,7 @@ public sealed class SyncSupplierCatalog(
         if (settings.IsFailureThresholdExceeded(run.ErrorCount, productUrls.Count))
         {
             logger.FailureThresholdExceeded(run.Id, run.ErrorCount, productUrls.Count, settings.FailureThresholdPercent);
-            return await SaveAsFailedAsync(run);
+            return await SaveAsFailedAsync(run, SyncFailureReason.TooManyFailedPages);
         }
 
         await ApplyPlanAsync(run, plan, cancellationToken);
@@ -93,7 +96,7 @@ public sealed class SyncSupplierCatalog(
             var productUrls = await source.GetProductUrlsAsync(pacing, cancellationToken);
             if (productUrls.Count == 0)
             {
-                RecordError(run, SitemapErrorLocation, EmptyCatalogMessage);
+                RecordError(run, SyncErrorKind.CatalogEmpty, SitemapErrorLocation, EmptyCatalogMessage);
             }
 
             logger.SupplierCatalogListed(run.Id, productUrls.Count);
@@ -101,7 +104,7 @@ public sealed class SyncSupplierCatalog(
         }
         catch (SupplierCatalogException exception)
         {
-            RecordError(run, SitemapErrorLocation, exception.Message);
+            RecordError(run, SyncErrorKind.SitemapUnreadable, SitemapErrorLocation, exception.Message);
             return [];
         }
     }
@@ -155,7 +158,7 @@ public sealed class SyncSupplierCatalog(
         }
         catch (SupplierCatalogException exception)
         {
-            RecordError(run, productUrl, exception.Message);
+            RecordError(run, exception.Kind, productUrl, exception.Message);
             return null;
         }
     }
@@ -167,7 +170,7 @@ public sealed class SyncSupplierCatalog(
         var plan = CatalogSyncPlanner.Create(snapshot, supplierProducts, unreadProductUrls, timeProvider.GetUtcNow());
         foreach (var rejectedProduct in plan.RejectedProducts)
         {
-            RecordError(run, rejectedProduct.SourceUrl, rejectedProduct.Reason);
+            RecordError(run, SyncErrorKind.ProductRejected, rejectedProduct.SourceUrl, rejectedProduct.Reason);
         }
 
         return plan;
@@ -196,17 +199,22 @@ public sealed class SyncSupplierCatalog(
             run.ErrorCount);
     }
 
-    private async Task<SyncRun> SaveAsFailedAsync(SyncRun run)
+    private static SyncFailureReason WhyNoProductsWereListed(SyncRun run) =>
+        run.Errors.Any(error => error.Kind == SyncErrorKind.CatalogEmpty)
+            ? SyncFailureReason.CatalogEmpty
+            : SyncFailureReason.SitemapUnreadable;
+
+    private async Task<SyncRun> SaveAsFailedAsync(SyncRun run, SyncFailureReason reason)
     {
-        run.Fail(timeProvider.GetUtcNow());
+        run.Fail(reason, timeProvider.GetUtcNow());
         await store.SaveFailedRunAsync(run, CancellationToken.None);
         logger.SyncFailed(run.Id, DurationOf(run).TotalMilliseconds, run.ErrorCount);
         return run;
     }
 
-    private void RecordError(SyncRun run, string location, string message)
+    private void RecordError(SyncRun run, SyncErrorKind kind, string location, string message)
     {
-        run.RecordError(location, message);
+        run.RecordError(kind, location, message);
         logger.SyncErrorRecorded(run.Id, location, message);
     }
 

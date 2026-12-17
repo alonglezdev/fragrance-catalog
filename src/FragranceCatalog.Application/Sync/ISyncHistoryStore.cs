@@ -27,4 +27,9 @@ public interface ISyncHistoryStore
     /// <param name="runId">Identifier of the run.</param>
     /// <param name="cancellationToken">Stops the read.</param>
     Task<SyncRun?> FindRunAsync(Guid runId, CancellationToken cancellationToken);
+
+    /// <summary>Finds the catalog perfumes read from the given supplier pages; pages that belong to no perfume are left out.</summary>
+    /// <param name="sourceUrls">Supplier pages that failed.</param>
+    /// <param name="cancellationToken">Stops the read.</param>
+    Task<IReadOnlyList<SyncErrorProduct>> FindProductsBySourceUrlAsync(IReadOnlyCollection<string> sourceUrls, CancellationToken cancellationToken);
 }

@@ -21,6 +21,10 @@ internal static class PropertyBuilderExtensions
         where TEnum : struct, Enum =>
         property.HasConversion<string>().HasMaxLength(EnumMaxLength);
 
+    public static PropertyBuilder<TEnum?> IsStoredAsText<TEnum>(this PropertyBuilder<TEnum?> property)
+        where TEnum : struct, Enum =>
+        property.HasConversion<string>().HasMaxLength(EnumMaxLength);
+
     public static PropertyBuilder<Slug> IsStoredAsText(this PropertyBuilder<Slug> property) =>
         property.HasConversion(slug => slug.Value, value => Slug.FromText(value)).HasMaxLength(SlugMaxLength);
 }

@@ -92,7 +92,7 @@ public sealed class GetCurrentSyncTests
     {
         var run = SyncRun.Start(SyncTrigger.Manual, SyncTestData.Now);
         run.BeginDownloadingProducts(totalProductCount, _downloadStartedAt);
-        run.RecordError(SyncTestData.UrlOf("1"), "Timeout");
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, SyncTestData.UrlOf("1"), "Timeout");
         for (var processed = 0; processed < processedProductCount; processed++)
         {
             run.RecordProductProcessed(_downloadStartedAt.AddSeconds(processed));

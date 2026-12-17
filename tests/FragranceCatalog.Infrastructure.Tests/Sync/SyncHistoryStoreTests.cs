@@ -1,3 +1,4 @@
+using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Domain.Sync;
 using FragranceCatalog.Infrastructure.Sync;
 using FragranceCatalog.Infrastructure.Tests.Persistence;
@@ -78,6 +79,42 @@ public sealed class SyncHistoryStoreTests(PostgresDatabaseFixture database)
     }
 
     [Fact]
+    public async Task FindRunAsync_FailedRun_KeepsErrorKindAndFailureReason()
+    {
+        var run = SyncRun.Start(SyncTrigger.Manual, _latestRunStartedAt.AddYears(-71));
+        run.RecordError(SyncErrorKind.Interrupted, "sync", "The sync was interrupted before it finished.");
+        run.Fail(SyncFailureReason.Interrupted, run.StartedAt.AddMinutes(5));
+        await SaveAsync(run);
+        await using var context = database.CreateDbContext();
+
+        var stored = await new SyncHistoryStore(context).FindRunAsync(run.Id, Token);
+
+        stored.ShouldNotBeNull().FailureReason.ShouldBe(SyncFailureReason.Interrupted);
+        stored.Errors.ShouldHaveSingleItem().Kind.ShouldBe(SyncErrorKind.Interrupted);
+    }
+
+    [Fact]
+    public async Task FindProductsBySourceUrlAsync_PageOfCatalogPerfume_ReturnsItWithItsBrand()
+    {
+        var brand = CatalogTestData.NewBrand();
+        var product = CatalogTestData.NewProduct(brand);
+        await using (var arrange = database.CreateDbContext())
+        {
+            arrange.Brands.Add(brand);
+            arrange.Products.Add(product);
+            await arrange.SaveChangesAsync(Token);
+        }
+
+        await using var context = database.CreateDbContext();
+
+        var found = await new SyncHistoryStore(context).FindProductsBySourceUrlAsync([product.SourceUrl, "https://magnaperfumes.com/unknown/"], Token);
+
+        var match = found.ShouldHaveSingleItem();
+        match.SourceUrl.ShouldBe(product.SourceUrl);
+        match.Product.ShouldBe(new SyncErrorProductDto(product.Id, product.Name, brand.Name));
+    }
+
+    [Fact]
     public async Task FindRunAsync_UnknownRun_ReturnsNull()
     {
         await using var context = database.CreateDbContext();
@@ -90,8 +127,8 @@ public sealed class SyncHistoryStoreTests(PostgresDatabaseFixture database)
     private static SyncRun FailedRunWithError(DateTimeOffset startedAt)
     {
         var run = SyncRun.Start(SyncTrigger.Scheduled, startedAt);
-        run.RecordError("sitemap", "Timeout");
-        run.Fail(startedAt);
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "sitemap", "Timeout");
+        run.Fail(SyncFailureReason.TooManyFailedPages, startedAt);
         return run;
     }
 

@@ -2651,6 +2651,26 @@ export interface components {
             /** @description When the store answers messages, or empty or null to hide it from the footer. */
             businessHours?: null | string;
         };
+        /**
+         * @description What went wrong in one error of a sync, so the admin panel can explain it in the administrator's language
+         *     instead of showing the technical message.
+         * @enum {unknown}
+         */
+        SyncErrorKind: "Unknown" | "SitemapUnreadable" | "CatalogEmpty" | "ProductPageUnavailable" | "ProductPageUnreadable" | "ProductRejected" | "Interrupted" | "Cancelled" | "Unexpected";
+        /** @description The catalog perfume a failed supplier page belongs to, so the panel can name it and lead to it. */
+        SyncErrorProductDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the perfume.
+             */
+            id: string;
+            /** @description Name of the perfume as the supplier writes it, the one the admin product search finds. */
+            name: string;
+            /** @description Brand of the perfume. */
+            brandName: string;
+        };
+        /** @enum {unknown} */
+        SyncFailureReason: "Unknown" | "SitemapUnreadable" | "CatalogEmpty" | "TooManyFailedPages" | "Interrupted" | "Cancelled" | "Unexpected" | null;
         /** @description One sync with the reason of every failure, for the admin detail page. */
         SyncRunDetailDto: {
             /** @description Outcome and counts. */
@@ -2716,13 +2736,20 @@ export interface components {
              * @description Product pages handled, read or failed.
              */
             processedProductCount: number;
+            failureReason: null | components["schemas"]["SyncFailureReason"];
         };
-        /** @description A supplier page that failed during a sync, as the admin panel shows it. */
+        /**
+         * @description A failure of a sync as the admin panel shows it. The panel explains it from Kind in the administrator's
+         *     language; the message is technical and only for the developer.
+         */
         SyncRunErrorDto: {
+            /** @description What went wrong. */
+            kind: components["schemas"]["SyncErrorKind"];
             /** @description Supplier page, or "sitemap" or "sync" for problems of the whole run. */
             url: string;
-            /** @description Why it failed. */
+            /** @description Why it failed, in technical terms. */
             message: string;
+            product: null | components["schemas"]["SyncErrorProductDto"];
         };
         /** @description One page of the sync history. */
         SyncRunPageDto: {

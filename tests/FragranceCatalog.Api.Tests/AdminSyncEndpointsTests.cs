@@ -143,6 +143,10 @@ public sealed class AdminSyncEndpointsTests(PostgresContainerFixture postgres)
         history.GetProperty("totalCount").GetInt32().ShouldBe(1);
         detail.GetProperty("run").GetProperty("status").GetString().ShouldBe("Failed");
         detail.GetProperty("errors")[0].GetProperty("url").GetString().ShouldBe(CloseInterruptedSyncRuns.SyncErrorLocation);
+        detail.GetProperty("errors")[0].GetProperty("kind").GetString().ShouldBe("Interrupted");
+        detail.GetProperty("errors")[0].GetProperty("product").ValueKind.ShouldBe(JsonValueKind.Null);
+        detail.GetProperty("run").GetProperty("failureReason").GetString().ShouldBe("Interrupted");
+        history.GetProperty("items")[0].GetProperty("failureReason").GetString().ShouldBe("Interrupted");
     }
 
     private static string EnqueueSync(IBackgroundJobClient jobs) =>

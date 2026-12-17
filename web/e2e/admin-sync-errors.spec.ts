@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test';
+import { expectNoAccessibilityViolations } from './support/accessibility';
+import { hasAdminCredentials, missingCredentialsMessage } from './support/credentials';
+import {
+  removeSeededSync,
+  SeededFailedSync,
+  seedInterruptedSync,
+} from './support/seeded-sync-runs';
+
+test.describe('admin sync errors', () => {
+  test.skip(!hasAdminCredentials, missingCredentialsMessage);
+
+  let seeded: SeededFailedSync;
+
+  test.beforeEach(() => {
+    seeded = seedInterruptedSync();
+  });
+
+  test.afterEach(() => {
+    removeSeededSync(seeded.runId);
+  });
+
+  test('explains a failed sync in Spanish and leads to the perfume that failed', async ({
+    page,
+  }) => {
+    await page.goto('/admin/sync');
+    const failedRun = page.getByRole('link', {
+      name: /Se interrumpió · revisó 275 de 973 perfumes/,
+    });
+    await expect(failedRun).toBeVisible();
+
+    await failedRun.click();
+    await expect(
+      page.getByText(
+        'Se interrumpió: revisó 275 de 973 perfumes. No cambió ningún precio ni perfume.',
+      ),
+    ).toBeVisible();
+    await expect(page.getByText('Vuelve a intentarlo con “Actualizar ahora”.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Errores (2)' })).toBeVisible();
+    await expect(page.getByText('The sync was interrupted before it finished.')).toHaveCount(0);
+    await expect(page.getByText('sync', { exact: true })).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+
+    await page
+      .getByRole('link', { name: `Ver ${seeded.perfumeBrand} ${seeded.perfumeName} en productos` })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/productos\?q=/);
+    await expect(page.getByText(seeded.perfumeName).first()).toBeVisible();
+  });
+});

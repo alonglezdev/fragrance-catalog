@@ -375,7 +375,7 @@ public sealed class CatalogStoreTests(PostgresDatabaseFixture database)
         }
         else
         {
-            run.Fail(finishedAt);
+            run.Fail(SyncFailureReason.TooManyFailedPages, finishedAt);
         }
 
         return run;

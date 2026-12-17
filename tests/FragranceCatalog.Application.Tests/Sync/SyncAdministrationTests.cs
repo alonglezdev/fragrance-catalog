@@ -83,7 +83,7 @@ public sealed class SyncAdministrationTests
     public async Task GetSyncRun_ExistingRun_ReturnsCountsAndErrors()
     {
         var run = SyncRun.Start(SyncTrigger.Manual, SyncTestData.PreviousSyncAt);
-        run.RecordError(SyncTestData.UrlOf("1"), "Timeout");
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, SyncTestData.UrlOf("1"), "Timeout");
         run.Complete(new SyncChangeCounts(3, 2, 1, 0), SyncTestData.Now);
         _history.Runs.Add(run);
 
@@ -91,7 +91,25 @@ public sealed class SyncAdministrationTests
 
         result.Value.Run.ShouldBe(SyncRunDto.From(run));
         result.Value.Run.CreatedCount.ShouldBe(3);
-        result.Value.Errors.ShouldBe([new SyncRunErrorDto(SyncTestData.UrlOf("1"), "Timeout")]);
+        result.Value.Errors.ShouldBe([new SyncRunErrorDto(SyncErrorKind.ProductPageUnreadable, SyncTestData.UrlOf("1"), "Timeout", null)]);
+    }
+
+    [Fact]
+    public async Task GetSyncRun_ErrorOfCatalogPerfume_NamesThePerfume()
+    {
+        var run = SyncRun.Start(SyncTrigger.Manual, SyncTestData.PreviousSyncAt);
+        run.RecordError(SyncErrorKind.ProductPageUnavailable, SyncTestData.UrlOf("1"), "Could not download");
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, SyncTestData.UrlOf("2"), "No price");
+        run.Fail(SyncFailureReason.TooManyFailedPages, SyncTestData.Now);
+        _history.Runs.Add(run);
+        var perfume = new SyncErrorProductDto(Guid.CreateVersion7(), "Khamrah EDP 100ml", "Lattafa");
+        _history.Products.Add(new SyncErrorProduct(SyncTestData.UrlOf("1"), perfume));
+
+        var result = await new GetSyncRun(_history).ExecuteAsync(run.Id, Token);
+
+        result.Value.Run.FailureReason.ShouldBe(SyncFailureReason.TooManyFailedPages);
+        result.Value.Errors.Select(error => error.Product).ShouldBe([perfume, null]);
+        result.Value.Errors.Select(error => error.Kind).ShouldBe([SyncErrorKind.ProductPageUnavailable, SyncErrorKind.ProductPageUnreadable]);
     }
 
     [Fact]

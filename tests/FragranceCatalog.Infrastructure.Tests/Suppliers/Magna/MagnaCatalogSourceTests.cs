@@ -1,5 +1,6 @@
 using System.Net;
 using FragranceCatalog.Application.Sync;
+using FragranceCatalog.Domain.Sync;
 using FragranceCatalog.Infrastructure.Suppliers.Magna;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -78,6 +79,7 @@ public sealed class MagnaCatalogSourceTests
 
         exception.InnerException.ShouldBeOfType<HttpRequestException>();
         exception.Message.ShouldContain(ProductPageUrl);
+        exception.Kind.ShouldBe(SyncErrorKind.ProductPageUnavailable);
     }
 
     [Fact]

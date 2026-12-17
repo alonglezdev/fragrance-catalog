@@ -2,9 +2,17 @@ import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
+import { SyncRunError } from '../../../../core/api/api-models';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import {
+  explainSyncFailure,
+  SyncFailureExplanation,
+  syncErrorMessages,
+} from '../../../../core/errors/sync-error-messages';
+import { adminProductsPath, productSearchParam } from '../../../../core/navigation/admin-links';
+import {
   formatSyncDate,
+  syncRunErrorLabels,
   syncRunFactLabels,
   syncRunTitle,
   syncStageLabels,
@@ -21,7 +29,39 @@ export interface SyncRunFact {
   readonly value: string;
 }
 
+/** A failure of the run as the page shows it: what happened, and the perfume or page it happened to. */
+export interface SyncRunErrorView {
+  /** What went wrong, in the administrator's language. */
+  readonly message: string;
+  /** The catalog perfume of the failed page, with the search that finds it in products, or null. */
+  readonly perfume: {
+    readonly name: string;
+    readonly linkLabel: string;
+    readonly queryParams: Readonly<Record<string, string>>;
+  } | null;
+  /** Supplier page of a perfume not yet in the catalog, or null when the error has a perfume or is about the whole run. */
+  readonly pageUrl: string | null;
+}
+
 const runIdParam = 'runId';
+const supplierPagePrefix = 'http';
+
+const errorViewOf = (error: SyncRunError): SyncRunErrorView => {
+  const product = error.product;
+  const name = product ? `${product.brandName} ${product.name}` : null;
+  return {
+    message: syncErrorMessages[error.kind],
+    perfume:
+      product && name
+        ? {
+            name,
+            linkLabel: syncRunErrorLabels.openPerfume(name),
+            queryParams: { [productSearchParam]: product.name },
+          }
+        : null,
+    pageUrl: !product && error.url.startsWith(supplierPagePrefix) ? error.url : null,
+  };
+};
 const labels = syncRunFactLabels;
 
 /** State of the detail of one sync of the history, chosen by the address. */
@@ -34,8 +74,15 @@ export class SyncRunStore {
 
   /** The run, or null until it loads. */
   readonly run = computed(() => this.detail.value()?.run ?? null);
-  /** Failed pages and steps, in the order they happened. */
-  readonly errors = computed(() => this.detail.value()?.errors ?? []);
+  /** Failed pages and steps, in the order they happened, explained for the administrator. */
+  readonly errors = computed(() => (this.detail.value()?.errors ?? []).map(errorViewOf));
+  /** Address of the product list, where the perfume of an error is found. */
+  readonly productsPath = adminProductsPath;
+  /** Why the run failed and what to do, or null unless it failed. */
+  readonly failure = computed<SyncFailureExplanation | null>(() => {
+    const run = this.run();
+    return run?.status === 'Failed' ? explainSyncFailure(run) : null;
+  });
   /** Whether the run had any failure. */
   readonly hasErrors = computed(() => this.errors().length > 0);
   /** Whether the run is loading. */

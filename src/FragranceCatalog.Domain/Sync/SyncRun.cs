@@ -68,6 +68,9 @@ public sealed class SyncRun
     /// <summary>UTC instant of the last progress reported, so a stalled run can be told apart from a slow one.</summary>
     public DateTimeOffset LastProgressAt { get; private set; }
 
+    /// <summary>Why the run failed, or null unless it failed.</summary>
+    public SyncFailureReason? FailureReason { get; private set; }
+
     /// <summary>Failed pages with the reason for each.</summary>
     public IReadOnlyList<SyncRunError> Errors => _errors;
 
@@ -85,15 +88,17 @@ public sealed class SyncRun
     }
 
     /// <summary>Records a supplier page that failed so the run can continue with the rest.</summary>
-    /// <param name="url">Supplier page that failed.</param>
-    /// <param name="message">Why it failed.</param>
-    public void RecordError(string url, string message)
+    /// <param name="kind">What went wrong.</param>
+    /// <param name="url">Supplier page that failed, or the step of the whole run.</param>
+    /// <param name="message">Why it failed, for the developer.</param>
+    public void RecordError(SyncErrorKind kind, string url, string message)
     {
         EnsureRunning();
+        Guard.ThrowIfUndefined(kind);
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
         ArgumentException.ThrowIfNullOrWhiteSpace(message);
 
-        _errors.Add(SyncRunError.Create(Id, url, message));
+        _errors.Add(SyncRunError.Create(Id, kind, url, message));
         ErrorCount++;
     }
 
@@ -157,12 +162,15 @@ public sealed class SyncRun
     }
 
     /// <summary>Closes the run without applying any change to the catalog.</summary>
+    /// <param name="reason">Why the run could not finish.</param>
     /// <param name="finishedAt">End instant, not before the start.</param>
-    public void Fail(DateTimeOffset finishedAt)
+    public void Fail(SyncFailureReason reason, DateTimeOffset finishedAt)
     {
         EnsureRunning();
+        Guard.ThrowIfUndefined(reason);
 
         Finish(SyncStatus.Failed, finishedAt);
+        FailureReason = reason;
     }
 
     /// <summary>

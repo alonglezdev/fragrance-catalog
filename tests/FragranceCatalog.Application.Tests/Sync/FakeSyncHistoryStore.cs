@@ -7,6 +7,8 @@ internal sealed class FakeSyncHistoryStore : ISyncHistoryStore, ISyncJobQueue
 {
     public List<SyncRun> Runs { get; } = [];
 
+    public List<SyncErrorProduct> Products { get; } = [];
+
     public int EnqueuedSyncCount { get; private set; }
 
     public bool IsSyncQueued { get; set; }
@@ -29,6 +31,9 @@ internal sealed class FakeSyncHistoryStore : ISyncHistoryStore, ISyncJobQueue
 
     public Task<SyncRun?> FindRunAsync(Guid runId, CancellationToken cancellationToken) =>
         Task.FromResult(Runs.SingleOrDefault(run => run.Id == runId));
+
+    public Task<IReadOnlyList<SyncErrorProduct>> FindProductsBySourceUrlAsync(IReadOnlyCollection<string> sourceUrls, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<SyncErrorProduct>>(Products.Where(product => sourceUrls.Contains(product.SourceUrl)).ToList());
 
     public bool HasPendingSync() => IsSyncQueued;
 

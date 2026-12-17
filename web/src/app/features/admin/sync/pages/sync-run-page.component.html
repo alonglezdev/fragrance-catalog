@@ -18,11 +18,21 @@
     </app-empty-state>
   } @else {
     <header class="flex flex-wrap items-center gap-3">
-      <h1 class="font-display text-title">{{ store.title() }}</h1>
+      <h1 class="font-display text-title text-balance">{{ store.title() }}</h1>
       @if (store.status(); as status) {
         <app-badge [tone]="status.tone">{{ status.label }}</app-badge>
       }
     </header>
+
+    @if (store.failure(); as failure) {
+      <section
+        aria-label="Por qué falló"
+        class="flex flex-col gap-1 rounded-card bg-danger-soft p-4"
+      >
+        <p class="text-body font-semibold text-pretty text-ink">{{ failure.summary }}</p>
+        <p class="text-small text-pretty text-ink">{{ failure.nextStep }}</p>
+      </section>
+    }
 
     <app-card>
       <dl class="grid gap-4 sm:grid-cols-2">
@@ -36,15 +46,27 @@
     </app-card>
 
     <section aria-labelledby="errores" class="flex flex-col gap-3">
-      <h2 id="errores" class="font-display text-subtitle">Errores ({{ store.errors().length }})</h2>
+      <h2 id="errores" class="font-display text-subtitle">{{ errorHeading() }}</h2>
       @if (!store.hasErrors()) {
-        <p class="text-body text-muted">Esta actualización no tuvo errores.</p>
+        <p class="text-body text-muted">{{ labels.none }}</p>
       } @else {
         <ul class="flex flex-col divide-y divide-border rounded-card bg-surface-raised shadow-card">
           @for (error of store.errors(); track $index) {
             <li class="flex flex-col gap-1 p-4">
-              <span class="text-small break-all text-muted">{{ error.url }}</span>
-              <span class="text-small">{{ error.message }}</span>
+              @if (error.perfume; as perfume) {
+                <a
+                  [routerLink]="store.productsPath"
+                  [queryParams]="perfume.queryParams"
+                  [attr.aria-label]="perfume.linkLabel"
+                  class="inline-flex min-h-11 items-center self-start font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {{ perfume.name }}
+                </a>
+              } @else if (error.pageUrl; as pageUrl) {
+                <span class="text-small text-muted">{{ labels.newPerfume }}</span>
+                <span class="text-small break-all text-muted">{{ pageUrl }}</span>
+              }
+              <span class="text-small text-pretty">{{ error.message }}</span>
             </li>
           }
         </ul>
