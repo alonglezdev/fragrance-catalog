@@ -29,7 +29,7 @@ import {
 import { PricingReview } from '../../data-access/pricing.store';
 import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
 import { PricingActionBarComponent } from '../pricing-action-bar/pricing-action-bar.component';
-import { StepHeaderComponent } from '../step-header/step-header.component';
+import { PageHeaderComponent } from '../../../../../shared/ui/page-header/page-header.component';
 
 const maxListedChanges = 100;
 const completeProgress = 100;
@@ -67,7 +67,7 @@ const profitLineOf = (profit: number, tone: ProfitTone, minProfit: number): stri
     ErrorSummaryComponent,
     PricePipe,
     PricingActionBarComponent,
-    StepHeaderComponent,
+    PageHeaderComponent,
   ],
   templateUrl: './pricing-review.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

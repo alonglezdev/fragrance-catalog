@@ -15,10 +15,10 @@ import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-sta
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
 import { GeneralProfitFormComponent } from '../components/general-profit-form/general-profit-form.component';
 import { PricingReviewComponent } from '../components/pricing-review/pricing-review.component';
-import { StepHeaderComponent } from '../components/step-header/step-header.component';
 import { PricingChange } from '../data-access/pricing-change';
 import { PricingStore } from '../data-access/pricing.store';
 import { injectReviewStep } from './review-step';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /**
  * Changes the general profit. The form and the review share the page, with the step in the URL: the form stays as it
@@ -33,7 +33,7 @@ import { injectReviewStep } from './review-step';
     GeneralProfitFormComponent,
     PricingReviewComponent,
     SkeletonComponent,
-    StepHeaderComponent,
+    PageHeaderComponent,
   ],
   templateUrl: './general-profit-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -15,6 +15,7 @@ import {
 } from '../components/admin-product-list/admin-product-list.component';
 import { productCountLabel, productGenderOptions } from '../data-access/products-labels';
 import { ProductsStore } from '../data-access/products.store';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 const skeletonRowCount = 6;
 
@@ -22,6 +23,7 @@ const skeletonRowCount = 6;
 @Component({
   selector: 'app-products-page',
   imports: [
+    PageHeaderComponent,
     AdminProductListComponent,
     ButtonComponent,
     CheckboxComponent,

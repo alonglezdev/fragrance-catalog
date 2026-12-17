@@ -15,7 +15,6 @@ import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-sta
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
 import { ExceptionFormComponent } from '../components/exception-form/exception-form.component';
 import { PricingReviewComponent } from '../components/pricing-review/pricing-review.component';
-import { StepHeaderComponent } from '../components/step-header/step-header.component';
 import {
   changeOfDraft,
   ExceptionDraft,
@@ -31,6 +30,7 @@ import { previewRequestOf } from '../data-access/pricing-change';
 import { exceptionFormTitles } from '../data-access/pricing-labels';
 import { PricingStore } from '../data-access/pricing.store';
 import { injectReviewStep } from './review-step';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 const firstStepProgress = 50;
 
@@ -48,7 +48,7 @@ const firstStepProgress = 50;
     PricingReviewComponent,
     RouterLink,
     SkeletonComponent,
-    StepHeaderComponent,
+    PageHeaderComponent,
   ],
   templateUrl: './exception-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

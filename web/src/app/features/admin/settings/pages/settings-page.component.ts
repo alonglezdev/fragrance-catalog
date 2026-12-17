@@ -15,11 +15,13 @@ import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.compo
 import { StoreSettingsFormComponent } from '../components/store-settings-form/store-settings-form.component';
 import { SyncSettingsFormComponent } from '../components/sync-settings-form/sync-settings-form.component';
 import { SettingsStore } from '../data-access/settings.store';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /** Settings of the sync and of the store, each saved on its own; leaving with either form changed asks first. */
 @Component({
   selector: 'app-settings-page',
   imports: [
+    PageHeaderComponent,
     ButtonComponent,
     CardComponent,
     EmptyStateComponent,

@@ -8,11 +8,13 @@ import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-sta
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
 import { syncRunErrorLabels } from '../data-access/sync-labels';
 import { SyncRunStore } from '../data-access/sync-run.store';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /** One sync of the history: its outcome, why it failed and what to do, its counts and the reason of each failure. */
 @Component({
   selector: 'app-sync-run-page',
   imports: [
+    PageHeaderComponent,
     RouterLink,
     BadgeComponent,
     ButtonComponent,

@@ -1,4 +1,4 @@
-<div class="mx-auto flex max-w-2xl flex-col gap-6">
+<div class="flex max-w-2xl flex-col gap-6">
   @if (store.isLoading()) {
     <div role="status" class="flex flex-col gap-4">
       <span class="sr-only">Cargando la ganancia general</span>
@@ -23,10 +23,13 @@
       />
     }
     <div class="flex flex-col gap-6" [hidden]="isReviewing()">
-      <app-step-header title="Ganancia general" exitLabel="Regresar a precios" (left)="leave()" />
-      <p class="text-body text-muted">
-        Es lo que le sumas al costo de cada perfume que no tiene excepción.
-      </p>
+      <app-page-header
+        title="Ganancia general"
+        description="Es lo que le sumas al costo de cada perfume que no tiene excepción."
+        exit="back"
+        exitLabel="Regresar a precios"
+        (left)="leave()"
+      />
       <app-general-profit-form
         [settings]="settings"
         [ranges]="store.ranges()"
