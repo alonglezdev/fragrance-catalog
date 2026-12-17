@@ -118,7 +118,10 @@ public sealed class SyncSupplierCatalogTests
 
         run.Status.ShouldBe(SyncStatus.Succeeded);
         run.ErrorCount.ShouldBe(1);
-        run.Errors.ShouldHaveSingleItem().Url.ShouldBe(UrlOf("1"));
+        var error = run.Errors.ShouldHaveSingleItem();
+        error.Url.ShouldBe(UrlOf("1"));
+        error.Kind.ShouldBe(SyncErrorKind.ProductPageUnreadable);
+        run.FailureReason.ShouldBeNull();
         product.IsDiscontinued.ShouldBeFalse();
         run.DiscontinuedCount.ShouldBe(0);
     }
@@ -132,6 +135,7 @@ public sealed class SyncSupplierCatalogTests
         var run = await ExecuteAsync();
 
         run.Status.ShouldBe(SyncStatus.Failed);
+        run.FailureReason.ShouldBe(SyncFailureReason.TooManyFailedPages);
         run.ErrorCount.ShouldBe(21);
         run.FinishedAt.ShouldBe(Now);
         _store.AppliedPlanCount.ShouldBe(0);
@@ -213,7 +217,10 @@ public sealed class SyncSupplierCatalogTests
         var run = await ExecuteAsync();
 
         run.Status.ShouldBe(SyncStatus.Failed);
-        run.Errors.ShouldHaveSingleItem().Message.ShouldBe("Could not download the sitemap.");
+        var error = run.Errors.ShouldHaveSingleItem();
+        error.Message.ShouldBe("Could not download the sitemap.");
+        error.Kind.ShouldBe(SyncErrorKind.SitemapUnreadable);
+        run.FailureReason.ShouldBe(SyncFailureReason.SitemapUnreadable);
         product.IsDiscontinued.ShouldBeFalse();
         _store.AppliedPlanCount.ShouldBe(0);
         _store.Runs.ShouldBe([run]);
@@ -228,6 +235,8 @@ public sealed class SyncSupplierCatalogTests
 
         run.Status.ShouldBe(SyncStatus.Failed);
         run.ErrorCount.ShouldBe(1);
+        run.Errors.ShouldHaveSingleItem().Kind.ShouldBe(SyncErrorKind.CatalogEmpty);
+        run.FailureReason.ShouldBe(SyncFailureReason.CatalogEmpty);
         product.IsDiscontinued.ShouldBeFalse();
         _store.AppliedPlanCount.ShouldBe(0);
     }
@@ -248,6 +257,8 @@ public sealed class SyncSupplierCatalogTests
         var error = run.Errors.ShouldHaveSingleItem();
         error.Url.ShouldBe("sync");
         error.Message.ShouldContain("cancelled");
+        error.Kind.ShouldBe(SyncErrorKind.Cancelled);
+        run.FailureReason.ShouldBe(SyncFailureReason.Cancelled);
         _store.AppliedPlanCount.ShouldBe(0);
     }
 
@@ -352,6 +363,7 @@ public sealed class SyncSupplierCatalogTests
 
         run.Status.ShouldBe(SyncStatus.Failed);
         run.ErrorCount.ShouldBe(21);
+        run.Errors.ShouldAllBe(error => error.Kind == SyncErrorKind.ProductRejected);
         _store.AppliedPlanCount.ShouldBe(0);
         _store.Products.ShouldBeEmpty();
     }
@@ -385,6 +397,8 @@ public sealed class SyncSupplierCatalogTests
         run.Trigger.ShouldBe(SyncTrigger.Manual);
         run.CreatedCount.ShouldBe(0);
         run.Errors.Select(error => error.Message).ShouldBe([$"Could not read {UrlOf("broken")}.", "The database rejected the changes."]);
+        run.Errors.Select(error => error.Kind).ShouldBe([SyncErrorKind.ProductPageUnreadable, SyncErrorKind.Unexpected]);
+        run.FailureReason.ShouldBe(SyncFailureReason.Unexpected);
     }
 
     [Fact]

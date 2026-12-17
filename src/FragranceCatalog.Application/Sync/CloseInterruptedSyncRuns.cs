@@ -29,8 +29,8 @@ public sealed class CloseInterruptedSyncRuns(ICatalogSyncStore store, TimeProvid
         var interruptedRuns = await store.GetRunningRunsAsync(cancellationToken);
         foreach (var interruptedRun in interruptedRuns)
         {
-            interruptedRun.RecordError(SyncErrorLocation, InterruptedMessage);
-            interruptedRun.Fail(timeProvider.GetUtcNow());
+            interruptedRun.RecordError(SyncErrorKind.Interrupted, SyncErrorLocation, InterruptedMessage);
+            interruptedRun.Fail(SyncFailureReason.Interrupted, timeProvider.GetUtcNow());
             await store.SaveFailedRunAsync(interruptedRun, cancellationToken);
             logger.InterruptedRunClosed(interruptedRun.Id, interruptedRun.StartedAt);
         }

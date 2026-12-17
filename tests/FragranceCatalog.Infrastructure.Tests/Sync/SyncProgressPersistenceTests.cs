@@ -22,10 +22,10 @@ public sealed class SyncProgressPersistenceTests(PostgresDatabaseFixture databas
         await store.SaveStartedRunAsync(run, Token);
         run.BeginDownloadingProducts(10, _startedAt.AddSeconds(2));
         run.RecordProductProcessed(_startedAt.AddSeconds(3));
-        run.RecordError("https://magnaperfumes.com/a/", "Timeout");
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "https://magnaperfumes.com/a/", "Timeout");
         await store.SaveProgressAsync(run, Token);
         run.RecordProductProcessed(_startedAt.AddSeconds(4));
-        run.RecordError("https://magnaperfumes.com/b/", "Not found");
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "https://magnaperfumes.com/b/", "Not found");
 
         await store.SaveProgressAsync(run, Token);
 
@@ -47,10 +47,10 @@ public sealed class SyncProgressPersistenceTests(PostgresDatabaseFixture databas
         await using var context = database.CreateDbContext();
         var store = new CatalogSyncStore(context);
         await store.SaveStartedRunAsync(run, Token);
-        run.RecordError("https://magnaperfumes.com/a/", "Timeout");
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "https://magnaperfumes.com/a/", "Timeout");
         await store.SaveProgressAsync(run, Token);
-        run.RecordError("sync", "The sync was cancelled.");
-        run.Fail(_startedAt.AddMinutes(1));
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "sync", "The sync was cancelled.");
+        run.Fail(SyncFailureReason.TooManyFailedPages, _startedAt.AddMinutes(1));
 
         await store.SaveFailedRunAsync(run, Token);
 
@@ -69,8 +69,8 @@ public sealed class SyncProgressPersistenceTests(PostgresDatabaseFixture databas
             var syncStore = new CatalogSyncStore(syncContext);
             await syncStore.SaveStartedRunAsync(run, Token);
             run.BeginDownloadingProducts(50, _startedAt.AddSeconds(2));
-            run.RecordError("https://magnaperfumes.com/a/", "Timeout");
-            run.RecordError("https://magnaperfumes.com/b/", "Not found");
+            run.RecordError(SyncErrorKind.ProductPageUnreadable, "https://magnaperfumes.com/a/", "Timeout");
+            run.RecordError(SyncErrorKind.ProductPageUnreadable, "https://magnaperfumes.com/b/", "Not found");
             await syncStore.SaveProgressAsync(run, Token);
         }
 

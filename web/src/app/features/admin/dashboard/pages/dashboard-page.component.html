@@ -40,6 +40,20 @@
       } @else {
         <p class="mt-2 text-body text-muted">Todavía no hay actualizaciones.</p>
       }
+      @if (!store.isLoadingSync() && !store.hasSyncError()) {
+        @if (store.scheduleNotice(); as notice) {
+          <app-notice [tone]="notice.isOff ? 'warning' : 'quiet'" class="mt-3">
+            <span>{{ notice.text }}</span>
+            @if (notice.isOff) {
+              <a
+                [routerLink]="settingsPath"
+                class="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                >{{ turnOnLabel }}</a
+              >
+            }
+          </app-notice>
+        }
+      }
       <a
         [routerLink]="syncPath"
         class="mt-4 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"

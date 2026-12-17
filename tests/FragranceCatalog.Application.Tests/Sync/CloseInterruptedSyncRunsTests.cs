@@ -28,6 +28,8 @@ public sealed class CloseInterruptedSyncRunsTests
             var error = run.Errors.ShouldHaveSingleItem();
             error.Url.ShouldBe(CloseInterruptedSyncRuns.SyncErrorLocation);
             error.Message.ShouldBe(CloseInterruptedSyncRuns.InterruptedMessage);
+            error.Kind.ShouldBe(SyncErrorKind.Interrupted);
+            run.FailureReason.ShouldBe(SyncFailureReason.Interrupted);
         }
 
         _logger.Entries.Count(entry => entry.Level == LogLevel.Warning).ShouldBe(2);

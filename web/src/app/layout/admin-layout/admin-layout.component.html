@@ -35,7 +35,7 @@
 
 <div class="flex min-w-0 flex-1 flex-col">
   <header
-    class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface-raised px-4 py-2 md:px-8"
+    class="sticky top-0 z-30 flex min-h-15 items-center justify-between gap-3 border-b border-border bg-surface-raised px-4 py-2 md:px-8"
   >
     <p class="truncate text-small text-muted">
       @if (session.name(); as name) {
@@ -44,28 +44,30 @@
         {{ email }}
       }
     </p>
-    <button
-      type="button"
-      class="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-small font-medium text-ink hover:bg-surface-sunken disabled:opacity-55"
-      [disabled]="isSigningOut()"
-      (click)="signOut()"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        class="size-5"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        aria-hidden="true"
+    @if (showsSignOut()) {
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-small font-medium text-ink hover:bg-surface-sunken disabled:opacity-55"
+        [disabled]="isSigningOut()"
+        (click)="signOut()"
       >
-        <path
-          d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      Cerrar sesión
-    </button>
+        <svg
+          viewBox="0 0 24 24"
+          class="size-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path
+            d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Cerrar sesión
+      </button>
+    }
   </header>
 
   <main id="panel-contenido" tabindex="-1" [class]="mainClasses()">
@@ -101,3 +103,14 @@
     }
   </nav>
 }
+
+<app-confirm-dialog
+  title="¿Descartar los cambios?"
+  message="Lo que cambiaste en esta pantalla no se ha guardado y se va a perder."
+  confirmLabel="Descartar"
+  cancelLabel="Seguir editando"
+  tone="danger"
+  [open]="unsavedChanges.isAsking()"
+  (openChange)="answerDiscardQuestion($event)"
+  (confirmed)="unsavedChanges.answer(true)"
+/>

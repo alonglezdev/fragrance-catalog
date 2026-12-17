@@ -196,6 +196,21 @@ export class ExceptionFormComponent {
   }));
   /** The exception as it is written now, every time a field changes, so the screen can ask for its example. */
   readonly draftChange = outputFromObservable(toObservable(this.draft));
+  private readonly isDirty = computed(() => {
+    const rule = this.rule();
+    const savedShowAsOffer = this.canShowAsOffer() && (rule?.showAsOffer ?? false);
+    return (
+      this.scope() !== (rule?.scope ?? defaultScope) ||
+      this.chosenTargetId() !== (rule?.targetId ?? this.preselectedProductId()) ||
+      this.action() !== (rule?.action ?? defaultAction) ||
+      this.value() !== (rule?.value ?? null) ||
+      this.startDate() !== startDateText(rule?.startsAt ?? null) ||
+      this.endDate() !== endDateText(rule?.endsAt ?? null) ||
+      this.showAsOffer() !== savedShowAsOffer
+    );
+  });
+  /** Whether the exception differs from the saved one, or from an empty one when creating, every time that changes. */
+  readonly dirtyChange = outputFromObservable(toObservable(this.isDirty));
 
   protected readonly topErrors = computed(() =>
     formLevelErrors(this.errors(), exceptionFieldCodes),

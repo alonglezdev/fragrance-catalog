@@ -21,6 +21,9 @@ export const adminAlertsPath = '/admin/alertas';
 /** Address of the sync page of the panel. */
 export const adminSyncPath = '/admin/sync';
 
+/** Address of the settings page of the panel, where the daily sync is switched on. */
+export const adminSettingsPath = '/admin/ajustes';
+
 /** Query param that opens the product list already searching, as the links of the alerts do. */
 export const productSearchParam = 'q';
 

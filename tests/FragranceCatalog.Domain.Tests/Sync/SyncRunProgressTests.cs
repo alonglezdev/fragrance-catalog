@@ -84,7 +84,7 @@ public sealed class SyncRunProgressTests
     public void BeginApplyingChanges_FinishedRun_ThrowsInvalidOperationException()
     {
         var run = DownloadingRun(totalProductCount: 3);
-        run.Fail(_startedAt.AddMinutes(1));
+        run.Fail(SyncFailureReason.TooManyFailedPages, _startedAt.AddMinutes(1));
 
         Should.Throw<InvalidOperationException>(() => run.BeginApplyingChanges(_startedAt.AddMinutes(1)));
     }

@@ -37,4 +37,22 @@ internal sealed class SyncHistoryStore(FragranceCatalogDbContext dbContext) : IS
         dbContext.SyncRuns.AsNoTracking()
             .Include(run => run.Errors)
             .SingleOrDefaultAsync(run => run.Id == runId, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<SyncErrorProduct>> FindProductsBySourceUrlAsync(IReadOnlyCollection<string> sourceUrls, CancellationToken cancellationToken)
+    {
+        if (sourceUrls.Count == 0)
+        {
+            return [];
+        }
+
+        return await dbContext.Products.AsNoTracking()
+            .Where(product => sourceUrls.Contains(product.SourceUrl))
+            .Join(
+                dbContext.Brands,
+                product => product.BrandId,
+                brand => brand.Id,
+                (product, brand) => new SyncErrorProduct(product.SourceUrl, new SyncErrorProductDto(product.Id, product.Name, brand.Name)))
+            .ToListAsync(cancellationToken);
+    }
 }

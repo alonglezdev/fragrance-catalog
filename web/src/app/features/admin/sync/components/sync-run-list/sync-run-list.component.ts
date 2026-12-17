@@ -3,7 +3,12 @@ import { RouterLink } from '@angular/router';
 import { SyncRun } from '../../../../../core/api/api-models';
 import { adminSyncPath } from '../../../../../core/navigation/admin-links';
 import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.component';
-import { formatSyncDate, syncStatusLabels, syncTriggerLabels } from '../../data-access/sync-labels';
+import {
+  formatSyncDate,
+  syncRunSummary,
+  syncStatusLabels,
+  syncTriggerLabels,
+} from '../../data-access/sync-labels';
 
 /** Past syncs with their outcome and counts, each linked to its detail. */
 @Component({
@@ -39,6 +44,6 @@ export class SyncRunListComponent {
   }
 
   protected summary(run: SyncRun): string {
-    return `${run.createdCount} nuevos · ${run.priceChangedCount} con otro costo · ${run.discontinuedCount} descontinuados · ${run.errorCount} errores`;
+    return syncRunSummary(run);
   }
 }

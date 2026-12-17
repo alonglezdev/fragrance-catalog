@@ -1477,6 +1477,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/sync/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncScheduleDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/sync/runs": {
         parameters: {
             query?: never;
@@ -2378,6 +2422,16 @@ export interface components {
             changedCount: number;
             /** @description Those products with their current and proposed prices. */
             changes: components["schemas"]["PricingPreviewItemDto"][];
+            /**
+             * Format: int32
+             * @description Changed products that would sell below their cost, which the panel asks to confirm before saving.
+             */
+            lossCount: number;
+            /**
+             * Format: double
+             * @description Money those products would lose, as a positive amount; zero when none would.
+             */
+            totalLoss: number;
         };
         /** @description A product whose price, or crossed-out offer price, would change. */
         PricingPreviewItemDto: {
@@ -2530,6 +2584,35 @@ export interface components {
              * @description Creation instant.
              */
             createdAt: string;
+            impact?: null | components["schemas"]["PricingRuleImpactDto"];
+        };
+        /**
+         * @description What an exception does to the profit of the perfumes it prices, calculated as if it applied now, or when it starts if it
+         *     is scheduled, so the panel can warn before the store sells below cost or below the minimum profit.
+         */
+        PricingRuleImpactDto: {
+            /** @description Whether the exception has not started yet, so the figures say what will happen when it starts. */
+            isScheduled: boolean;
+            /**
+             * Format: int32
+             * @description Perfumes whose price the exception sets; a newer exception of the same perfume takes them away.
+             */
+            productCount: number;
+            /**
+             * Format: int32
+             * @description Of those, perfumes sold below their cost.
+             */
+            lossCount: number;
+            /**
+             * Format: double
+             * @description Money lost across those perfumes, as a positive amount; zero when none is sold at a loss.
+             */
+            totalLoss: number;
+            /**
+             * Format: int32
+             * @description Perfumes that earn something but less than the minimum profit; those at a loss are not counted again.
+             */
+            lowProfitCount: number;
         };
         /** @description Deleting an existing rule, as proposed in a preview before deleting it for real. */
         PricingRuleRemoval: {
@@ -2651,6 +2734,26 @@ export interface components {
             /** @description When the store answers messages, or empty or null to hide it from the footer. */
             businessHours?: null | string;
         };
+        /**
+         * @description What went wrong in one error of a sync, so the admin panel can explain it in the administrator's language
+         *     instead of showing the technical message.
+         * @enum {unknown}
+         */
+        SyncErrorKind: "Unknown" | "SitemapUnreadable" | "CatalogEmpty" | "ProductPageUnavailable" | "ProductPageUnreadable" | "ProductRejected" | "Interrupted" | "Cancelled" | "Unexpected";
+        /** @description The catalog perfume a failed supplier page belongs to, so the panel can name it and lead to it. */
+        SyncErrorProductDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the perfume.
+             */
+            id: string;
+            /** @description Name of the perfume as the supplier writes it, the one the admin product search finds. */
+            name: string;
+            /** @description Brand of the perfume. */
+            brandName: string;
+        };
+        /** @enum {unknown} */
+        SyncFailureReason: "Unknown" | "SitemapUnreadable" | "CatalogEmpty" | "TooManyFailedPages" | "Interrupted" | "Cancelled" | "Unexpected" | null;
         /** @description One sync with the reason of every failure, for the admin detail page. */
         SyncRunDetailDto: {
             /** @description Outcome and counts. */
@@ -2716,13 +2819,20 @@ export interface components {
              * @description Product pages handled, read or failed.
              */
             processedProductCount: number;
+            failureReason: null | components["schemas"]["SyncFailureReason"];
         };
-        /** @description A supplier page that failed during a sync, as the admin panel shows it. */
+        /**
+         * @description A failure of a sync as the admin panel shows it. The panel explains it from Kind in the administrator's
+         *     language; the message is technical and only for the developer.
+         */
         SyncRunErrorDto: {
+            /** @description What went wrong. */
+            kind: components["schemas"]["SyncErrorKind"];
             /** @description Supplier page, or "sitemap" or "sync" for problems of the whole run. */
             url: string;
-            /** @description Why it failed. */
+            /** @description Why it failed, in technical terms. */
             message: string;
+            product: null | components["schemas"]["SyncErrorProductDto"];
         };
         /** @description One page of the sync history. */
         SyncRunPageDto: {
@@ -2748,6 +2858,21 @@ export interface components {
              * @description Pages in the whole history; zero when there are no runs.
              */
             totalPages: number;
+        };
+        /** @description Whether the catalog updates by itself every day and when it will next do so, for the panel to warn when it does not. */
+        SyncScheduleDto: {
+            /** @description Whether the daily sync really runs: switched on in the settings and allowed in this environment. */
+            isDailySyncOn: boolean;
+            /**
+             * Format: time
+             * @description Local time of the daily sync, always in Mexico City time.
+             */
+            dailySyncTime: string;
+            /**
+             * Format: date-time
+             * @description UTC instant of the next daily sync, or null when the daily sync is off.
+             */
+            nextRunAt: null | string;
         };
         /** @description Sync settings as the admin panel shows them. */
         SyncSettingsDto: {

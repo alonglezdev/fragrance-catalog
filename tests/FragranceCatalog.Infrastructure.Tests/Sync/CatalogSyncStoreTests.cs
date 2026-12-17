@@ -47,7 +47,7 @@ public sealed class CatalogSyncStoreTests(PostgresDatabaseFixture database)
     {
         var running = await SaveStartedRunAsync();
         var finished = await SaveStartedRunAsync();
-        finished.Fail(_seenAt);
+        finished.Fail(SyncFailureReason.TooManyFailedPages, _seenAt);
         await SaveFailedRunAsync(finished);
         await using var context = database.CreateDbContext();
 
@@ -64,8 +64,8 @@ public sealed class CatalogSyncStoreTests(PostgresDatabaseFixture database)
         await using var context = database.CreateDbContext();
         var store = new CatalogSyncStore(context);
         var loaded = (await store.GetRunningRunsAsync(Token)).Single(run => run.Id == interrupted.Id);
-        loaded.RecordError("sync", "The sync was interrupted before it finished.");
-        loaded.Fail(_seenAt);
+        loaded.RecordError(SyncErrorKind.ProductPageUnreadable, "sync", "The sync was interrupted before it finished.");
+        loaded.Fail(SyncFailureReason.TooManyFailedPages, _seenAt);
 
         await store.SaveFailedRunAsync(loaded, Token);
 
@@ -83,9 +83,9 @@ public sealed class CatalogSyncStoreTests(PostgresDatabaseFixture database)
         var store = new CatalogSyncStore(context);
         var run = SyncRun.Start(SyncTrigger.Scheduled, _previousSyncAt);
         await store.SaveStartedRunAsync(run, Token);
-        run.RecordError("https://magnaperfumes.com/a/", "Timeout");
-        run.RecordError("https://magnaperfumes.com/b/", "Missing price");
-        run.Fail(_seenAt);
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "https://magnaperfumes.com/a/", "Timeout");
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "https://magnaperfumes.com/b/", "Missing price");
+        run.Fail(SyncFailureReason.TooManyFailedPages, _seenAt);
 
         await store.SaveFailedRunAsync(run, CancellationToken.None);
 
@@ -136,7 +136,7 @@ public sealed class CatalogSyncStoreTests(PostgresDatabaseFixture database)
         var store = new CatalogSyncStore(context);
         var run = SyncRun.Start(SyncTrigger.Manual, _previousSyncAt);
         await store.SaveStartedRunAsync(run, Token);
-        run.RecordError("https://magnaperfumes.com/unreadable/", "Timeout");
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "https://magnaperfumes.com/unreadable/", "Timeout");
         run.Complete(new SyncChangeCounts(1, 1, 1, 1), _seenAt);
 
         await store.ApplyPlanAsync(plan, run, Token);
@@ -208,12 +208,12 @@ public sealed class CatalogSyncStoreTests(PostgresDatabaseFixture database)
         var store = new CatalogSyncStore(context);
         var run = SyncRun.Start(SyncTrigger.Scheduled, _previousSyncAt);
         await store.SaveStartedRunAsync(run, Token);
-        run.RecordError("https://magnaperfumes.com/unreadable/", "Timeout");
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "https://magnaperfumes.com/unreadable/", "Timeout");
         run.Complete(_noChanges, _seenAt);
         await Should.ThrowAsync<DbUpdateException>(() => store.ApplyPlanAsync(failedPlan.Plan, run, Token));
         run.ReopenAfterFailedSave();
-        run.RecordError("sync", "The database rejected the changes.");
-        run.Fail(_seenAt);
+        run.RecordError(SyncErrorKind.ProductPageUnreadable, "sync", "The database rejected the changes.");
+        run.Fail(SyncFailureReason.TooManyFailedPages, _seenAt);
 
         await store.SaveFailedRunAsync(run, Token);
 

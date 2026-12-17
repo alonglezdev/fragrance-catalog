@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { PricingRule } from '../../../../../core/api/api-models';
 import { BadgeComponent } from '../../../../../shared/ui/badge/badge.component';
 import { MenuComponent, MenuItem } from '../../../../../shared/ui/menu/menu.component';
+import { profitNoticeClasses } from '../../../../../shared/util/profit-tone';
 import {
   ExceptionFilter,
   exceptionEmptyTexts,
@@ -11,6 +12,7 @@ import {
   exceptionMenuLabels,
   exceptionSentence,
   filterExceptions,
+  ruleImpactLines,
   scopeLabels,
 } from '../../data-access/pricing-labels';
 
@@ -27,12 +29,15 @@ export interface ExceptionActionRequest {
 
 const filters: readonly ExceptionFilter[] = ['active', 'all'];
 
+const impactLineClasses = 'mt-1 rounded-control px-3 py-2 text-small font-medium';
+
 const chipBaseClasses =
   'inline-flex min-h-11 items-center rounded-pill border px-4 text-small font-medium';
 
 /**
  * The exceptions as cards, filtered by chips between the active ones (chosen at first) and all. Each card says in words
- * what the exception does, and its menu offers editing, pausing or resuming, and deleting.
+ * what the exception does and warns when it sells at a loss or under the minimum profit, and its menu offers editing,
+ * pausing or resuming, and deleting.
  */
 @Component({
   selector: 'app-exception-list',
@@ -62,6 +67,10 @@ export class ExceptionListComponent {
       scope: scopeLabels[rule.scope],
       sentence: exceptionSentence(rule.action, rule.value),
       dateNotes: exceptionDateNotes(rule, this.now()),
+      impactLines: ruleImpactLines(rule).map((line) => ({
+        text: line.text,
+        classes: `${impactLineClasses} ${profitNoticeClasses[line.tone]}`,
+      })),
       menuLabel: exceptionMenuLabel(rule.targetName),
       menuItems: menuItemsOf(rule),
     })),

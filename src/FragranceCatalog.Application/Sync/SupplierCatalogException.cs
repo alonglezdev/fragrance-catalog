@@ -1,3 +1,5 @@
+using FragranceCatalog.Domain.Sync;
+
 namespace FragranceCatalog.Application.Sync;
 
 /// <summary>
@@ -6,18 +8,31 @@ namespace FragranceCatalog.Application.Sync;
 /// </summary>
 public sealed class SupplierCatalogException : Exception
 {
-    /// <summary>Creates the exception with a message that explains what is wrong with the page.</summary>
+    /// <summary>Creates the exception for a page whose content is missing data or is inconsistent.</summary>
     /// <param name="message">What is missing or inconsistent.</param>
     public SupplierCatalogException(string message)
         : base(message)
     {
     }
 
-    /// <summary>Creates the exception wrapping the error that made the page unreadable.</summary>
+    /// <summary>Creates the exception for a page whose content could not be read, wrapping the error behind it.</summary>
     /// <param name="message">What is missing or inconsistent.</param>
     /// <param name="innerException">The original error.</param>
     public SupplierCatalogException(string message, Exception innerException)
         : base(message, innerException)
     {
     }
+
+    /// <summary>Creates the exception for a page that failed in a known way, such as one that could not be downloaded.</summary>
+    /// <param name="kind">What went wrong with the page.</param>
+    /// <param name="message">What happened, for the developer.</param>
+    /// <param name="innerException">The original error.</param>
+    public SupplierCatalogException(SyncErrorKind kind, string message, Exception innerException)
+        : base(message, innerException)
+    {
+        Kind = kind;
+    }
+
+    /// <summary>What went wrong with the page: unreadable content unless the source says otherwise.</summary>
+    public SyncErrorKind Kind { get; } = SyncErrorKind.ProductPageUnreadable;
 }

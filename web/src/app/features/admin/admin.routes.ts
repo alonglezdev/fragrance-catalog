@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard, anonymousOnlyGuard } from '../../core/auth/admin.guard';
+import { unsavedChangesGuard } from '../../core/unsaved-changes/unsaved-changes.guard';
 
 /** Routes of the admin panel: the sign-in page, and the six sections behind the session guard inside the panel shell. */
 export const adminRoutes: Routes = [
@@ -59,6 +60,7 @@ export const adminRoutes: Routes = [
       {
         path: 'ajustes',
         title: 'Ajustes · Panel',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./settings/pages/settings-page.component').then((module) => module.SettingsPage),
       },

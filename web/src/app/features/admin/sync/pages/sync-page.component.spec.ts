@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
-import { runningSync } from '../../../../../testing/sync';
+import { runningSync, syncRun } from '../../../../../testing/sync';
 import { settle } from '../../../../../testing/settle';
 import { waitForRequest } from '../../../../../testing/wait-for-request';
 import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
@@ -11,9 +11,11 @@ import { ToastService } from '../../../../core/toast/toast.service';
 import { SyncPage } from './sync-page.component';
 
 const emptyHistory = { items: [], totalCount: 0, page: 1, pageSize: 10, totalPages: 0 };
+const dailySyncOff = { isDailySyncOn: false, dailySyncTime: '04:00:00', nextRunAt: null };
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
 describe('SyncPage', () => {
-  const renderPage = async () => {
+  const renderPage = async (history: object = emptyHistory, schedule: object = dailySyncOff) => {
     const result = await render(SyncPage, {
       providers: [
         provideRouter([]),
@@ -25,7 +27,8 @@ describe('SyncPage', () => {
     TestBed.tick();
     backend
       .match((request) => request.url === '/api/admin/sync/runs')
-      .forEach((request) => request.flush(emptyHistory));
+      .forEach((request) => request.flush(history));
+    backend.expectOne('/api/admin/sync/schedule').flush(schedule);
     return { ...result, backend };
   };
 
@@ -69,6 +72,41 @@ describe('SyncPage', () => {
       'Ya hay una actualización en curso. Espera a que termine.',
     );
     expect(startButton().disabled).toBe(true);
+  });
+
+  it('warns that the daily sync is off, with the age of the last sync and a link to the settings', async () => {
+    const history = {
+      ...emptyHistory,
+      items: [syncRun({ startedAt: daysAgo(3), finishedAt: daysAgo(3) })],
+      totalCount: 1,
+      totalPages: 1,
+    };
+    const { backend, fixture } = await renderPage(history);
+    backend
+      .expectOne('/api/admin/sync/current')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(screen.getByText('Actualización diaria apagada · Última hace 3 días')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Encenderla en Ajustes' }).getAttribute('href')).toBe(
+      '/admin/ajustes',
+    );
+  });
+
+  it('says when the daily sync runs next while it is on', async () => {
+    const tomorrowAtFour = '2026-12-18T10:00:00Z';
+    const { backend, fixture } = await renderPage(emptyHistory, {
+      isDailySyncOn: true,
+      dailySyncTime: '04:00:00',
+      nextRunAt: tomorrowAtFour,
+    });
+    backend
+      .expectOne('/api/admin/sync/current')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(screen.getByText(/^Próxima actualización: .*04:00$/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Encenderla en Ajustes' })).toBeNull();
   });
 
   it('follows the sync it just queued', async () => {

@@ -48,6 +48,45 @@ public sealed class AdminPricingEndpointsTests(PostgresContainerFixture postgres
     }
 
     [Fact]
+    public async Task GetPricing_ProductRuleBelowCost_ReportsTheLossAndPausedRulesNone()
+    {
+        var product = await AddProductAsync();
+        var paused = PricingRule.ForProduct(product.Id, PriceAction.FixedPrice, 400m, null, null, DateTimeOffset.UtcNow.AddMinutes(-1));
+        paused.Deactivate();
+        await AddRuleAsync(paused);
+        var losing = PricingRule.ForProduct(product.Id, PriceAction.FixedPrice, 500m, null, null, DateTimeOffset.UtcNow);
+        await AddRuleAsync(losing);
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var pricing = await client.GetFromJsonAsync<JsonElement>("/api/admin/pricing", Token);
+
+        var impacts = pricing.GetProperty("rules").EnumerateArray()
+            .ToDictionary(rule => rule.GetProperty("id").GetGuid(), rule => rule.GetProperty("impact"));
+        impacts[paused.Id].ValueKind.ShouldBe(JsonValueKind.Null);
+        impacts[losing.Id].GetProperty("isScheduled").GetBoolean().ShouldBeFalse();
+        impacts[losing.Id].GetProperty("productCount").GetInt32().ShouldBe(1);
+        impacts[losing.Id].GetProperty("lossCount").GetInt32().ShouldBe(1);
+        impacts[losing.Id].GetProperty("totalLoss").GetDecimal().ShouldBe(275m);
+    }
+
+    [Fact]
+    public async Task Preview_NewRuleBelowCost_ReportsTheLossToConfirm()
+    {
+        var product = await AddProductAsync();
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.PostAsJsonAsync(
+            "/api/admin/pricing/preview",
+            new { NewRule = new { Scope = "Product", TargetId = product.Id, Action = "FixedPrice", Value = 500m } },
+            Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var preview = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        preview.GetProperty("lossCount").GetInt32().ShouldBe(1);
+        preview.GetProperty("totalLoss").GetDecimal().ShouldBe(275m);
+    }
+
+    [Fact]
     public async Task Preview_ActivateInactiveRule_ListsTheProductItWouldChange()
     {
         var product = await AddProductAsync();

@@ -17,11 +17,14 @@ internal sealed class HangfireSyncScheduler(IRecurringJobManager recurringJobs, 
     public const string DailySyncJobId = "daily-supplier-sync";
 
     /// <inheritdoc />
+    public bool IsDailyJobAllowed => options.Value.ScheduleDailyJob;
+
+    /// <inheritdoc />
     public Task ApplyScheduleAsync(SyncSettings settings, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        if (!options.Value.ScheduleDailyJob || !settings.IsDailySyncEnabled)
+        if (!IsDailyJobAllowed || !settings.IsDailySyncEnabled)
         {
             recurringJobs.RemoveIfExists(DailySyncJobId);
             return Task.CompletedTask;

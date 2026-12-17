@@ -14,5 +14,6 @@ internal sealed class SyncRunErrorConfiguration : IEntityTypeConfiguration<SyncR
         builder.HasKey(error => error.Id);
         builder.Property(error => error.Id).ValueGeneratedNever();
         builder.Property(error => error.Url).HasMaxLength(UrlMaxLength);
+        builder.Property(error => error.Kind).IsStoredAsText();
     }
 }

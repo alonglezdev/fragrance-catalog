@@ -4,4 +4,6 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="ProductCount">Products considered: all those not discontinued.</param>
 /// <param name="ChangedCount">Products whose price would change.</param>
 /// <param name="Changes">Those products with their current and proposed prices.</param>
-public sealed record PricingPreviewDto(int ProductCount, int ChangedCount, IReadOnlyList<PricingPreviewItemDto> Changes);
+/// <param name="LossCount">Changed products that would sell below their cost, which the panel asks to confirm before saving.</param>
+/// <param name="TotalLoss">Money those products would lose, as a positive amount; zero when none would.</param>
+public sealed record PricingPreviewDto(int ProductCount, int ChangedCount, IReadOnlyList<PricingPreviewItemDto> Changes, int LossCount, decimal TotalLoss);

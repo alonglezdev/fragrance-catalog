@@ -8,6 +8,7 @@ using Hangfire.Common;
 using Hangfire.States;
 using Hangfire.Storage;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -143,8 +144,41 @@ public sealed class AdminSyncEndpointsTests(PostgresContainerFixture postgres)
         history.GetProperty("totalCount").GetInt32().ShouldBe(1);
         detail.GetProperty("run").GetProperty("status").GetString().ShouldBe("Failed");
         detail.GetProperty("errors")[0].GetProperty("url").GetString().ShouldBe(CloseInterruptedSyncRuns.SyncErrorLocation);
+        detail.GetProperty("errors")[0].GetProperty("kind").GetString().ShouldBe("Interrupted");
+        detail.GetProperty("errors")[0].GetProperty("product").ValueKind.ShouldBe(JsonValueKind.Null);
+        detail.GetProperty("run").GetProperty("failureReason").GetString().ShouldBe("Interrupted");
+        history.GetProperty("items")[0].GetProperty("failureReason").GetString().ShouldBe("Interrupted");
     }
 
+    [Fact]
+    public async Task GetSchedule_DailySyncOn_ReturnsTheNextRunInUtc()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
+        await using var atFixedTime = api.WithWebHostBuilder(builder => builder.ConfigureTestServices(
+            services => services.AddSingleton<TimeProvider>(new FixedTimeProvider(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero)))));
+        using var client = atFixedTime.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        await client.PostAsJsonAsync("/api/auth/login", new { Email = CatalogApiFactory.AdminEmail, Password = CatalogApiFactory.AdminPassword }, Token);
+
+        var schedule = await client.GetFromJsonAsync<JsonElement>("/api/admin/sync/schedule", Token);
+
+        schedule.GetProperty("isDailySyncOn").GetBoolean().ShouldBeTrue();
+        schedule.GetProperty("dailySyncTime").GetString().ShouldBe("04:00:00");
+        schedule.GetProperty("nextRunAt").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+    }
+
+    [Fact]
+    public async Task GetSchedule_DailyJobTurnedOffByConfiguration_ReturnsOffWithoutNextRun()
+    {
+        await using var api = await CatalogApiFactory.CreateWithMigratedDatabaseAsync(postgres, Token);
+        await using var withoutDailyJob = api.WithWebHostBuilder(builder => builder.UseSetting("Sync:ScheduleDailyJob", "false"));
+        using var client = withoutDailyJob.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        await client.PostAsJsonAsync("/api/auth/login", new { Email = CatalogApiFactory.AdminEmail, Password = CatalogApiFactory.AdminPassword }, Token);
+
+        var schedule = await client.GetFromJsonAsync<JsonElement>("/api/admin/sync/schedule", Token);
+
+        schedule.GetProperty("isDailySyncOn").GetBoolean().ShouldBeFalse();
+        schedule.GetProperty("nextRunAt").ValueKind.ShouldBe(JsonValueKind.Null);
+    }
     private static string EnqueueSync(IBackgroundJobClient jobs) =>
         jobs.Enqueue<SupplierSyncJob>(job => job.RunAsync(SyncTrigger.Manual, CancellationToken.None));
 

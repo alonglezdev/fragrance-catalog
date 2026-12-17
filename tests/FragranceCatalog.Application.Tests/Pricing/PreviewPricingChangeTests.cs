@@ -302,6 +302,28 @@ public sealed class PreviewPricingChangeTests
         result.Errors.ShouldHaveSingleItem().Code.ShouldBe(PricingErrors.DuplicateActiveRule);
     }
 
+    [Fact]
+    public async Task ExecuteAsync_ProductRuleBelowCost_CountsTheLossToConfirm()
+    {
+        var rule = new NewPricingRule(PricingRuleScope.Product, _cheapProduct.ProductId, PriceAction.FixedPrice, 500m, null, null);
+        _store.ExistingTargets.Add(_cheapProduct.ProductId);
+
+        var result = await ExecuteAsync(new PreviewPricingChangeRequest(NewRule: rule));
+
+        result.LossCount.ShouldBe(1);
+        result.TotalLoss.ShouldBe(275m);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ChangeWithoutLoss_ReportsNoLoss()
+    {
+        var request = new PreviewPricingChangeRequest(Settings: new PricingSettingsValues(BaseStrategy.Percent, 10m, RoundingMode.None, 100m, 15));
+
+        var result = await ExecuteAsync(request);
+
+        result.LossCount.ShouldBe(0);
+        result.TotalLoss.ShouldBe(0m);
+    }
     private async Task<PricingPreviewDto> ExecuteAsync(PreviewPricingChangeRequest request)
     {
         var result = await CreateUseCase().ExecuteAsync(request, Token);

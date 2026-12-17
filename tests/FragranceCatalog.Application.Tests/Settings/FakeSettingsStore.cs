@@ -16,6 +16,8 @@ internal sealed class FakeSettingsStore : ISettingsStore, ISyncScheduler
 
     public int SaveCountWhenScheduled { get; private set; }
 
+    public bool IsDailyJobAllowed { get; set; } = true;
+
     public Task<SyncSettings> GetSyncSettingsAsync(CancellationToken cancellationToken) => Task.FromResult(Sync);
 
     public Task<StoreSettings> GetStoreSettingsAsync(CancellationToken cancellationToken) => Task.FromResult(Store);

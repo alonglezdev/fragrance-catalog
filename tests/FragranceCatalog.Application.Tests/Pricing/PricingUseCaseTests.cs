@@ -27,7 +27,7 @@ public sealed class PricingUseCaseTests
     public async Task GetPricingConfiguration_StoredConfiguration_ReturnsSettingsRangesAndRules()
     {
         _store.Rules.Add(BrandRule(100m));
-        var useCase = new GetPricingConfiguration(_store);
+        var useCase = new GetPricingConfiguration(_store, new FixedTimeProvider(_now));
 
         var configuration = await useCase.ExecuteAsync(Token);
 
@@ -42,7 +42,7 @@ public sealed class PricingUseCaseTests
         _store.Rules.Add(BrandRule(100m));
         _store.Rules.Add(PricingRule.ForProduct(_productId, PriceAction.FixedPrice, 900m, null, null, _now));
 
-        var configuration = await new GetPricingConfiguration(_store).ExecuteAsync(Token);
+        var configuration = await new GetPricingConfiguration(_store, new FixedTimeProvider(_now)).ExecuteAsync(Token);
 
         configuration.Rules.Select(rule => (rule.TargetId, rule.TargetName)).ShouldBe([(_brandId, "Lattafa"), (_productId, "Asad")], ignoreOrder: true);
     }

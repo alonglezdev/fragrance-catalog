@@ -18,6 +18,11 @@ import {
 import { CurrentSync } from '../../../../core/api/api-models';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import { ToastService } from '../../../../core/toast/toast.service';
+import {
+  SyncScheduleNotice,
+  syncScheduleNotice,
+} from '../../../../core/sync-schedule/sync-schedule-notice';
+import { SyncScheduleApi } from '../../../../core/sync-schedule/sync-schedule.api';
 import { syncToastLabels } from './sync-labels';
 import { SyncApi } from './sync.api';
 
@@ -54,6 +59,8 @@ export class SyncStore {
   private readonly isStartingNow = signal(false);
   private readonly historyPage = signal(1);
   private readonly runPage = this.api.runs(this.historyPage, syncRunsPageSize);
+  private readonly latestRun = this.api.runs(() => 1, 1);
+  private readonly schedule = inject(SyncScheduleApi).schedule();
 
   /** The sync queued or running, or null. */
   readonly current = this.currentSync.asReadonly();
@@ -77,6 +84,21 @@ export class SyncStore {
   readonly runsErrorMessage = computed(() => {
     const error = this.runPage.error();
     return error ? firstErrorMessage(error) : null;
+  });
+
+  /** Whether the daily sync runs and when, or a warning that it is off with the age of the last sync; null until known. */
+  readonly scheduleNotice = computed<SyncScheduleNotice | null>(() => {
+    const schedule = this.schedule.value();
+    const latestRuns = this.latestRun.value();
+    if (!schedule || !latestRuns) {
+      return null;
+    }
+    const lastRun = latestRuns.items[0];
+    return syncScheduleNotice(
+      schedule,
+      lastRun ? (lastRun.finishedAt ?? lastRun.startedAt) : null,
+      new Date(),
+    );
   });
 
   constructor() {
@@ -129,6 +151,7 @@ export class SyncStore {
     this.currentSync.set(current);
     if (hasEnded) {
       this.runPage.reload();
+      this.latestRun.reload();
       this.toastService.show({ message: syncToastLabels.finished });
     }
   }

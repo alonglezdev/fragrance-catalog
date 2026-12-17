@@ -33,6 +33,7 @@
         [errors]="store.proposalErrors()"
         [isBusy]="store.isBusy()"
         (reviewRequested)="review($event)"
+        (dirtyChange)="changeDirty($event)"
       />
     </div>
   }

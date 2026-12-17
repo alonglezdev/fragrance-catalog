@@ -7,11 +7,12 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import { pricingConfiguration } from '../../../../../testing/pricing';
 import { settle } from '../../../../../testing/settle';
 import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
+import { UnsavedChangesService } from '../../../../core/unsaved-changes/unsaved-changes.service';
 import { PricingStore } from '../data-access/pricing.store';
 import { GeneralProfitPage } from './general-profit-page.component';
 
 const generalProfitUrl = '/admin/precios/ganancia-general';
-const samePrices = { productCount: 0, changedCount: 0, changes: [] };
+const samePrices = { productCount: 0, changedCount: 0, lossCount: 0, totalLoss: 0, changes: [] };
 
 describe('GeneralProfitPage', () => {
   beforeEach(() => {
@@ -80,5 +81,18 @@ describe('GeneralProfitPage', () => {
     expect(screen.getByRole('heading', { name: 'Ganancia general', level: 1 })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Revisar cambios' })).toBeNull();
     expect(TestBed.inject(Router).url).toBe(generalProfitUrl);
+  });
+
+  it('has no unsaved changes until a field differs from the saved general profit', async () => {
+    const { fixture } = await renderPage();
+    const unsavedChanges = TestBed.inject(UnsavedChangesService);
+    expect(unsavedChanges.hasUnsavedChanges()).toBe(false);
+
+    fireEvent.input(screen.getByLabelText('Avisarme si gano menos de'), {
+      target: { value: '180' },
+    });
+    await settle(fixture);
+
+    expect(unsavedChanges.hasUnsavedChanges()).toBe(true);
   });
 });

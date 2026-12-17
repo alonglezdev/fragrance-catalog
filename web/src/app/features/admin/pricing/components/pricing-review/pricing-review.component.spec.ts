@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import { pricingRule } from '../../../../../../testing/pricing';
 import { PricingPreviewItem } from '../../../../../core/api/api-models';
 import { PricingReview } from '../../data-access/pricing.store';
@@ -21,7 +21,15 @@ const item = (overrides: Partial<PricingPreviewItem>): PricingPreviewItem => ({
 });
 
 describe('PricingReviewComponent', () => {
-  const renderReview = (changes: PricingPreviewItem[], isOffer: boolean) => {
+  const onSave = vi.fn();
+
+  beforeEach(() => onSave.mockClear());
+
+  const renderReview = (
+    changes: PricingPreviewItem[],
+    isOffer: boolean,
+    loss = { lossCount: 0, totalLoss: 0 },
+  ) => {
     const review: PricingReview = {
       change: {
         kind: 'ruleChange',
@@ -34,10 +42,16 @@ describe('PricingReviewComponent', () => {
           showAsOffer: isOffer,
         },
       },
-      preview: { productCount: 10, changedCount: changes.length, changes },
+      preview: {
+        productCount: 10,
+        changedCount: changes.length,
+        ...loss,
+        changes,
+      },
     };
     return render(PricingReviewComponent, {
       inputs: { review, minProfit: 150, now: new Date(2026, 11, 3) },
+      on: { saveRequested: onSave },
     });
   };
 
@@ -67,5 +81,66 @@ describe('PricingReviewComponent', () => {
     expect(screen.getByText('Precio actual')).toBeTruthy();
     expect(screen.queryByText('Mismo precio, ahora se muestra como oferta')).toBeNull();
     expect(screen.getByText('$900')).toBeTruthy();
+  });
+
+  it('marks a price below cost as a loss, in the danger color', async () => {
+    await renderReview(
+      [item({ proposedPrice: 500, proposedProfit: -300, isLowProfit: true })],
+      false,
+      {
+        lossCount: 1,
+        totalLoss: 300,
+      },
+    );
+
+    const line = screen.getByText('Pierdes $300 con este precio');
+    expect(line.className).toContain('text-danger');
+  });
+
+  it('asks before saving a loss and saves only after "Sí, vender con pérdida"', async () => {
+    await renderReview(
+      [item({ proposedPrice: 500, proposedProfit: -300, isLowProfit: true })],
+      false,
+      {
+        lossCount: 1,
+        totalLoss: 300,
+      },
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar excepción' }));
+    expect(onSave).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole('dialog', { name: '¿Vender con pérdida?' });
+    expect(dialog.textContent).toContain(
+      '1 perfume se vendería por debajo de su costo. Pierdes $300 en total.',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, vender con pérdida' }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes back to the review without saving when the loss is reconsidered', async () => {
+    await renderReview(
+      [item({ proposedPrice: 500, proposedProfit: -300, isLowProfit: true })],
+      false,
+      {
+        lossCount: 1,
+        totalLoss: 300,
+      },
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar excepción' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Revisar de nuevo' }));
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: '¿Vender con pérdida?' })).toBeNull();
+  });
+
+  it('saves right away when no perfume would lose money', async () => {
+    await renderReview([item({ proposedPrice: 900, proposedProfit: 100 })], false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar excepción' }));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

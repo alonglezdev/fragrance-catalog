@@ -34,6 +34,9 @@
             @for (note of item.dateNotes; track note) {
               <p class="text-small text-muted">{{ note }}</p>
             }
+            @for (line of item.impactLines; track line.text) {
+              <p [class]="line.classes">{{ line.text }}</p>
+            }
           </div>
           <app-menu
             [label]="item.menuLabel"

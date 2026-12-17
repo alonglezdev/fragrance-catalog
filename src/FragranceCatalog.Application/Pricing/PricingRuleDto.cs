@@ -14,6 +14,7 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="ShowAsOffer">Whether customers see the rule as an offer.</param>
 /// <param name="IsActive">Whether the administrator has it switched on.</param>
 /// <param name="CreatedAt">Creation instant.</param>
+/// <param name="Impact">What the exception does to profit; null when it is paused or expired, or when it was not calculated.</param>
 public sealed record PricingRuleDto(
     Guid Id,
     PricingRuleScope Scope,
@@ -25,16 +26,18 @@ public sealed record PricingRuleDto(
     DateTimeOffset? EndsAt,
     bool ShowAsOffer,
     bool IsActive,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    PricingRuleImpactDto? Impact = null)
 {
     /// <summary>Copies the rule entity and adds the name of what it targets.</summary>
     /// <param name="rule">The rule.</param>
     /// <param name="targetName">Name of the targeted brand or product.</param>
-    public static PricingRuleDto From(PricingRule rule, string targetName)
+    /// <param name="impact">What the exception does to profit, when it was calculated.</param>
+    public static PricingRuleDto From(PricingRule rule, string targetName, PricingRuleImpactDto? impact = null)
     {
         ArgumentNullException.ThrowIfNull(rule);
         ArgumentNullException.ThrowIfNull(targetName);
 
-        return new PricingRuleDto(rule.Id, rule.Scope, rule.TargetId, targetName, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, rule.ShowAsOffer, rule.IsActive, rule.CreatedAt);
+        return new PricingRuleDto(rule.Id, rule.Scope, rule.TargetId, targetName, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, rule.ShowAsOffer, rule.IsActive, rule.CreatedAt, impact);
     }
 }

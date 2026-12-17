@@ -57,15 +57,7 @@
               <span class="text-subtitle font-semibold">{{ change.proposedPrice | price }}</span>
             </p>
           }
-          @if (change.isLowProfit) {
-            <p
-              class="rounded-control bg-warning-soft px-3 py-2 text-small font-medium text-warning"
-            >
-              {{ change.profitLine }}
-            </p>
-          } @else {
-            <p class="text-small font-medium text-success">{{ change.profitLine }}</p>
-          }
+          <p [class]="change.profitClasses">{{ change.profitLine }}</p>
         </li>
       }
     </ul>
@@ -81,7 +73,7 @@
       [variant]="saveVariant()"
       [fullWidth]="true"
       [loading]="isSaving()"
-      (click)="saveRequested.emit()"
+      (click)="save()"
     >
       {{ saveLabel() }}
     </button>
@@ -97,3 +89,13 @@
     </button>
   </app-pricing-action-bar>
 </div>
+
+<app-confirm-dialog
+  [(open)]="isAskingLoss"
+  [title]="lossTexts.title"
+  [message]="lossMessage()"
+  [confirmLabel]="lossTexts.confirm"
+  [cancelLabel]="lossTexts.cancel"
+  tone="danger"
+  (confirmed)="acceptLoss()"
+/>

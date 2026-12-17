@@ -6,6 +6,8 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
+import { outputFromObservable, toObservable } from '@angular/core/rxjs-interop';
+import { hasSameValues } from '../../../../../shared/util/has-same-values';
 import { SyncSettings, SyncSettingsValues } from '../../../../../core/api/api-models';
 import { ErrorMessage, formMessages } from '../../../../../core/errors/error-messages';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
@@ -43,6 +45,14 @@ const advancedFields: readonly AdvancedSyncField[] = [
 const hoursAndMinutesLength = 5;
 const zeroSeconds = ':00';
 
+const draftOf = (settings: SyncSettings): SyncDraft => ({
+  isDailySyncEnabled: settings.isDailySyncEnabled,
+  dailySyncTime: settings.dailySyncTime.slice(0, hoursAndMinutesLength),
+  failureThresholdPercent: settings.failureThresholdPercent,
+  delayBetweenRequestsMs: settings.delayBetweenRequestsMs,
+  requestTimeoutSeconds: settings.requestTimeoutSeconds,
+});
+
 /**
  * Settings of the daily sync: whether it runs and at what time of Mexico City. How gently it reads the supplier lives in
  * an "Avanzado" section, closed until the administrator opens it or one of its fields has a problem.
@@ -64,10 +74,10 @@ export class SyncSettingsFormComponent {
   readonly saveRequested = output<SyncSettingsValues>();
 
   protected readonly limits = syncSettingLimits;
-  protected readonly draft = linkedSignal<SyncDraft>(() => ({
-    ...this.settings(),
-    dailySyncTime: this.settings().dailySyncTime.slice(0, hoursAndMinutesLength),
-  }));
+  protected readonly draft = linkedSignal<SyncDraft>(() => draftOf(this.settings()));
+  private readonly isDirty = computed(() => !hasSameValues(this.draft(), draftOf(this.settings())));
+  /** Whether the form holds changes that were not saved, every time that changes. */
+  readonly dirtyChange = outputFromObservable(toObservable(this.isDirty));
   protected readonly isSubmitted = linkedSignal({
     source: this.settings,
     computation: () => false,

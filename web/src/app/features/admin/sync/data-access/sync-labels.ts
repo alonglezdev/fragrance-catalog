@@ -1,4 +1,6 @@
-import { SyncStage, SyncStatus, SyncTrigger } from '../../../../core/api/api-models';
+import { SyncRun, SyncStage, SyncStatus, SyncTrigger } from '../../../../core/api/api-models';
+import { syncFailureHeadline } from '../../../../core/errors/sync-error-messages';
+import { countText } from '../../../../shared/util/count-text';
 import { BadgeTone } from '../../../../shared/ui/badge/badge.component';
 
 /** Names of the steps of a sync. */
@@ -68,4 +70,28 @@ export const syncRunFactLabels = {
   discontinued: 'Descontinuados',
   reactivated: 'Volvieron',
   errors: 'Errores',
+} as const;
+
+/** What a sync of the history did, in one line: its changes when it finished, or why it stopped when it failed. */
+export function syncRunSummary(run: SyncRun): string {
+  if (run.status === 'Running') {
+    return 'Sigue en curso';
+  }
+  if (run.status === 'Failed') {
+    return syncFailureHeadline(run);
+  }
+  const changes = [
+    countText(run.createdCount, 'nuevo', 'nuevos'),
+    countText(run.priceChangedCount, 'con otro costo', 'con otro costo'),
+    countText(run.discontinuedCount, 'descontinuado', 'descontinuados'),
+  ];
+  const errors = run.errorCount > 0 ? [countText(run.errorCount, 'error', 'errores')] : [];
+  return [...changes, ...errors].join(' · ');
+}
+
+/** Texts of the perfume errors of one sync. */
+export const syncRunErrorLabels = {
+  heading: (count: number) => `Errores (${count})`,
+  newPerfume: 'Perfume que todavía no está en el catálogo:',
+  openPerfume: (name: string) => `Ver ${name} en productos`,
 } as const;

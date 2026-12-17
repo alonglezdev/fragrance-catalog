@@ -21,6 +21,7 @@
             [errors]="store.errorsOf('sync')"
             [isSaving]="store.isSaving('sync')"
             (saveRequested)="saveSync($event)"
+            (dirtyChange)="isSyncDirty.set($event)"
           />
         </app-card>
       </section>
@@ -34,6 +35,7 @@
             [errors]="store.errorsOf('store')"
             [isSaving]="store.isSaving('store')"
             (saveRequested)="saveStore($event)"
+            (dirtyChange)="isStoreDirty.set($event)"
           />
         </app-card>
       </section>

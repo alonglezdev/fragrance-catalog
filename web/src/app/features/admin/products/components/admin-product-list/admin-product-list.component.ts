@@ -8,6 +8,8 @@ import {
 import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
+import { profitTextClasses, profitTone } from '../../../../../shared/util/profit-tone';
+import { profitNotes } from '../../data-access/products-labels';
 import { ProductThumbnailComponent } from '../product-thumbnail/product-thumbnail.component';
 
 /** A product with the change the administrator asked for, hiding or featuring it. */
@@ -74,8 +76,14 @@ export class AdminProductListComponent {
     return statuses;
   }
 
+  protected profitNote(product: AdminProduct): string | null {
+    const tone = profitTone(product.profit, product.isLowProfit);
+    return tone === 'healthy' ? null : profitNotes[tone];
+  }
+
   protected profitClass(product: AdminProduct): string {
-    return product.isLowProfit || product.profit < 0 ? 'font-semibold text-danger' : 'text-ink';
+    const tone = profitTone(product.profit, product.isLowProfit);
+    return tone === 'healthy' ? 'text-ink' : `font-semibold ${profitTextClasses[tone]}`;
   }
 
   protected hiddenActionLabel(product: AdminProduct): string {

@@ -2,6 +2,7 @@ using FragranceCatalog.Application.Alerts;
 using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Application.Products;
 using FragranceCatalog.Application.Settings;
+using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Infrastructure.Alerts;
 using FragranceCatalog.Infrastructure.Pricing;
 using FragranceCatalog.Infrastructure.Products;
@@ -16,7 +17,7 @@ public static class AdministrationServiceCollectionExtensions
 {
     /// <summary>
     /// Registers everything as scoped, one unit of work per request. <see cref="ISyncScheduler"/> is not registered here:
-    /// it belongs to the job host, which must provide it for <see cref="UpdateSyncSettings"/> to resolve.
+    /// it belongs to the job host, which must provide it for <see cref="UpdateSyncSettings"/> and <see cref="GetSyncSchedule"/> to resolve.
     /// </summary>
     /// <param name="services">Application services.</param>
     public static IServiceCollection AddAdministration(this IServiceCollection services)
@@ -48,6 +49,7 @@ public static class AdministrationServiceCollectionExtensions
         .AddScoped<GetPricingAlerts>()
         .AddScoped<GetSyncSettings>()
         .AddScoped<UpdateSyncSettings>()
+        .AddScoped<GetSyncSchedule>()
         .AddScoped<ScheduleDailySync>()
         .AddScoped<GetStoreSettings>()
         .AddScoped<UpdateStoreSettings>();

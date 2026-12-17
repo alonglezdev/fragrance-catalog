@@ -8,7 +8,7 @@ import { ToastService } from '../../../../core/toast/toast.service';
 import { PricingChange } from './pricing-change';
 import { PricingStore } from './pricing.store';
 
-const preview = { productCount: 900, changedCount: 2, changes: [] };
+const preview = { productCount: 900, changedCount: 2, lossCount: 0, totalLoss: 0, changes: [] };
 const settings = pricingConfiguration().settings;
 const ranges = [{ minCost: 0, maxCost: null, action: 'AddPercent' as const, value: 40 }];
 const general: PricingChange = { kind: 'general', settings, ranges };

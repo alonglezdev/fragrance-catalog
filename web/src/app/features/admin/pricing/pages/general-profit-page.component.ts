@@ -1,7 +1,15 @@
 import { ViewportScroller } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { adminPricingPath } from '../../../../core/navigation/admin-links';
+import { UnsavedChangesService } from '../../../../core/unsaved-changes/unsaved-changes.service';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
@@ -38,11 +46,17 @@ export class GeneralProfitPage {
   protected readonly now = new Date();
   protected readonly reviewStep = injectReviewStep(this.store);
   protected readonly isReviewing = computed(() => this.reviewStep.review() !== null);
+  private readonly isFormDirty = signal(false);
+  private readonly isSaved = signal(false);
+  private readonly hasUnsavedChanges = computed(
+    () => !this.isSaved() && (this.isFormDirty() || this.isReviewing()),
+  );
   protected readonly minProfit = computed(() => this.store.settings()?.minProfit ?? 0);
 
   constructor() {
     this.store.closeReview();
     this.store.clearProposalErrors();
+    inject(UnsavedChangesService).track(this.hasUnsavedChanges, inject(DestroyRef));
   }
 
   protected leave(): void {
@@ -55,8 +69,13 @@ export class GeneralProfitPage {
     }
   }
 
+  protected changeDirty(isDirty: boolean): void {
+    this.isFormDirty.set(isDirty);
+  }
+
   protected async save(): Promise<void> {
     if (await this.store.saveReview()) {
+      this.isSaved.set(true);
       await this.router.navigateByUrl(adminPricingPath, { replaceUrl: true });
     }
   }

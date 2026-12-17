@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { outputFromObservable, toObservable } from '@angular/core/rxjs-interop';
 import {
   BaseStrategy,
   PriceRange,
@@ -26,6 +27,7 @@ import {
   missingRangeValues,
   RangeDraft,
   rangeDefinitionsOf,
+  hasSameRanges,
   rangeDraftsOf,
 } from '../../data-access/range-drafts';
 import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
@@ -106,6 +108,20 @@ export class GeneralProfitFormComponent {
   protected readonly rows = linkedSignal<readonly RangeDraft[]>(() => rangeDraftsOf(this.ranges()));
   private readonly isSubmitted = signal(false);
   private readonly missingRanges = signal<readonly ErrorMessage[]>([]);
+
+  private readonly isDirty = computed(() => {
+    const settings = this.settings();
+    return (
+      this.strategy() !== settings.activeBaseStrategy ||
+      this.basePercent() !== settings.basePercent ||
+      this.roundingMode() !== settings.roundingMode ||
+      this.minProfit() !== settings.minProfit ||
+      this.costChangeAlertPercent() !== settings.costChangeAlertPercent ||
+      !hasSameRanges(this.rows(), this.ranges())
+    );
+  });
+  /** Whether the general profit differs from the saved one, every time that changes. */
+  readonly dirtyChange = outputFromObservable(toObservable(this.isDirty));
 
   protected readonly isByPercent = computed(() => this.strategy() === 'Percent');
   protected readonly example = computed(() => percentExample(this.basePercent()));

@@ -67,3 +67,20 @@ export function rangeDefinitionsOf(rows: readonly RangeDraft[]): PriceRangeDefin
     value: row.value ?? 0,
   }));
 }
+
+/** Whether the rows on screen still say exactly what the saved ranges say, in the same order. */
+export function hasSameRanges(rows: readonly RangeDraft[], ranges: readonly PriceRange[]): boolean {
+  return (
+    rows.length === ranges.length &&
+    rows.every((row, position) => {
+      const range = ranges[position];
+      return (
+        range !== undefined &&
+        row.minCost === range.minCost &&
+        row.maxCost === range.maxCost &&
+        row.action === range.action &&
+        row.value === range.value
+      );
+    })
+  );
+}

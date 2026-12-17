@@ -48,6 +48,7 @@
         [isOfferAvailable]="isOfferAvailable()"
         [isBusy]="store.isBusy()"
         (draftChange)="changeDraft($event)"
+        (dirtyChange)="changeDirty($event)"
         (nextRequested)="next($event)"
       />
     </div>

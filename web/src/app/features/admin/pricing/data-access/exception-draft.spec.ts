@@ -82,6 +82,8 @@ describe('exception draft', () => {
     const preview = {
       productCount: 2,
       changedCount: 1,
+      lossCount: 0,
+      totalLoss: 0,
       changes: [
         {
           productId: 'p-1',
@@ -117,7 +119,13 @@ describe('exception draft', () => {
       proposedProfit: 350,
       isLowProfit: false,
     };
-    const preview = { productCount: 1, changedCount: 1, changes: [change] };
+    const preview = {
+      productCount: 1,
+      changedCount: 1,
+      lossCount: 0,
+      totalLoss: 0,
+      changes: [change],
+    };
 
     expect(previewedCompareAtPrice(preview, product)).toBe(1150);
     expect(
@@ -153,7 +161,13 @@ describe('exception draft', () => {
       proposedProfit: 390,
       isLowProfit: false,
     };
-    const preview = { productCount: 2, changedCount: 1, changes: [change] };
+    const preview = {
+      productCount: 2,
+      changedCount: 1,
+      lossCount: 0,
+      totalLoss: 0,
+      changes: [change],
+    };
 
     expect(offerAvailabilityOf([example, other], preview)).toBe(true);
     expect(offerAvailabilityOf([example], preview)).toBe(false);

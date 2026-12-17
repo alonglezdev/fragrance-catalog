@@ -64,7 +64,7 @@ public sealed class PricingAlertStoreTests(PostgresDatabaseFixture database)
         context.Brands.Add(brand);
         context.Products.Add(product);
         var failedRun = SyncRun.Start(SyncTrigger.Scheduled, _syncStart.AddDays(1));
-        failedRun.Fail(_syncStart.AddDays(1).AddHours(1));
+        failedRun.Fail(SyncFailureReason.TooManyFailedPages, _syncStart.AddDays(1).AddHours(1));
         context.SyncRuns.AddRange(SucceededRun(_syncStart), failedRun);
         await context.SaveChangesAsync(Token);
 
