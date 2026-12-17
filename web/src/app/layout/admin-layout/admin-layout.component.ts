@@ -6,16 +6,18 @@ import { filter, map } from 'rxjs';
 import { loginPath } from '../../core/auth/admin-routes';
 import { SessionService } from '../../core/auth/session.service';
 import { isFocusedRoute } from '../../core/navigation/focused-route';
+import { UnsavedChangesService } from '../../core/unsaved-changes/unsaved-changes.service';
+import { ConfirmDialogComponent } from '../../shared/ui/confirm-dialog/confirm-dialog.component';
 import { adminSections } from './admin-navigation';
 
 /**
  * Shell of the admin panel, made for a phone: a short header with sign out, the page, and a bottom bar with the six
- * sections. From medium screens up the sections move to a side bar. Editing screens hide the bottom bar, since they
- * have their own button to go back or close.
+ * sections. From medium screens up the sections move to a side bar. Editing screens hide the bottom bar and sign out,
+ * since they have their own button to go back or close. Leaving a form with unsaved changes asks first.
  */
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ConfirmDialogComponent, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './admin-layout.component.html',
   host: {
     class: 'group/panel flex min-h-dvh flex-col bg-surface-light md:flex-row',
@@ -25,6 +27,7 @@ import { adminSections } from './admin-navigation';
 })
 export class AdminLayoutComponent {
   protected readonly session = inject(SessionService);
+  protected readonly unsavedChanges = inject(UnsavedChangesService);
   private readonly router = inject(Router);
 
   protected readonly sections = adminSections;
@@ -37,6 +40,7 @@ export class AdminLayoutComponent {
     { initialValue: isFocusedRoute(this.router.routerState.snapshot.root) },
   );
   protected readonly showsSectionBar = computed(() => !this.isOnFocusedRoute());
+  protected readonly showsSignOut = computed(() => !this.isOnFocusedRoute());
   protected readonly focusedAttribute = computed(() => (this.isOnFocusedRoute() ? '' : null));
   protected readonly mainClasses = computed(() =>
     this.showsSectionBar()
@@ -48,7 +52,16 @@ export class AdminLayoutComponent {
     inject(Meta).updateTag({ name: 'robots', content: 'noindex, nofollow' });
   }
 
+  protected answerDiscardQuestion(isOpen: boolean): void {
+    if (!isOpen) {
+      this.unsavedChanges.answer(false);
+    }
+  }
+
   protected async signOut(): Promise<void> {
+    if (!(await this.unsavedChanges.confirmLeave())) {
+      return;
+    }
     this.isSigningOut.set(true);
     try {
       await this.session.logout();

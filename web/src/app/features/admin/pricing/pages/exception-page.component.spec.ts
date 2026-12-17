@@ -11,6 +11,7 @@ import { settle } from '../../../../../testing/settle';
 import { AdminProduct, PricingRule } from '../../../../core/api/api-models';
 import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { UnsavedChangesService } from '../../../../core/unsaved-changes/unsaved-changes.service';
 import { PricingStore } from '../data-access/pricing.store';
 import { ExceptionPage } from './exception-page.component';
 
@@ -162,6 +163,22 @@ describe('ExceptionPage', () => {
 
     expect(TestBed.inject(ToastService).toasts()[0]?.message).toBe('Creaste la excepción.');
     expect(TestBed.inject(Router).url).toBe('/admin/precios');
+    expect(TestBed.inject(UnsavedChangesService).hasUnsavedChanges()).toBe(false);
+  });
+
+  it('has no unsaved changes with only the perfume chosen from the product list', async () => {
+    await renderPage();
+
+    expect(TestBed.inject(UnsavedChangesService).hasUnsavedChanges()).toBe(false);
+  });
+
+  it('counts the rule as unsaved as soon as a field changes', async () => {
+    const { fixture } = await renderPage();
+
+    fireEvent.input(screen.getByLabelText('Monto'), { target: { value: '150' } });
+    await settle(fixture);
+
+    expect(TestBed.inject(UnsavedChangesService).hasUnsavedChanges()).toBe(true);
   });
 
   const goToReview = async (backend: HttpTestingController): Promise<void> => {

@@ -5,6 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { settle } from '../../../../../testing/settle';
 import { waitForRequest } from '../../../../../testing/wait-for-request';
 import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
+import { UnsavedChangesService } from '../../../../core/unsaved-changes/unsaved-changes.service';
 import { SettingsPage } from './settings-page.component';
 
 const syncSettings = {
@@ -170,5 +171,33 @@ describe('SettingsPage', () => {
     expect(within(section).getByRole('alert').textContent).toContain(
       'Alguien más cambió esto. Recarga la página.',
     );
+  });
+
+  it('has no unsaved changes until a field is edited, and none again once it is saved', async () => {
+    const { backend, fixture } = await renderPage();
+    const unsavedChanges = TestBed.inject(UnsavedChangesService);
+    expect(unsavedChanges.hasUnsavedChanges()).toBe(false);
+
+    fireEvent.input(screen.getByLabelText('Horario de atención'), {
+      target: { value: 'Lunes a sábado de 10 a 7' },
+    });
+    await settle(fixture);
+    expect(unsavedChanges.hasUnsavedChanges()).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de la tienda' }));
+    const save = await waitForRequest(backend, '/api/admin/settings/store');
+    save.flush({ ...storeSettings, businessHours: 'Lunes a sábado de 10 a 7' });
+    await settle(fixture);
+
+    expect(unsavedChanges.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('counts a change to the sync settings as unsaved', async () => {
+    const { fixture } = await renderPage();
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Actualizar todos los días' }));
+    await settle(fixture);
+
+    expect(TestBed.inject(UnsavedChangesService).hasUnsavedChanges()).toBe(true);
   });
 });

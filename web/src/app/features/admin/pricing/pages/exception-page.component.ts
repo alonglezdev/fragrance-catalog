@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { adminPricingPath, pricingProductParam } from '../../../../core/navigation/admin-links';
+import { UnsavedChangesService } from '../../../../core/unsaved-changes/unsaved-changes.service';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
@@ -70,6 +71,11 @@ export class ExceptionPage {
   protected readonly isRuleMissing = computed(() => this.isEditing && this.rule() === null);
   protected readonly reviewStep = injectReviewStep(this.store);
   protected readonly isReviewing = computed(() => this.reviewStep.review() !== null);
+  private readonly isFormDirty = signal(false);
+  private readonly isSaved = signal(false);
+  private readonly hasUnsavedChanges = computed(
+    () => !this.isSaved() && (this.isFormDirty() || this.isReviewing()),
+  );
   protected readonly minProfit = computed(() => this.store.settings()?.minProfit ?? 0);
   private readonly draft = signal<ExceptionDraft | null>(null);
   private readonly exampleProduct = computed(() => {
@@ -105,6 +111,7 @@ export class ExceptionPage {
   constructor() {
     this.store.closeReview();
     this.store.clearProposalErrors();
+    inject(UnsavedChangesService).track(this.hasUnsavedChanges, inject(DestroyRef));
     inject(DestroyRef).onDestroy(() => this.store.showExampleOf(undefined));
   }
 
@@ -125,8 +132,13 @@ export class ExceptionPage {
     void this.router.navigateByUrl(adminPricingPath);
   }
 
+  protected changeDirty(isDirty: boolean): void {
+    this.isFormDirty.set(isDirty);
+  }
+
   protected async save(): Promise<void> {
     if (await this.store.saveReview()) {
+      this.isSaved.set(true);
       await this.router.navigateByUrl(adminPricingPath, { replaceUrl: true });
     }
   }

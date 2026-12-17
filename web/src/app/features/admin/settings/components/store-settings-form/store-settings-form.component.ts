@@ -6,6 +6,8 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
+import { outputFromObservable, toObservable } from '@angular/core/rxjs-interop';
+import { hasSameValues } from '../../../../../shared/util/has-same-values';
 import { StoreSettings, StoreSettingsValues } from '../../../../../core/api/api-models';
 import { ErrorMessage, messageForCode } from '../../../../../core/errors/error-messages';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
@@ -75,6 +77,11 @@ export class StoreSettingsFormComponent {
   });
   protected readonly topErrors = computed(() => formLevelErrors(this.errors(), storeFieldCodes));
   protected readonly hasTopErrors = computed(() => this.topErrors().length > 0);
+  private readonly isDirty = computed(
+    () => !hasSameValues(this.draft(), draftOf(this.settings())),
+  );
+  /** Whether the form holds changes that were not saved, every time that changes. */
+  readonly dirtyChange = outputFromObservable(toObservable(this.isDirty));
   protected readonly messagePreview = computed(() =>
     exampleWhatsAppMessage(this.draft().whatsAppMessageTemplate),
   );
