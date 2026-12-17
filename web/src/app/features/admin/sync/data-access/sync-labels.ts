@@ -72,6 +72,28 @@ export const syncRunFactLabels = {
   errors: 'Errores',
 } as const;
 
+/** How each count of a sync is named when it is zero, to say them all in one line. */
+export const syncRunZeroCountNames = {
+  created: 'nuevos',
+  priceChanged: 'cambios de costo',
+  discontinued: 'descontinuados',
+  reactivated: 'perfumes que volvieron',
+  errors: 'errores',
+} as const;
+
+/**
+ * The counts of a sync that stayed at zero, in one line instead of one box each: "Sin nuevos, cambios de costo ni
+ * errores". Null when none is zero.
+ */
+export function syncRunZeroCountsText(names: readonly string[]): string | null {
+  if (names.length === 0) {
+    return null;
+  }
+  const last = names[names.length - 1];
+  const rest = names.slice(0, -1);
+  return rest.length === 0 ? `Sin ${last}.` : `Sin ${rest.join(', ')} ni ${last}.`;
+}
+
 /** What a sync of the history did, in one line: its changes when it finished, or why it stopped when it failed. */
 export function syncRunSummary(run: SyncRun): string {
   if (run.status === 'Running') {

@@ -32,14 +32,17 @@
     }
 
     <app-card>
-      <dl class="grid gap-4 sm:grid-cols-2">
+      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         @for (detail of store.facts(); track detail.label) {
-          <div>
+          <div class="min-w-0">
             <dt class="text-small text-muted">{{ detail.label }}</dt>
-            <dd class="font-semibold">{{ detail.value }}</dd>
+            <dd class="font-semibold text-pretty">{{ detail.value }}</dd>
           </div>
         }
       </dl>
+      @if (store.zeroCountsText(); as zeroCounts) {
+        <p class="mt-4 border-t border-border pt-3 text-small text-muted">{{ zeroCounts }}</p>
+      }
     </app-card>
 
     @if (store.hasErrors()) {

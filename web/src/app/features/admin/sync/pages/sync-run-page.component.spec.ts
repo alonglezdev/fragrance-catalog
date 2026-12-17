@@ -85,7 +85,12 @@ describe('SyncRunPage', () => {
 
     expect(screen.getByRole('region', { name: 'Por qué falló' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Errores/ })).toBeNull();
-    expect(factValue('Errores')).toBe('0');
+    expect(screen.queryByText('Errores', { selector: 'dt' })).toBeNull();
+    expect(
+      screen.getByText(
+        'Sin nuevos, cambios de costo, descontinuados, perfumes que volvieron ni errores.',
+      ),
+    ).toBeTruthy();
   });
 
   it('links the perfume of a failed page to its search in products', async () => {
@@ -110,6 +115,23 @@ describe('SyncRunPage', () => {
     expect(screen.getByText('https://magnaperfumes.com/nuevo/')).toBeTruthy();
     expect(screen.queryByText('https://magnaperfumes.com/khamrah/')).toBeNull();
     expect(screen.queryByText(/Could not download/)).toBeNull();
+  });
+
+  it('lists only the counts that moved and says the zeros in one line', async () => {
+    await renderPage({
+      run: syncRun({
+        createdCount: 19,
+        priceChangedCount: 429,
+        discontinuedCount: 0,
+        reactivatedCount: 0,
+      }),
+      errors: [],
+    });
+
+    expect(factValue('Nuevos')).toBe('19');
+    expect(factValue('Con otro costo')).toBe('429');
+    expect(screen.queryByText('Descontinuados', { selector: 'dt' })).toBeNull();
+    expect(screen.getByText('Sin descontinuados, perfumes que volvieron ni errores.')).toBeTruthy();
   });
 
   it('shows no failure summary for a sync that finished well', async () => {
