@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
 import { AdminProduct, PricingRule } from '../../../../../core/api/api-models';
 import { CardComponent } from '../../../../../shared/ui/card/card.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
+import { profitTextClasses, profitTone } from '../../../../../shared/util/profit-tone';
 import { ruleUsedText, targetSearchTexts } from '../../data-access/pricing-labels';
 import { SearchTarget, TargetSearchComponent } from '../target-search/target-search.component';
 
@@ -36,11 +37,11 @@ export class PriceTesterComponent {
     const product = this.product();
     return product ? ruleUsedText(product, this.rules()) : '';
   });
-  protected readonly profitClasses = computed(() =>
-    this.product()?.isLowProfit
-      ? 'text-body font-semibold text-warning tabular-nums'
-      : 'text-body font-semibold text-success tabular-nums',
-  );
+  protected readonly profitClasses = computed(() => {
+    const product = this.product();
+    const tone = product ? profitTone(product.profit, product.isLowProfit) : 'healthy';
+    return `text-body font-semibold tabular-nums ${profitTextClasses[tone]}`;
+  });
 
   protected choose(target: SearchTarget): void {
     this.chosenId.set(target.id);

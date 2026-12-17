@@ -23,3 +23,6 @@ export const productToastLabels = {
 export function productCountLabel(count: number): string {
   return count === 1 ? '1 perfume' : `${countFormat.format(count)} perfumes`;
 }
+
+/** What a screen reader adds after a profit that is a loss or under the minimum, which sighted users read from its color. */
+export const profitNotes = { loss: 'con pérdida', low: 'baja' } as const;

@@ -10,6 +10,7 @@ import {
 } from '../../../../core/api/api-models';
 import { ChoiceOption } from '../../../../shared/ui/choice-group/choice-group.component';
 import { SelectOption } from '../../../../shared/ui/select-field/select-field.component';
+import { countText } from '../../../../shared/util/count-text';
 import { formatPrice } from '../../../../shared/util/format-price';
 import { exceptionOf, PricingChange, PricingChangeKind } from './pricing-change';
 import { RangeDraft } from './range-drafts';
@@ -323,6 +324,11 @@ export function profitText(profit: number): string {
   return `Ganas ${formatPrice(profit)}`;
 }
 
+/** Warning when the new price is under the cost: "Pierdes $275 con este precio". */
+export function lossWarning(profit: number): string {
+  return `Pierdes ${formatPrice(-profit)} con este precio`;
+}
+
 /** Warning when the new profit is under the minimum: "Ganarías $87, menos de $100". */
 export function lowProfitWarning(profit: number, minProfit: number): string {
   return `Ganarías ${formatPrice(profit)}, menos de ${formatPrice(minProfit)}`;
@@ -481,4 +487,71 @@ export const exceptionMenuLabels = {
 /** Accessible name of the menu of an exception, naming it. */
 export function exceptionMenuLabel(targetName: string): string {
   return `Acciones de la excepción de ${targetName}`;
+}
+
+/** A line of an exception card that warns what it does to profit. */
+export interface ImpactLine {
+  /** Danger for money lost, warning for perfumes under the minimum profit. */
+  readonly tone: 'loss' | 'low';
+  /** What happens, such as "Pierdes $1,225 en este perfume". */
+  readonly text: string;
+}
+
+const scheduledPrefix = 'Cuando empiece, ';
+
+const lossLine = (rule: PricingRule, impact: NonNullable<PricingRule['impact']>): string => {
+  const verb = impact.isScheduled ? `${scheduledPrefix}pierdes` : 'Pierdes';
+  const where =
+    rule.scope === 'Product'
+      ? 'en este perfume'
+      : `en ${countText(impact.lossCount, 'perfume', 'perfumes')}`;
+  return `${verb} ${formatPrice(impact.totalLoss)} ${where}`;
+};
+
+const lowProfitLine = (rule: PricingRule, impact: NonNullable<PricingRule['impact']>): string => {
+  const prefix = impact.isScheduled ? scheduledPrefix : '';
+  if (rule.scope === 'Product') {
+    return impact.isScheduled
+      ? `${prefix}ganas menos del mínimo en este perfume`
+      : 'Ganas menos del mínimo en este perfume';
+  }
+  const others = impact.lossCount > 0 ? ' más' : '';
+  const count = countText(
+    impact.lowProfitCount,
+    `perfume${others} queda`,
+    `perfumes${others} quedan`,
+  );
+  return `${prefix}${count} bajo la ganancia mínima`;
+};
+
+/**
+ * What an exception does to profit, for its card: money lost first, then perfumes that earn under the minimum. Empty when
+ * it loses nothing and keeps every perfume above the minimum, or when it is paused or expired.
+ */
+export function ruleImpactLines(rule: PricingRule): ImpactLine[] {
+  const impact = rule.impact;
+  if (!impact) {
+    return [];
+  }
+  const lines: ImpactLine[] = [];
+  if (impact.lossCount > 0) {
+    lines.push({ tone: 'loss', text: lossLine(rule, impact) });
+  }
+  if (impact.lowProfitCount > 0) {
+    lines.push({ tone: 'low', text: lowProfitLine(rule, impact) });
+  }
+  return lines;
+}
+
+/** Question asked before saving a change that sells perfumes below their cost. */
+export const lossConfirmTexts = {
+  title: '¿Vender con pérdida?',
+  confirm: 'Sí, vender con pérdida',
+  cancel: 'Revisar de nuevo',
+} as const;
+
+/** What the loss question says will happen: "1 perfume se vendería por debajo de su costo. Pierdes $275 en total." */
+export function lossConfirmMessage(lossCount: number, totalLoss: number): string {
+  const perfumes = countText(lossCount, 'perfume se vendería', 'perfumes se venderían');
+  return `${perfumes} por debajo de su costo. Pierdes ${formatPrice(totalLoss)} en total.`;
 }

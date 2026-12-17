@@ -35,7 +35,8 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
             .Select(product => Compare(product, current, proposed, now))
             .Where(IsChanged)
             .ToList();
-        return Result.Success(new PricingPreviewDto(products.Count, changes.Count, changes));
+        var losses = changes.Where(change => change.ProposedProfit < 0).ToList();
+        return Result.Success(new PricingPreviewDto(products.Count, changes.Count, changes, losses.Count, -losses.Sum(change => change.ProposedProfit)));
     }
 
     private static PricingPreviewItemDto Compare(ProductCost product, PricingConfiguration current, PricingConfiguration proposed, DateTimeOffset now)

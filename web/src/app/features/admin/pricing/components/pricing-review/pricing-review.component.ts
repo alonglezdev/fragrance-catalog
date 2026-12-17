@@ -1,11 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { AdminProduct } from '../../../../../core/api/api-models';
 import { ErrorMessage } from '../../../../../core/errors/error-messages';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { CardComponent } from '../../../../../shared/ui/card/card.component';
+import { ConfirmDialogComponent } from '../../../../../shared/ui/confirm-dialog/confirm-dialog.component';
+import {
+  profitNoticeClasses,
+  ProfitTone,
+  profitTone,
+} from '../../../../../shared/util/profit-tone';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { exceptionOf, isExceptionEdit } from '../../data-access/pricing-change';
 import {
+  lossConfirmMessage,
+  lossConfirmTexts,
+  lossWarning,
   lowProfitWarning,
   moreChangesText,
   profitText,
@@ -25,17 +34,36 @@ import { StepHeaderComponent } from '../step-header/step-header.component';
 const maxListedChanges = 100;
 const completeProgress = 100;
 
+const warningLineClasses = 'rounded-control px-3 py-2 text-small font-medium';
+const profitLineClasses: Readonly<Record<ProfitTone, string>> = {
+  loss: warningLineClasses,
+  low: warningLineClasses,
+  healthy: 'text-small font-medium',
+};
+
+const profitLineOf = (profit: number, tone: ProfitTone, minProfit: number): string => {
+  switch (tone) {
+    case 'loss':
+      return lossWarning(profit);
+    case 'low':
+      return lowProfitWarning(profit, minProfit);
+    case 'healthy':
+      return profitText(profit);
+  }
+};
+
 /**
  * Review of a pricing change, the only place that saves it: what changes, how many perfumes move and to what price,
- * with the new profit and a warning when it is under the minimum. A perfume that keeps its price and only gains, loses
- * or changes its crossed-out offer price says so instead of showing the same price twice. Nothing is saved until the
- * main button is pressed.
+ * with the new profit and a warning when it is under the cost or the minimum. A perfume that keeps its price and only
+ * gains, loses or changes its crossed-out offer price says so instead of showing the same price twice. Nothing is saved
+ * until the main button is pressed, and a change that sells below cost asks first whether to sell at a loss.
  */
 @Component({
   selector: 'app-pricing-review',
   imports: [
     ButtonComponent,
     CardComponent,
+    ConfirmDialogComponent,
     ErrorSummaryComponent,
     PricePipe,
     PricingActionBarComponent,
@@ -59,8 +87,14 @@ export class PricingReviewComponent {
   readonly now = input.required<Date>();
   /** The administrator goes back without saving. */
   readonly backRequested = output();
-  /** The administrator saves the change. */
+  /** The administrator saves the change, after accepting the loss when there is one. */
   readonly saveRequested = output();
+
+  protected readonly isAskingLoss = signal(false);
+  protected readonly lossTexts = lossConfirmTexts;
+  protected readonly lossMessage = computed(() =>
+    lossConfirmMessage(this.review().preview.lossCount, this.review().preview.totalLoss),
+  );
 
   private readonly change = computed(() => this.review().change);
   private readonly isExceptionFlow = computed(() => isExceptionEdit(this.change()));
@@ -82,19 +116,34 @@ export class PricingReviewComponent {
   protected readonly listedChanges = computed(() =>
     this.review()
       .preview.changes.slice(0, maxListedChanges)
-      .map((change) => ({
-        ...change,
-        offerOnly: offerOnlyChange(change),
-        profitLine: change.isLowProfit
-          ? lowProfitWarning(change.proposedProfit, this.minProfit())
-          : profitText(change.proposedProfit),
-      })),
+      .map((change) => {
+        const tone = profitTone(change.proposedProfit, change.isLowProfit);
+        return {
+          ...change,
+          offerOnly: offerOnlyChange(change),
+          profitClasses: `${profitLineClasses[tone]} ${profitNoticeClasses[tone]}`,
+          profitLine: profitLineOf(change.proposedProfit, tone, this.minProfit()),
+        };
+      }),
   );
   protected readonly hiddenCount = computed(
     () => this.review().preview.changes.length - this.listedChanges().length,
   );
   protected readonly hasHiddenChanges = computed(() => this.hiddenCount() > 0);
   protected readonly hiddenText = computed(() => moreChangesText(this.hiddenCount()));
+
+  protected save(): void {
+    if (this.review().preview.lossCount > 0) {
+      this.isAskingLoss.set(true);
+      return;
+    }
+    this.saveRequested.emit();
+  }
+
+  protected acceptLoss(): void {
+    this.isAskingLoss.set(false);
+    this.saveRequested.emit();
+  }
 
   protected lineClasses(isFirst: boolean): string {
     return isFirst ? 'text-caption font-medium tracking-wide text-muted uppercase' : 'text-body';

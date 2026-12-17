@@ -4,7 +4,5 @@
  */
 export function hasSameValues<T extends object>(first: T, second: T): boolean {
   const keys = new Set([...Object.keys(first), ...Object.keys(second)]);
-  return [...keys].every((key) =>
-    Object.is(first[key as keyof T], second[key as keyof T]),
-  );
+  return [...keys].every((key) => Object.is(first[key as keyof T], second[key as keyof T]));
 }

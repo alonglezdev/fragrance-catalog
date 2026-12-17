@@ -23,8 +23,8 @@
           <dt class="text-muted">Ganancia</dt>
           <dd [class]="profitClass(product)">
             {{ product.profit | price }}
-            @if (product.isLowProfit) {
-              <span class="sr-only">(baja)</span>
+            @if (profitNote(product); as note) {
+              <span class="sr-only">({{ note }})</span>
             }
           </dd>
         </div>
@@ -99,8 +99,8 @@
           <td class="px-4 py-3 text-right whitespace-nowrap">{{ product.salePrice | price }}</td>
           <td class="px-4 py-3 text-right whitespace-nowrap" [class]="profitClass(product)">
             {{ product.profit | price }}
-            @if (product.isLowProfit) {
-              <span class="sr-only">(baja)</span>
+            @if (profitNote(product); as note) {
+              <span class="sr-only">({{ note }})</span>
             }
           </td>
           <td class="px-4 py-3 text-muted">{{ ruleLabel(product) }}</td>

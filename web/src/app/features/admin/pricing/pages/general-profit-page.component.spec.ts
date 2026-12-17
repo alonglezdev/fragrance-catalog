@@ -12,7 +12,7 @@ import { PricingStore } from '../data-access/pricing.store';
 import { GeneralProfitPage } from './general-profit-page.component';
 
 const generalProfitUrl = '/admin/precios/ganancia-general';
-const samePrices = { productCount: 0, changedCount: 0, changes: [] };
+const samePrices = { productCount: 0, changedCount: 0, lossCount: 0, totalLoss: 0, changes: [] };
 
 describe('GeneralProfitPage', () => {
   beforeEach(() => {

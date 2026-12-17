@@ -1,4 +1,5 @@
 import { APIRequestContext, expect, test } from '@playwright/test';
+import { formatPrice } from '../src/app/shared/util/format-price';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { hasAdminCredentials, missingCredentialsMessage } from './support/credentials';
 
@@ -14,6 +15,9 @@ interface Rule {
 }
 
 interface Product {
+  readonly id: string;
+  readonly name: string;
+  readonly cost: number;
   readonly brandName: string;
   readonly appliedRuleType: string;
   readonly isAvailable: boolean;
@@ -69,6 +73,20 @@ const brandWithoutException = async (request: APIRequestContext): Promise<Brand>
   }
   return brand;
 };
+
+const perfumeWithoutException = async (request: APIRequestContext): Promise<Product> => {
+  const products = await readJson<Product[]>(request, '/api/admin/products');
+  const perfume = products.find(
+    (product) => isGeneralPrice(product) && isInCatalog(product) && product.cost > lossPrice,
+  );
+  if (!perfume) {
+    throw new Error('No hay un perfume sin excepción para la prueba.');
+  }
+  return perfume;
+};
+
+const lossPrice = 1;
+
 
 test.describe('admin pricing', () => {
   test.skip(!hasAdminCredentials, missingCredentialsMessage);
@@ -173,6 +191,40 @@ test.describe('admin pricing', () => {
 
     await expect(page.getByText('Eliminaste la excepción.')).toBeVisible();
     expect(await ruleIds(request)).toEqual(originalRuleIds);
+  });
+
+  test('asks before saving a price below cost and warns on the card what it loses', async ({
+    page,
+    request,
+  }) => {
+    const perfume = await perfumeWithoutException(request);
+    const loss = formatPrice(perfume.cost - lossPrice);
+
+    await page.goto(`/admin/precios/excepciones/nueva?perfume=${perfume.id}`);
+    await expect(page.getByText('Paso 1 de 2 · Define la regla')).toBeVisible();
+    await page.locator('label', { hasText: 'Precio fijo' }).click();
+    await page.getByLabel('Precio', { exact: true }).fill(String(lossPrice));
+    await page.getByRole('button', { name: 'Siguiente: ver qué cambia' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Revisar cambios', level: 1 })).toBeVisible();
+    await expect(page.getByText(`Pierdes ${loss} con este precio`)).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar excepción' }).click();
+
+    const question = page.getByRole('dialog', { name: '¿Vender con pérdida?' });
+    await expect(question).toBeVisible();
+    await expect(question).toContainText(`Pierdes ${loss} en total.`);
+    await expectNoAccessibilityViolations(page);
+    await question.getByRole('button', { name: 'Revisar de nuevo' }).click();
+    await expect(question).toBeHidden();
+    expect(await ruleIds(request)).toEqual(originalRuleIds);
+
+    await page.getByRole('button', { name: 'Guardar excepción' }).click();
+    await question.getByRole('button', { name: 'Sí, vender con pérdida' }).click();
+
+    await expect(page.getByText('Creaste la excepción.')).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/precios$/);
+    await expect(page.getByText(`Pierdes ${loss} en este perfume`)).toBeVisible();
+    await expectNoAccessibilityViolations(page);
   });
 
   test('opens step 1 when the address of the review is opened without a change', async ({

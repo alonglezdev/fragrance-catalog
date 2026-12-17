@@ -30,7 +30,7 @@ const product = adminProduct({
   salePrice: 1200,
 });
 
-const samePrices = { productCount: 1, changedCount: 0, changes: [] };
+const samePrices = { productCount: 1, changedCount: 0, lossCount: 0, totalLoss: 0, changes: [] };
 
 describe('ExceptionPage', () => {
   beforeEach(() => {
@@ -120,6 +120,8 @@ describe('ExceptionPage', () => {
     const bodies = await answerPreviews(backend, {
       productCount: 1,
       changedCount: 1,
+      lossCount: 0,
+      totalLoss: 0,
       changes: [
         {
           productId: 'p-1',
@@ -260,6 +262,8 @@ describe('ExceptionPage', () => {
     const bodies = await answerPreviews(backend, {
       productCount: 1,
       changedCount: 1,
+      lossCount: 0,
+      totalLoss: 0,
       changes: [
         {
           productId: 'p-1',
@@ -295,6 +299,8 @@ describe('ExceptionPage', () => {
   const examplePreview = (changes: { productId: string; compareAtPrice: number | null }[]) => ({
     productCount: changes.length,
     changedCount: changes.length,
+    lossCount: 0,
+    totalLoss: 0,
     changes: changes.map(({ productId, compareAtPrice }) => ({
       productId,
       name: 'Khamrah',

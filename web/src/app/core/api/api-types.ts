@@ -2422,6 +2422,16 @@ export interface components {
             changedCount: number;
             /** @description Those products with their current and proposed prices. */
             changes: components["schemas"]["PricingPreviewItemDto"][];
+            /**
+             * Format: int32
+             * @description Changed products that would sell below their cost, which the panel asks to confirm before saving.
+             */
+            lossCount: number;
+            /**
+             * Format: double
+             * @description Money those products would lose, as a positive amount; zero when none would.
+             */
+            totalLoss: number;
         };
         /** @description A product whose price, or crossed-out offer price, would change. */
         PricingPreviewItemDto: {
@@ -2574,6 +2584,35 @@ export interface components {
              * @description Creation instant.
              */
             createdAt: string;
+            impact?: null | components["schemas"]["PricingRuleImpactDto"];
+        };
+        /**
+         * @description What an exception does to the profit of the perfumes it prices, calculated as if it applied now, or when it starts if it
+         *     is scheduled, so the panel can warn before the store sells below cost or below the minimum profit.
+         */
+        PricingRuleImpactDto: {
+            /** @description Whether the exception has not started yet, so the figures say what will happen when it starts. */
+            isScheduled: boolean;
+            /**
+             * Format: int32
+             * @description Perfumes whose price the exception sets; a newer exception of the same perfume takes them away.
+             */
+            productCount: number;
+            /**
+             * Format: int32
+             * @description Of those, perfumes sold below their cost.
+             */
+            lossCount: number;
+            /**
+             * Format: double
+             * @description Money lost across those perfumes, as a positive amount; zero when none is sold at a loss.
+             */
+            totalLoss: number;
+            /**
+             * Format: int32
+             * @description Perfumes that earn something but less than the minimum profit; those at a loss are not counted again.
+             */
+            lowProfitCount: number;
         };
         /** @description Deleting an existing rule, as proposed in a preview before deleting it for real. */
         PricingRuleRemoval: {
