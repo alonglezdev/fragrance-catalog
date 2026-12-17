@@ -20,14 +20,26 @@ public sealed class ListAdminProducts(IAdminProductStore store, IPricingReader r
         var configuration = await reader.GetConfigurationAsync(cancellationToken);
         var records = await store.ListAsync(filter, cancellationToken);
         var now = timeProvider.GetUtcNow();
+        var productExceptionIds = ProductExceptionIds(configuration.Rules, now);
 
         return records
-            .Select(record => ToDto(record, PriceCalculator.Calculate(record.Cost, record.BrandId, record.Id, configuration, now)))
+            .Select(record => ToDto(
+                record,
+                PriceCalculator.Calculate(record.Cost, record.BrandId, record.Id, configuration, now),
+                productExceptionIds.GetValueOrDefault(record.Id)))
             .Where(product => !filter.IsLowProfitOnly || product.IsLowProfit)
             .ToList();
     }
 
-    private static AdminProductDto ToDto(AdminProductRecord record, PriceQuote quote) => new(
+    private static Dictionary<Guid, Guid?> ProductExceptionIds(IEnumerable<PricingRule> rules, DateTimeOffset now) => rules
+        .Where(rule => rule is { Scope: PricingRuleScope.Product, ProductId: not null })
+        .Where(rule => rule.EndsAt is null || now < rule.EndsAt)
+        .GroupBy(rule => rule.ProductId!.Value)
+        .ToDictionary(
+            productRules => productRules.Key,
+            productRules => (Guid?)productRules.OrderByDescending(rule => rule.IsActive).ThenByDescending(rule => rule.CreatedAt).First().Id);
+
+    private static AdminProductDto ToDto(AdminProductRecord record, PriceQuote quote, Guid? productExceptionId) => new(
         record.Id,
         record.Name,
         ProductDisplayName.Of(record.Name, record.BrandName, record.SizeMl, record.Gender),
@@ -42,6 +54,7 @@ public sealed class ListAdminProducts(IAdminProductStore store, IPricingReader r
         quote.IsLowProfit,
         quote.AppliedRule.Type,
         quote.AppliedRule.Id,
+        productExceptionId,
         record.IsAvailable,
         record.IsHidden,
         record.IsFeatured,

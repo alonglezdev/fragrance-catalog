@@ -18,6 +18,10 @@ namespace FragranceCatalog.Application.Products;
 /// <param name="IsLowProfit">Whether the profit is below the minimum.</param>
 /// <param name="AppliedRuleType">Kind of rule that produced the price.</param>
 /// <param name="AppliedRuleId">Identifier of that rule or range; null for the global percentage.</param>
+/// <param name="ProductExceptionId">
+/// The product's own exception to edit, even if paused or scheduled: the switched-on one first, else the newest.
+/// Null when it has none or only expired ones, so the panel offers to create one.
+/// </param>
 /// <param name="IsAvailable">Whether the supplier has stock.</param>
 /// <param name="IsHidden">Whether the administrator hid it.</param>
 /// <param name="IsFeatured">Whether the administrator featured it.</param>
@@ -38,6 +42,7 @@ public sealed record AdminProductDto(
     bool IsLowProfit,
     AppliedRuleType AppliedRuleType,
     Guid? AppliedRuleId,
+    Guid? ProductExceptionId,
     bool IsAvailable,
     bool IsHidden,
     bool IsFeatured,
