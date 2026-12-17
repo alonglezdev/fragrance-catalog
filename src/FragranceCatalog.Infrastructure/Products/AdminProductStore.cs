@@ -47,5 +47,9 @@ internal sealed class AdminProductStore(FragranceCatalogDbContext dbContext) : I
         dbContext.Products.SingleOrDefaultAsync(product => product.Id == productId, cancellationToken);
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Product>> FindManyForUpdateAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken) =>
+        await dbContext.Products.Where(product => productIds.Contains(product.Id)).ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
     public Task SaveChangesAsync(CancellationToken cancellationToken) => dbContext.SaveChangesAsync(cancellationToken);
 }

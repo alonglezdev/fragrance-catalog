@@ -45,6 +45,7 @@ public static class AdministrationServiceCollectionExtensions
         .AddScoped<ListAdminProducts>()
         .AddScoped<ListAdminBrands>()
         .AddScoped<SetProductVisibility>()
+        .AddScoped<ChangeProductsInBatch>()
         .AddScoped<SetProductFeatured>()
         .AddScoped<GetPricingAlerts>()
         .AddScoped<GetSyncSettings>()

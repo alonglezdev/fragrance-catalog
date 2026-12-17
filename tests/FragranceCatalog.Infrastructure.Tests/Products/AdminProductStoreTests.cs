@@ -167,6 +167,34 @@ public sealed class AdminProductStoreTests(PostgresDatabaseFixture database)
         (await verification.Products.SingleAsync(candidate => candidate.Id == product.Id, Token)).IsHidden.ShouldBeTrue();
     }
 
+    [Fact]
+    public async Task FindManyForUpdateAsync_ExistingAndMissingIds_LoadsOnlyTheExistingOnesAndSavesTheirChanges()
+    {
+        var brand = NewBrand();
+        var first = NewProduct(brand);
+        var second = NewProduct(brand);
+        await SaveAsync(brand, first, second);
+        IReadOnlyList<Guid> loadedIds;
+
+        await using (var context = database.CreateDbContext())
+        {
+            var store = new AdminProductStore(context);
+            var loaded = await store.FindManyForUpdateAsync([first.Id, second.Id, Guid.CreateVersion7()], Token);
+            loadedIds = loaded.Select(product => product.Id).ToList();
+            foreach (var product in loaded)
+            {
+                product.Feature();
+            }
+
+            await store.SaveChangesAsync(Token);
+        }
+
+        loadedIds.ShouldBe([first.Id, second.Id], ignoreOrder: true);
+        await using var verification = database.CreateDbContext();
+        var stored = await verification.Products.Where(product => product.Id == first.Id || product.Id == second.Id).ToListAsync(Token);
+        stored.ShouldAllBe(product => product.IsFeatured);
+    }
+
     private async Task<IReadOnlyList<AdminProductRecord>> ListAsync(AdminProductFilter filter)
     {
         await using var context = database.CreateDbContext();

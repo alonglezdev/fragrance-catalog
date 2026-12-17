@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace FragranceCatalog.Api.Products;
 
-/// <summary>Admin product list with cost and profit, and the visibility and featured switches, under /api/admin/products.</summary>
+/// <summary>Admin product list with cost and profit, and the visibility and featured switches, one by one or in batch, under /api/admin/products.</summary>
 internal static class AdminProductEndpoints
 {
     public static RouteGroupBuilder MapAdminProductEndpoints(this RouteGroupBuilder admin)
@@ -15,6 +15,7 @@ internal static class AdminProductEndpoints
         products.MapPost("/{productId:guid}/show", ShowAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
         products.MapPost("/{productId:guid}/feature", FeatureAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
         products.MapPost("/{productId:guid}/unfeature", UnfeatureAsync).ProducesApiProblem(StatusCodes.Status404NotFound);
+        products.MapPost("/batch", ChangeInBatchAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
         return admin;
     }
 
@@ -23,6 +24,12 @@ internal static class AdminProductEndpoints
         ListAdminProducts listAdminProducts,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await listAdminProducts.ExecuteAsync(filter, cancellationToken));
+
+    private static async Task<Results<Ok<ProductBatchResultDto>, ProblemHttpResult>> ChangeInBatchAsync(
+        ProductBatchRequest request,
+        ChangeProductsInBatch changeProductsInBatch,
+        CancellationToken cancellationToken) =>
+        (await changeProductsInBatch.ExecuteAsync(request, cancellationToken)).ToOkResult();
 
     private static async Task<Results<NoContent, ProblemHttpResult>> HideAsync(
         Guid productId,
