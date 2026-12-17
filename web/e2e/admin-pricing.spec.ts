@@ -87,7 +87,6 @@ const perfumeWithoutException = async (request: APIRequestContext): Promise<Prod
 
 const lossPrice = 1;
 
-
 test.describe('admin pricing', () => {
   test.skip(!hasAdminCredentials, missingCredentialsMessage);
 
@@ -156,7 +155,7 @@ test.describe('admin pricing', () => {
     const brand = await brandWithoutException(request);
 
     await page.goto('/admin/precios/excepciones/nueva');
-    await expect(page.getByText('Paso 1 de 2 · Define la regla')).toBeVisible();
+    await expect(page.getByText('Paso 1 de 2 · Define la excepción')).toBeVisible();
     await page.locator('label', { hasText: 'Una marca' }).click();
     await expect(page.getByRole('radio', { name: 'Una marca' })).toBeChecked();
     await page.getByLabel('Buscar marca').fill(brand.name);
@@ -201,7 +200,7 @@ test.describe('admin pricing', () => {
     const loss = formatPrice(perfume.cost - lossPrice);
 
     await page.goto(`/admin/precios/excepciones/nueva?perfume=${perfume.id}`);
-    await expect(page.getByText('Paso 1 de 2 · Define la regla')).toBeVisible();
+    await expect(page.getByText('Paso 1 de 2 · Define la excepción')).toBeVisible();
     await page.locator('label', { hasText: 'Precio fijo' }).click();
     await page.getByLabel('Precio', { exact: true }).fill(String(lossPrice));
     await page.getByRole('button', { name: 'Siguiente: ver qué cambia' }).click();
@@ -232,7 +231,7 @@ test.describe('admin pricing', () => {
   }) => {
     await page.goto('/admin/precios/excepciones/nueva?paso=revision');
 
-    await expect(page.getByText('Paso 1 de 2 · Define la regla')).toBeVisible();
+    await expect(page.getByText('Paso 1 de 2 · Define la excepción')).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/precios\/excepciones\/nueva$/);
   });
 

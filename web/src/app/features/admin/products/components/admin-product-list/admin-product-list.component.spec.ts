@@ -16,7 +16,7 @@ describe('AdminProductListComponent', () => {
 
     expect(screen.getAllByText('$600').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$1,200').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Rango base').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Ganancia general').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Oculto').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Destacado').length).toBeGreaterThan(0);
   });
@@ -37,13 +37,24 @@ describe('AdminProductListComponent', () => {
     expect(hiddenChange).toHaveBeenCalledWith({ product: adminProduct(), value: true });
   });
 
-  it('links to the pricing page with the perfume chosen', async () => {
+  it('offers to create an exception for a perfume without one, with the perfume chosen', async () => {
     await renderList();
 
-    expect(
-      screen
-        .getByRole('link', { name: 'Crear regla para Khamrah EDP 100ml Unisex' })
-        .getAttribute('href'),
-    ).toBe('/admin/precios/excepciones/nueva?perfume=p-1');
+    const links = screen.getAllByRole('link', {
+      name: 'Crear excepción para Khamrah EDP 100ml Unisex',
+    });
+    expect(links[0]?.getAttribute('href')).toBe('/admin/precios/excepciones/nueva?perfume=p-1');
+  });
+
+  it('offers to edit the exception a perfume already has, even a paused one', async () => {
+    await renderList([
+      adminProduct({ appliedRuleType: 'BrandRule', productExceptionId: 'rule-9' }),
+    ]);
+
+    const links = screen.getAllByRole('link', {
+      name: 'Editar excepción de Khamrah EDP 100ml Unisex',
+    });
+    expect(links[0]?.getAttribute('href')).toBe('/admin/precios/excepciones/rule-9');
+    expect(screen.queryByRole('link', { name: /Crear excepción/ })).toBeNull();
   });
 });

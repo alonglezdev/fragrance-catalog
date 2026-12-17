@@ -179,20 +179,20 @@ export function percentExample(percent: number | null): string {
   return `Con ${formatPercent(percent)}, a un perfume que te cuesta ${formatPrice(exampleCost)} le sumas ${formatPrice(profit)} de ganancia, y se vende en ${formatPrice(exampleCost + profit)}.`;
 }
 
-/** Which rule set the price of a perfume: "Regla usada: excepción de Rasasi", or "ganancia general". */
+/** What set the price of a perfume: "Se calcula con excepción de Rasasi", or "ganancia general". */
 export function ruleUsedText(product: AdminProduct, rules: readonly PricingRule[]): string {
   const rule = rules.find((candidate) => candidate.id === product.appliedRuleId);
   switch (product.appliedRuleType) {
     case 'ProductRule':
       return rule
-        ? `Regla usada: excepción del perfume (${ruleInParentheses(rule)})`
-        : 'Regla usada: excepción del perfume';
+        ? `Se calcula con excepción del perfume (${ruleInParentheses(rule)})`
+        : 'Se calcula con excepción del perfume';
     case 'BrandRule':
       return rule
-        ? `Regla usada: excepción de ${rule.targetName}`
-        : 'Regla usada: excepción de la marca';
+        ? `Se calcula con excepción de ${rule.targetName}`
+        : 'Se calcula con excepción de la marca';
     default:
-      return 'Regla usada: ganancia general';
+      return 'Se calcula con ganancia general';
   }
 }
 

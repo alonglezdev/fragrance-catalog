@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AdminProduct, AppliedRuleType } from '../../../../../core/api/api-models';
+import { AdminProduct } from '../../../../../core/api/api-models';
 import {
+  adminExceptionPath,
   adminNewExceptionPath,
   pricingProductParam,
 } from '../../../../../core/navigation/admin-links';
@@ -9,7 +10,11 @@ import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { profitTextClasses, profitTone } from '../../../../../shared/util/profit-tone';
-import { profitNotes } from '../../data-access/products-labels';
+import {
+  exceptionActionLabels,
+  priceSourceLabels,
+  profitNotes,
+} from '../../data-access/products-labels';
 import { ProductThumbnailComponent } from '../product-thumbnail/product-thumbnail.component';
 
 /** A product with the change the administrator asked for, hiding or featuring it. */
@@ -25,16 +30,17 @@ interface ProductStatus {
   readonly tone: BadgeTone;
 }
 
-const ruleLabels: Readonly<Record<AppliedRuleType, string>> = {
-  ProductRule: 'Regla del perfume',
-  BrandRule: 'Regla de la marca',
-  BaseRange: 'Rango base',
-  BasePercent: 'Porcentaje general',
-};
+/** Link to the perfume's own exception, to edit it or to create one. */
+interface ExceptionAction {
+  readonly label: string;
+  readonly accessibleName: string;
+  readonly path: string;
+  readonly queryParams: Readonly<Record<string, string>> | null;
+}
 
 /**
- * Products of the panel with their cost, price, profit, rule and status, and the actions to hide, feature or create a
- * rule. On a phone each product is a compact card; from medium screens up it is a table row.
+ * Products of the panel with their cost, price, profit, what set the price and status, and the actions to hide, feature,
+ * and create or edit the perfume's exception. On a phone each product is a compact card; from medium screens up it is a table row.
  */
 @Component({
   selector: 'app-admin-product-list',
@@ -52,10 +58,26 @@ export class AdminProductListComponent {
   /** The administrator featured a product or took it out. */
   readonly featuredChange = output<ProductFlagChange>();
 
-  protected readonly newExceptionPath = adminNewExceptionPath;
+  protected priceSource(product: AdminProduct): string {
+    return priceSourceLabels[product.appliedRuleType];
+  }
 
-  protected ruleLabel(product: AdminProduct): string {
-    return ruleLabels[product.appliedRuleType];
+  protected exceptionAction(product: AdminProduct): ExceptionAction {
+    const exceptionId = product.productExceptionId;
+    if (exceptionId) {
+      return {
+        label: exceptionActionLabels.edit,
+        accessibleName: exceptionActionLabels.editOf(product.name),
+        path: adminExceptionPath(exceptionId),
+        queryParams: null,
+      };
+    }
+    return {
+      label: exceptionActionLabels.create,
+      accessibleName: exceptionActionLabels.createFor(product.name),
+      path: adminNewExceptionPath,
+      queryParams: { [pricingProductParam]: product.id },
+    };
   }
 
   protected statuses(product: AdminProduct): ProductStatus[] {
@@ -96,10 +118,6 @@ export class AdminProductListComponent {
 
   protected isPending(product: AdminProduct): boolean {
     return this.pendingProductIds().has(product.id);
-  }
-
-  protected ruleQueryParams(product: AdminProduct): Record<string, string> {
-    return { [pricingProductParam]: product.id };
   }
 
   protected toggleHidden(product: AdminProduct): void {

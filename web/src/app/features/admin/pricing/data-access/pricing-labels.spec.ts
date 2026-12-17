@@ -109,12 +109,12 @@ describe('pricing labels', () => {
 
     expect(
       ruleUsedText(adminProduct({ appliedRuleType: 'ProductRule', appliedRuleId: 'own' }), rules),
-    ).toBe('Regla usada: excepción del perfume (precio fijo $1,350)');
+    ).toBe('Se calcula con excepción del perfume (precio fijo $1,350)');
     expect(
       ruleUsedText(adminProduct({ appliedRuleType: 'BrandRule', appliedRuleId: 'brand' }), rules),
-    ).toBe('Regla usada: excepción de Rasasi');
+    ).toBe('Se calcula con excepción de Rasasi');
     expect(ruleUsedText(adminProduct({ appliedRuleType: 'BaseRange' }), rules)).toBe(
-      'Regla usada: ganancia general',
+      'Se calcula con ganancia general',
     );
   });
 

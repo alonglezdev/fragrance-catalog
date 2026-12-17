@@ -33,7 +33,7 @@
         @for (status of statuses(product); track status.label) {
           <app-badge [tone]="status.tone">{{ status.label }}</app-badge>
         }
-        <span class="text-caption text-muted">{{ ruleLabel(product) }}</span>
+        <span class="text-caption text-muted">{{ priceSource(product) }}</span>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button
@@ -56,14 +56,16 @@
         >
           {{ featuredActionLabel(product) }}
         </button>
+        @let exception = exceptionAction(product);
         <a
           appButton
           variant="secondary"
           class="col-span-2"
-          [routerLink]="newExceptionPath"
-          [queryParams]="ruleQueryParams(product)"
+          [routerLink]="exception.path"
+          [queryParams]="exception.queryParams"
+          [attr.aria-label]="exception.accessibleName"
         >
-          Crear regla para este perfume
+          {{ exception.label }}
         </a>
       </div>
     </li>
@@ -78,7 +80,7 @@
         <th scope="col" class="px-4 py-3 text-right font-medium">Costo</th>
         <th scope="col" class="px-4 py-3 text-right font-medium">Precio</th>
         <th scope="col" class="px-4 py-3 text-right font-medium">Ganancia</th>
-        <th scope="col" class="px-4 py-3 font-medium">Regla</th>
+        <th scope="col" class="px-4 py-3 font-medium">Calculado con</th>
         <th scope="col" class="px-4 py-3 font-medium">Estado</th>
         <th scope="col" class="px-4 py-3 font-medium"><span class="sr-only">Acciones</span></th>
       </tr>
@@ -103,7 +105,7 @@
               <span class="sr-only">({{ note }})</span>
             }
           </td>
-          <td class="px-4 py-3 text-muted">{{ ruleLabel(product) }}</td>
+          <td class="px-4 py-3 text-muted">{{ priceSource(product) }}</td>
           <td class="px-4 py-3">
             <div class="flex flex-wrap gap-1">
               @for (status of statuses(product); track status.label) {
@@ -137,15 +139,16 @@
               >
                 {{ featuredActionLabel(product) }}
               </button>
+              @let exception = exceptionAction(product);
               <a
                 appButton
                 variant="secondary"
                 size="sm"
-                [routerLink]="newExceptionPath"
-                [queryParams]="ruleQueryParams(product)"
-                [attr.aria-label]="'Crear regla para ' + product.name"
+                [routerLink]="exception.path"
+                [queryParams]="exception.queryParams"
+                [attr.aria-label]="exception.accessibleName"
               >
-                Crear regla
+                {{ exception.label }}
               </a>
             </div>
           </td>

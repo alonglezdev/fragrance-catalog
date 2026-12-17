@@ -100,7 +100,7 @@ describe('PricingSummaryPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Rasasi Hawas' }));
     await settle(fixture);
 
-    expect(screen.getByText('Regla usada: excepción de Rasasi')).toBeTruthy();
+    expect(screen.getByText('Se calcula con excepción de Rasasi')).toBeTruthy();
     expect(screen.getByText('Se vende en')).toBeTruthy();
   });
 

@@ -1,4 +1,4 @@
-import { Gender } from '../../../../core/api/api-models';
+import { AppliedRuleType, Gender } from '../../../../core/api/api-models';
 
 const countFormat = new Intl.NumberFormat('es-MX');
 
@@ -26,3 +26,19 @@ export function productCountLabel(count: number): string {
 
 /** What a screen reader adds after a profit that is a loss or under the minimum, which sighted users read from its color. */
 export const profitNotes = { loss: 'con pérdida', low: 'baja' } as const;
+
+/** What set the price of a perfume, in the words of Precios. */
+export const priceSourceLabels: Readonly<Record<AppliedRuleType, string>> = {
+  ProductRule: 'Excepción del perfume',
+  BrandRule: 'Excepción de la marca',
+  BaseRange: 'Ganancia general',
+  BasePercent: 'Ganancia general',
+};
+
+/** Texts of the link to the perfume's own exception: edit it when it has one, create it when it does not. */
+export const exceptionActionLabels = {
+  create: 'Crear excepción',
+  edit: 'Editar excepción',
+  createFor: (name: string) => `Crear excepción para ${name}`,
+  editOf: (name: string) => `Editar excepción de ${name}`,
+} as const;
