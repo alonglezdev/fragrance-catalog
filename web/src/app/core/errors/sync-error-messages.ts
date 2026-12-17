@@ -1,4 +1,4 @@
-import { SyncErrorKind, SyncFailureReason, SyncRun } from '../api/api-models';
+import { SyncErrorKind, SyncFailureReason, SyncRun, SyncRunError } from '../api/api-models';
 import { countText, formatCount } from '../../shared/util/count-text';
 
 /** The part of a run that explains how far it got before failing. */
@@ -36,6 +36,30 @@ export const syncErrorMessages: Readonly<Record<SyncErrorKind, string>> = {
   Cancelled: 'La actualización se canceló antes de terminar.',
   Unexpected: 'Un error inesperado detuvo la actualización.',
 };
+
+const isAboutPerfume: Readonly<Record<Exclude<SyncErrorKind, 'Unknown'>, boolean>> = {
+  SitemapUnreadable: false,
+  CatalogEmpty: false,
+  ProductPageUnavailable: true,
+  ProductPageUnreadable: true,
+  ProductRejected: true,
+  Interrupted: false,
+  Cancelled: false,
+  Unexpected: false,
+};
+
+const supplierPagePrefix = 'http';
+
+/**
+ * Whether an error belongs to one perfume rather than to the whole sync. The cause of the whole sync is already told by
+ * {@link explainSyncFailure}, so the list and the count of errors leave it out. An error saved before errors had a kind
+ * belongs to a perfume when it points to a supplier page.
+ */
+export function isPerfumeError(error: Pick<SyncRunError, 'kind' | 'url'>): boolean {
+  return error.kind === 'Unknown'
+    ? error.url.startsWith(supplierPagePrefix)
+    : isAboutPerfume[error.kind];
+}
 
 const reviewedText = (run: SyncRunProgress): string =>
   run.totalProductCount === null

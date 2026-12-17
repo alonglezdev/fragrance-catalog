@@ -36,7 +36,10 @@ test.describe('admin sync errors', () => {
       ),
     ).toBeVisible();
     await expect(page.getByText('Vuelve a intentarlo con “Actualizar ahora”.')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Errores (2)' })).toBeVisible();
+    const errors = page.getByRole('region', { name: 'Errores (1)' });
+    await expect(errors).toBeVisible();
+    await expect(errors.getByRole('listitem')).toHaveCount(1);
+    await expect(errors.getByText(/se interrumpió antes de terminar/)).toHaveCount(0);
     await expect(page.getByText('The sync was interrupted before it finished.')).toHaveCount(0);
     await expect(page.getByText('sync', { exact: true })).toHaveCount(0);
     await expectNoAccessibilityViolations(page);

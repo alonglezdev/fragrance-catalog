@@ -89,10 +89,9 @@ export function syncRunSummary(run: SyncRun): string {
   return [...changes, ...errors].join(' · ');
 }
 
-/** Texts of the errors of one sync. */
+/** Texts of the perfume errors of one sync. */
 export const syncRunErrorLabels = {
   heading: (count: number) => `Errores (${count})`,
-  none: 'Esta actualización no tuvo errores.',
   newPerfume: 'Perfume que todavía no está en el catálogo:',
   openPerfume: (name: string) => `Ver ${name} en productos`,
 } as const;

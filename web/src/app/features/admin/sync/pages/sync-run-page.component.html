@@ -45,11 +45,9 @@
       </dl>
     </app-card>
 
-    <section aria-labelledby="errores" class="flex flex-col gap-3">
-      <h2 id="errores" class="font-display text-subtitle">{{ errorHeading() }}</h2>
-      @if (!store.hasErrors()) {
-        <p class="text-body text-muted">{{ labels.none }}</p>
-      } @else {
+    @if (store.hasErrors()) {
+      <section aria-labelledby="errores" class="flex flex-col gap-3">
+        <h2 id="errores" class="font-display text-subtitle">{{ errorHeading() }}</h2>
         <ul class="flex flex-col divide-y divide-border rounded-card bg-surface-raised shadow-card">
           @for (error of store.errors(); track $index) {
             <li class="flex flex-col gap-1 p-4">
@@ -70,7 +68,7 @@
             </li>
           }
         </ul>
-      }
-    </section>
+      </section>
+    }
   }
 </div>

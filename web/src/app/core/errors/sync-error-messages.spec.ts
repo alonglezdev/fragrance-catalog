@@ -1,6 +1,11 @@
 import { SyncErrorKind, SyncFailureReason } from '../api/api-models';
 import { syncRun } from '../../../testing/sync';
-import { explainSyncFailure, syncErrorMessages, syncFailureHeadline } from './sync-error-messages';
+import {
+  explainSyncFailure,
+  isPerfumeError,
+  syncErrorMessages,
+  syncFailureHeadline,
+} from './sync-error-messages';
 
 const errorKinds: readonly SyncErrorKind[] = [
   'Unknown',
@@ -43,6 +48,26 @@ describe('sync error messages', () => {
       expect(syncErrorMessages[kind]).toMatch(/[a-záéíóúñ]/);
       expect(syncErrorMessages[kind]).not.toMatch(/\bsync\b|The |could not/i);
     }
+  });
+
+  it('tells the errors of one perfume apart from the cause of the whole sync', () => {
+    const pageUrl = 'https://magnaperfumes.com/khamrah/';
+    const perfumeKinds = errorKinds.filter((kind) =>
+      isPerfumeError({ kind, url: kind === 'Unknown' ? 'sync' : pageUrl }),
+    );
+
+    expect(perfumeKinds).toEqual([
+      'ProductPageUnavailable',
+      'ProductPageUnreadable',
+      'ProductRejected',
+    ]);
+  });
+
+  it('counts an error saved before errors had a kind as a perfume error only when it points to a supplier page', () => {
+    expect(isPerfumeError({ kind: 'Unknown', url: 'https://magnaperfumes.com/khamrah/' })).toBe(
+      true,
+    );
+    expect(isPerfumeError({ kind: 'Unknown', url: 'sitemap' })).toBe(false);
   });
 
   it('says how far an interrupted sync got, that nothing changed, and to try again', () => {

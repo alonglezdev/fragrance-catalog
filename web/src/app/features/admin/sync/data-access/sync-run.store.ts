@@ -6,6 +6,7 @@ import { SyncRunError } from '../../../../core/api/api-models';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import {
   explainSyncFailure,
+  isPerfumeError,
   SyncFailureExplanation,
   syncErrorMessages,
 } from '../../../../core/errors/sync-error-messages';
@@ -39,7 +40,7 @@ export interface SyncRunErrorView {
     readonly linkLabel: string;
     readonly queryParams: Readonly<Record<string, string>>;
   } | null;
-  /** Supplier page of a perfume not yet in the catalog, or null when the error has a perfume or is about the whole run. */
+  /** Supplier page of a perfume not yet in the catalog, or null when the perfume is already in it. */
   readonly pageUrl: string | null;
 }
 
@@ -74,8 +75,10 @@ export class SyncRunStore {
 
   /** The run, or null until it loads. */
   readonly run = computed(() => this.detail.value()?.run ?? null);
-  /** Failed pages and steps, in the order they happened, explained for the administrator. */
-  readonly errors = computed(() => (this.detail.value()?.errors ?? []).map(errorViewOf));
+  /** Failed perfume pages, in the order they happened, explained for the administrator; the cause of the whole sync is in {@link failure}. */
+  readonly errors = computed(() =>
+    (this.detail.value()?.errors ?? []).filter(isPerfumeError).map(errorViewOf),
+  );
   /** Address of the product list, where the perfume of an error is found. */
   readonly productsPath = adminProductsPath;
   /** Why the run failed and what to do, or null unless it failed. */
@@ -83,7 +86,7 @@ export class SyncRunStore {
     const run = this.run();
     return run?.status === 'Failed' ? explainSyncFailure(run) : null;
   });
-  /** Whether the run had any failure. */
+  /** Whether any perfume of the run failed. */
   readonly hasErrors = computed(() => this.errors().length > 0);
   /** Whether the run is loading. */
   readonly isLoading = computed(() => this.detail.isLoading());
@@ -124,7 +127,7 @@ export class SyncRunStore {
       { label: labels.priceChanged, value: String(run.priceChangedCount) },
       { label: labels.discontinued, value: String(run.discontinuedCount) },
       { label: labels.reactivated, value: String(run.reactivatedCount) },
-      { label: labels.errors, value: String(run.errorCount) },
+      { label: labels.errors, value: String(this.errors().length) },
     ];
   });
 
