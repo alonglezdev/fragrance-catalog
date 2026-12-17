@@ -1,4 +1,9 @@
 import { computed, inject, Injectable } from '@angular/core';
+import {
+  SyncScheduleNotice,
+  syncScheduleNotice,
+} from '../../../../core/sync-schedule/sync-schedule-notice';
+import { SyncScheduleApi } from '../../../../core/sync-schedule/sync-schedule.api';
 import { latestSyncLabel } from './dashboard-labels';
 import { DashboardApi } from './dashboard.api';
 
@@ -9,6 +14,7 @@ export class DashboardStore {
   private readonly alerts = this.api.alerts();
   private readonly current = this.api.currentSync();
   private readonly latest = this.api.latestRuns();
+  private readonly schedule = inject(SyncScheduleApi).schedule();
 
   /** Products with a low profit or a big cost change, or null until they load. */
   readonly alertCount = computed(() => {
@@ -41,9 +47,25 @@ export class DashboardStore {
     return run ? latestSyncLabel(run.status, run.startedAt) : null;
   });
 
+  /** Whether the daily sync runs and when, or a warning that it is off with the age of the last sync; null until known. */
+  readonly scheduleNotice = computed<SyncScheduleNotice | null>(() => {
+    const schedule = this.schedule.value();
+    const latestRuns = this.latest.value();
+    if (!schedule || !latestRuns) {
+      return null;
+    }
+    const lastRun = latestRuns.items[0];
+    return syncScheduleNotice(
+      schedule,
+      lastRun ? (lastRun.finishedAt ?? lastRun.startedAt) : null,
+      new Date(),
+    );
+  });
+
   /** Loads the state of the sync again. */
   retrySync(): void {
     this.current.reload();
     this.latest.reload();
+    this.schedule.reload();
   }
 }

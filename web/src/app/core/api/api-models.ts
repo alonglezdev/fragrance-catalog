@@ -97,6 +97,8 @@ export type SyncErrorKind = Schemas['SyncErrorKind'];
 export type SyncFailureReason = NonNullable<Schemas['SyncFailureReason']>;
 /** The catalog perfume a failed supplier page belongs to. */
 export type SyncErrorProduct = Schemas['SyncErrorProductDto'];
+/** Whether the daily sync runs and when it runs next. */
+export type SyncSchedule = Schemas['SyncScheduleDto'];
 /** Outcome of a sync. */
 export type SyncStatus = Schemas['SyncStatus'];
 /** Whether a sync ran on schedule or by hand. */

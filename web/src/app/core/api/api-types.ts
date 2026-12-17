@@ -1477,6 +1477,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/sync/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncScheduleDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/sync/runs": {
         parameters: {
             query?: never;
@@ -2775,6 +2819,21 @@ export interface components {
              * @description Pages in the whole history; zero when there are no runs.
              */
             totalPages: number;
+        };
+        /** @description Whether the catalog updates by itself every day and when it will next do so, for the panel to warn when it does not. */
+        SyncScheduleDto: {
+            /** @description Whether the daily sync really runs: switched on in the settings and allowed in this environment. */
+            isDailySyncOn: boolean;
+            /**
+             * Format: time
+             * @description Local time of the daily sync, always in Mexico City time.
+             */
+            dailySyncTime: string;
+            /**
+             * Format: date-time
+             * @description UTC instant of the next daily sync, or null when the daily sync is off.
+             */
+            nextRunAt: null | string;
         };
         /** @description Sync settings as the admin panel shows them. */
         SyncSettingsDto: {

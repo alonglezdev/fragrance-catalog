@@ -69,6 +69,8 @@ public sealed class AdministrationServiceCollectionExtensionsTests
 
     private sealed class NoOpSyncScheduler : ISyncScheduler
     {
+        public bool IsDailyJobAllowed => true;
+
         public Task ApplyScheduleAsync(SyncSettings settings, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

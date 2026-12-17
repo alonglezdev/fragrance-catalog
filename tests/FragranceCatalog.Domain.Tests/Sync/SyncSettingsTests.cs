@@ -1,3 +1,4 @@
+using System.Globalization;
 using FragranceCatalog.Domain.Sync;
 
 namespace FragranceCatalog.Domain.Tests.Sync;
@@ -83,5 +84,30 @@ public sealed class SyncSettingsTests
 
         timeZone.HasIanaId.ShouldBeTrue();
         SyncSettings.TimeZoneId.ShouldBe("America/Mexico_City");
+    }
+
+    [Theory]
+    [InlineData("2026-12-17T09:00:00Z", "2026-12-17T10:00:00Z")]
+    [InlineData("2026-12-17T10:00:00Z", "2026-12-18T10:00:00Z")]
+    [InlineData("2026-12-17T10:30:00Z", "2026-12-18T10:00:00Z")]
+    [InlineData("2026-12-18T05:30:00Z", "2026-12-18T10:00:00Z")]
+    public void NextDailySyncAfter_DailyAtFourInMexicoCity_ReturnsTheNextFourOClock(string now, string expected)
+    {
+        var settings = SyncSettings.CreateDefault();
+
+        var nextRun = settings.NextDailySyncAfter(DateTimeOffset.Parse(now, CultureInfo.InvariantCulture));
+
+        nextRun.ShouldBe(DateTimeOffset.Parse(expected, CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void NextDailySyncAfter_TimeChangedToNight_UsesTheNewTime()
+    {
+        var settings = SyncSettings.CreateDefault();
+        settings.Update(isDailySyncEnabled: false, new TimeOnly(23, 30), 20, 1000, 30);
+
+        var nextRun = settings.NextDailySyncAfter(new DateTimeOffset(2026, 12, 17, 18, 0, 0, TimeSpan.Zero));
+
+        nextRun.ShouldBe(new DateTimeOffset(2026, 12, 18, 5, 30, 0, TimeSpan.Zero));
     }
 }

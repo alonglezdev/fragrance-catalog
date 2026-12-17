@@ -77,7 +77,10 @@ describe('SyncStore polling', () => {
     TestBed.tick();
 
     expect(store.isActive()).toBe(false);
-    expect(backend.match(isRunsRequest)).toHaveLength(1);
+    const reloadedPageSizes = backend
+      .match(isRunsRequest)
+      .map((request) => request.request.params.get('PageSize'));
+    expect(reloadedPageSizes.sort()).toEqual(['1', '10']);
     advance(syncPollIntervalMs * 3);
     backend.expectNone(currentUrl);
   });

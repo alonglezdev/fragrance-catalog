@@ -75,9 +75,7 @@ export class SyncSettingsFormComponent {
 
   protected readonly limits = syncSettingLimits;
   protected readonly draft = linkedSignal<SyncDraft>(() => draftOf(this.settings()));
-  private readonly isDirty = computed(
-    () => !hasSameValues(this.draft(), draftOf(this.settings())),
-  );
+  private readonly isDirty = computed(() => !hasSameValues(this.draft(), draftOf(this.settings())));
   /** Whether the form holds changes that were not saved, every time that changes. */
   readonly dirtyChange = outputFromObservable(toObservable(this.isDirty));
   protected readonly isSubmitted = linkedSignal({

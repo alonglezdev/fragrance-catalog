@@ -89,6 +89,32 @@ public sealed class SyncSettings
     public bool IsFailureThresholdExceeded(int failedCount, int totalCount) =>
         failedCount * WholePercent > FailureThresholdPercent * totalCount;
 
+    /// <summary>
+    /// The first instant after <paramref name="now"/> at which the daily sync runs: today at <see cref="DailySyncTime"/> in
+    /// Mexico City if that time has not passed yet, otherwise tomorrow. It says when the daily sync would run whether or not it
+    /// is switched on.
+    /// </summary>
+    /// <param name="now">The current instant.</param>
+    public DateTimeOffset NextDailySyncAfter(DateTimeOffset now)
+    {
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(TimeZoneId);
+        var localNow = TimeZoneInfo.ConvertTime(now, timeZone);
+        var today = DateOnly.FromDateTime(localNow.DateTime);
+        var todayRun = LocalInstant(today, timeZone);
+        return todayRun > now ? todayRun : LocalInstant(today.AddDays(1), timeZone);
+    }
+
+    private DateTimeOffset LocalInstant(DateOnly day, TimeZoneInfo timeZone)
+    {
+        var localTime = day.ToDateTime(DailySyncTime);
+        while (timeZone.IsInvalidTime(localTime))
+        {
+            localTime = localTime.AddMinutes(1);
+        }
+
+        return new DateTimeOffset(localTime, timeZone.GetUtcOffset(localTime));
+    }
+
     /// <summary>Lists every problem of the proposed settings; an empty list means <see cref="Update"/> will accept them.</summary>
     /// <param name="dailySyncTime">Local time of the daily sync.</param>
     /// <param name="failureThresholdPercent">Failure percentage that cancels a sync.</param>

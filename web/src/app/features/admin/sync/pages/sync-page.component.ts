@@ -1,4 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { adminSettingsPath } from '../../../../core/navigation/admin-links';
+import { turnOnDailySyncLabel } from '../../../../core/sync-schedule/sync-schedule-notice';
+import { NoticeComponent } from '../../../../shared/ui/notice/notice.component';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { CardComponent } from '../../../../shared/ui/card/card.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
@@ -8,10 +12,12 @@ import { SyncProgressComponent } from '../components/sync-progress/sync-progress
 import { SyncRunListComponent } from '../components/sync-run-list/sync-run-list.component';
 import { SyncStore } from '../data-access/sync.store';
 
-/** Sync of the catalog: start one by hand, follow its progress, and browse the history. */
+/** Sync of the catalog: whether it runs every day, start one by hand, follow its progress, and browse the history. */
 @Component({
   selector: 'app-sync-page',
   imports: [
+    RouterLink,
+    NoticeComponent,
     ButtonComponent,
     CardComponent,
     EmptyStateComponent,
@@ -26,4 +32,6 @@ import { SyncStore } from '../data-access/sync.store';
 })
 export class SyncPage {
   protected readonly store = inject(SyncStore);
+  protected readonly settingsPath = adminSettingsPath;
+  protected readonly turnOnLabel = turnOnDailySyncLabel;
 }
