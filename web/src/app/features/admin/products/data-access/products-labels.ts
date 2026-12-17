@@ -1,4 +1,4 @@
-import { AppliedRuleType, Gender } from '../../../../core/api/api-models';
+import { AdminProduct, AppliedRuleType, Gender } from '../../../../core/api/api-models';
 
 const countFormat = new Intl.NumberFormat('es-MX');
 
@@ -39,6 +39,39 @@ export const priceSourceLabels: Readonly<Record<AppliedRuleType, string>> = {
 export const exceptionActionLabels = {
   create: 'Crear excepción',
   edit: 'Editar excepción',
-  createFor: (name: string) => `Crear excepción para ${name}`,
-  editOf: (name: string) => `Editar excepción de ${name}`,
 } as const;
+
+const genderNames: Readonly<Record<Gender, string | null>> = {
+  Women: 'Dama',
+  Men: 'Caballero',
+  Unisex: 'Unisex',
+  Unspecified: null,
+};
+
+/** The perfume as customers read it, with its size so two bottles of the same perfume tell apart: "Khamrah EDP 100 ml". */
+export function productTitle(product: AdminProduct): string {
+  return product.sizeMl === null
+    ? product.displayName
+    : `${product.displayName} ${product.sizeMl} ml`;
+}
+
+/** Size and audience under the name, as "100 ml · Unisex", or an empty text when neither is known. */
+export function productDetails(product: AdminProduct): string {
+  return [product.sizeMl === null ? null : `${product.sizeMl} ml`, genderNames[product.gender]]
+    .filter((part) => part !== null)
+    .join(' · ');
+}
+
+/** Texts of the menu of actions of each perfume. */
+export const productMenuLabels = {
+  menu: (title: string) => `Acciones de ${title}`,
+  hide: 'Ocultar del catálogo',
+  show: 'Mostrar en el catálogo',
+  feature: 'Destacar',
+  unfeature: 'Quitar de destacados',
+} as const;
+
+/** Text of the button that shows the filters on a phone, with how many are in use. */
+export function filterButtonLabel(count: number): string {
+  return count === 0 ? 'Filtros' : `Filtros (${count})`;
+}

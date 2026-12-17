@@ -41,6 +41,8 @@ describe('ProductsStore', () => {
         adminProduct({
           id: `p-${index}`,
           name: `Perfume ${index}`,
+          displayName: `Perfume ${index}`,
+          sizeMl: null,
           brandName: index % 2 ? 'Rasasi' : 'Lattafa',
         }),
       ),

@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { AdminProduct } from '../../../../../core/api/api-models';
 import {
   adminExceptionPath,
@@ -7,12 +6,15 @@ import {
   pricingProductParam,
 } from '../../../../../core/navigation/admin-links';
 import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.component';
-import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
+import { MenuComponent, MenuItem } from '../../../../../shared/ui/menu/menu.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { profitTextClasses, profitTone } from '../../../../../shared/util/profit-tone';
 import {
   exceptionActionLabels,
   priceSourceLabels,
+  productDetails,
+  productMenuLabels,
+  productTitle,
   profitNotes,
 } from '../../data-access/products-labels';
 import { ProductThumbnailComponent } from '../product-thumbnail/product-thumbnail.component';
@@ -25,77 +27,73 @@ export interface ProductFlagChange {
   readonly value: boolean;
 }
 
+/** Where the perfume's own exception is opened: the exception itself, or a new one with the perfume chosen. */
+export interface ExceptionLink {
+  /** Address of the exception page. */
+  readonly path: string;
+  /** Query that chooses the perfume of a new exception, or null to edit one. */
+  readonly queryParams: Readonly<Record<string, string>> | null;
+}
+
 interface ProductStatus {
   readonly label: string;
   readonly tone: BadgeTone;
 }
 
-/** Link to the perfume's own exception, to edit it or to create one. */
-interface ExceptionAction {
-  readonly label: string;
-  readonly accessibleName: string;
-  readonly path: string;
-  readonly queryParams: Readonly<Record<string, string>> | null;
-}
+type ProductAction = 'hidden' | 'featured' | 'exception';
+
+const isProductAction = (value: string): value is ProductAction =>
+  value === 'hidden' || value === 'featured' || value === 'exception';
 
 /**
- * Products of the panel with their cost, price, profit, what set the price and status, and the actions to hide, feature,
- * and create or edit the perfume's exception. On a phone each product is a compact card; from medium screens up it is a table row.
+ * Products of the panel with the name customers see, their cost, price, profit, what set the price and their status.
+ * Each one has a menu to hide or show it, feature it or take it out, and create or edit its exception. Up to a laptop
+ * each product is a compact card; from there up it is a table row, wide enough to need no scrolling, so menus are never
+ * cut off.
  */
 @Component({
   selector: 'app-admin-product-list',
-  imports: [RouterLink, BadgeComponent, ButtonComponent, PricePipe, ProductThumbnailComponent],
+  imports: [BadgeComponent, MenuComponent, PricePipe, ProductThumbnailComponent],
   templateUrl: './admin-product-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminProductListComponent {
   /** Products of the page on screen. */
   readonly products = input.required<readonly AdminProduct[]>();
-  /** Products waiting for the API, whose buttons wait too. */
+  /** Products waiting for the API, whose actions wait too. */
   readonly pendingProductIds = input<ReadonlySet<string>>(new Set());
   /** The administrator hid a product or showed it again. */
   readonly hiddenChange = output<ProductFlagChange>();
   /** The administrator featured a product or took it out. */
   readonly featuredChange = output<ProductFlagChange>();
+  /** The administrator wants to create or edit the perfume's own exception. */
+  readonly exceptionOpened = output<ExceptionLink>();
+
+  protected title(product: AdminProduct): string {
+    return productTitle(product);
+  }
+
+  protected details(product: AdminProduct): string {
+    return productDetails(product);
+  }
 
   protected priceSource(product: AdminProduct): string {
     return priceSourceLabels[product.appliedRuleType];
   }
 
-  protected exceptionAction(product: AdminProduct): ExceptionAction {
-    const exceptionId = product.productExceptionId;
-    if (exceptionId) {
-      return {
-        label: exceptionActionLabels.edit,
-        accessibleName: exceptionActionLabels.editOf(product.name),
-        path: adminExceptionPath(exceptionId),
-        queryParams: null,
-      };
-    }
-    return {
-      label: exceptionActionLabels.create,
-      accessibleName: exceptionActionLabels.createFor(product.name),
-      path: adminNewExceptionPath,
-      queryParams: { [pricingProductParam]: product.id },
-    };
+  protected hasException(product: AdminProduct): boolean {
+    return product.appliedRuleType === 'ProductRule' || product.appliedRuleType === 'BrandRule';
   }
 
   protected statuses(product: AdminProduct): ProductStatus[] {
-    const statuses: ProductStatus[] = [];
-    if (product.isDiscontinued) {
-      statuses.push({ label: 'Descontinuado', tone: 'danger' });
-    } else if (product.isAvailable) {
-      statuses.push({ label: 'Disponible', tone: 'success' });
-    } else {
-      statuses.push({ label: 'Sin existencias', tone: 'warning' });
-    }
-    if (product.isHidden) {
-      statuses.push({ label: 'Oculto', tone: 'neutral' });
-    }
-    if (product.isFeatured) {
-      statuses.push({ label: 'Destacado', tone: 'sale' });
-    }
-    return statuses;
+    return [this.availability(product), ...this.flags(product)];
+  }
+
+  protected notableStatuses(product: AdminProduct): ProductStatus[] {
+    const availability = this.availability(product);
+    return availability.tone === 'success'
+      ? this.flags(product)
+      : [availability, ...this.flags(product)];
   }
 
   protected profitNote(product: AdminProduct): string | null {
@@ -108,23 +106,67 @@ export class AdminProductListComponent {
     return tone === 'healthy' ? 'text-ink' : `font-semibold ${profitTextClasses[tone]}`;
   }
 
-  protected hiddenActionLabel(product: AdminProduct): string {
-    return product.isHidden ? 'Mostrar' : 'Ocultar';
+  protected menuLabel(product: AdminProduct): string {
+    return productMenuLabels.menu(`${product.brandName} ${productTitle(product)}`);
   }
 
-  protected featuredActionLabel(product: AdminProduct): string {
-    return product.isFeatured ? 'Quitar destacado' : 'Destacar';
+  protected menuItems(product: AdminProduct): MenuItem[] {
+    return [
+      { id: 'hidden', label: product.isHidden ? productMenuLabels.show : productMenuLabels.hide },
+      {
+        id: 'featured',
+        label: product.isFeatured ? productMenuLabels.unfeature : productMenuLabels.feature,
+      },
+      {
+        id: 'exception',
+        label: product.productExceptionId
+          ? exceptionActionLabels.edit
+          : exceptionActionLabels.create,
+      },
+    ];
   }
 
   protected isPending(product: AdminProduct): boolean {
     return this.pendingProductIds().has(product.id);
   }
 
-  protected toggleHidden(product: AdminProduct): void {
-    this.hiddenChange.emit({ product, value: !product.isHidden });
+  protected choose(product: AdminProduct, action: string): void {
+    if (!isProductAction(action) || (action !== 'exception' && this.isPending(product))) {
+      return;
+    }
+    if (action === 'hidden') {
+      this.hiddenChange.emit({ product, value: !product.isHidden });
+    } else if (action === 'featured') {
+      this.featuredChange.emit({ product, value: !product.isFeatured });
+    } else {
+      this.exceptionOpened.emit(this.exceptionLink(product));
+    }
   }
 
-  protected toggleFeatured(product: AdminProduct): void {
-    this.featuredChange.emit({ product, value: !product.isFeatured });
+  private exceptionLink(product: AdminProduct): ExceptionLink {
+    const exceptionId = product.productExceptionId;
+    return exceptionId
+      ? { path: adminExceptionPath(exceptionId), queryParams: null }
+      : { path: adminNewExceptionPath, queryParams: { [pricingProductParam]: product.id } };
+  }
+
+  private availability(product: AdminProduct): ProductStatus {
+    if (product.isDiscontinued) {
+      return { label: 'Descontinuado', tone: 'danger' };
+    }
+    return product.isAvailable
+      ? { label: 'Disponible', tone: 'success' }
+      : { label: 'Sin existencias', tone: 'warning' };
+  }
+
+  private flags(product: AdminProduct): ProductStatus[] {
+    const flags: ProductStatus[] = [];
+    if (product.isHidden) {
+      flags.push({ label: 'Oculto', tone: 'neutral' });
+    }
+    if (product.isFeatured) {
+      flags.push({ label: 'Destacado', tone: 'sale' });
+    }
+    return flags;
   }
 }

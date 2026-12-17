@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { CheckboxComponent } from '../../../../shared/ui/checkbox/checkbox.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
@@ -11,15 +12,24 @@ import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.compo
 import { TextFieldComponent } from '../../../../shared/ui/text-field/text-field.component';
 import {
   AdminProductListComponent,
+  ExceptionLink,
   ProductFlagChange,
 } from '../components/admin-product-list/admin-product-list.component';
-import { productCountLabel, productGenderOptions } from '../data-access/products-labels';
+import {
+  filterButtonLabel,
+  productCountLabel,
+  productGenderOptions,
+} from '../data-access/products-labels';
 import { ProductsStore } from '../data-access/products.store';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 const skeletonRowCount = 6;
+const filterPanelBaseClasses = 'gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-3';
 
-/** Products of the panel: search and filters, the list with its actions, and pages on screen. */
+/**
+ * Products of the panel: the search, the filters (behind "Filtros (n)" on a phone and a tablet), the list with its
+ * actions, and pages on screen.
+ */
 @Component({
   selector: 'app-products-page',
   imports: [
@@ -39,6 +49,7 @@ const skeletonRowCount = 6;
 })
 export class ProductsPage {
   protected readonly store = inject(ProductsStore);
+  private readonly router = inject(Router);
   protected readonly genderOptions: SelectOption[] = [...productGenderOptions];
   protected readonly skeletonRows = Array.from({ length: skeletonRowCount }, (_, index) => index);
 
@@ -50,6 +61,21 @@ export class ProductsPage {
     () => !this.store.isLoading() && !this.store.errorMessage(),
   );
   protected readonly isEmpty = computed(() => this.store.totalCount() === 0);
+  protected readonly areFiltersOpen = signal(false);
+  protected readonly filterButtonText = computed(() =>
+    filterButtonLabel(this.store.activeFilterCount()),
+  );
+  protected readonly filterPanelClasses = computed(
+    () => `${filterPanelBaseClasses} ${this.areFiltersOpen() ? 'grid' : 'hidden'}`,
+  );
+
+  protected toggleFilters(): void {
+    this.areFiltersOpen.update((isOpen) => !isOpen);
+  }
+
+  protected openException(link: ExceptionLink): void {
+    void this.router.navigate([link.path], { queryParams: link.queryParams });
+  }
 
   protected changeHidden(change: ProductFlagChange): void {
     void this.store.setHidden(change.product, change.value);

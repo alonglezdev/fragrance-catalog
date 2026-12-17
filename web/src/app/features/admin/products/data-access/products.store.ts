@@ -14,7 +14,7 @@ import {
   productsPageSize,
   queryParamsFromProductList,
 } from './product-filters';
-import { productGenderOptions, productToastLabels } from './products-labels';
+import { productGenderOptions, productTitle, productToastLabels } from './products-labels';
 import { ProductsApi } from './products.api';
 
 type ProductFlag = 'isHidden' | 'isFeatured';
@@ -124,16 +124,16 @@ export class ProductsStore {
   /** Hides a product from the catalog or shows it again. */
   setHidden(product: AdminProduct, isHidden: boolean): Promise<void> {
     const message = isHidden
-      ? productToastLabels.hidden(product.name)
-      : productToastLabels.shown(product.name);
+      ? productToastLabels.hidden(productTitle(product))
+      : productToastLabels.shown(productTitle(product));
     return this.changeFlag(product.id, 'isHidden', isHidden, message, true);
   }
 
   /** Features a product on the home page or takes it out. */
   setFeatured(product: AdminProduct, isFeatured: boolean): Promise<void> {
     const message = isFeatured
-      ? productToastLabels.featured(product.name)
-      : productToastLabels.unfeatured(product.name);
+      ? productToastLabels.featured(productTitle(product))
+      : productToastLabels.unfeatured(productTitle(product));
     return this.changeFlag(product.id, 'isFeatured', isFeatured, message, true);
   }
 

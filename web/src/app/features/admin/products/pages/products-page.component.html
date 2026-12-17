@@ -8,39 +8,54 @@
     }
   </app-page-header>
 
-  <section aria-label="Filtros" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-    <app-text-field
-      type="search"
-      label="Buscar por perfume o marca"
-      class="md:col-span-2 lg:col-span-1"
-      [value]="store.filters().search"
-      (valueChange)="store.search($event)"
-    />
-    <app-select-field
-      label="Marca"
-      emptyOptionLabel="Todas las marcas"
-      [options]="brandOptions()"
-      [value]="store.filters().brandName"
-      (valueChange)="store.setBrand($event)"
-    />
-    <app-select-field
-      label="Género"
-      emptyOptionLabel="Todos los géneros"
-      [options]="genderOptions"
-      [value]="store.filters().gender"
-      (valueChange)="store.setGender($event)"
-    />
-    <div class="flex flex-col justify-end gap-2">
-      <app-checkbox
-        label="Solo ganancia baja"
-        [checked]="store.filters().isLowProfitOnly"
-        (checkedChange)="store.setLowProfitOnly($event)"
+  <section aria-label="Filtros" class="flex flex-col gap-3">
+    <div class="flex items-end gap-2">
+      <app-text-field
+        type="search"
+        label="Buscar por perfume o marca"
+        class="min-w-0 flex-1 lg:max-w-sm"
+        [value]="store.filters().search"
+        (valueChange)="store.search($event)"
       />
-      <app-checkbox
-        label="Incluir descontinuados"
-        [checked]="store.filters().includeDiscontinued"
-        (checkedChange)="store.setIncludeDiscontinued($event)"
+      <button
+        appButton
+        type="button"
+        variant="secondary"
+        class="lg:hidden"
+        aria-controls="filtros-de-productos"
+        [attr.aria-expanded]="areFiltersOpen()"
+        (click)="toggleFilters()"
+      >
+        {{ filterButtonText() }}
+      </button>
+    </div>
+    <div id="filtros-de-productos" [class]="filterPanelClasses()">
+      <app-select-field
+        label="Marca"
+        emptyOptionLabel="Todas las marcas"
+        [options]="brandOptions()"
+        [value]="store.filters().brandName"
+        (valueChange)="store.setBrand($event)"
       />
+      <app-select-field
+        label="Género"
+        emptyOptionLabel="Todos los géneros"
+        [options]="genderOptions"
+        [value]="store.filters().gender"
+        (valueChange)="store.setGender($event)"
+      />
+      <div class="flex flex-col justify-end gap-2 sm:col-span-2 lg:col-span-1">
+        <app-checkbox
+          label="Solo ganancia baja"
+          [checked]="store.filters().isLowProfitOnly"
+          (checkedChange)="store.setLowProfitOnly($event)"
+        />
+        <app-checkbox
+          label="Incluir descontinuados"
+          [checked]="store.filters().includeDiscontinued"
+          (checkedChange)="store.setIncludeDiscontinued($event)"
+        />
+      </div>
     </div>
   </section>
 
@@ -66,6 +81,7 @@
       [pendingProductIds]="store.pendingProductIds()"
       (hiddenChange)="changeHidden($event)"
       (featuredChange)="changeFeatured($event)"
+      (exceptionOpened)="openException($event)"
     />
     <app-pagination
       label="Páginas de productos"
