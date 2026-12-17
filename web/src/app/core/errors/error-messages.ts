@@ -52,6 +52,9 @@ const messagesByCode: Readonly<Record<ApiErrorCode, MessageTemplate>> = {
   UnknownGender: 'Ese filtro de género no existe.',
   UnknownSort: 'Ese orden no existe.',
   ProductNotFound: 'No encontramos ese perfume.',
+  EmptyProductBatch: 'Elige al menos un perfume.',
+  ProductBatchTooLarge: (max) => `Puedes cambiar hasta ${max} perfumes a la vez.`,
+  UnknownProductBatchAction: 'Elige si quieres ocultar, mostrar, destacar o quitar de destacados.',
   PricingRuleNotFound: 'Esa regla ya no existe. Recarga la página.',
   BrandNotFound: 'No encontramos esa marca.',
   DuplicateActiveRule:

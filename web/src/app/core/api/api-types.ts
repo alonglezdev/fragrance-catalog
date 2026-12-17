@@ -1331,6 +1331,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/products/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProductBatchRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductBatchResultDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/brands": {
         parameters: {
             query?: never;
@@ -1959,6 +2025,12 @@ export interface components {
              * @description Identifier of that rule or range; null for the global percentage.
              */
             appliedRuleId: null | string;
+            /**
+             * Format: uuid
+             * @description The product's own exception to edit, even if paused or scheduled: the switched-on one first, else the newest.
+             *     Null when it has none or only expired ones, so the panel offers to create one.
+             */
+            productExceptionId: null | string;
             /** @description Whether the supplier has stock. */
             isAvailable: boolean;
             /** @description Whether the administrator hid it. */
@@ -1974,7 +2046,7 @@ export interface components {
          * @description Stable name of a business error; the panel shows a message for each one.
          * @enum {string}
          */
-        ApiErrorCode: "BasePercentOutOfRange" | "BrandNotFound" | "BusinessHoursTooLong" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidFacebookUrl" | "InvalidInstagramUrl" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort";
+        ApiErrorCode: "BasePercentOutOfRange" | "BrandNotFound" | "BusinessHoursTooLong" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EmptyProductBatch" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidFacebookUrl" | "InvalidInstagramUrl" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductBatchTooLarge" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownProductBatchAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort";
         /**
          * @description Shape of every error response, as the OpenAPI document describes it so the frontend can generate its types.
          *     The API writes it through ProblemDetails; this type exists only to document it.
@@ -2681,6 +2753,31 @@ export interface components {
              * @description Zero-based row of a submitted list the error belongs to, or null.
              */
             position: null | number;
+        };
+        /**
+         * @description What the administrator does to every product of a batch at once.
+         * @enum {unknown}
+         */
+        ProductBatchAction: "Hide" | "Show" | "Feature" | "Unfeature";
+        /** @description Products the administrator selected and what to do to all of them. */
+        ProductBatchRequest: {
+            /** @description Selected products; repeated identifiers count once. */
+            productIds: string[];
+            /** @description What to do to them. */
+            action: components["schemas"]["ProductBatchAction"];
+        };
+        /** @description What a batch changed, so the panel can tell the administrator. */
+        ProductBatchResultDto: {
+            /**
+             * Format: int32
+             * @description Products that changed, such as visible ones that are now hidden.
+             */
+            changedCount: number;
+            /**
+             * Format: int32
+             * @description Products that were already as asked, such as ones that were already hidden.
+             */
+            unchangedCount: number;
         };
         /**
          * @description Cosmetic adjustment applied to the calculated price so it looks like a retail price.
