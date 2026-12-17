@@ -12,6 +12,7 @@ import { profitTextClasses, profitTone } from '../../../../../shared/util/profit
 import {
   exceptionActionLabels,
   priceSourceLabels,
+  productBatchLabels,
   productDetails,
   productMenuLabels,
   productTitle,
@@ -40,6 +41,9 @@ interface ProductStatus {
   readonly tone: BadgeTone;
 }
 
+const cardBaseClasses =
+  'relative flex items-start gap-3 rounded-card bg-surface-raised p-3 shadow-card';
+
 type ProductAction = 'hidden' | 'featured' | 'exception';
 
 const isProductAction = (value: string): value is ProductAction =>
@@ -47,7 +51,8 @@ const isProductAction = (value: string): value is ProductAction =>
 
 /**
  * Products of the panel with the name customers see, their cost, price, profit, what set the price and their status.
- * Each one has a menu to hide or show it, feature it or take it out, and create or edit its exception. Up to a laptop
+ * Each one has a menu to hide or show it, feature it or take it out, and create or edit its exception, and a box to
+ * choose it for a batch action: always in the table, and on a card only while choosing, when tapping the card ticks it. Up to a laptop
  * each product is a compact card; from there up it is a table row, wide enough to need no scrolling, so menus are never
  * cut off.
  */
@@ -62,12 +67,45 @@ export class AdminProductListComponent {
   readonly products = input.required<readonly AdminProduct[]>();
   /** Products waiting for the API, whose actions wait too. */
   readonly pendingProductIds = input<ReadonlySet<string>>(new Set());
+  /** Products chosen for a batch action. */
+  readonly selectedIds = input<ReadonlySet<string>>(new Set());
+  /** Whether every product of the page is chosen. */
+  readonly isPageSelected = input(false);
+  /** Whether the cards are being chosen, which turns each card into a box to tick and hides its menu. */
+  readonly isSelecting = input(false);
+  /** The administrator chose a product or took it out of the choice. */
+  readonly selectionToggle = output<string>();
+  /** The administrator chose every product of the page, or none. */
+  readonly pageSelectionChange = output<boolean>();
   /** The administrator hid a product or showed it again. */
   readonly hiddenChange = output<ProductFlagChange>();
   /** The administrator featured a product or took it out. */
   readonly featuredChange = output<ProductFlagChange>();
   /** The administrator wants to create or edit the perfume's own exception. */
   readonly exceptionOpened = output<ExceptionLink>();
+
+  protected readonly batchLabels = productBatchLabels;
+
+  protected isSelected(product: AdminProduct): boolean {
+    return this.selectedIds().has(product.id);
+  }
+
+  protected selectId(product: AdminProduct): string {
+    return `seleccionar-${product.id}`;
+  }
+
+  protected cardClasses(product: AdminProduct): string {
+    const chosen = this.isSelecting() && this.isSelected(product) ? ' ring-2 ring-ink' : '';
+    return `${cardBaseClasses}${chosen}`;
+  }
+
+  protected selectLabel(product: AdminProduct): string {
+    return productBatchLabels.select(`${product.brandName} ${productTitle(product)}`);
+  }
+
+  protected changePageSelection(event: Event): void {
+    this.pageSelectionChange.emit((event.target as HTMLInputElement).checked);
+  }
 
   protected title(product: AdminProduct): string {
     return productTitle(product);

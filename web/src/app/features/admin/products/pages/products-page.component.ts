@@ -15,8 +15,12 @@ import {
   ExceptionLink,
   ProductFlagChange,
 } from '../components/admin-product-list/admin-product-list.component';
+import { ProductBatchAction } from '../../../../core/api/api-models';
+import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog.component';
+import { ProductBatchBarComponent } from '../components/product-batch-bar/product-batch-bar.component';
 import {
   filterButtonLabel,
+  productBatchLabels,
   productCountLabel,
   productGenderOptions,
 } from '../data-access/products-labels';
@@ -36,6 +40,8 @@ const filterPanelBaseClasses = 'gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-3';
     PageHeaderComponent,
     AdminProductListComponent,
     ButtonComponent,
+    ConfirmDialogComponent,
+    ProductBatchBarComponent,
     CheckboxComponent,
     EmptyStateComponent,
     PaginationComponent,
@@ -68,6 +74,45 @@ export class ProductsPage {
   protected readonly filterPanelClasses = computed(
     () => `${filterPanelBaseClasses} ${this.areFiltersOpen() ? 'grid' : 'hidden'}`,
   );
+
+  protected readonly batchLabels = productBatchLabels;
+  protected readonly isSelecting = signal(false);
+  protected readonly showsBatchBar = computed(
+    () => this.isSelecting() || this.store.selectedCount() > 0,
+  );
+  protected readonly isHideConfirmOpen = signal(false);
+  protected readonly hideConfirmTitle = computed(() =>
+    productBatchLabels.confirmHideTitle(this.store.selectedCount()),
+  );
+  protected readonly hideConfirmLabel = computed(() =>
+    productBatchLabels.confirmHide(this.store.selectedCount()),
+  );
+
+  protected toggleSelecting(): void {
+    if (this.isSelecting()) {
+      this.stopSelecting();
+      return;
+    }
+    this.isSelecting.set(true);
+  }
+
+  protected stopSelecting(): void {
+    this.isSelecting.set(false);
+    this.store.clearSelection();
+  }
+
+  protected chooseBatchAction(action: ProductBatchAction): void {
+    if (action === 'Hide') {
+      this.isHideConfirmOpen.set(true);
+      return;
+    }
+    void this.store.changeSelectedInBatch(action);
+  }
+
+  protected async confirmHide(): Promise<void> {
+    await this.store.changeSelectedInBatch('Hide');
+    this.isHideConfirmOpen.set(false);
+  }
 
   protected toggleFilters(): void {
     this.areFiltersOpen.update((isOpen) => !isOpen);

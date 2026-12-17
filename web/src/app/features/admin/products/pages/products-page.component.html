@@ -9,11 +9,11 @@
   </app-page-header>
 
   <section aria-label="Filtros" class="flex flex-col gap-3">
-    <div class="flex items-end gap-2">
+    <div class="flex flex-wrap items-end gap-2">
       <app-text-field
         type="search"
         label="Buscar por perfume o marca"
-        class="min-w-0 flex-1 lg:max-w-sm"
+        class="min-w-0 basis-full sm:flex-1 sm:basis-auto lg:max-w-sm"
         [value]="store.filters().search"
         (valueChange)="store.search($event)"
       />
@@ -21,12 +21,22 @@
         appButton
         type="button"
         variant="secondary"
-        class="lg:hidden"
+        class="flex-1 sm:flex-none lg:hidden"
         aria-controls="filtros-de-productos"
         [attr.aria-expanded]="areFiltersOpen()"
         (click)="toggleFilters()"
       >
         {{ filterButtonText() }}
+      </button>
+      <button
+        appButton
+        type="button"
+        variant="secondary"
+        class="flex-1 sm:flex-none lg:hidden"
+        [attr.aria-pressed]="isSelecting()"
+        (click)="toggleSelecting()"
+      >
+        {{ batchLabels.selectMode }}
       </button>
     </div>
     <div id="filtros-de-productos" [class]="filterPanelClasses()">
@@ -79,6 +89,11 @@
     <app-admin-product-list
       [products]="store.pageProducts()"
       [pendingProductIds]="store.pendingProductIds()"
+      [selectedIds]="store.selectedIds()"
+      [isPageSelected]="store.isPageSelected()"
+      [isSelecting]="isSelecting()"
+      (selectionToggle)="store.toggleSelected($event)"
+      (pageSelectionChange)="store.setPageSelected($event)"
       (hiddenChange)="changeHidden($event)"
       (featuredChange)="changeFeatured($event)"
       (exceptionOpened)="openException($event)"
@@ -89,5 +104,24 @@
       [totalPages]="store.totalPages()"
       (pageChange)="store.goToPage($event)"
     />
+    @if (showsBatchBar()) {
+      <app-product-batch-bar
+        class="sticky bottom-20 z-30 md:bottom-4"
+        [count]="store.selectedCount()"
+        [isBusy]="store.isBatchRunning()"
+        (actionChosen)="chooseBatchAction($event)"
+        (cancelled)="stopSelecting()"
+      />
+    }
   }
 </div>
+
+<app-confirm-dialog
+  [open]="isHideConfirmOpen()"
+  [title]="hideConfirmTitle()"
+  [message]="batchLabels.confirmHideMessage"
+  [confirmLabel]="hideConfirmLabel()"
+  [loading]="store.isBatchRunning()"
+  (openChange)="isHideConfirmOpen.set($event)"
+  (confirmed)="confirmHide()"
+/>

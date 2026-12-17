@@ -1,6 +1,18 @@
 <ul class="grid gap-2 md:grid-cols-2 lg:hidden">
   @for (product of products(); track product.id) {
-    <li class="flex items-start gap-3 rounded-card bg-surface-raised p-3 shadow-card">
+    <li [class]="cardClasses(product)">
+      @if (isSelecting()) {
+        <input
+          type="checkbox"
+          class="relative z-10 mt-1 size-5 shrink-0 accent-primary"
+          [id]="selectId(product)"
+          [checked]="isSelected(product)"
+          (change)="selectionToggle.emit(product.id)"
+        />
+        <label [for]="selectId(product)" class="absolute inset-0 cursor-pointer rounded-card">
+          <span class="sr-only">{{ selectLabel(product) }}</span>
+        </label>
+      }
       <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <div>
@@ -42,12 +54,14 @@
           </div>
         }
       </div>
-      <app-menu
-        class="-mt-1 -mr-1 shrink-0"
-        [label]="menuLabel(product)"
-        [items]="menuItems(product)"
-        (selected)="choose(product, $event)"
-      />
+      @if (!isSelecting()) {
+        <app-menu
+          class="-mt-1 -mr-1 shrink-0"
+          [label]="menuLabel(product)"
+          [items]="menuItems(product)"
+          (selected)="choose(product, $event)"
+        />
+      }
     </li>
   }
 </ul>
@@ -56,6 +70,15 @@
   <table class="w-full text-left text-small">
     <thead class="border-b border-border text-muted">
       <tr>
+        <th scope="col" class="w-12 py-3 pr-0 pl-4">
+          <input
+            type="checkbox"
+            class="size-5 accent-primary align-middle"
+            [checked]="isPageSelected()"
+            [attr.aria-label]="batchLabels.selectPageAria"
+            (change)="changePageSelection($event)"
+          />
+        </th>
         <th scope="col" class="px-4 py-3 font-medium">Perfume</th>
         <th scope="col" class="px-4 py-3 text-right font-medium">Costo</th>
         <th scope="col" class="px-4 py-3 text-right font-medium">Precio</th>
@@ -67,7 +90,19 @@
     </thead>
     <tbody>
       @for (product of products(); track product.id) {
-        <tr class="border-b border-border last:border-b-0">
+        <tr
+          class="border-b border-border last:border-b-0"
+          [class.bg-surface-sunken]="isSelected(product)"
+        >
+          <td class="py-3 pr-0 pl-4">
+            <input
+              type="checkbox"
+              class="size-5 accent-primary align-middle"
+              [checked]="isSelected(product)"
+              [attr.aria-label]="selectLabel(product)"
+              (change)="selectionToggle.emit(product.id)"
+            />
+          </td>
           <th scope="row" class="px-4 py-3 font-normal">
             <div class="flex items-center gap-3">
               <app-product-thumbnail [imageUrl]="product.mainImageUrl" />

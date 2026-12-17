@@ -7,9 +7,9 @@ import { AdminProductListComponent } from './admin-product-list.component';
 const menuName = 'Acciones de Lattafa Khamrah EDP 100 ml';
 
 describe('AdminProductListComponent', () => {
-  const renderList = (products = [adminProduct()]) =>
+  const renderList = (products = [adminProduct()], extraInputs: Record<string, unknown> = {}) =>
     render(AdminProductListComponent, {
-      inputs: { products },
+      inputs: { products, ...extraInputs },
       providers: [provideRouter([]), provideAppLocale()],
     });
 
@@ -91,5 +91,39 @@ describe('AdminProductListComponent', () => {
       path: '/admin/precios/excepciones/rule-9',
       queryParams: null,
     });
+  });
+  it('chooses a row or the whole page from the table', async () => {
+    const { fixture } = await renderList([adminProduct(), adminProduct({ id: 'p-2' })], {
+      selectedIds: new Set(['p-2']),
+    });
+    const selectionToggle = vi.fn();
+    const pageSelectionChange = vi.fn();
+    fixture.componentInstance.selectionToggle.subscribe(selectionToggle);
+    fixture.componentInstance.pageSelectionChange.subscribe(pageSelectionChange);
+
+    const rowBoxes = screen.getAllByRole('checkbox', {
+      name: 'Seleccionar Lattafa Khamrah EDP 100 ml',
+    });
+    expect(rowBoxes.map((box) => (box as HTMLInputElement).checked)).toEqual([false, true]);
+    fireEvent.click(rowBoxes[0]!);
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'Seleccionar los perfumes de esta página' }),
+    );
+
+    expect(selectionToggle).toHaveBeenCalledWith('p-1');
+    expect(pageSelectionChange).toHaveBeenCalledWith(true);
+  });
+
+  it('turns each card into a box to tick while choosing, without its menu', async () => {
+    const { fixture } = await renderList([adminProduct()], { isSelecting: true });
+    const selectionToggle = vi.fn();
+    fixture.componentInstance.selectionToggle.subscribe(selectionToggle);
+
+    expect(screen.getAllByRole('button', { name: menuName })).toHaveLength(1);
+    fireEvent.click(
+      screen.getByLabelText('Seleccionar Lattafa Khamrah EDP 100 ml', { selector: '[id]' }),
+    );
+
+    expect(selectionToggle).toHaveBeenCalledWith('p-1');
   });
 });

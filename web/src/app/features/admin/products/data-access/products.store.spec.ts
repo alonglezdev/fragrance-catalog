@@ -190,4 +190,71 @@ describe('ProductsStore', () => {
     await first;
     backend.expectNone('/api/admin/products/p-0/show');
   });
+  it('chooses products and every product of the page, and starts over when the page changes', async () => {
+    await setUp();
+    await loadProducts(productsPageSize + 3);
+
+    store.toggleSelected('p-0');
+    store.toggleSelected('p-1');
+    store.toggleSelected('p-0');
+    expect([...store.selectedIds()]).toEqual(['p-1']);
+
+    store.setPageSelected(true);
+    expect(store.selectedCount()).toBe(productsPageSize);
+    expect(store.isPageSelected()).toBe(true);
+
+    await goTo(() => store.goToPage(2));
+
+    expect(store.selectedCount()).toBe(0);
+  });
+
+  it('forgets the choice when a filter changes', async () => {
+    await setUp();
+    await loadProducts();
+    store.toggleSelected('p-0');
+
+    await goTo(() => store.setLowProfitOnly(true));
+
+    expect(store.selectedCount()).toBe(0);
+  });
+
+  it('hides the chosen products in one request and says what changed', async () => {
+    await setUp();
+    await loadProducts();
+    store.toggleSelected('p-0');
+    store.toggleSelected('p-2');
+
+    const hiding = store.changeSelectedInBatch('Hide');
+    const request = await waitForRequest(backend, '/api/admin/products/batch');
+    expect(request.request.body).toEqual({ productIds: ['p-0', 'p-2'], action: 'Hide' });
+    expect(store.isBatchRunning()).toBe(true);
+    request.flush({ changedCount: 1, unchangedCount: 1 });
+    await hiding;
+
+    expect(productById('p-0')?.isHidden).toBe(true);
+    expect(productById('p-2')?.isHidden).toBe(true);
+    expect(productById('p-1')?.isHidden).toBe(false);
+    expect(store.selectedCount()).toBe(0);
+    expect(toastService.toasts()[0]?.message).toBe(
+      'Ocultaste 1 perfume del catálogo. 1 ya estaba oculto.',
+    );
+  });
+
+  it('changes nothing and keeps the choice when the batch fails', async () => {
+    await setUp();
+    await loadProducts();
+    store.toggleSelected('p-0');
+
+    const featuring = store.changeSelectedInBatch('Feature');
+    const request = await waitForRequest(backend, '/api/admin/products/batch');
+    request.flush(
+      { errors: [{ code: 'ProductNotFound', value: 'p-0', position: 0 }] },
+      { status: 404, statusText: 'Not Found' },
+    );
+    await featuring;
+
+    expect(productById('p-0')?.isFeatured).toBe(false);
+    expect(store.selectedCount()).toBe(1);
+    expect(toastService.toasts()[0]?.tone).toBe('error');
+  });
 });

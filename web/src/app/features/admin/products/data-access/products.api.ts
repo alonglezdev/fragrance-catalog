@@ -1,11 +1,15 @@
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AdminProduct } from '../../../../core/api/api-models';
+import {
+  AdminProduct,
+  ProductBatchAction,
+  ProductBatchResult,
+} from '../../../../core/api/api-models';
 
 const productsPath = '/api/admin/products';
 
-/** Reads and changes the products of the panel: the full list, and hiding or featuring one. */
+/** Reads and changes the products of the panel: the full list, and hiding or featuring one or several at once. */
 @Injectable({ providedIn: 'root' })
 export class ProductsApi {
   private readonly http = inject(HttpClient);
@@ -41,6 +45,19 @@ export class ProductsApi {
   /** Takes a product out of the featured perfumes. */
   unfeature(productId: string): Promise<void> {
     return this.post(productId, 'unfeature');
+  }
+
+  /**
+   * Hides, shows, features or unfeatures several products in one request, all or none: when one is missing, nothing
+   * changes and the API answers 404 with its position.
+   */
+  changeInBatch(
+    productIds: readonly string[],
+    action: ProductBatchAction,
+  ): Promise<ProductBatchResult> {
+    return firstValueFrom(
+      this.http.post<ProductBatchResult>(`${productsPath}/batch`, { productIds, action }),
+    );
   }
 
   private post(productId: string, action: string): Promise<void> {

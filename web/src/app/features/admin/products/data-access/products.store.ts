@@ -2,7 +2,7 @@ import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime, Subject } from 'rxjs';
-import { AdminProduct, Gender } from '../../../../core/api/api-models';
+import { AdminProduct, Gender, ProductBatchAction } from '../../../../core/api/api-models';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import { ToastService } from '../../../../core/toast/toast.service';
 import {
@@ -14,7 +14,12 @@ import {
   productsPageSize,
   queryParamsFromProductList,
 } from './product-filters';
-import { productGenderOptions, productTitle, productToastLabels } from './products-labels';
+import {
+  productBatchDoneText,
+  productGenderOptions,
+  productTitle,
+  productToastLabels,
+} from './products-labels';
 import { ProductsApi } from './products.api';
 
 type ProductFlag = 'isHidden' | 'isFeatured';
@@ -23,6 +28,13 @@ const isFilterGender = (value: string): value is Gender =>
   productGenderOptions.some((option) => option.value === value);
 
 const searchTypingPauseMs = 300;
+
+const batchChanges: Readonly<Record<ProductBatchAction, Partial<AdminProduct>>> = {
+  Hide: { isHidden: true },
+  Show: { isHidden: false },
+  Feature: { isFeatured: true },
+  Unfeature: { isFeatured: false },
+};
 
 /**
  * State of the product list of the panel. The whole list is loaded once and filtered on screen. The filters and the page
@@ -56,6 +68,22 @@ export class ProductsStore {
   );
   /** How many filters besides the search are in use. */
   readonly activeFilterCount = computed(() => activeFilterCount(this.filters()));
+
+  private readonly listKey = computed(() =>
+    JSON.stringify(queryParamsFromProductList({ filters: this.filters(), page: this.page() })),
+  );
+  private readonly chosenIds = linkedSignal<string, ReadonlySet<string>>({
+    source: this.listKey,
+    computation: () => new Set(),
+  });
+  private readonly isBatchSaving = signal(false);
+
+  /** Products chosen for a batch action; the choice starts over when the filters or the page change. */
+  readonly selectedIds = this.chosenIds.asReadonly();
+  /** How many products are chosen. */
+  readonly selectedCount = computed(() => this.chosenIds().size);
+  /** Whether a batch action is on its way to the API. */
+  readonly isBatchRunning = this.isBatchSaving.asReadonly();
   /** Products waiting for the API after hiding or featuring them, so their buttons wait too. */
   readonly pendingProductIds = this.busyProductIds.asReadonly();
   /** Whether the list is loading for the first time or again. */
@@ -137,6 +165,57 @@ export class ProductsStore {
     return this.changeFlag(product.id, 'isFeatured', isFeatured, message, true);
   }
 
+  /** Whether every product of the page on screen is chosen. */
+  readonly isPageSelected = computed(() => {
+    const products = this.pageProducts();
+    return products.length > 0 && products.every((product) => this.chosenIds().has(product.id));
+  });
+
+  /** Chooses a product for a batch action, or takes it out of the choice. */
+  toggleSelected(productId: string): void {
+    this.chosenIds.update((ids) => {
+      const next = new Set(ids);
+      if (!next.delete(productId)) {
+        next.add(productId);
+      }
+      return next;
+    });
+  }
+
+  /** Chooses every product of the page on screen, or none of them. */
+  setPageSelected(isSelected: boolean): void {
+    this.chosenIds.set(new Set(isSelected ? this.pageProducts().map((product) => product.id) : []));
+  }
+
+  /** Forgets the products chosen. */
+  clearSelection(): void {
+    this.chosenIds.set(new Set());
+  }
+
+  /**
+   * Hides, shows, features or unfeatures every chosen product in one request. The list changes once the API confirms,
+   * since a batch is all or none; the toast says what changed and what already was so.
+   */
+  async changeSelectedInBatch(action: ProductBatchAction): Promise<void> {
+    const productIds = [...this.chosenIds()];
+    if (productIds.length === 0 || this.isBatchSaving()) {
+      return;
+    }
+    this.isBatchSaving.set(true);
+    try {
+      const result = await this.api.changeInBatch(productIds, action);
+      this.patchProducts(new Set(productIds), batchChanges[action]);
+      this.chosenIds.set(new Set());
+      this.toastService.success(
+        productBatchDoneText(action, result.changedCount, result.unchangedCount),
+      );
+    } catch (error: unknown) {
+      this.toastService.error(firstErrorMessage(error));
+    } finally {
+      this.isBatchSaving.set(false);
+    }
+  }
+
   private changeFilters(change: Partial<ProductFilters>): void {
     this.writeAddress(change, false);
   }
@@ -196,6 +275,12 @@ export class ProductsStore {
   private patchProduct(productId: string, change: Partial<AdminProduct>): void {
     this.products.value.update((products) =>
       products.map((product) => (product.id === productId ? { ...product, ...change } : product)),
+    );
+  }
+
+  private patchProducts(productIds: ReadonlySet<string>, change: Partial<AdminProduct>): void {
+    this.products.value.update((products) =>
+      products.map((product) => (productIds.has(product.id) ? { ...product, ...change } : product)),
     );
   }
 

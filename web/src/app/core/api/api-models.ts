@@ -28,6 +28,10 @@ export type CurrentAdmin = Schemas['CurrentAdminResponse'];
 export type AdminBrand = Schemas['AdminBrandDto'];
 /** A perfume as the panel sees it, with cost, price, profit, photo and the rule that sets the price. */
 export type AdminProduct = Schemas['AdminProductDto'];
+/** What the panel does to several perfumes at once: hide, show, feature or take out of the featured. */
+export type ProductBatchAction = Schemas['ProductBatchAction'];
+/** How many perfumes a batch changed, and how many were already as asked. */
+export type ProductBatchResult = Schemas['ProductBatchResultDto'];
 /** Which kind of rule decided the price of a perfume. */
 export type AppliedRuleType = Schemas['AppliedRuleType'];
 
