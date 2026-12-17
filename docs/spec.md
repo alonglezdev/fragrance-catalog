@@ -205,6 +205,9 @@ Los clientes no compran en el catálogo: cada perfume tiene un botón que abre W
 | StoreName | `Noreli` | 1 a 80 caracteres |
 | WhatsAppNumber | vacío | Solo dígitos, con lada de país, 10 a 15 dígitos (ej. `523312345678`). Al guardar se quitan espacios, guiones, paréntesis y `+`. |
 | WhatsAppMessageTemplate | `Hola, me interesa el {product} ({price})` | 1 a 500 caracteres. Solo se permiten los marcadores de abajo; uno desconocido se rechaza. |
+| InstagramUrl | vacío (null) | Opcional. URL absoluta con `https` y host `instagram.com` o `www.instagram.com`, hasta 200 caracteres. |
+| FacebookUrl | vacío (null) | Opcional. URL absoluta con `https` y host `facebook.com` o `www.facebook.com`, hasta 200 caracteres. |
+| BusinessHours | vacío (null) | Opcional. Texto corto, hasta 80 caracteres (ej. `Lunes a sábado de 10 a 7`). |
 
 Marcadores del mensaje:
 
@@ -218,11 +221,12 @@ Marcadores del mensaje:
 - El backend arma el enlace: `https://wa.me/{WhatsAppNumber}?text={mensaje codificado para URL}`. Así el frontend no repite la lógica y se puede probar.
 - Si `WhatsAppNumber` está vacío, el enlace es `null` y el frontend oculta el botón.
 - Para contactar a la tienda sin un perfume (por ejemplo, desde el pie del catálogo), el backend arma también el enlace al chat sin mensaje: `https://wa.me/{WhatsAppNumber}`, o `null` si no hay número.
+- `InstagramUrl`, `FacebookUrl` y `BusinessHours` se guardan sin espacios a los lados y un valor vacío se guarda como `null`. `GET /api/catalog/store` los expone tal cual (`null` si no están configurados), para que el pie del catálogo muestre solo lo que existe.
 
 ## 5. Catálogo público
 
 - Solo productos con `IsAvailable && !IsDiscontinued && !IsHidden`.
-- Listado paginado con búsqueda por palabras: el texto se separa en palabras y cada una debe aparecer en el nombre del producto o en el de la marca, en cualquier orden, sin distinguir mayúsculas ni acentos (`carolina herrera 212`, `locion` encuentra `Loción`; muchos nombres de Magna no incluyen la marca). La búsqueda del admin usa la misma regla. Y filtros: marca, género, rango de precio de venta, solo en oferta (`IsOnSaleOnly`: productos con `CompareAtPrice`).
+- Listado paginado con búsqueda por palabras: el texto se separa en palabras y cada una debe aparecer en el nombre del producto o en el de la marca, en cualquier orden, sin distinguir mayúsculas ni acentos (`carolina herrera 212`, `locion` encuentra `Loción`; muchos nombres de Magna no incluyen la marca). La búsqueda del admin usa la misma regla. Y filtros: marca, género, rango de precio de venta, solo en oferta (`IsOnSaleOnly`: productos con `CompareAtPrice`) y solo estuches (`IsGiftSetOnly`: productos que `ProductGiftSet.Of(Name, BrandName)` reconoce como estuche, el mismo criterio que llena `IsGiftSet`).
 - Detalle por slug: nombre, marca, género, tamaño, si es estuche con sus piezas, descripción, fotos, precio final, y la familia olfativa y las notas de la descripción.
 - **Notas olfativas**: calculadas al vuelo (no se guardan) por la función pura `ProductFragranceNotes.Of(Description)`, que devuelve `Family`, `TopNotes`, `HeartNotes`, `BaseNotes` y la descripción sin esos campos:
   - Lee los campos rotulados `Familia olfativa:`, `Notas de salida:` / `Nota de salida:` / `Salida:`, y lo mismo para corazón y fondo, sin distinguir mayúsculas ni acentos. Los rótulos sueltos (`Salida:`) solo cuentan al inicio de una línea o de un punto `•`. Cada campo termina en el fin de línea, en el siguiente `•` o en el siguiente rótulo, así que entiende una línea por campo, campos unidos con `•` y varios campos en una misma línea.
@@ -267,7 +271,7 @@ Marcadores del mensaje:
 | ProductImage | Id, ProductId, Url, SortOrder |
 | SupplierPrice | Id, ProductId, RegularPrice, SalePrice?, CapturedAt |
 | PricingSettings | Id (fila única), ActiveBaseStrategy, BasePercent, RoundingMode, MinProfit, CostChangeAlertPercent |
-| StoreSettings | Id (fila única), StoreName, WhatsAppNumber, WhatsAppMessageTemplate |
+| StoreSettings | Id (fila única), StoreName, WhatsAppNumber, WhatsAppMessageTemplate, InstagramUrl?, FacebookUrl?, BusinessHours? |
 | SyncSettings | Id (fila única), IsDailySyncEnabled, DailySyncTime, FailureThresholdPercent, DelayBetweenRequestsMs, RequestTimeoutSeconds |
 | PriceRange | Id, MinCost, MaxCost?, Action, Value |
 | PricingRule | Id, Scope, BrandId?, ProductId?, Action, Value, StartsAt?, EndsAt?, ShowAsOffer, IsActive, CreatedAt |

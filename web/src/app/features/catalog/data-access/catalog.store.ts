@@ -164,6 +164,11 @@ export class CatalogStore {
     this.applyChange({ isOnSaleOnly });
   }
 
+  /** Shows only gift sets, or all perfumes. */
+  setGiftSetOnly(isGiftSetOnly: boolean): void {
+    this.applyChange({ isGiftSetOnly });
+  }
+
   /** Removes one of the applied filters. */
   removeFilter(filter: ActiveFilter): void {
     this.applyChange(filter.removal);

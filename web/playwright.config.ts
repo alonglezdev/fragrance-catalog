@@ -29,7 +29,7 @@ export default defineConfig({
     { name: 'setup', testMatch: /admin\.setup\.ts/ },
     {
       name: 'public',
-      testMatch: /catalog\.spec\.ts/,
+      testMatch: /(catalog|layout)\.spec\.ts/,
       use: { ...devices['Pixel 7'] },
     },
     {

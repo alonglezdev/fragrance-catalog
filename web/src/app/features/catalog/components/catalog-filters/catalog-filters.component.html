@@ -48,4 +48,9 @@
     [checked]="filters().isOnSaleOnly"
     (checkedChange)="saleOnlyChange.emit($event)"
   />
+  <app-checkbox
+    [label]="giftSetOnlyLabel"
+    [checked]="filters().isGiftSetOnly"
+    (checkedChange)="giftSetOnlyChange.emit($event)"
+  />
 </div>

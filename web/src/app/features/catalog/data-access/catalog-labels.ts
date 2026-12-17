@@ -31,6 +31,9 @@ export function chosenSortLabel(sort: CatalogSort): string {
 /** Name of the filter that leaves only perfumes on sale. */
 export const saleOnlyLabel = 'Solo en oferta';
 
+/** Name of the filter that leaves only gift sets, several pieces sold together. */
+export const giftSetOnlyLabel = 'Solo estuches';
+
 /** Lowest price the customer accepts, as "Desde $500". */
 export function minPriceLabel(price: number): string {
   return `Desde ${formatPrice(price)}`;
@@ -163,9 +166,9 @@ export const catalogPageTexts = {
 
 /** Texts of the home page sections. */
 export const homeTexts = {
-  heading: 'Perfumes originales para dama, caballero y unisex',
-  howToBuy: 'Pídelo por WhatsApp y te atiende una persona.',
-  genderShortcuts: 'Perfumes por género',
+  heading: 'Perfumes originales',
+  howToBuy: 'Pídelo por WhatsApp y te lo enviamos a todo México.',
+  shippingOnly: 'Te lo enviamos a todo México.',
   offersTitle: 'Ofertas',
   allOffers: 'Ver todas las ofertas',
   featuredTitle: 'Destacados',
@@ -187,13 +190,6 @@ export const homeTexts = {
   contactButton: 'Escríbenos por WhatsApp',
   contactButtonName: 'Escríbenos por WhatsApp (abre en otra pestaña)',
 } as const;
-
-/** Facts the home page states under its heading, shorter than those of a perfume page so the strip stays short. */
-export const homeFacts: readonly string[] = [
-  storeFacts.originals,
-  storeFacts.nationwideShipping,
-  storeFacts.payment,
-];
 
 /** Hint under an error that loaded nothing: blames the connection only when the request never reached the store. */
 export function loadErrorHint(isConnectionFailure: boolean): string {
@@ -233,6 +229,7 @@ const listingSubject = (filters: ListingFilters, brandName: string | null): stri
     catalogPageTexts.listingTitle,
     brandName,
     filters.gender ? genderTitles[filters.gender] : null,
+    filters.isGiftSetOnly ? 'en estuche' : null,
     filters.isOnSaleOnly ? 'en oferta' : null,
   ]
     .filter(Boolean)

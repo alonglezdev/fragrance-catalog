@@ -234,22 +234,28 @@ describe('HomePage', () => {
     expect(link.getAttribute('href')).toBe('https://wa.me/523312345678');
   });
 
-  it('tells how to buy and the store facts under the heading', async () => {
+  it('tells how to buy in one line under the heading, without the store facts', async () => {
     await renderPage({ whatsAppUrl: 'https://wa.me/523312345678' });
 
-    expect(screen.getByText('Pídelo por WhatsApp y te atiende una persona.')).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Originales garantizados · Envíos a todo México · Pago por transferencia o efectivo',
-      ),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Perfumes originales' })).toBeTruthy();
+    expect(screen.getByText('Pídelo por WhatsApp y te lo enviamos a todo México.')).toBeTruthy();
+    expect(screen.queryByText(/Originales garantizados/)).toBeNull();
+  });
+
+  it('offers one way into the whole catalog under the heading, not the categories', async () => {
+    await renderPage();
+
+    expect(screen.getByRole('link', { name: 'Ver todos los perfumes' }).getAttribute('href')).toBe(
+      '/perfumes',
+    );
+    expect(screen.queryByRole('link', { name: 'Dama' })).toBeNull();
   });
 
   it('does not promise WhatsApp under the heading when the store has no number', async () => {
     await renderPage();
 
     expect(screen.queryByText(/Pídelo por WhatsApp/)).toBeNull();
-    expect(screen.getByText(/Originales garantizados/)).toBeTruthy();
+    expect(screen.getByText('Te lo enviamos a todo México.')).toBeTruthy();
   });
 
   it('does not invite to write when the store has no number', async () => {

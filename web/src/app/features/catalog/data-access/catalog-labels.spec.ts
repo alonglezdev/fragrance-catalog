@@ -22,6 +22,12 @@ describe('listing title and description', () => {
     );
   });
 
+  it('name the gift sets before the offers', () => {
+    const filters = { ...emptyListingFilters, isGiftSetOnly: true, isOnSaleOnly: true };
+
+    expect(listingTitle(filters, null)).toBe('Perfumes en estuche en oferta');
+  });
+
   it('name a unisex listing the way customers say it', () => {
     expect(listingTitle({ ...emptyListingFilters, gender: 'Unisex' }, null)).toBe(
       'Perfumes unisex',

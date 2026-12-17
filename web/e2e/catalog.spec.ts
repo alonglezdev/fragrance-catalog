@@ -54,7 +54,7 @@ test.describe('public catalog', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Ver todas las marcas' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Ver todas las marcas' }).click();
 
     await expect(page).toHaveURL(/\/marcas$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Marcas' })).toBeVisible();
@@ -94,7 +94,9 @@ test.describe('public catalog', () => {
     await page.getByRole('button', { name: /^Ver .*perfumes?$/ }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Filtros 1 activo$/ })).toBeVisible();
-    await expect(page.getByRole('list').getByRole('link').first()).toContainText(brand!.name);
+    await expect(page.getByRole('main').getByRole('list').getByRole('link').first()).toContainText(
+      brand!.name,
+    );
 
     await page.getByLabel('Ordenar por').selectOption({ label: 'Precio, menor a mayor' });
     await expect(page).toHaveURL(/orden=precio-asc/);
@@ -148,9 +150,29 @@ test.describe('public catalog', () => {
     await expect(page.getByRole('searchbox')).toHaveValue('');
   });
 
+  test('shows only gift sets with the estuche filter and removes it from its chip', async ({
+    page,
+  }) => {
+    await page.goto('/perfumes');
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    await page.getByRole('dialog').getByRole('checkbox', { name: 'Solo estuches' }).check();
+
+    await expect(page).toHaveURL(/estuche=si/);
+    await page.getByRole('button', { name: /^Ver .*perfumes?$/ }).click();
+    const cards = page.locator('main a[href^="/perfumes/"]');
+    await expect(cards.first()).toBeVisible();
+    for (const card of await cards.all()) {
+      await expect(card).toContainText(/Estuche de \d+ piezas/);
+    }
+    await expect(page).toHaveTitle(/^Perfumes en estuche/);
+
+    await page.getByRole('button', { name: 'Quitar filtro Solo estuches' }).click();
+    await expect(page).not.toHaveURL(/estuche=/);
+  });
+
   test('goes back over filters but not over each pause of a search', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link').click();
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     const search = page.getByRole('searchbox', { name: 'Buscar por perfume o marca' });
     await search.pressSequentially('lat');
     await expect(page).toHaveURL(/q=lat$/);

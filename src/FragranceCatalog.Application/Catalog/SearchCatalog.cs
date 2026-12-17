@@ -6,7 +6,7 @@ using FragranceCatalog.Domain.Products;
 namespace FragranceCatalog.Application.Catalog;
 
 /// <summary>
-/// Public product list. Price filters, the offer filter and order work on the calculated price, so all matching products are
+/// Public product list. Price filters, the offer and gift set filters and order work on the calculated price, so all matching products are
 /// priced in memory before paging; the spec accepts this for a catalog of this size.
 /// </summary>
 /// <param name="store">Catalog data.</param>
@@ -32,7 +32,8 @@ public sealed class SearchCatalog(ICatalogStore store, IPricingReader reader, Ti
         var pricedProducts = records
             .Select(record => (Record: record, Quote: pricing.QuoteOf(record)))
             .Where(product => IsWithinPriceRange(product.Quote.SalePrice, request))
-            .Where(product => !request.IsOnSaleOnly || product.Quote.CompareAtPrice is not null);
+            .Where(product => !request.IsOnSaleOnly || product.Quote.CompareAtPrice is not null)
+            .Where(product => !request.IsGiftSetOnly || IsGiftSet(product.Record));
 
         var sortedProducts = Sort(pricedProducts, request.Sort).ToList();
         var items = sortedProducts
@@ -43,6 +44,8 @@ public sealed class SearchCatalog(ICatalogStore store, IPricingReader reader, Ti
         var totalPages = (int)Math.Ceiling(sortedProducts.Count / (decimal)request.PageSize);
         return Result.Success(new CatalogPageDto(items, sortedProducts.Count, request.Page, request.PageSize, totalPages));
     }
+
+    private static bool IsGiftSet(CatalogProductRecord record) => ProductGiftSet.Of(record.Name, record.BrandName).IsGiftSet;
 
     private static bool IsWithinPriceRange(decimal price, SearchCatalogRequest request) =>
         price >= (request.MinPrice ?? decimal.MinValue) && price <= (request.MaxPrice ?? decimal.MaxValue);

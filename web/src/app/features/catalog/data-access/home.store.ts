@@ -2,6 +2,7 @@ import { HttpResourceRef } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
 import { CatalogPage, CatalogProductsQuery } from '../../../core/api/api-models';
 import { isConnectionFailure } from '../../../core/errors/api-error';
+import { PopularBrandsStore } from '../../../core/popular-brands/popular-brands.store';
 import { CatalogApi } from './catalog.api';
 
 /** Most perfumes a row of the home page shows; the rest are one tap away in the listing. */
@@ -43,7 +44,7 @@ export class HomeStore {
       (this.newArrivals.status() === 'resolved' && listOf(this.newArrivals).length === 0),
   );
   private readonly catalogPage = this.api.products(() => catalogQuery);
-  private readonly popularBrandList = this.api.popularBrands();
+  private readonly popularBrandList = inject(PopularBrandsStore);
 
   /** Perfumes on offer, at most one row. */
   readonly offers = computed(() => pageOf(this.offerPage)?.items ?? []);
@@ -112,15 +113,13 @@ export class HomeStore {
   });
 
   /** Brands with the most visible perfumes. */
-  readonly popularBrands = computed(() => listOf(this.popularBrandList));
+  readonly popularBrands = this.popularBrandList.brands;
   /** Whether the popular brands are loading. */
-  readonly isLoadingPopularBrands = computed(() => this.popularBrandList.isLoading());
+  readonly isLoadingPopularBrands = this.popularBrandList.isLoading;
   /** Whether the popular brands failed to load. */
-  readonly hasPopularBrandsError = computed(() => hasFailed(this.popularBrandList));
+  readonly hasPopularBrandsError = this.popularBrandList.hasError;
   /** Whether the popular brands failed because the request never reached the store. */
-  readonly isPopularBrandsOffline = computed(() =>
-    isConnectionFailure(this.popularBrandList.error()),
-  );
+  readonly isPopularBrandsOffline = this.popularBrandList.isOffline;
   /** Whether the brands section is shown; with no brand to list it is left out. */
   readonly showsPopularBrands = computed(
     () =>

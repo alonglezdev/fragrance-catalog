@@ -10,6 +10,7 @@ import {
   genderFilters,
   genderLabels,
   invertedPricesMessage,
+  giftSetOnlyLabel,
   saleOnlyLabel,
 } from '../../data-access/catalog-labels';
 import { GenderFilter, ListingFilters, PriceRange } from '../../data-access/listing-filters';
@@ -45,6 +46,8 @@ export class CatalogFiltersComponent {
   readonly genderChange = output<GenderFilter | null>();
   /** Emits whether only perfumes on sale should show. */
   readonly saleOnlyChange = output<boolean>();
+  /** Emits whether only gift sets should show. */
+  readonly giftSetOnlyChange = output<boolean>();
   /** Emits the end of the price range the customer typed. */
   readonly priceRangeChange = output<PriceRangeChange>();
 
@@ -54,6 +57,7 @@ export class CatalogFiltersComponent {
   );
   protected readonly invertedPricesMessage = invertedPricesMessage;
   protected readonly saleOnlyLabel = saleOnlyLabel;
+  protected readonly giftSetOnlyLabel = giftSetOnlyLabel;
   protected readonly brandOptions = computed<SelectOption[]>(() =>
     this.brands().map((brand) => ({ value: brand.slug, label: brand.name })),
   );

@@ -13,9 +13,6 @@ import {
 import {
   allPerfumesLabel,
   catalogPageTexts,
-  genderFilters,
-  genderLabels,
-  homeFacts,
   homeTexts,
   loadErrorHint,
   perfumeCountLabel,
@@ -23,7 +20,6 @@ import {
 import { HomeShelf, HomeStore } from '../data-access/home.store';
 import {
   emptyListingFilters,
-  genderUrlValue,
   listingParamNames,
   queryParamsFromFilters,
 } from '../data-access/listing-filters';
@@ -36,8 +32,10 @@ const mostExpensiveFirstListing = queryParamsFromFilters({
 const brandPlaceholderCount = 12;
 
 /**
- * Home page: a short strip with shortcuts by gender, then perfumes from the first screen. Offers, the perfumes the owner
- * features and the discovery row come first, then the popular brands and an invitation to write on WhatsApp.
+ * Home page: a short strip with the heading, how to buy and a way into the whole catalog, then perfumes from the first
+ * screen. The categories live in the header and the store facts in the footer and on each perfume, so the strip
+ * repeats neither. Offers, the perfumes the owner features and the discovery row come first, then the popular brands
+ * and an invitation to write on WhatsApp.
  */
 @Component({
   selector: 'app-home-page',
@@ -59,7 +57,9 @@ export class HomePage {
   private readonly seo = inject(SeoService);
 
   protected readonly texts = homeTexts;
-  protected readonly facts = homeFacts.join(' · ');
+  protected readonly intro = computed(() =>
+    this.storeInfo.hasWhatsApp() ? homeTexts.howToBuy : homeTexts.shippingOnly,
+  );
   protected readonly discoveryErrorHint = computed(() =>
     loadErrorHint(this.store.isDiscoveryOffline()),
   );
@@ -70,10 +70,6 @@ export class HomePage {
     { length: brandPlaceholderCount },
     (_, index) => index,
   );
-  protected readonly genderShortcuts = genderFilters.map((gender) => ({
-    label: genderLabels[gender],
-    queryParams: { [listingParamNames.gender]: genderUrlValue(gender) },
-  }));
   protected readonly offersLink = computed<ShelfLink | null>(() =>
     this.store.hasMoreOffers() ? { label: homeTexts.allOffers, queryParams: offersListing } : null,
   );

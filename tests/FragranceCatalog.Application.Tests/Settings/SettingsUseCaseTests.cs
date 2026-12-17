@@ -78,4 +78,31 @@ public sealed class SettingsUseCaseTests
         _store.Store.StoreName.ShouldBe(StoreSettings.DefaultStoreName);
         _store.SaveCount.ShouldBe(0);
     }
+
+    [Fact]
+    public async Task UpdateStoreSettings_PublicContact_SavesTrimmedValuesAndBlankAsNull()
+    {
+        var useCase = new UpdateStoreSettings(_store);
+        var values = new StoreSettingsValues("Noreli", "", "Quiero {product}", " https://instagram.com/noreli ", "  ", " Lunes a sábado de 10 a 7 ");
+
+        var result = await useCase.ExecuteAsync(values, Token);
+
+        result.Value.InstagramUrl.ShouldBe("https://instagram.com/noreli");
+        result.Value.FacebookUrl.ShouldBeNull();
+        result.Value.BusinessHours.ShouldBe("Lunes a sábado de 10 a 7");
+        _store.SaveCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task UpdateStoreSettings_InvalidPublicContact_ReturnsItsCodesAfterTheOthersAndTouchesNothing()
+    {
+        var useCase = new UpdateStoreSettings(_store);
+        var values = new StoreSettingsValues("", "", "Hola", "http://instagram.com/noreli", "https://fb.com/noreli", new string('a', StoreSettings.MaxBusinessHoursLength + 1));
+
+        var result = await useCase.ExecuteAsync(values, Token);
+
+        result.Errors.Select(error => error.Code).ShouldBe(["StoreNameRequired", "InvalidInstagramUrl", "InvalidFacebookUrl", "BusinessHoursTooLong"]);
+        _store.Store.InstagramUrl.ShouldBeNull();
+        _store.SaveCount.ShouldBe(0);
+    }
 }

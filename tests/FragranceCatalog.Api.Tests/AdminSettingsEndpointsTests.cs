@@ -51,6 +51,61 @@ public sealed class AdminSettingsEndpointsTests(PostgresContainerFixture postgre
         publicStore.GetProperty("storeName").GetString().ShouldBe("Mi Tienda");
         publicStore.GetProperty("hasWhatsApp").GetBoolean().ShouldBeTrue();
         publicStore.GetProperty("whatsAppUrl").GetString().ShouldBe("https://wa.me/523312345678");
+        publicStore.GetProperty("whatsAppNumber").GetString().ShouldBe("523312345678");
+    }
+
+    [Fact]
+    public async Task UpdateStoreSettings_PublicContact_IsSavedAndPublicStoreShowsItWithBlankAsNull()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+        var values = new
+        {
+            StoreName = "Noreli",
+            WhatsAppNumber = "",
+            WhatsAppMessageTemplate = "Hola {product}",
+            InstagramUrl = "https://www.instagram.com/noreli",
+            FacebookUrl = "",
+            BusinessHours = "Lunes a sábado de 10 a 7",
+        };
+
+        using var anonymousClient = _api.CreateHttpsClient();
+
+        var response = await client.PutAsJsonAsync("/api/admin/settings/store", values, Token);
+        var adminStore = await client.GetFromJsonAsync<JsonElement>("/api/admin/settings/store", Token);
+        var publicStore = await anonymousClient.GetFromJsonAsync<JsonElement>("/api/catalog/store", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        adminStore.GetProperty("instagramUrl").GetString().ShouldBe("https://www.instagram.com/noreli");
+        adminStore.GetProperty("facebookUrl").ValueKind.ShouldBe(JsonValueKind.Null);
+        publicStore.GetProperty("instagramUrl").GetString().ShouldBe("https://www.instagram.com/noreli");
+        publicStore.GetProperty("facebookUrl").ValueKind.ShouldBe(JsonValueKind.Null);
+        publicStore.GetProperty("businessHours").GetString().ShouldBe("Lunes a sábado de 10 a 7");
+    }
+
+    [Fact]
+    public async Task UpdateStoreSettings_InvalidPublicContact_ReturnsValidationProblemWithEveryCodeAndChangesNothing()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+        var values = new
+        {
+            StoreName = "Noreli",
+            WhatsAppNumber = "",
+            WhatsAppMessageTemplate = "Hola {product}",
+            InstagramUrl = "http://instagram.com/noreli",
+            FacebookUrl = "https://example.com/noreli",
+            BusinessHours = new string('a', 81),
+        };
+
+        var response = await client.PutAsJsonAsync("/api/admin/settings/store", values, Token);
+        var publicStore = await client.GetFromJsonAsync<JsonElement>("/api/catalog/store", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        var errors = problem.GetProperty("errors").EnumerateArray().ToList();
+        errors.Select(error => error.GetProperty("code").GetString()).ShouldBe(["InvalidInstagramUrl", "InvalidFacebookUrl", "BusinessHoursTooLong"]);
+        errors[0].GetProperty("value").GetString().ShouldBe("http://instagram.com/noreli");
+        publicStore.GetProperty("instagramUrl").ValueKind.ShouldBe(JsonValueKind.Null);
     }
 
     [Fact]

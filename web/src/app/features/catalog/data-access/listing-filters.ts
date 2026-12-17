@@ -1,6 +1,11 @@
 import { Params } from '@angular/router';
 import { CatalogProductsQuery, CatalogSort, Gender } from '../../../core/api/api-models';
-import { catalogSearchParam } from '../../../core/navigation/catalog-links';
+import {
+  catalogFilterOnValue,
+  catalogFilterParams,
+  catalogGenderValues,
+  catalogSearchParam,
+} from '../../../core/navigation/catalog-links';
 
 /** Genders a customer can filter by. */
 export type GenderFilter = Exclude<Gender, 'Unspecified'>;
@@ -13,6 +18,7 @@ export interface ListingFilters {
   readonly minPrice: number | null;
   readonly maxPrice: number | null;
   readonly isOnSaleOnly: boolean;
+  readonly isGiftSetOnly: boolean;
   readonly sort: CatalogSort;
   readonly page: number;
 }
@@ -26,26 +32,21 @@ export const listingPageSize = 24;
 /** Names of the listing parameters in the address bar, in Spanish so a shared link reads well. */
 export const listingParamNames = {
   search: catalogSearchParam,
-  brand: 'marca',
-  gender: 'genero',
-  minPrice: 'precio-min',
-  maxPrice: 'precio-max',
-  onSale: 'oferta',
+  brand: catalogFilterParams.brand,
+  gender: catalogFilterParams.gender,
+  minPrice: catalogFilterParams.minPrice,
+  maxPrice: catalogFilterParams.maxPrice,
+  onSale: catalogFilterParams.onSale,
+  giftSet: catalogFilterParams.giftSet,
   sort: 'orden',
   page: 'pagina',
 } as const;
 
-const genderByUrlValue: Readonly<Record<string, GenderFilter>> = {
-  dama: 'Women',
-  caballero: 'Men',
-  unisex: 'Unisex',
-};
+const urlValueByGender = catalogGenderValues;
 
-const urlValueByGender: Readonly<Record<GenderFilter, string>> = {
-  Women: 'dama',
-  Men: 'caballero',
-  Unisex: 'unisex',
-};
+const genderByUrlValue: Readonly<Record<string, GenderFilter>> = Object.fromEntries(
+  Object.entries(urlValueByGender).map(([gender, urlValue]) => [urlValue, gender as GenderFilter]),
+);
 
 const sortByUrlValue: Readonly<Record<string, CatalogSort>> = {
   nombre: 'Name',
@@ -59,7 +60,8 @@ const urlValueBySort: Readonly<Record<CatalogSort, string>> = {
   PriceDescending: 'precio-desc',
 };
 
-const onSaleUrlValue = 'si';
+const onSaleUrlValue = catalogFilterOnValue;
+const giftSetUrlValue = catalogFilterOnValue;
 const defaultSort: CatalogSort = 'Name';
 const firstPage = 1;
 
@@ -71,6 +73,7 @@ export const emptyListingFilters: ListingFilters = {
   minPrice: null,
   maxPrice: null,
   isOnSaleOnly: false,
+  isGiftSetOnly: false,
   sort: defaultSort,
   page: firstPage,
 };
@@ -109,6 +112,7 @@ export function filtersFromQueryParams(params: Params): ListingFilters {
     minPrice: amountParam(params, listingParamNames.minPrice),
     maxPrice: amountParam(params, listingParamNames.maxPrice),
     isOnSaleOnly: textParam(params, listingParamNames.onSale) === onSaleUrlValue,
+    isGiftSetOnly: textParam(params, listingParamNames.giftSet) === giftSetUrlValue,
     sort: knownValue(sortByUrlValue, textParam(params, listingParamNames.sort)) ?? defaultSort,
     page: pageParam(params),
   };
@@ -123,6 +127,7 @@ export function queryParamsFromFilters(filters: ListingFilters): Params {
     [listingParamNames.minPrice]: filters.minPrice,
     [listingParamNames.maxPrice]: filters.maxPrice,
     [listingParamNames.onSale]: filters.isOnSaleOnly ? onSaleUrlValue : null,
+    [listingParamNames.giftSet]: filters.isGiftSetOnly ? giftSetUrlValue : null,
     [listingParamNames.sort]: filters.sort === defaultSort ? null : urlValueBySort[filters.sort],
     [listingParamNames.page]: filters.page === firstPage ? null : filters.page,
   };
@@ -147,6 +152,7 @@ export function apiQueryFromFilters(filters: ListingFilters): CatalogProductsQue
     ...(minPrice !== null ? { MinPrice: minPrice } : {}),
     ...(maxPrice !== null ? { MaxPrice: maxPrice } : {}),
     ...(filters.isOnSaleOnly ? { IsOnSaleOnly: true } : {}),
+    ...(filters.isGiftSetOnly ? { IsGiftSetOnly: true } : {}),
   };
 }
 
@@ -180,6 +186,7 @@ export function hasActiveFilters(filters: ListingFilters): boolean {
     filters.gender !== null ||
     filters.minPrice !== null ||
     filters.maxPrice !== null ||
-    filters.isOnSaleOnly
+    filters.isOnSaleOnly ||
+    filters.isGiftSetOnly
   );
 }

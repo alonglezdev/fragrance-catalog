@@ -6,7 +6,16 @@ namespace FragranceCatalog.Application.Settings;
 /// <param name="StoreName">Store name.</param>
 /// <param name="WhatsAppNumber">Digits only, or empty when not configured.</param>
 /// <param name="WhatsAppMessageTemplate">Message with placeholders.</param>
-public sealed record StoreSettingsDto(string StoreName, string WhatsAppNumber, string WhatsAppMessageTemplate)
+/// <param name="InstagramUrl">Instagram profile link, or null when not configured.</param>
+/// <param name="FacebookUrl">Facebook page link, or null when not configured.</param>
+/// <param name="BusinessHours">When the store answers messages, or null when not stated.</param>
+public sealed record StoreSettingsDto(
+    string StoreName,
+    string WhatsAppNumber,
+    string WhatsAppMessageTemplate,
+    string? InstagramUrl,
+    string? FacebookUrl,
+    string? BusinessHours)
 {
     /// <summary>Copies the settings entity.</summary>
     /// <param name="settings">The settings.</param>
@@ -14,6 +23,12 @@ public sealed record StoreSettingsDto(string StoreName, string WhatsAppNumber, s
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        return new StoreSettingsDto(settings.StoreName, settings.WhatsAppNumber, settings.WhatsAppMessageTemplate);
+        return new StoreSettingsDto(
+            settings.StoreName,
+            settings.WhatsAppNumber,
+            settings.WhatsAppMessageTemplate,
+            settings.InstagramUrl,
+            settings.FacebookUrl,
+            settings.BusinessHours);
     }
 }

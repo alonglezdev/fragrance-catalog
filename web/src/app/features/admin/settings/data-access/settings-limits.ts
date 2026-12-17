@@ -9,6 +9,7 @@ export const syncSettingLimits = {
 export const storeSettingLimits = {
   storeNameMaxLength: 80,
   messageTemplateMaxLength: 500,
+  businessHoursMaxLength: 80,
 } as const;
 
 /** Placeholders the WhatsApp message accepts, with what each one becomes. */

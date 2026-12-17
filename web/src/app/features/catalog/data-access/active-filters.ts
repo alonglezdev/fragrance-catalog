@@ -1,5 +1,11 @@
 import { CatalogBrand } from '../../../core/api/api-models';
-import { genderLabels, maxPriceLabel, minPriceLabel, saleOnlyLabel } from './catalog-labels';
+import {
+  genderLabels,
+  giftSetOnlyLabel,
+  maxPriceLabel,
+  minPriceLabel,
+  saleOnlyLabel,
+} from './catalog-labels';
 import { hasInvertedPrices, ListingFilters } from './listing-filters';
 
 /** A filter the customer applied, ready to show as a chip that removes it. */
@@ -20,7 +26,7 @@ export function activeFiltersOf(
   filters: ListingFilters,
   brands: readonly CatalogBrand[],
 ): ActiveFilter[] {
-  const { brandSlug, gender, isOnSaleOnly } = filters;
+  const { brandSlug, gender, isOnSaleOnly, isGiftSetOnly } = filters;
   const { minPrice, maxPrice } = hasInvertedPrices(filters)
     ? { minPrice: null, maxPrice: null }
     : filters;
@@ -40,6 +46,13 @@ export function activeFiltersOf(
   }
   if (isOnSaleOnly) {
     active.push({ key: 'isOnSaleOnly', label: saleOnlyLabel, removal: { isOnSaleOnly: false } });
+  }
+  if (isGiftSetOnly) {
+    active.push({
+      key: 'isGiftSetOnly',
+      label: giftSetOnlyLabel,
+      removal: { isGiftSetOnly: false },
+    });
   }
   return active;
 }

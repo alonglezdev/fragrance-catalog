@@ -15,6 +15,9 @@ internal sealed class StoreSettingsConfiguration : IEntityTypeConfiguration<Stor
         builder.Property(settings => settings.StoreName).HasMaxLength(StoreSettings.MaxStoreNameLength);
         builder.Property(settings => settings.WhatsAppNumber).HasColumnName("whatsapp_number").HasMaxLength(StoreSettings.MaxWhatsAppNumberDigits);
         builder.Property(settings => settings.WhatsAppMessageTemplate).HasColumnName("whatsapp_message_template").HasMaxLength(StoreSettings.MaxMessageTemplateLength);
+        builder.Property(settings => settings.InstagramUrl).HasMaxLength(StoreSettings.MaxSocialProfileUrlLength);
+        builder.Property(settings => settings.FacebookUrl).HasMaxLength(StoreSettings.MaxSocialProfileUrlLength);
+        builder.Property(settings => settings.BusinessHours).HasMaxLength(StoreSettings.MaxBusinessHoursLength);
         builder.Ignore(settings => settings.HasWhatsAppNumber);
 
         builder.HasData(StoreSettings.CreateDefault());
