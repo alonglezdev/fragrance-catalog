@@ -6,6 +6,7 @@ import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { CostChangeAlert, LowProfitAlert, PricingAlerts } from '../../../../core/api/api-models';
 import { SessionService } from '../../../../core/auth/session.service';
 import { provideAppLocale } from '../../../../core/config/locale';
+import { PendingAlertsService } from '../../../../core/pending-alerts/pending-alerts.service';
 import { AlertsPage } from './alerts-page.component';
 
 const lowProfitAlert = (overrides: Partial<LowProfitAlert> = {}): LowProfitAlert => ({
@@ -146,6 +147,22 @@ describe('AlertsPage', () => {
     await fixture.whenStable();
 
     expect(await screen.findAllByText('Revisadas (1)')).toHaveLength(2);
+  });
+
+  it('lowers the counter of the navigation to the count the API answers', async () => {
+    const { backend, fixture } = await renderPage();
+    const pendingAlerts = TestBed.inject(PendingAlertsService);
+    pendingAlerts.update(2);
+    backend
+      .expectOne('/api/admin/pricing/alerts')
+      .flush(alertsOf([lowProfitAlert()], [costChangeAlert()]));
+    await fixture.whenStable();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ya lo revisé: Asad EDP' }));
+    backend.expectOne('/api/admin/pricing/alerts/reviews').flush({ pendingCount: 1 });
+    await screen.findByText('1 alerta sin revisar');
+
+    expect(pendingAlerts.count()).toBe(1);
   });
 
   it('keeps the alert pending when the review fails', async () => {

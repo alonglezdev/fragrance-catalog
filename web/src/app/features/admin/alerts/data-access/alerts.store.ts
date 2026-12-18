@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { AlertKey, AlertReview, PricingAlerts } from '../../../../core/api/api-models';
 import { SessionService } from '../../../../core/auth/session.service';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
+import { PendingAlertsService } from '../../../../core/pending-alerts/pending-alerts.service';
 import { ToastService } from '../../../../core/toast/toast.service';
 import { AlertRow, costChangeRow, lowProfitRow } from './alert-row';
 import { alertsLabels } from './alerts-labels';
@@ -32,6 +33,7 @@ export class AlertsStore {
   private readonly api = inject(AlertsApi);
   private readonly session = inject(SessionService);
   private readonly toastService = inject(ToastService);
+  private readonly pendingAlerts = inject(PendingAlertsService);
   private readonly alerts = this.api.alerts();
   private readonly reviewing = signal<ReadonlySet<string>>(new Set());
 
@@ -90,7 +92,8 @@ export class AlertsStore {
 
   private async markReviewed(keys: readonly AlertKey[]): Promise<void> {
     try {
-      await this.api.review(keys);
+      const { pendingCount } = await this.api.review(keys);
+      this.pendingAlerts.update(pendingCount);
     } catch (error) {
       this.toastService.error(firstErrorMessage(error));
       return;

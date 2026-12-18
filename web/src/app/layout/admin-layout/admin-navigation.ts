@@ -6,6 +6,8 @@ export interface AdminSection {
   readonly label: string;
   /** Name under its icon in the bottom bar of a phone, where a sixth of the width holds about ten letters. */
   readonly shortLabel: string;
+  /** Whether the section carries the count of alerts still to review. */
+  readonly showsPendingAlerts?: boolean;
   /** SVG path of its icon, drawn with a 24 by 24 stroke. */
   readonly iconPath: string;
   /** Whether it is active only on its exact address, as the summary at /admin. */
@@ -39,6 +41,7 @@ export const adminSections: readonly AdminSection[] = [
     path: '/admin/alertas',
     label: 'Alertas',
     shortLabel: 'Alertas',
+    showsPendingAlerts: true,
     iconPath: 'M12 3l10 18H2z M12 10v4 M12 17h.01',
     isExact: false,
   },
