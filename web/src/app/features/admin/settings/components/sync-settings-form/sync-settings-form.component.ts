@@ -10,7 +10,7 @@ import { outputFromObservable, toObservable } from '@angular/core/rxjs-interop';
 import { hasSameValues } from '../../../../../shared/util/has-same-values';
 import { SyncSettings, SyncSettingsValues } from '../../../../../core/api/api-models';
 import { ErrorMessage, formMessages } from '../../../../../core/errors/error-messages';
-import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
+import { ButtonComponent, ButtonVariant } from '../../../../../shared/ui/button/button.component';
 import { NumberFieldComponent } from '../../../../../shared/ui/number-field/number-field.component';
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
 import { ToggleComponent } from '../../../../../shared/ui/toggle/toggle.component';
@@ -75,9 +75,14 @@ export class SyncSettingsFormComponent {
 
   protected readonly limits = syncSettingLimits;
   protected readonly draft = linkedSignal<SyncDraft>(() => draftOf(this.settings()));
-  private readonly isDirty = computed(() => !hasSameValues(this.draft(), draftOf(this.settings())));
+  protected readonly isDirty = computed(
+    () => !hasSameValues(this.draft(), draftOf(this.settings())),
+  );
   /** Whether the form holds changes that were not saved, every time that changes. */
   readonly dirtyChange = outputFromObservable(toObservable(this.isDirty));
+  protected readonly saveVariant = computed<ButtonVariant>(() =>
+    this.isDirty() ? 'primary' : 'secondary',
+  );
   protected readonly isSubmitted = linkedSignal({
     source: this.settings,
     computation: () => false,

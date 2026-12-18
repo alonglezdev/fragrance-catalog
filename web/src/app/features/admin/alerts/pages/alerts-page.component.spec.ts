@@ -68,7 +68,7 @@ describe('AlertsPage', () => {
     await fixture.whenStable();
 
     expect(screen.getByText('Todos los perfumes dejan la ganancia mínima.')).toBeTruthy();
-    expect(screen.getByText('Ningún costo cambió de más en el último sync.')).toBeTruthy();
+    expect(screen.getByText('Ningún costo cambió de más en la última actualización.')).toBeTruthy();
   });
 
   it('offers to try again when the alerts fail to load', async () => {

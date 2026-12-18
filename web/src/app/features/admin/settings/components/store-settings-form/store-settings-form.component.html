@@ -89,6 +89,15 @@
     (valueChange)="change({ businessHours: $event })"
   />
   <div>
-    <button appButton type="submit" [loading]="isSaving()">Guardar datos de la tienda</button>
+    <button
+      appButton
+      type="submit"
+      class="w-full sm:w-auto"
+      [variant]="saveVariant()"
+      [disabled]="!isDirty()"
+      [loading]="isSaving()"
+    >
+      Guardar datos de la tienda
+    </button>
   </div>
 </form>

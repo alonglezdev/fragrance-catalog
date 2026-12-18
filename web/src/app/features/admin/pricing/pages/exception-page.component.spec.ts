@@ -102,7 +102,7 @@ describe('ExceptionPage', () => {
     await renderPage();
 
     expect(screen.getByRole('heading', { name: 'Nueva excepción', level: 1 })).toBeTruthy();
-    expect(screen.getByText('Paso 1 de 2 · Define la regla')).toBeTruthy();
+    expect(screen.getByText('Paso 1 de 2 · Define la excepción')).toBeTruthy();
     expect(screen.getAllByText('Lattafa Khamrah')).toHaveLength(2);
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('50');
   });

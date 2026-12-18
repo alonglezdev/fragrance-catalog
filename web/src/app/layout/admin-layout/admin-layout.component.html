@@ -71,7 +71,9 @@
   </header>
 
   <main id="panel-contenido" tabindex="-1" [class]="mainClasses()">
-    <router-outlet />
+    <div class="mx-auto w-full max-w-6xl">
+      <router-outlet />
+    </div>
   </main>
 </div>
 
@@ -98,7 +100,7 @@
         >
           <path [attr.d]="section.iconPath" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        {{ section.label }}
+        {{ section.shortLabel }}
       </a>
     }
   </nav>

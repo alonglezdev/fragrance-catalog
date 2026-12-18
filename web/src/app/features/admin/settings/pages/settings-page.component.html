@@ -1,5 +1,8 @@
-<div class="mx-auto flex max-w-4xl flex-col gap-8">
-  <h1 class="font-display text-title">Ajustes</h1>
+<div class="flex max-w-4xl flex-col gap-8">
+  <app-page-header
+    title="Ajustes"
+    description="Cómo se actualiza el catálogo y los datos de contacto de tu tienda."
+  />
 
   @if (store.isLoading()) {
     <div role="status" class="flex flex-col gap-4">
@@ -14,7 +17,7 @@
   } @else {
     @if (store.syncSettings(); as syncSettings) {
       <section aria-labelledby="ajustes-sync" class="flex flex-col gap-4">
-        <h2 id="ajustes-sync" class="font-display text-subtitle">Sincronización</h2>
+        <h2 id="ajustes-sync" class="font-display text-subtitle">Actualizaciones</h2>
         <app-card>
           <app-sync-settings-form
             [settings]="syncSettings"

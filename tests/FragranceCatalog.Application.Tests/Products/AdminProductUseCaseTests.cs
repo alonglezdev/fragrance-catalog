@@ -72,6 +72,51 @@ public sealed class AdminProductUseCaseTests
     }
 
     [Fact]
+    public async Task ListAdminProducts_PausedProductExceptionAndBrandRule_ReportsThePausedExceptionToEdit()
+    {
+        var record = Record(775m);
+        var paused = PricingRule.ForProduct(record.Id, PriceAction.FixedPrice, 900m, null, null, _now);
+        paused.Deactivate();
+        _pricing.Rules.Add(paused);
+        _pricing.Rules.Add(PricingRule.ForBrand(record.BrandId, PriceAction.AddAmount, 300m, null, null, _now));
+        _store.Records.Add(record);
+
+        var products = await ListAsync(new AdminProductFilter());
+
+        var product = products.ShouldHaveSingleItem();
+        product.AppliedRuleType.ShouldBe(AppliedRuleType.BrandRule);
+        product.ProductExceptionId.ShouldBe(paused.Id);
+    }
+
+    [Fact]
+    public async Task ListAdminProducts_ActiveAndNewerPausedExceptions_ReportsTheActiveOne()
+    {
+        var record = Record(775m);
+        var scheduled = PricingRule.ForProduct(record.Id, PriceAction.FixedPrice, 900m, _now.AddDays(3), null, _now.AddDays(-2));
+        var newerPaused = PricingRule.ForProduct(record.Id, PriceAction.FixedPrice, 950m, null, null, _now.AddDays(-1));
+        newerPaused.Deactivate();
+        _pricing.Rules.AddRange([newerPaused, scheduled]);
+        _store.Records.Add(record);
+
+        var products = await ListAsync(new AdminProductFilter());
+
+        products.ShouldHaveSingleItem().ProductExceptionId.ShouldBe(scheduled.Id);
+    }
+
+    [Fact]
+    public async Task ListAdminProducts_OnlyAnExpiredExceptionOrAnotherProducts_ReportsNoExceptionToEdit()
+    {
+        var record = Record(775m);
+        _pricing.Rules.Add(PricingRule.ForProduct(record.Id, PriceAction.FixedPrice, 900m, _now.AddDays(-9), _now.AddDays(-1), _now.AddDays(-10)));
+        _pricing.Rules.Add(PricingRule.ForProduct(Guid.CreateVersion7(), PriceAction.FixedPrice, 900m, null, null, _now));
+        _store.Records.Add(record);
+
+        var products = await ListAsync(new AdminProductFilter());
+
+        products.ShouldHaveSingleItem().ProductExceptionId.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task ListAdminProducts_RuleShownAsOffer_ReportsTheCompareAtPrice()
     {
         var record = Record(775m);

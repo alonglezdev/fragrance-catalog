@@ -1,97 +1,117 @@
-<ul class="flex flex-col gap-3 md:hidden">
+<ul class="grid gap-2 md:grid-cols-2 lg:hidden">
   @for (product of products(); track product.id) {
-    <li class="flex flex-col gap-3 rounded-card bg-surface-raised p-4 shadow-card">
-      <div class="flex items-center gap-3">
-        <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
-        <div class="flex flex-col gap-0.5">
+    <li [class]="cardClasses(product)">
+      @if (isSelecting()) {
+        <input
+          type="checkbox"
+          class="relative z-10 mt-1 size-5 shrink-0 accent-primary"
+          [id]="selectId(product)"
+          [checked]="isSelected(product)"
+          (change)="selectionToggle.emit(product.id)"
+        />
+        <label [for]="selectId(product)" class="absolute inset-0 cursor-pointer rounded-card">
+          <span class="sr-only">{{ selectLabel(product) }}</span>
+        </label>
+      }
+      <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <div>
           <p class="text-caption font-medium tracking-wide text-muted uppercase">
             {{ product.brandName }}
           </p>
-          <h2 class="text-body font-semibold">{{ product.name }}</h2>
+          <h2 class="text-body font-semibold text-pretty">{{ product.displayName }}</h2>
+          @if (details(product); as productDetails) {
+            <p class="text-caption text-muted">{{ productDetails }}</p>
+          }
         </div>
-      </div>
-      <dl class="grid grid-cols-3 gap-2 text-small">
-        <div>
-          <dt class="text-muted">Costo</dt>
-          <dd>{{ product.cost | price }}</dd>
-        </div>
-        <div>
-          <dt class="text-muted">Precio</dt>
-          <dd>{{ product.salePrice | price }}</dd>
-        </div>
-        <div>
-          <dt class="text-muted">Ganancia</dt>
-          <dd [class]="profitClass(product)">
-            {{ product.profit | price }}
-            @if (profitNote(product); as note) {
-              <span class="sr-only">({{ note }})</span>
+        <dl class="flex flex-wrap gap-x-3 text-small">
+          <div class="flex gap-1">
+            <dt class="text-muted">Costo</dt>
+            <dd>{{ product.cost | price }}</dd>
+          </div>
+          <div class="flex gap-1">
+            <dt class="text-muted">Precio</dt>
+            <dd>{{ product.salePrice | price }}</dd>
+          </div>
+          <div class="flex gap-1">
+            <dt class="text-muted">Ganancia</dt>
+            <dd [class]="profitClass(product)">
+              {{ product.profit | price }}
+              @if (profitNote(product); as note) {
+                <span class="sr-only">({{ note }})</span>
+              }
+            </dd>
+          </div>
+        </dl>
+        @if (hasException(product) || notableStatuses(product).length > 0) {
+          <div class="flex flex-wrap items-center gap-2">
+            @for (status of notableStatuses(product); track status.label) {
+              <app-badge [tone]="status.tone">{{ status.label }}</app-badge>
             }
-          </dd>
-        </div>
-      </dl>
-      <div class="flex flex-wrap items-center gap-2">
-        @for (status of statuses(product); track status.label) {
-          <app-badge [tone]="status.tone">{{ status.label }}</app-badge>
+            @if (hasException(product)) {
+              <span class="text-caption text-muted">{{ priceSource(product) }}</span>
+            }
+          </div>
         }
-        <span class="text-caption text-muted">{{ ruleLabel(product) }}</span>
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button
-          appButton
-          type="button"
-          variant="secondary"
-          [disabled]="isPending(product)"
-          [attr.aria-pressed]="product.isHidden"
-          (click)="toggleHidden(product)"
-        >
-          {{ hiddenActionLabel(product) }}
-        </button>
-        <button
-          appButton
-          type="button"
-          variant="secondary"
-          [disabled]="isPending(product)"
-          [attr.aria-pressed]="product.isFeatured"
-          (click)="toggleFeatured(product)"
-        >
-          {{ featuredActionLabel(product) }}
-        </button>
-        <a
-          appButton
-          variant="secondary"
-          class="col-span-2"
-          [routerLink]="newExceptionPath"
-          [queryParams]="ruleQueryParams(product)"
-        >
-          Crear regla para este perfume
-        </a>
-      </div>
+      @if (!isSelecting()) {
+        <app-menu
+          class="-mt-1 -mr-1 shrink-0"
+          [label]="menuLabel(product)"
+          [items]="menuItems(product)"
+          (selected)="choose(product, $event)"
+        />
+      }
     </li>
   }
 </ul>
 
-<div class="hidden overflow-x-auto rounded-card bg-surface-raised shadow-card md:block">
+<div class="hidden rounded-card bg-surface-raised shadow-card lg:block">
   <table class="w-full text-left text-small">
     <thead class="border-b border-border text-muted">
       <tr>
+        <th scope="col" class="w-12 py-3 pr-0 pl-4">
+          <input
+            type="checkbox"
+            class="size-5 accent-primary align-middle"
+            [checked]="isPageSelected()"
+            [attr.aria-label]="batchLabels.selectPageAria"
+            (change)="changePageSelection($event)"
+          />
+        </th>
         <th scope="col" class="px-4 py-3 font-medium">Perfume</th>
         <th scope="col" class="px-4 py-3 text-right font-medium">Costo</th>
         <th scope="col" class="px-4 py-3 text-right font-medium">Precio</th>
         <th scope="col" class="px-4 py-3 text-right font-medium">Ganancia</th>
-        <th scope="col" class="px-4 py-3 font-medium">Regla</th>
+        <th scope="col" class="px-4 py-3 font-medium">Calculado con</th>
         <th scope="col" class="px-4 py-3 font-medium">Estado</th>
-        <th scope="col" class="px-4 py-3 font-medium"><span class="sr-only">Acciones</span></th>
+        <th scope="col" class="px-2 py-3 font-medium"><span class="sr-only">Acciones</span></th>
       </tr>
     </thead>
     <tbody>
       @for (product of products(); track product.id) {
-        <tr class="border-b border-border last:border-b-0">
+        <tr
+          class="border-b border-border last:border-b-0"
+          [class.bg-surface-sunken]="isSelected(product)"
+        >
+          <td class="py-3 pr-0 pl-4">
+            <input
+              type="checkbox"
+              class="size-5 accent-primary align-middle"
+              [checked]="isSelected(product)"
+              [attr.aria-label]="selectLabel(product)"
+              (change)="selectionToggle.emit(product.id)"
+            />
+          </td>
           <th scope="row" class="px-4 py-3 font-normal">
             <div class="flex items-center gap-3">
               <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
-              <div>
+              <div class="min-w-0">
                 <span class="block text-caption text-muted">{{ product.brandName }}</span>
-                <span class="font-semibold">{{ product.name }}</span>
+                <span class="block font-semibold text-pretty">{{ product.displayName }}</span>
+                @if (details(product); as productDetails) {
+                  <span class="block text-caption text-muted">{{ productDetails }}</span>
+                }
               </div>
             </div>
           </th>
@@ -103,7 +123,7 @@
               <span class="sr-only">({{ note }})</span>
             }
           </td>
-          <td class="px-4 py-3 text-muted">{{ ruleLabel(product) }}</td>
+          <td class="px-4 py-3 text-muted">{{ priceSource(product) }}</td>
           <td class="px-4 py-3">
             <div class="flex flex-wrap gap-1">
               @for (status of statuses(product); track status.label) {
@@ -111,43 +131,12 @@
               }
             </div>
           </td>
-          <td class="px-4 py-3">
-            <div class="flex justify-end gap-2">
-              <button
-                appButton
-                type="button"
-                variant="secondary"
-                size="sm"
-                [disabled]="isPending(product)"
-                [attr.aria-pressed]="product.isHidden"
-                [attr.aria-label]="hiddenActionLabel(product) + ' ' + product.name"
-                (click)="toggleHidden(product)"
-              >
-                {{ hiddenActionLabel(product) }}
-              </button>
-              <button
-                appButton
-                type="button"
-                variant="secondary"
-                size="sm"
-                [disabled]="isPending(product)"
-                [attr.aria-pressed]="product.isFeatured"
-                [attr.aria-label]="featuredActionLabel(product) + ': ' + product.name"
-                (click)="toggleFeatured(product)"
-              >
-                {{ featuredActionLabel(product) }}
-              </button>
-              <a
-                appButton
-                variant="secondary"
-                size="sm"
-                [routerLink]="newExceptionPath"
-                [queryParams]="ruleQueryParams(product)"
-                [attr.aria-label]="'Crear regla para ' + product.name"
-              >
-                Crear regla
-              </a>
-            </div>
+          <td class="px-2 py-3 text-right">
+            <app-menu
+              [label]="menuLabel(product)"
+              [items]="menuItems(product)"
+              (selected)="choose(product, $event)"
+            />
           </td>
         </tr>
       }

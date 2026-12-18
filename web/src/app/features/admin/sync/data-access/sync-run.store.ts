@@ -17,7 +17,7 @@ import {
   syncRunFactLabels,
   syncRunTitle,
   syncStageLabels,
-  syncStatusLabels,
+  syncRunStatus,
   syncTriggerLabels,
 } from './sync-labels';
 import { SyncApi } from './sync.api';
@@ -103,14 +103,15 @@ export class SyncRunStore {
   /** Outcome with its color, or null. */
   readonly status = computed(() => {
     const run = this.run();
-    return run ? syncStatusLabels[run.status] : null;
+    return run ? syncRunStatus(run) : null;
   });
-  /** Dates, origin, last step and counts of the run. */
+  /** Dates, origin, last step, how far it got, and the counts that are not zero. */
   readonly facts = computed<SyncRunFact[]>(() => {
     const run = this.run();
     if (!run) {
       return [];
     }
+    const counts = this.counts().filter((count) => count.value > 0);
     return [
       { label: labels.startedAt, value: formatSyncDate(run.startedAt) },
       {
@@ -123,11 +124,33 @@ export class SyncRunStore {
         label: labels.processed,
         value: labels.processedOf(run.processedProductCount, run.totalProductCount),
       },
-      { label: labels.created, value: String(run.createdCount) },
-      { label: labels.priceChanged, value: String(run.priceChangedCount) },
-      { label: labels.discontinued, value: String(run.discontinuedCount) },
-      { label: labels.reactivated, value: String(run.reactivatedCount) },
-      { label: labels.errors, value: String(this.errors().length) },
+      ...counts.map((count) => ({ label: count.label, value: String(count.value) })),
+    ];
+  });
+
+  private readonly counts = computed(() => {
+    const run = this.run();
+    if (!run) {
+      return [];
+    }
+    return [
+      { label: labels.created, value: run.createdCount },
+      {
+        label: labels.priceChanged,
+
+        value: run.priceChangedCount,
+      },
+      {
+        label: labels.discontinued,
+
+        value: run.discontinuedCount,
+      },
+      {
+        label: labels.reactivated,
+
+        value: run.reactivatedCount,
+      },
+      { label: labels.errors, value: this.errors().length },
     ];
   });
 

@@ -1,10 +1,14 @@
-<div class="mx-auto flex max-w-4xl flex-col gap-6">
-  <a
-    [routerLink]="syncPath"
-    class="inline-flex min-h-11 items-center text-small font-medium text-primary underline-offset-4 hover:underline"
+<div class="flex max-w-4xl flex-col gap-6">
+  <app-page-header
+    exit="back"
+    exitLabel="Regresar a actualizaciones"
+    [title]="store.title()"
+    [exitLink]="syncPath"
   >
-    Volver a sincronización
-  </a>
+    @if (store.status(); as status) {
+      <app-badge [tone]="status.tone">{{ status.label }}</app-badge>
+    }
+  </app-page-header>
 
   @if (store.isLoading()) {
     <div role="status" class="flex flex-col gap-3">
@@ -17,13 +21,6 @@
       <button appButton type="button" (click)="store.retry()">Reintentar</button>
     </app-empty-state>
   } @else {
-    <header class="flex flex-wrap items-center gap-3">
-      <h1 class="font-display text-title text-balance">{{ store.title() }}</h1>
-      @if (store.status(); as status) {
-        <app-badge [tone]="status.tone">{{ status.label }}</app-badge>
-      }
-    </header>
-
     @if (store.failure(); as failure) {
       <section
         aria-label="Por qué falló"
@@ -35,11 +32,11 @@
     }
 
     <app-card>
-      <dl class="grid gap-4 sm:grid-cols-2">
+      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         @for (detail of store.facts(); track detail.label) {
-          <div>
+          <div class="min-w-0">
             <dt class="text-small text-muted">{{ detail.label }}</dt>
-            <dd class="font-semibold">{{ detail.value }}</dd>
+            <dd class="font-semibold text-pretty">{{ detail.value }}</dd>
           </div>
         }
       </dl>

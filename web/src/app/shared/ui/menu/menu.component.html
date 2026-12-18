@@ -16,12 +16,7 @@
   </svg>
 </button>
 @if (isOpen()) {
-  <ul
-    role="menu"
-    [id]="menuId"
-    [attr.aria-label]="label()"
-    class="absolute top-full right-0 z-20 mt-1 flex min-w-44 flex-col rounded-control border border-border bg-surface-raised py-1 shadow-overlay"
-  >
+  <ul role="menu" [id]="menuId" [attr.aria-label]="label()" [class]="listClasses()">
     @for (item of items(); track item.id) {
       <li role="none">
         <button

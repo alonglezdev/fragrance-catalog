@@ -24,15 +24,16 @@ Reporte completo, con los 41 hallazgos, archivos y líneas: `.impeccable/critiqu
 - [x] **Aviso de actualización diaria apagada (F3).** Resumen y Sync dicen "Terminó bien" aunque la actualización diaria esté apagada y el último sync tenga días. Mostrar "Actualización diaria apagada · Última hace N días" con enlace a Ajustes; cuando esté encendida, "Próxima: hoy 04:00".
 - [x] **Avisos de pérdida y "Sí, vender con pérdida" (F4, F16).** Una excepción puede vender por debajo del costo (hoy un destacado pierde $1,225) y la lista de Precios la muestra neutra. Agregar una línea de peligro en la tarjeta de la excepción ("Pierdes $1,225 en este perfume") y, en excepciones de marca, cuántos perfumes quedan bajo el mínimo. En la revisión, un precio bajo costo pide confirmar explícitamente "Sí, vender con pérdida" antes de guardar. Una sola regla de color en todo el panel: ganancia negativa es peligro, ganancia bajo el mínimo es advertencia (hoy el probador la pinta naranja y Productos rojo).
 
-### Ronda 2: un solo panel, con el lenguaje de Precios
+### Ronda 2: un solo panel, con el lenguaje de Precios (hecha, 17 dic 2026, rama `feat/admin-round-2`)
 
-- **Consistencia con Precios (F6, F7, F9, F10, F11, F32).**
+- [x] **Consistencia con Precios (F6, F7, F9, F10, F11, F32).**
   - Encabezado compartido: el `step-header` de Precios pasa a `shared/ui` como encabezado de página con flecha de regreso y línea de propósito opcional, usado por todas las secciones (el detalle de sync hoy usa un enlace de texto).
   - Ancho: un mismo contenedor y el título siempre alineado a la izquierda del área de contenido; hoy Precios va en `max-w-2xl` centrado y el resto en `4xl` o `6xl`, y el título salta al cambiar de sección.
   - Vocabulario: "excepción del perfume", "excepción de la marca" y "ganancia general" en todo el panel; Productos todavía dice "regla" y "rango base". "Crear regla" pasa a "Crear excepción", y a "Editar excepción" si el perfume ya tiene una (F8).
   - Un solo botón principal por vista: Ajustes tiene dos botones vino. Usar la barra de acción de Precios o dejar activo solo el del formulario con cambios. El chip de filtro elegido deja de ir en vino.
-- **Select de unidad de Ganancia general (F1).** La frase de cada rango necesita unos 660 px y en escritorio solo hay 594, así que el select `$`/`%` baja solo a otra línea en todos los anchos de escritorio. Unir número y unidad en un grupo que no se parte (control segmentado `$ | %` en lugar del select), y la frase en dos cláusulas que no se cortan por dentro: "De [$0] a menos de [$1,000]" y "→ sumar [200 | $ %]". De paso, sacar la etiqueta oculta y los mensajes vacíos del espaciado del flex, que desalinean unos 7 px las palabras de la frase.
-- **Productos.**
+  - La sección "Sync" pasa a llamarse "Actualizaciones" (ruta `/admin/actualizaciones`, la vieja redirige; en la barra del celular dice "Actualizar" porque el nombre completo no cabe), y el detalle de una actualización junta en una línea los conteos en cero.
+- [x] **Select de unidad de Ganancia general (F1).** La frase de cada rango necesita unos 660 px y en escritorio solo hay 594, así que el select `$`/`%` baja solo a otra línea en todos los anchos de escritorio. Unir número y unidad en un grupo que no se parte (control segmentado `$ | %` en lugar del select), y la frase en dos cláusulas que no se cortan por dentro: "De [$0] a menos de [$1,000]" y "→ sumar [200 | $ %]". De paso, sacar la etiqueta oculta y los mensajes vacíos del espaciado del flex, que desalinean unos 7 px las palabras de la frase.
+- [x] **Productos.**
   - Nombre limpio del perfume, el que ve la clienta, en lugar del nombre crudo del proveedor (F35).
   - Filtros y página en la URL, como en el catálogo público, para no volver a la página 1 sin filtros al regresar o recargar (F14).
   - Tarjetas compactas en celular: hoy cada una mide unos 330 px con tres botones y la página llega a 6,784 px. Acciones en un menú ⋯ y los filtros detrás de "Filtros (n)" (F12, F13).
@@ -40,10 +41,15 @@ Reporte completo, con los 41 hallazgos, archivos y líneas: `.impeccable/critiqu
 ### Ronda 3: Resumen como "Necesita tu atención"
 
 - **Resumen (F21).** Pasar de dos tarjetas de estado a una lista de pendientes con acción directa: perfumes con pérdida, excepciones que terminan esta semana, salud del sync y las primeras alertas. Incluye el número de alertas en la navegación (F22).
+- **Alertas con qué hacer (F2 de la critique del 18 dic, `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).** Cada alerta de cambio de costo muestra el precio nuevo y la ganancia que resultan del costo nuevo, y ofrece "Crear excepción" o "Editar excepción" (y "Ocultar del catálogo") en la misma fila. Requiere agregar precio, ganancia y la excepción del perfume al DTO de alertas; cambiar la API está aprobado para esta ronda.
 
 ### Después
 
 - **Destacados que no salen en el inicio.** Si la dueña destaca un perfume que también está en oferta, el inicio lo muestra solo en Ofertas y no en Destacados. Avisarle en el panel ("Sale en Ofertas del inicio, no en Destacados") para que no piense que no se guardó.
 
-- **Acciones en lote (F37).** Seleccionar varios perfumes para ocultar o destacar de una vez. Primero en escritorio.
+- [x] **Acciones en lote (F37)** (hecha en la Ronda 2). Seleccionar varios perfumes para ocultar, mostrar, destacar o quitar de destacados de una vez: casillas en la tabla de escritorio y modo "Seleccionar" en celular, con una barra que cuenta los elegidos. `POST /api/admin/products/batch` con hasta 100 perfumes en una sola transacción; ocultar pide confirmar con el número.
+- **Deshacer en las acciones en lote (F7).** El aviso de un lote ofrece "Deshacer" como el de un solo perfume (reporte `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).
+- **Ordenar la lista de Productos (F3).** Un "Ordenar" (nombre, ganancia menor primero, precio, más recientes) que vive en la URL (reporte `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).
+- **Ayuda de formato del WhatsApp en Ajustes (F6).** Indicar "con 52 y lada, sin espacios" y un enlace para probar el número (reporte `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).
+- **Link al perfume público desde Productos (F24).** "Ver en la tienda" y "Copiar enlace" en el menú de cada perfume (reporte `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).
 - **Historial de cambios (F38).** Quién cambió la ganancia general o una excepción y cuándo ("Cambiado por Nelly, 7 dic"), porque hay dos administradoras.

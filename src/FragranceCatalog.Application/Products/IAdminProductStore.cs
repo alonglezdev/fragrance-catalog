@@ -19,6 +19,11 @@ public interface IAdminProductStore
     /// <param name="cancellationToken">Stops the operation.</param>
     Task<Product?> FindForUpdateAsync(Guid productId, CancellationToken cancellationToken);
 
+    /// <summary>Loads the products to change them; identifiers that do not exist are left out.</summary>
+    /// <param name="productIds">Identifiers of the products.</param>
+    /// <param name="cancellationToken">Stops the operation.</param>
+    Task<IReadOnlyList<Product>> FindManyForUpdateAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken);
+
     /// <summary>Saves the changes made to the loaded product.</summary>
     /// <param name="cancellationToken">Stops the operation.</param>
     Task SaveChangesAsync(CancellationToken cancellationToken);

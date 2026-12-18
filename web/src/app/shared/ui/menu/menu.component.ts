@@ -1,4 +1,5 @@
 import {
+  computed,
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
@@ -33,6 +34,9 @@ const itemBaseClasses =
   'flex min-h-11 w-full items-center px-4 text-left text-body hover:bg-surface-sunken focus:bg-surface-sunken ' +
   'focus:outline-none';
 
+const listBaseClasses =
+  'absolute right-0 z-20 flex min-w-44 flex-col rounded-control border border-border bg-surface-raised py-1 shadow-overlay';
+
 /**
  * Button with three dots that opens a short list of actions, for secondary actions of a card. It follows the menu
  * button pattern: arrow keys, Home and End move between actions, Escape closes and returns focus to the button.
@@ -51,6 +55,8 @@ export class MenuComponent {
   readonly label = input.required<string>();
   /** The actions, in the order they are shown. */
   readonly items = input.required<readonly MenuItem[]>();
+  /** Opens the list above the button, for a menu that sits at the bottom of the screen. */
+  readonly opensUpward = input(false);
   /** Emits the id of the chosen action. */
   readonly selected = output<string>();
 
@@ -61,6 +67,10 @@ export class MenuComponent {
 
   protected readonly menuId = `menu-${++lastMenuNumber}`;
   protected readonly isOpen = signal(false);
+
+  protected readonly listClasses = computed(
+    () => `${listBaseClasses} ${this.opensUpward() ? 'bottom-full mb-1' : 'top-full mt-1'}`,
+  );
 
   protected itemClasses(item: MenuItem): string {
     return `${itemBaseClasses} ${item.isDestructive ? 'text-danger' : 'text-ink'}`;

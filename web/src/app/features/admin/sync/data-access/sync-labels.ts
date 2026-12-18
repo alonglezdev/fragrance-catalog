@@ -1,5 +1,10 @@
-import { SyncRun, SyncStage, SyncStatus, SyncTrigger } from '../../../../core/api/api-models';
+import { SyncRun, SyncStage, SyncTrigger } from '../../../../core/api/api-models';
 import { syncFailureHeadline } from '../../../../core/errors/sync-error-messages';
+import {
+  syncRunOutcome,
+  SyncRunOutcome,
+  syncRunOutcomeLabels,
+} from '../../../../core/sync-outcome/sync-run-outcome';
 import { countText } from '../../../../shared/util/count-text';
 import { BadgeTone } from '../../../../shared/ui/badge/badge.component';
 
@@ -10,14 +15,23 @@ export const syncStageLabels: Readonly<Record<NonNullable<SyncStage>, string>> =
   ApplyingChanges: 'Guardando cambios',
 };
 
-/** Names and colors of the outcomes of a sync. */
-export const syncStatusLabels: Readonly<
-  Record<SyncStatus, { readonly label: string; readonly tone: BadgeTone }>
-> = {
-  Running: { label: 'En curso', tone: 'warning' },
-  Succeeded: { label: 'Terminó bien', tone: 'success' },
-  Failed: { label: 'Falló', tone: 'danger' },
+const outcomeTones: Readonly<Record<SyncRunOutcome, BadgeTone>> = {
+  Running: 'warning',
+  Finished: 'success',
+  FinishedWithErrors: 'warning',
+  Interrupted: 'danger',
+  Cancelled: 'neutral',
+  Failed: 'danger',
 };
+
+/**
+ * Name and color of how an update ended. A cancelled one is gray because someone stopped it on purpose; an interrupted
+ * or failed one is danger, and one that finished with some perfumes failing is a warning.
+ */
+export function syncRunStatus(run: SyncRun): { readonly label: string; readonly tone: BadgeTone } {
+  const outcome = syncRunOutcome(run);
+  return { label: syncRunOutcomeLabels[outcome], tone: outcomeTones[outcome] };
+}
 
 /** Names of what started a sync. */
 export const syncTriggerLabels: Readonly<Record<SyncTrigger, string>> = {

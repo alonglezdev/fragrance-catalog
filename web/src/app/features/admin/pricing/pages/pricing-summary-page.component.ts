@@ -22,6 +22,7 @@ import { PricingReviewComponent } from '../components/pricing-review/pricing-rev
 import { PricingChange } from '../data-access/pricing-change';
 import { pausedRemovalMessage, pausedRemovalTexts } from '../data-access/pricing-labels';
 import { PricingStore } from '../data-access/pricing.store';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /**
  * Summary of pricing: the general profit in words, a perfume to try, and the exceptions with their menu. Pausing,
@@ -30,6 +31,7 @@ import { PricingStore } from '../data-access/pricing.store';
 @Component({
   selector: 'app-pricing-summary-page',
   imports: [
+    PageHeaderComponent,
     ButtonComponent,
     ConfirmDialogComponent,
     EmptyStateComponent,

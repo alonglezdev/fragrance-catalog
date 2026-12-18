@@ -16,6 +16,7 @@ export function adminProduct(overrides: Partial<AdminProduct> = {}): AdminProduc
     isLowProfit: false,
     appliedRuleType: 'BaseRange',
     appliedRuleId: 'r-1',
+    productExceptionId: null,
     isAvailable: true,
     isHidden: false,
     isFeatured: false,

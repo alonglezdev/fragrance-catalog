@@ -1,34 +1,33 @@
-<div class="mx-auto flex max-w-4xl flex-col gap-8">
-  <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex flex-col gap-1">
-      <h1 class="font-display text-title">Sincronización</h1>
-      <p class="text-small text-muted">
-        Trae los productos, costos y existencias del catálogo de origen.
-      </p>
-      @if (store.scheduleNotice(); as notice) {
-        <app-notice [tone]="notice.isOff ? 'warning' : 'quiet'" class="mt-3">
-          <span>{{ notice.text }}</span>
-          @if (notice.isOff) {
-            <a
-              [routerLink]="settingsPath"
-              class="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
-              >{{ turnOnLabel }}</a
-            >
-          }
-        </app-notice>
-      }
-    </div>
-    <button
-      appButton
-      type="button"
-      size="lg"
-      [disabled]="!store.canStart()"
-      [loading]="store.isStarting()"
-      (click)="store.start()"
+<div class="flex max-w-4xl flex-col gap-8">
+  <div class="flex flex-col gap-4">
+    <app-page-header
+      title="Actualizaciones"
+      description="Trae los productos, costos y existencias del catálogo de origen."
     >
-      Actualizar ahora
-    </button>
-  </header>
+      <button
+        appButton
+        type="button"
+        size="lg"
+        [disabled]="!store.canStart()"
+        [loading]="store.isStarting()"
+        (click)="store.start()"
+      >
+        Actualizar ahora
+      </button>
+    </app-page-header>
+    @if (store.scheduleNotice(); as notice) {
+      <app-notice [tone]="notice.isOff ? 'warning' : 'quiet'">
+        <span>{{ notice.text }}</span>
+        @if (notice.isOff) {
+          <a
+            [routerLink]="settingsPath"
+            class="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+            >{{ turnOnLabel }}</a
+          >
+        }
+      </app-notice>
+    }
+  </div>
 
   @if (store.current(); as current) {
     <section aria-labelledby="sync-actual">

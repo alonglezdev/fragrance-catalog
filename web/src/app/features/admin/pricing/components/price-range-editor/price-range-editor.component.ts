@@ -3,7 +3,7 @@ import { PriceAction } from '../../../../../core/api/api-models';
 import { ErrorMessage } from '../../../../../core/errors/error-messages';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { NumberFieldComponent } from '../../../../../shared/ui/number-field/number-field.component';
-import { SelectFieldComponent } from '../../../../../shared/ui/select-field/select-field.component';
+import { SegmentedControlComponent } from '../../../../../shared/ui/segmented-control/segmented-control.component';
 import {
   rangeDraftCostText,
   rangeDraftValueText,
@@ -28,7 +28,12 @@ const isRangeAction = (value: string): value is PriceAction =>
  */
 @Component({
   selector: 'app-price-range-editor',
-  imports: [ButtonComponent, ErrorSummaryComponent, NumberFieldComponent, SelectFieldComponent],
+  imports: [
+    ButtonComponent,
+    ErrorSummaryComponent,
+    NumberFieldComponent,
+    SegmentedControlComponent,
+  ],
   templateUrl: './price-range-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -11,11 +11,13 @@ import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.compo
 import { SyncProgressComponent } from '../components/sync-progress/sync-progress.component';
 import { SyncRunListComponent } from '../components/sync-run-list/sync-run-list.component';
 import { SyncStore } from '../data-access/sync.store';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /** Sync of the catalog: whether it runs every day, start one by hand, follow its progress, and browse the history. */
 @Component({
   selector: 'app-sync-page',
   imports: [
+    PageHeaderComponent,
     RouterLink,
     NoticeComponent,
     ButtonComponent,

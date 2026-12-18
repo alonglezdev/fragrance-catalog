@@ -105,7 +105,7 @@ export class ExceptionFormComponent {
   readonly products = input<readonly AdminProduct[]>([]);
   /** Brands an exception can target. */
   readonly brands = input<readonly AdminBrand[]>([]);
-  /** Perfume chosen beforehand, as from "Crear regla para este perfume". */
+  /** Perfume chosen beforehand, as from "Crear excepción" in Productos. */
   readonly preselectedProductId = input<string | null>(null);
   /** Errors the API found in the last proposal. */
   readonly errors = input<readonly ErrorMessage[]>([]);

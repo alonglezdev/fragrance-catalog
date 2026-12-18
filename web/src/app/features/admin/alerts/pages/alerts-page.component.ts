@@ -5,11 +5,13 @@ import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.compo
 import { CostChangeAlertListComponent } from '../components/cost-change-alert-list/cost-change-alert-list.component';
 import { LowProfitAlertListComponent } from '../components/low-profit-alert-list/low-profit-alert-list.component';
 import { AlertsStore } from '../data-access/alerts.store';
+import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /** Pricing alerts: low profit and big cost changes, each product linked to the product list. */
 @Component({
   selector: 'app-alerts-page',
   imports: [
+    PageHeaderComponent,
     ButtonComponent,
     CostChangeAlertListComponent,
     EmptyStateComponent,

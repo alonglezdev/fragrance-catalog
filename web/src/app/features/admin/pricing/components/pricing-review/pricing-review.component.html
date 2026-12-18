@@ -1,8 +1,9 @@
 <div class="flex flex-col gap-6">
-  <app-step-header
+  <app-page-header
     title="Revisar cambios"
+    exit="back"
     exitLabel="Regresar"
-    [subtitle]="subtitle()"
+    [description]="subtitle()"
     [progress]="progress()"
     (left)="backRequested.emit()"
   />

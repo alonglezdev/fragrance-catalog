@@ -54,4 +54,19 @@ describe('product filters', () => {
   it('lists each brand once, in alphabetical order', () => {
     expect(brandNamesOf(products)).toEqual(['Lancôme', 'Lattafa']);
   });
+  it('lists only hidden, featured or exception-priced products', () => {
+    const decided = [
+      adminProduct({ id: 'plain' }),
+      adminProduct({ id: 'hidden', isHidden: true }),
+      adminProduct({ id: 'featured', isFeatured: true }),
+      adminProduct({ id: 'brand', appliedRuleType: 'BrandRule' }),
+      adminProduct({ id: 'own', appliedRuleType: 'ProductRule' }),
+    ];
+    const withState = (state: 'hidden' | 'featured' | 'exception') =>
+      idsOf(filterProducts(decided, { ...emptyProductFilters, state }));
+
+    expect(withState('hidden')).toEqual(['hidden']);
+    expect(withState('featured')).toEqual(['featured']);
+    expect(withState('exception')).toEqual(['brand', 'own']);
+  });
 });

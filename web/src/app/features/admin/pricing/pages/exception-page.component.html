@@ -1,4 +1,4 @@
-<div class="mx-auto flex max-w-2xl flex-col gap-6">
+<div class="flex max-w-2xl flex-col gap-6">
   @if (store.isLoading()) {
     <div role="status" class="flex flex-col gap-4">
       <span class="sr-only">Cargando la excepción</span>
@@ -30,10 +30,10 @@
       />
     }
     <div class="flex flex-col gap-6" [hidden]="isReviewing()">
-      <app-step-header
+      <app-page-header
         exit="close"
         exitLabel="Cerrar sin guardar"
-        subtitle="Paso 1 de 2 · Define la regla"
+        description="Paso 1 de 2 · Define la excepción"
         [title]="title"
         [progress]="firstStepProgress"
         (left)="close()"

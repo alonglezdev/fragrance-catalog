@@ -6,6 +6,7 @@ using FragranceCatalog.Api.Authentication;
 using FragranceCatalog.Application.Catalog;
 using FragranceCatalog.Application.Common;
 using FragranceCatalog.Application.Pricing;
+using FragranceCatalog.Application.Products;
 using FragranceCatalog.Application.Sync;
 using FragranceCatalog.Domain.Pricing;
 using FragranceCatalog.Domain.Store;
@@ -82,7 +83,7 @@ public sealed class ApiReferenceTests(PostgresContainerFixture postgres) : IAsyn
             [nameof(PriceRangeErrorCode), nameof(PricingRuleErrorCode), nameof(PricingSettingsErrorCode), nameof(StoreSettingsErrorCode), nameof(SyncSettingsErrorCode)],
             ignoreOrder: true);
         errorClasses.Select(type => type.Name).ShouldBe(
-            [nameof(CatalogErrors), nameof(PricingErrors), nameof(SyncErrors), nameof(AuthenticationErrors)],
+            [nameof(CatalogErrors), nameof(PricingErrors), nameof(ProductErrors), nameof(SyncErrors), nameof(AuthenticationErrors)],
             ignoreOrder: true);
         codes.ShouldBe(expectedCodes, ignoreOrder: true);
         codes.ShouldContain(AuthenticationErrors.TooManyLoginAttempts);

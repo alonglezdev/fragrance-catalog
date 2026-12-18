@@ -27,6 +27,9 @@ internal sealed class FakeAdminProductStore : IAdminProductStore
     public Task<Product?> FindForUpdateAsync(Guid productId, CancellationToken cancellationToken) =>
         Task.FromResult(Products.SingleOrDefault(product => product.Id == productId));
 
+    public Task<IReadOnlyList<Product>> FindManyForUpdateAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Product>>(Products.Where(product => productIds.Contains(product.Id)).ToList());
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         SaveCount++;

@@ -1,19 +1,17 @@
-import { SyncStatus } from '../../../../core/api/api-models';
+import { SyncRun } from '../../../../core/api/api-models';
+import {
+  syncRunOutcome,
+  syncRunOutcomeLabels,
+} from '../../../../core/sync-outcome/sync-run-outcome';
 
 const dateTimeFormat = new Intl.DateTimeFormat('es-MX', {
   dateStyle: 'medium',
   timeStyle: 'short',
 });
 
-const syncOutcomeLabels: Readonly<Record<SyncStatus, string>> = {
-  Running: 'En curso',
-  Succeeded: 'Terminó bien',
-  Failed: 'Falló',
-};
-
-/** The last sync in words: its outcome and when it started, in local time. */
-export function latestSyncLabel(status: SyncStatus, startedAt: string): string {
-  return `${syncOutcomeLabels[status]} · ${dateTimeFormat.format(new Date(startedAt))}`;
+/** The last update in words: how it ended and when it started, in local time. */
+export function latestSyncLabel(run: SyncRun): string {
+  return `${syncRunOutcomeLabels[syncRunOutcome(run)]} · ${dateTimeFormat.format(new Date(run.startedAt))}`;
 }
 
 /** The sync waiting in the queue, or the progress of the one running. */

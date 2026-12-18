@@ -18,8 +18,8 @@ export function adminExceptionPath(ruleId: string): string {
 /** Address of the alerts page of the panel. */
 export const adminAlertsPath = '/admin/alertas';
 
-/** Address of the sync page of the panel. */
-export const adminSyncPath = '/admin/sync';
+/** Address of the updates page of the panel, where the catalog is brought from the supplier and its history is kept. */
+export const adminSyncPath = '/admin/actualizaciones';
 
 /** Address of the settings page of the panel, where the daily sync is switched on. */
 export const adminSettingsPath = '/admin/ajustes';
