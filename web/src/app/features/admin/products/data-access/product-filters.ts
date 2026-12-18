@@ -4,11 +4,15 @@ import {
   catalogFilterOnValue,
   catalogGenderValues,
 } from '../../../../core/navigation/catalog-links';
-import { productSearchParam } from '../../../../core/navigation/admin-links';
+import {
+  productSearchParam,
+  productStateParam,
+  productsWithLossValue,
+} from '../../../../core/navigation/admin-links';
 import { searchableText } from '../../../../shared/util/searchable-text';
 
-/** Which perfumes to list by what the owner decided about them: hidden, featured or priced by an exception. */
-export type ProductStateFilter = '' | 'hidden' | 'featured' | 'exception';
+/** Which perfumes to list by their state: hidden, featured, priced by an exception, or sold below their cost. */
+export type ProductStateFilter = '' | 'hidden' | 'featured' | 'exception' | 'loss';
 
 /** What narrows the product list of the panel. */
 export interface ProductFilters {
@@ -18,7 +22,7 @@ export interface ProductFilters {
   readonly brandName: string;
   /** Only this audience, or an empty string for all. */
   readonly gender: Gender | '';
-  /** Only hidden, featured or exception-priced products, or an empty string for all. */
+  /** Only hidden, featured, exception-priced or loss-making products, or an empty string for all. */
   readonly state: ProductStateFilter;
   /** Only products earning less than the minimum. */
   readonly isLowProfitOnly: boolean;
@@ -50,6 +54,8 @@ const matchesState = (product: AdminProduct, state: ProductStateFilter): boolean
       return product.isFeatured;
     case 'exception':
       return product.appliedRuleType === 'ProductRule' || product.appliedRuleType === 'BrandRule';
+    case 'loss':
+      return product.profit < 0;
     default:
       return true;
   }
@@ -92,7 +98,7 @@ export const productListParamNames = {
   search: productSearchParam,
   brand: 'marca',
   gender: 'genero',
-  state: 'mostrar',
+  state: productStateParam,
   lowProfit: 'ganancia',
   discontinued: 'descontinuados',
   page: 'pagina',
@@ -104,6 +110,7 @@ const urlValueByState: Readonly<Record<Exclude<ProductStateFilter, ''>, string>>
   hidden: 'ocultos',
   featured: 'destacados',
   exception: 'con-excepcion',
+  loss: productsWithLossValue,
 };
 
 const stateByUrlValue: Readonly<Record<string, ProductStateFilter>> = Object.fromEntries(

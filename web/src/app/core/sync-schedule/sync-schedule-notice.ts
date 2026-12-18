@@ -57,6 +57,11 @@ const sinceText = (lastRunAt: Date, now: Date): string => {
   return `hace ${countText(Math.floor(hours / hoursPerDay), 'día', 'días')}`;
 };
 
+/** How long ago the last update ran, as the summary says it: "Última hace 10 días". */
+export function lastSyncAgoText(lastRunAt: string, now: Date): string {
+  return `Última ${sinceText(new Date(lastRunAt), now)}`;
+}
+
 /**
  * The daily sync in one line. Off, it warns that the catalog no longer updates by itself and says how old the last sync
  * is, when there is one; on, it says when the next one runs, in Mexico City time like the setting.

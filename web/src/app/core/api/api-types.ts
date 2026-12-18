@@ -472,6 +472,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DashboardDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/pricing": {
         parameters: {
             query?: never;
@@ -2461,6 +2505,47 @@ export interface components {
          * @enum {unknown}
          */
         CurrentSyncStatus: "Queued" | "Running";
+        /** @description What needs the attention of the administrator today, and how the updates are going. */
+        DashboardDto: {
+            /** @description Perfumes that sell below their cost. */
+            lossProducts: components["schemas"]["LossProductsDto"];
+            /** @description Exceptions that will sell perfumes below their cost when they start, soonest first. */
+            scheduledLossExceptions: components["schemas"]["ScheduledLossExceptionDto"][];
+            /** @description Exceptions that stop in the next days. */
+            endingExceptions: components["schemas"]["EndingExceptionsDto"];
+            /** @description Alerts nobody has reviewed. */
+            unreviewedAlerts: components["schemas"]["UnreviewedAlertsDto"];
+            latestRun: null | components["schemas"]["SyncRunDto"];
+            /** @description Whether the daily update runs and when. */
+            schedule: components["schemas"]["SyncScheduleDto"];
+        };
+        /** @description An exception in effect today that stops soon. */
+        EndingExceptionDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the exception.
+             */
+            ruleId: string;
+            /** @description Whether it covers a brand or one perfume. */
+            scope: components["schemas"]["PricingRuleScope"];
+            /** @description Name of the brand or perfume. */
+            targetName: string;
+            /**
+             * Format: date-time
+             * @description Instant it stops: midnight after its last day.
+             */
+            endsAt: string;
+        };
+        /** @description Exceptions that stop in the next days, in Mexico City time: how many, and the first to stop. */
+        EndingExceptionsDto: {
+            /**
+             * Format: int32
+             * @description Every exception that stops in the window.
+             */
+            count: number;
+            /** @description The first ones, soonest first. */
+            examples: components["schemas"]["EndingExceptionDto"][];
+        };
         /**
          * @description Audience a fragrance is marketed to, inferred from the supplier's product name.
          * @enum {unknown}
@@ -2494,6 +2579,45 @@ export interface components {
              * @default false
              */
             rememberMe: boolean;
+        };
+        /** @description A perfume that sells below its cost today. */
+        LossProductDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the perfume.
+             */
+            productId: string;
+            /** @description Name as the supplier wrote it, to search it in the product list. */
+            name: string;
+            /** @description Name customers see. */
+            displayName: string;
+            /**
+             * Format: int32
+             * @description Bottle size, or null when unknown.
+             */
+            sizeMl: null | number;
+            /**
+             * Format: double
+             * @description Profit of the current price, below zero.
+             */
+            profit: number;
+            /** @description What sets the price. */
+            appliedRuleType: components["schemas"]["AppliedRuleType"];
+            /**
+             * Format: uuid
+             * @description Exception that sets the price, or null under the general profit.
+             */
+            appliedRuleId: null | string;
+        };
+        /** @description Perfumes that sell below their cost today: how many, and the ones that lose the most. */
+        LossProductsDto: {
+            /**
+             * Format: int32
+             * @description Every perfume with a loss.
+             */
+            count: number;
+            /** @description The first ones, biggest loss first. */
+            examples: components["schemas"]["LossProductDto"][];
         };
         /** @description A perfume earning less than the minimum profit, or losing money, with what sets its price. */
         LowProfitAlertDto: {
@@ -2984,6 +3108,28 @@ export interface components {
          * @enum {unknown}
          */
         RoundingMode: "None" | "UpToNearestTen" | "EndsInNine";
+        /** @description An exception that has not started yet and will sell perfumes below their cost when it does. */
+        ScheduledLossExceptionDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the exception.
+             */
+            ruleId: string;
+            /** @description Whether it covers a brand or one perfume. */
+            scope: components["schemas"]["PricingRuleScope"];
+            /** @description Name of the brand or perfume. */
+            targetName: string;
+            /**
+             * Format: date-time
+             * @description Instant it starts.
+             */
+            startsAt: string;
+            /**
+             * Format: int32
+             * @description Perfumes it will sell below their cost, priced with today's cost.
+             */
+            lossProductCount: number;
+        };
         /** @description Public data of the store. The message template stays out on purpose. */
         StoreInfoDto: {
             /** @description Store name. */
@@ -3221,8 +3367,11 @@ export interface components {
              */
             requestTimeoutSeconds: number;
         };
-        /** @enum {unknown} */
-        SyncStage: "ReadingSitemap" | "DownloadingProducts" | "ApplyingChanges" | null;
+        /**
+         * @description Step a sync is in, in the order they happen; a run never goes back to an earlier stage.
+         * @enum {unknown}
+         */
+        SyncStage: "ReadingSitemap" | "DownloadingProducts" | "ApplyingChanges";
         /**
          * @description Outcome of a catalog sync.
          * @enum {unknown}
@@ -3233,6 +3382,46 @@ export interface components {
          * @enum {unknown}
          */
         SyncTrigger: "Scheduled" | "Manual";
+        /** @description A pricing alert nobody has reviewed yet, short as the summary lists it. */
+        UnreviewedAlertDto: {
+            /**
+             * Format: uuid
+             * @description Identifier of the perfume.
+             */
+            productId: string;
+            /** @description Low profit or cost change. */
+            kind: components["schemas"]["PricingAlertKind"];
+            /** @description Name customers see. */
+            displayName: string;
+            /**
+             * Format: int32
+             * @description Bottle size, or null when unknown.
+             */
+            sizeMl: null | number;
+            /**
+             * Format: double
+             * @description Profit of the current price.
+             */
+            profit: number;
+            /**
+             * Format: double
+             * @description Signed change of the cost, only for a cost change.
+             */
+            changePercent: null | number;
+        };
+        /**
+         * @description Alerts nobody has reviewed: the same count as the alert list and the navigation, and a few examples that leave out
+         *     the perfumes the summary already shows as losses.
+         */
+        UnreviewedAlertsDto: {
+            /**
+             * Format: int32
+             * @description Every pending alert.
+             */
+            count: number;
+            /** @description The first ones not shown among the losses. */
+            examples: components["schemas"]["UnreviewedAlertDto"][];
+        };
     };
     responses: never;
     parameters: never;

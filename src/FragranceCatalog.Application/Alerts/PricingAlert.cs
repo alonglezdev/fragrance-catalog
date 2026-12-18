@@ -32,4 +32,8 @@ public sealed record PricingAlert(
 {
     /// <summary>Whether no administrator has reviewed what the alert says today.</summary>
     public bool IsPending => Review is null;
+
+    /// <summary>Exception of the perfume or of its brand that sets the price, or null under the general profit.</summary>
+    public Guid? ExceptionId =>
+        Quote.AppliedRule.Type is AppliedRuleType.ProductRule or AppliedRuleType.BrandRule ? Quote.AppliedRule.Id : null;
 }

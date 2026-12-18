@@ -1,5 +1,10 @@
 import { adminProduct } from '../../../../../testing/admin-products';
-import { brandNamesOf, emptyProductFilters, filterProducts } from './product-filters';
+import {
+  brandNamesOf,
+  emptyProductFilters,
+  filterProducts,
+  productListFromQueryParams,
+} from './product-filters';
 
 const products = [
   adminProduct({ id: 'khamrah', name: 'Khamrah', brandName: 'Lattafa', gender: 'Unisex' }),
@@ -68,5 +73,21 @@ describe('product filters', () => {
     expect(withState('hidden')).toEqual(['hidden']);
     expect(withState('featured')).toEqual(['featured']);
     expect(withState('exception')).toEqual(['brand', 'own']);
+  });
+
+  it('lists only the perfumes sold below their cost', () => {
+    const priced = [
+      adminProduct({ id: 'loss', profit: -20 }),
+      adminProduct({ id: 'even', profit: 0 }),
+      adminProduct({ id: 'gain', profit: 150 }),
+    ];
+
+    expect(idsOf(filterProducts(priced, { ...emptyProductFilters, state: 'loss' }))).toEqual([
+      'loss',
+    ]);
+  });
+
+  it('reads the loss filter from the address the summary links to', () => {
+    expect(productListFromQueryParams({ mostrar: 'con-perdida' }).filters.state).toBe('loss');
   });
 });

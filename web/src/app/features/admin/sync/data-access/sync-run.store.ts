@@ -1,3 +1,4 @@
+import { syncRunStatus } from '../../../../core/sync-outcome/sync-run-outcome';
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -17,7 +18,6 @@ import {
   syncRunFactLabels,
   syncRunTitle,
   syncStageLabels,
-  syncRunStatus,
   syncTriggerLabels,
 } from './sync-labels';
 import { SyncApi } from './sync.api';

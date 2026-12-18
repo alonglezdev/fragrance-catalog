@@ -1,14 +1,10 @@
+import { syncRunStatus } from '../../../../../core/sync-outcome/sync-run-outcome';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SyncRun } from '../../../../../core/api/api-models';
 import { adminSyncPath } from '../../../../../core/navigation/admin-links';
 import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.component';
-import {
-  formatSyncDate,
-  syncRunSummary,
-  syncRunStatus,
-  syncTriggerLabels,
-} from '../../data-access/sync-labels';
+import { formatSyncDate, syncRunSummary, syncTriggerLabels } from '../../data-access/sync-labels';
 
 /** Past syncs with their outcome and counts, each linked to its detail. */
 @Component({

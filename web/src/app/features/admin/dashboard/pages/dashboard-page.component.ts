@@ -1,28 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import {
-  adminAlertsPath,
-  adminSettingsPath,
-  adminSyncPath,
-} from '../../../../core/navigation/admin-links';
-import { turnOnDailySyncLabel } from '../../../../core/sync-schedule/sync-schedule-notice';
-import { NoticeComponent } from '../../../../shared/ui/notice/notice.component';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
-import { CardComponent } from '../../../../shared/ui/card/card.component';
-import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
-import { alertSummaryLabel, currentSyncLabel } from '../data-access/dashboard-labels';
-import { DashboardStore } from '../data-access/dashboard.store';
+import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
+import { AttentionCardComponent } from '../components/attention-card/attention-card.component';
+import { LatestSyncLineComponent } from '../components/latest-sync-line/latest-sync-line.component';
+import { dashboardLabels } from '../data-access/dashboard-labels';
+import { DashboardStore } from '../data-access/dashboard.store';
 
-/** Summary of the panel: state of the sync, whether it still runs every day, and number of alerts, with links to each section. */
+/**
+ * Summary of the panel as a to-do list: what needs attention today, most urgent first, each with the action that deals
+ * with it; a calm "all in order" when nothing does; and always how the updates are going.
+ */
 @Component({
   selector: 'app-dashboard-page',
   imports: [
-    PageHeaderComponent,
-    RouterLink,
+    AttentionCardComponent,
     ButtonComponent,
-    CardComponent,
-    NoticeComponent,
+    EmptyStateComponent,
+    LatestSyncLineComponent,
+    PageHeaderComponent,
     SkeletonComponent,
   ],
   providers: [DashboardStore],
@@ -31,24 +28,5 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
 })
 export class DashboardPage {
   protected readonly store = inject(DashboardStore);
-  protected readonly alertsPath = adminAlertsPath;
-  protected readonly syncPath = adminSyncPath;
-  protected readonly settingsPath = adminSettingsPath;
-  protected readonly turnOnLabel = turnOnDailySyncLabel;
-
-  protected readonly currentSyncText = computed(() => {
-    const current = this.store.currentSync();
-    if (!current) {
-      return '';
-    }
-    return currentSyncLabel(current.status === 'Queued', this.store.currentPercent());
-  });
-
-  protected readonly alertSummary = computed(() => {
-    const count = this.store.alertCount();
-    if (count === null) {
-      return '';
-    }
-    return alertSummaryLabel(count);
-  });
+  protected readonly labels = dashboardLabels;
 }

@@ -18,6 +18,7 @@ export const productStateOptions: readonly {
   { value: 'hidden', label: 'Ocultos' },
   { value: 'featured', label: 'Destacados' },
   { value: 'exception', label: 'Con excepción' },
+  { value: 'loss', label: 'Con pérdida' },
 ];
 
 /** Texts of the toasts that confirm hiding or featuring a perfume, and of undoing it. */

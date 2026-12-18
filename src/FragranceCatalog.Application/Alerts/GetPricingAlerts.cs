@@ -1,5 +1,3 @@
-using FragranceCatalog.Domain.Pricing;
-
 namespace FragranceCatalog.Application.Alerts;
 
 /// <summary>Lists the alerts of today with the price that follows from each cost and who reviewed them.</summary>
@@ -27,7 +25,7 @@ public sealed class GetPricingAlerts(PricingAlertFinder finder)
         alert.Quote.Profit,
         alert.Quote.IsLowProfit,
         alert.Quote.AppliedRule.Type,
-        ExceptionIdOf(alert),
+        alert.ExceptionId,
         ReviewOf(alert));
 
     private static CostChangeAlertDto ToCostChangeDto(PricingAlert alert) => new(
@@ -43,11 +41,8 @@ public sealed class GetPricingAlerts(PricingAlertFinder finder)
         alert.Quote.Profit,
         alert.Quote.IsLowProfit,
         alert.Quote.AppliedRule.Type,
-        ExceptionIdOf(alert),
+        alert.ExceptionId,
         ReviewOf(alert));
-
-    private static Guid? ExceptionIdOf(PricingAlert alert) =>
-        alert.Quote.AppliedRule.Type is AppliedRuleType.ProductRule or AppliedRuleType.BrandRule ? alert.Quote.AppliedRule.Id : null;
 
     private static AlertReviewDto? ReviewOf(PricingAlert alert) =>
         alert.Review is { } review ? new AlertReviewDto(review.ReviewedBy, review.ReviewedAt) : null;
