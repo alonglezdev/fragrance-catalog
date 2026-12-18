@@ -4,6 +4,7 @@ import {
   Gender,
   ProductBatchAction,
 } from '../../../../core/api/api-models';
+import { ProductStateFilter } from './product-filters';
 
 const countFormat = new Intl.NumberFormat('es-MX');
 
@@ -12,6 +13,16 @@ export const productGenderOptions: readonly { readonly value: Gender; readonly l
   { value: 'Women', label: 'Dama' },
   { value: 'Men', label: 'Caballero' },
   { value: 'Unisex', label: 'Unisex' },
+];
+
+/** Choices of the "Mostrar" filter, by what the owner decided about each perfume. */
+export const productStateOptions: readonly {
+  readonly value: Exclude<ProductStateFilter, ''>;
+  readonly label: string;
+}[] = [
+  { value: 'hidden', label: 'Ocultos' },
+  { value: 'featured', label: 'Destacados' },
+  { value: 'exception', label: 'Con excepción' },
 ];
 
 /** Texts of the toasts that confirm hiding or featuring a perfume, and of undoing it. */

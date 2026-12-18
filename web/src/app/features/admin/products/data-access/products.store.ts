@@ -8,13 +8,16 @@ import { ToastService } from '../../../../core/toast/toast.service';
 import {
   activeFilterCount,
   brandNamesOf,
+  emptyProductFilters,
   filterProducts,
   ProductFilters,
   productListFromQueryParams,
+  ProductStateFilter,
   productsPageSize,
   queryParamsFromProductList,
 } from './product-filters';
 import {
+  productStateOptions,
   productBatchDoneText,
   productGenderOptions,
   productTitle,
@@ -26,6 +29,9 @@ type ProductFlag = 'isHidden' | 'isFeatured';
 
 const isFilterGender = (value: string): value is Gender =>
   productGenderOptions.some((option) => option.value === value);
+
+const isStateFilter = (value: string): value is ProductStateFilter =>
+  productStateOptions.some((option) => option.value === value);
 
 const searchTypingPauseMs = 300;
 
@@ -129,6 +135,11 @@ export class ProductsStore {
     this.changeFilters({ gender: isFilterGender(gender) ? gender : '' });
   }
 
+  /** Lists only hidden, featured or exception-priced products, or all with an empty value. */
+  setState(state: string): void {
+    this.changeFilters({ state: isStateFilter(state) ? state : '' });
+  }
+
   /** Lists only products earning less than the minimum, or all. */
   setLowProfitOnly(isLowProfitOnly: boolean): void {
     this.changeFilters({ isLowProfitOnly });
@@ -137,6 +148,12 @@ export class ProductsStore {
   /** Lists discontinued products too, or leaves them out. */
   setIncludeDiscontinued(includeDiscontinued: boolean): void {
     this.changeFilters({ includeDiscontinued });
+  }
+
+  /** Lists every perfume again, with no search and no filter. */
+  clearFilters(): void {
+    this.typedSearch.set('');
+    this.navigate({ filters: emptyProductFilters, page: 1 });
   }
 
   /** Shows another page of the filtered list. */

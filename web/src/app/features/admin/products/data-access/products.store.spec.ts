@@ -68,17 +68,20 @@ describe('ProductsStore', () => {
   });
 
   it('opens on the filters and the page the address carries', async () => {
-    await setUp('/?marca=Rasasi&genero=dama&ganancia=baja&descontinuados=si&pagina=2');
+    await setUp(
+      '/?marca=Rasasi&genero=dama&mostrar=ocultos&ganancia=baja&descontinuados=si&pagina=2',
+    );
 
     expect(store.filters()).toEqual({
       search: '',
       brandName: 'Rasasi',
       gender: 'Women',
+      state: 'hidden',
       isLowProfitOnly: true,
       includeDiscontinued: true,
     });
     expect(store.page()).toBe(2);
-    expect(store.activeFilterCount()).toBe(4);
+    expect(store.activeFilterCount()).toBe(5);
   });
 
   it('writes the page and each filter to the address, back on the first page', async () => {
@@ -91,10 +94,13 @@ describe('ProductsStore', () => {
 
     await goTo(() => store.setBrand('Rasasi'));
     await goTo(() => store.setGender('Men'));
+    await goTo(() => store.setState('exception'));
     await goTo(() => store.setLowProfitOnly(true));
     await goTo(() => store.setIncludeDiscontinued(true));
 
-    expect(router.url).toBe('/?marca=Rasasi&genero=caballero&ganancia=baja&descontinuados=si');
+    expect(router.url).toBe(
+      '/?marca=Rasasi&genero=caballero&mostrar=con-excepcion&ganancia=baja&descontinuados=si',
+    );
     expect(store.page()).toBe(1);
   });
 
@@ -256,5 +262,14 @@ describe('ProductsStore', () => {
     expect(productById('p-0')?.isFeatured).toBe(false);
     expect(store.selectedCount()).toBe(1);
     expect(toastService.toasts()[0]?.tone).toBe('error');
+  });
+  it('clears the search and every filter at once', async () => {
+    await setUp('/?q=Perfume&marca=Rasasi&mostrar=ocultos&pagina=2');
+
+    await goTo(() => store.clearFilters());
+
+    expect(router.url).toBe('/');
+    expect(store.filters().search).toBe('');
+    expect(store.activeFilterCount()).toBe(0);
   });
 });

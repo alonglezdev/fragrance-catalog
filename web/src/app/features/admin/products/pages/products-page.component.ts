@@ -23,12 +23,13 @@ import {
   productBatchLabels,
   productCountLabel,
   productGenderOptions,
+  productStateOptions,
 } from '../data-access/products-labels';
 import { ProductsStore } from '../data-access/products.store';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 const skeletonRowCount = 6;
-const filterPanelBaseClasses = 'gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-3';
+const filterPanelBaseClasses = 'gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-4';
 
 /**
  * Products of the panel: the search, the filters (behind "Filtros (n)" on a phone and a tablet), the list with its
@@ -75,6 +76,7 @@ export class ProductsPage {
     () => `${filterPanelBaseClasses} ${this.areFiltersOpen() ? 'grid' : 'hidden'}`,
   );
 
+  protected readonly stateOptions = productStateOptions;
   protected readonly batchLabels = productBatchLabels;
   protected readonly isSelecting = signal(false);
   protected readonly showsBatchBar = computed(

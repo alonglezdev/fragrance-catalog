@@ -54,7 +54,14 @@
         [value]="store.filters().gender"
         (valueChange)="store.setGender($event)"
       />
-      <div class="flex flex-col justify-end gap-2 sm:col-span-2 lg:col-span-1">
+      <app-select-field
+        label="Mostrar"
+        emptyOptionLabel="Todos"
+        [options]="stateOptions"
+        [value]="store.filters().state"
+        (valueChange)="store.setState($event)"
+      />
+      <div class="flex flex-col justify-end gap-2 sm:col-span-1 lg:col-span-1">
         <app-checkbox
           label="Solo ganancia baja"
           [checked]="store.filters().isLowProfitOnly"
@@ -84,7 +91,11 @@
     <app-empty-state
       title="Ningún producto coincide"
       description="Prueba con otra búsqueda o cambia los filtros."
-    />
+    >
+      <button appButton type="button" variant="secondary" (click)="store.clearFilters()">
+        Quitar filtros
+      </button>
+    </app-empty-state>
   } @else {
     <app-admin-product-list
       [products]="store.pageProducts()"
