@@ -44,7 +44,7 @@ export class DashboardStore {
   /** The last sync in words, or null when there has been none. */
   readonly latestSyncSummary = computed(() => {
     const run = this.latest.value()?.items[0];
-    return run ? latestSyncLabel(run.status, run.startedAt) : null;
+    return run ? latestSyncLabel(run) : null;
   });
 
   /** Whether the daily sync runs and when, or a warning that it is off with the age of the last sync; null until known. */

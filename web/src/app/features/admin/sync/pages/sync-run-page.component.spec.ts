@@ -86,11 +86,7 @@ describe('SyncRunPage', () => {
     expect(screen.getByRole('region', { name: 'Por qué falló' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Errores/ })).toBeNull();
     expect(screen.queryByText('Errores', { selector: 'dt' })).toBeNull();
-    expect(
-      screen.getByText(
-        'Sin nuevos, cambios de costo, descontinuados, perfumes que volvieron ni errores.',
-      ),
-    ).toBeTruthy();
+    expect(screen.queryByText(/^Sin /)).toBeNull();
   });
 
   it('links the perfume of a failed page to its search in products', async () => {
@@ -117,7 +113,7 @@ describe('SyncRunPage', () => {
     expect(screen.queryByText(/Could not download/)).toBeNull();
   });
 
-  it('lists only the counts that moved and says the zeros in one line', async () => {
+  it('lists only the counts that moved and leaves the zeros out', async () => {
     await renderPage({
       run: syncRun({
         createdCount: 19,
@@ -131,7 +127,8 @@ describe('SyncRunPage', () => {
     expect(factValue('Nuevos')).toBe('19');
     expect(factValue('Con otro costo')).toBe('429');
     expect(screen.queryByText('Descontinuados', { selector: 'dt' })).toBeNull();
-    expect(screen.getByText('Sin descontinuados, perfumes que volvieron ni errores.')).toBeTruthy();
+    expect(screen.queryByText('Volvieron', { selector: 'dt' })).toBeNull();
+    expect(screen.queryByText(/^Sin /)).toBeNull();
   });
 
   it('shows no failure summary for a sync that finished well', async () => {

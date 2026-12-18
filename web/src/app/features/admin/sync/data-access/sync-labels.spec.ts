@@ -1,5 +1,5 @@
 import { syncRun } from '../../../../../testing/sync';
-import { syncRunSummary, syncRunZeroCountsText } from './sync-labels';
+import { syncRunSummary } from './sync-labels';
 
 describe('syncRunSummary', () => {
   it('agrees each count with its noun', () => {
@@ -28,16 +28,5 @@ describe('syncRunSummary', () => {
     });
 
     expect(syncRunSummary(run)).toBe('Se interrumpió · revisó 275 de 973 perfumes');
-  });
-});
-
-describe('syncRunZeroCountsText', () => {
-  it('says the counts that stayed at zero in one line, with ni before the last one', () => {
-    expect(syncRunZeroCountsText(['errores'])).toBe('Sin errores.');
-    expect(syncRunZeroCountsText(['nuevos', 'errores'])).toBe('Sin nuevos ni errores.');
-    expect(syncRunZeroCountsText(['nuevos', 'cambios de costo', 'errores'])).toBe(
-      'Sin nuevos, cambios de costo ni errores.',
-    );
-    expect(syncRunZeroCountsText([])).toBeNull();
   });
 });

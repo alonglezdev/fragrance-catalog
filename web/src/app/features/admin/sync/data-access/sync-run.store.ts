@@ -16,10 +16,8 @@ import {
   syncRunErrorLabels,
   syncRunFactLabels,
   syncRunTitle,
-  syncRunZeroCountNames,
-  syncRunZeroCountsText,
   syncStageLabels,
-  syncStatusLabels,
+  syncRunStatus,
   syncTriggerLabels,
 } from './sync-labels';
 import { SyncApi } from './sync.api';
@@ -105,7 +103,7 @@ export class SyncRunStore {
   /** Outcome with its color, or null. */
   readonly status = computed(() => {
     const run = this.run();
-    return run ? syncStatusLabels[run.status] : null;
+    return run ? syncRunStatus(run) : null;
   });
   /** Dates, origin, last step, how far it got, and the counts that are not zero. */
   readonly facts = computed<SyncRunFact[]>(() => {
@@ -129,14 +127,6 @@ export class SyncRunStore {
       ...counts.map((count) => ({ label: count.label, value: String(count.value) })),
     ];
   });
-  /** The counts that stayed at zero, said in one line, or null when every count moved. */
-  readonly zeroCountsText = computed(() =>
-    syncRunZeroCountsText(
-      this.counts()
-        .filter((count) => count.value === 0)
-        .map((count) => count.zeroName),
-    ),
-  );
 
   private readonly counts = computed(() => {
     const run = this.run();
@@ -144,23 +134,23 @@ export class SyncRunStore {
       return [];
     }
     return [
-      { label: labels.created, zeroName: syncRunZeroCountNames.created, value: run.createdCount },
+      { label: labels.created, value: run.createdCount },
       {
         label: labels.priceChanged,
-        zeroName: syncRunZeroCountNames.priceChanged,
+
         value: run.priceChangedCount,
       },
       {
         label: labels.discontinued,
-        zeroName: syncRunZeroCountNames.discontinued,
+
         value: run.discontinuedCount,
       },
       {
         label: labels.reactivated,
-        zeroName: syncRunZeroCountNames.reactivated,
+
         value: run.reactivatedCount,
       },
-      { label: labels.errors, zeroName: syncRunZeroCountNames.errors, value: this.errors().length },
+      { label: labels.errors, value: this.errors().length },
     ];
   });
 

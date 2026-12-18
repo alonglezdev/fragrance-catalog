@@ -6,7 +6,7 @@ import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.
 import {
   formatSyncDate,
   syncRunSummary,
-  syncStatusLabels,
+  syncRunStatus,
   syncTriggerLabels,
 } from '../../data-access/sync-labels';
 
@@ -32,11 +32,11 @@ export class SyncRunListComponent {
   }
 
   protected statusLabel(run: SyncRun): string {
-    return syncStatusLabels[run.status].label;
+    return syncRunStatus(run).label;
   }
 
   protected statusTone(run: SyncRun): BadgeTone {
-    return syncStatusLabels[run.status].tone;
+    return syncRunStatus(run).tone;
   }
 
   protected triggerLabel(run: SyncRun): string {

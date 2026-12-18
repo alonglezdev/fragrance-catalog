@@ -1,5 +1,10 @@
-import { SyncRun, SyncStage, SyncStatus, SyncTrigger } from '../../../../core/api/api-models';
+import { SyncRun, SyncStage, SyncTrigger } from '../../../../core/api/api-models';
 import { syncFailureHeadline } from '../../../../core/errors/sync-error-messages';
+import {
+  syncRunOutcome,
+  SyncRunOutcome,
+  syncRunOutcomeLabels,
+} from '../../../../core/sync-outcome/sync-run-outcome';
 import { countText } from '../../../../shared/util/count-text';
 import { BadgeTone } from '../../../../shared/ui/badge/badge.component';
 
@@ -10,14 +15,23 @@ export const syncStageLabels: Readonly<Record<NonNullable<SyncStage>, string>> =
   ApplyingChanges: 'Guardando cambios',
 };
 
-/** Names and colors of the outcomes of a sync. */
-export const syncStatusLabels: Readonly<
-  Record<SyncStatus, { readonly label: string; readonly tone: BadgeTone }>
-> = {
-  Running: { label: 'En curso', tone: 'warning' },
-  Succeeded: { label: 'Terminó bien', tone: 'success' },
-  Failed: { label: 'Falló', tone: 'danger' },
+const outcomeTones: Readonly<Record<SyncRunOutcome, BadgeTone>> = {
+  Running: 'warning',
+  Finished: 'success',
+  FinishedWithErrors: 'warning',
+  Interrupted: 'danger',
+  Cancelled: 'neutral',
+  Failed: 'danger',
 };
+
+/**
+ * Name and color of how an update ended. A cancelled one is gray because someone stopped it on purpose; an interrupted
+ * or failed one is danger, and one that finished with some perfumes failing is a warning.
+ */
+export function syncRunStatus(run: SyncRun): { readonly label: string; readonly tone: BadgeTone } {
+  const outcome = syncRunOutcome(run);
+  return { label: syncRunOutcomeLabels[outcome], tone: outcomeTones[outcome] };
+}
 
 /** Names of what started a sync. */
 export const syncTriggerLabels: Readonly<Record<SyncTrigger, string>> = {
@@ -71,28 +85,6 @@ export const syncRunFactLabels = {
   reactivated: 'Volvieron',
   errors: 'Errores',
 } as const;
-
-/** How each count of a sync is named when it is zero, to say them all in one line. */
-export const syncRunZeroCountNames = {
-  created: 'nuevos',
-  priceChanged: 'cambios de costo',
-  discontinued: 'descontinuados',
-  reactivated: 'perfumes que volvieron',
-  errors: 'errores',
-} as const;
-
-/**
- * The counts of a sync that stayed at zero, in one line instead of one box each: "Sin nuevos, cambios de costo ni
- * errores". Null when none is zero.
- */
-export function syncRunZeroCountsText(names: readonly string[]): string | null {
-  if (names.length === 0) {
-    return null;
-  }
-  const last = names[names.length - 1];
-  const rest = names.slice(0, -1);
-  return rest.length === 0 ? `Sin ${last}.` : `Sin ${rest.join(', ')} ni ${last}.`;
-}
 
 /** What a sync of the history did, in one line: its changes when it finished, or why it stopped when it failed. */
 export function syncRunSummary(run: SyncRun): string {

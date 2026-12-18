@@ -9,7 +9,10 @@ import { DashboardPage } from './dashboard-page.component';
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
 describe('DashboardPage', () => {
-  const renderPage = async (schedule: object) => {
+  const renderPage = async (
+    schedule: object,
+    lastRun = syncRun({ startedAt: daysAgo(5), finishedAt: daysAgo(5) }),
+  ) => {
     const result = await render(DashboardPage, {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
@@ -22,7 +25,7 @@ describe('DashboardPage', () => {
     backend
       .expectOne((request) => request.url === '/api/admin/sync/runs')
       .flush({
-        items: [syncRun({ startedAt: daysAgo(5), finishedAt: daysAgo(5) })],
+        items: [lastRun],
         totalCount: 1,
         page: 1,
         pageSize: 1,
@@ -51,5 +54,13 @@ describe('DashboardPage', () => {
 
     expect(screen.getByText(/^Próxima actualización: .*04:00$/)).toBeTruthy();
     expect(screen.queryByText(/Actualización diaria apagada/)).toBeNull();
+  });
+  it('names how the last update ended, as the history does', async () => {
+    await renderPage(
+      { isDailySyncOn: true, dailySyncTime: '04:00:00', nextRunAt: null },
+      syncRun({ status: 'Failed', failureReason: 'Interrupted', errorCount: 1 }),
+    );
+
+    expect(screen.getByText(/Interrumpida ·/)).toBeTruthy();
   });
 });
