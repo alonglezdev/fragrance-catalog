@@ -14,7 +14,7 @@ const allClear = (overrides: Partial<Dashboard> = {}): Dashboard => ({
   lossProducts: { count: 0, examples: [] },
   scheduledLossExceptions: [],
   endingExceptions: { count: 0, examples: [] },
-  unreviewedAlerts: { count: 0, examples: [] },
+  unreviewedAlerts: { count: 0, examples: [], remainingCount: 0 },
   latestRun: syncRun({ startedAt: '2026-12-17T10:00:00Z', finishedAt: '2026-12-17T10:20:00Z' }),
   schedule: { isDailySyncOn: true, dailySyncTime: '04:00:00', nextRunAt: daysAgo(-1) },
   ...overrides,
@@ -66,12 +66,16 @@ const withPendings = (): Dashboard =>
         {
           productId: 'p3',
           kind: 'CostChange',
+          name: 'Yara EDP 100ml',
           displayName: 'Yara',
           sizeMl: 100,
           profit: 200,
-          changePercent: 16,
+          changePercent: 16.4,
+          appliedRuleType: 'BaseRange',
+          appliedRuleId: null,
         },
       ],
+      remainingCount: 4,
     },
     latestRun: syncRun({
       id: 'run-9',
@@ -159,8 +163,10 @@ describe('DashboardPage', () => {
     expect(
       screen.getByRole('link', { name: /Afnan · termina el 20 dic/ }).getAttribute('href'),
     ).toBe('/admin/precios/excepciones/rule-3');
-    expect(screen.getByText('Yara 100 ml · costo +16%')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'y 5 más' }).getAttribute('href')).toBe(
+    expect(
+      screen.getByRole('link', { name: 'Yara 100 ml · costo +16%' }).getAttribute('href'),
+    ).toBe('/admin/productos?q=Yara%20EDP%20100ml');
+    expect(screen.getByRole('link', { name: 'y 4 más' }).getAttribute('href')).toBe(
       '/admin/alertas',
     );
     expect(screen.getByRole('link', { name: 'Ir a Alertas' }).getAttribute('href')).toBe(
@@ -193,7 +199,7 @@ describe('DashboardPage', () => {
   });
 
   it('lists alerts only by count when their perfumes are already shown as losses', async () => {
-    await renderPage(allClear({ unreviewedAlerts: { count: 2, examples: [] } }));
+    await renderPage(allClear({ unreviewedAlerts: { count: 2, examples: [], remainingCount: 0 } }));
 
     const card = screen
       .getByRole('heading', { name: '2 alertas sin revisar' })

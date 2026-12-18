@@ -128,11 +128,20 @@ public sealed class GetDashboard(
     {
         var shownAsLoss = lossProducts.Examples.Select(loss => loss.ProductId).ToHashSet();
         var pending = alerts.All.Where(alert => alert.IsPending).ToList();
-        var examples = pending
-            .Where(alert => !shownAsLoss.Contains(alert.ProductId))
+        var notShownAsLoss = pending.Where(alert => !shownAsLoss.Contains(alert.ProductId)).ToList();
+        var examples = notShownAsLoss
             .Take(ExampleCount)
-            .Select(alert => new UnreviewedAlertDto(alert.ProductId, alert.Kind, alert.DisplayName, alert.SizeMl, alert.Quote.Profit, alert.ChangePercent))
+            .Select(alert => new UnreviewedAlertDto(
+                alert.ProductId,
+                alert.Kind,
+                alert.Name,
+                alert.DisplayName,
+                alert.SizeMl,
+                alert.Quote.Profit,
+                alert.ChangePercent,
+                alert.Quote.AppliedRule.Type,
+                alert.ExceptionId))
             .ToList();
-        return new UnreviewedAlertsDto(pending.Count, examples);
+        return new UnreviewedAlertsDto(pending.Count, examples, notShownAsLoss.Count - examples.Count);
     }
 }

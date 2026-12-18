@@ -112,6 +112,25 @@ public sealed class GetDashboardTests
         example.ProductId.ShouldBe(change.ProductId);
         example.Kind.ShouldBe(PricingAlertKind.CostChange);
         example.ChangePercent.ShouldBe(30m);
+        example.Name.ShouldBe(change.Name);
+        example.AppliedRuleType.ShouldBe(AppliedRuleType.BaseRange);
+        example.AppliedRuleId.ShouldBeNull();
+        dashboard.UnreviewedAlerts.RemainingCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_MoreAlertsThanExamples_CountsAsRemainingOnlyTheOnesShownNowhere()
+    {
+        var losses = new[] { 50m, 300m, 120m, 10m }.Select(loss => AddPerfumeAtFixedPrice(1000m, 1000m - loss)).ToList();
+        var changes = Enumerable.Range(0, 5).Select(step => GetPricingAlertsTests.ChangeOf(1000m, 1300m + step)).ToList();
+        _alerts.CostChanges.AddRange(changes);
+
+        var dashboard = await ExecuteAsync();
+
+        dashboard.UnreviewedAlerts.Count.ShouldBe(9);
+        dashboard.UnreviewedAlerts.Examples.Count.ShouldBe(GetDashboard.ExampleCount);
+        dashboard.UnreviewedAlerts.Examples.ShouldNotContain(example => losses.Take(3).Any(loss => loss.Product.ProductId == example.ProductId));
+        dashboard.UnreviewedAlerts.RemainingCount.ShouldBe(3);
     }
 
     [Fact]

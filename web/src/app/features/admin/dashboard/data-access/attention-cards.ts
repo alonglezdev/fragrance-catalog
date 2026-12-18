@@ -13,6 +13,7 @@ import {
 import {
   isPricedByException,
   PanelLink,
+  PricedPerfume,
   productsSearchLink,
 } from '../../../../core/price-source/price-source';
 import { syncRunOutcome } from '../../../../core/sync-outcome/sync-run-outcome';
@@ -59,6 +60,14 @@ const exampleCount = 3;
 const moreLink = (count: number, shown: number, target: PanelLink): PanelLink | null =>
   count > shown ? { ...target, label: labels.more(count - shown) } : null;
 
+const perfumeRow = (text: string, perfume: PricedPerfume): AttentionRow => {
+  const target =
+    isPricedByException(perfume) && perfume.appliedRuleId
+      ? { path: adminExceptionPath(perfume.appliedRuleId) }
+      : productsSearchLink(perfume);
+  return { text, link: { ...target, label: text } };
+};
+
 const lossesCard = (dashboard: Dashboard): AttentionCard | null => {
   const { count, examples } = dashboard.lossProducts;
   if (count === 0) {
@@ -74,14 +83,9 @@ const lossesCard = (dashboard: Dashboard): AttentionCard | null => {
     tone: 'danger',
     title: labels.lossTitle(count),
     detail: null,
-    rows: examples.map((loss) => {
-      const text = labels.lossRow(perfumeText(loss.displayName, loss.sizeMl), loss.profit);
-      const target =
-        isPricedByException(loss) && loss.appliedRuleId
-          ? { path: adminExceptionPath(loss.appliedRuleId) }
-          : productsSearchLink(loss);
-      return { text, link: { ...target, label: text } };
-    }),
+    rows: examples.map((loss) =>
+      perfumeRow(labels.lossRow(perfumeText(loss.displayName, loss.sizeMl), loss.profit), loss),
+    ),
     more: moreLink(count, examples.length, action),
     action,
   };
@@ -171,7 +175,7 @@ const endingCard = (dashboard: Dashboard): AttentionCard | null => {
 };
 
 const alertsCard = (dashboard: Dashboard): AttentionCard | null => {
-  const { count, examples } = dashboard.unreviewedAlerts;
+  const { count, examples, remainingCount } = dashboard.unreviewedAlerts;
   if (count === 0) {
     return null;
   }
@@ -187,9 +191,9 @@ const alertsCard = (dashboard: Dashboard): AttentionCard | null => {
         alert.changePercent === null
           ? labels.lowProfitRow(perfume, alert.profit)
           : labels.costChangeRow(perfume, alert.changePercent);
-      return { text, link: null };
+      return perfumeRow(text, alert);
     }),
-    more: examples.length > 0 ? moreLink(count, examples.length, action) : null,
+    more: remainingCount > 0 ? { ...action, label: labels.more(remainingCount) } : null,
     action,
   };
 };

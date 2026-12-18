@@ -3458,6 +3458,8 @@ export interface components {
             productId: string;
             /** @description Low profit or cost change. */
             kind: components["schemas"]["PricingAlertKind"];
+            /** @description Name as the supplier wrote it, to search it in the product list. */
+            name: string;
             /** @description Name customers see. */
             displayName: string;
             /**
@@ -3475,6 +3477,13 @@ export interface components {
              * @description Signed change of the cost, only for a cost change.
              */
             changePercent: null | number;
+            /** @description What sets the price, so the summary links to the exception or to the product list. */
+            appliedRuleType: components["schemas"]["AppliedRuleType"];
+            /**
+             * Format: uuid
+             * @description Exception that sets the price, or null under the general profit.
+             */
+            appliedRuleId: null | string;
         };
         /**
          * @description Alerts nobody has reviewed: the same count as the alert list and the navigation, and a few examples that leave out
@@ -3488,6 +3497,11 @@ export interface components {
             count: number;
             /** @description The first ones not shown among the losses. */
             examples: components["schemas"]["UnreviewedAlertDto"][];
+            /**
+             * Format: int32
+             * @description Pending alerts the summary shows nowhere, neither as examples nor among the losses listed above: the "y N más".
+             */
+            remainingCount: number;
         };
     };
     responses: never;

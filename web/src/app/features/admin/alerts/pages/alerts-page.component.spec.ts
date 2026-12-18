@@ -79,7 +79,7 @@ describe('AlertsPage', () => {
     expect(within(lowProfit).getByText('Excepción del perfume')).toBeTruthy();
     expect(within(lowProfit).getByText('$50').className).toContain('text-warning');
     const costChanges = screen.getByRole('region', { name: /Cambios de costo/ });
-    expect(within(costChanges).getByText(/\+12\.5/)).toBeTruthy();
+    expect(within(costChanges).getByText('(+13%)')).toBeTruthy();
     expect(within(costChanges).getByText('Precio nuevo')).toBeTruthy();
     expect(within(costChanges).getByText('Ganancia general')).toBeTruthy();
     expect(within(costChanges).getByText(/-\$20/).className).toContain('text-danger');
