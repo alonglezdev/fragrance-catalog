@@ -80,6 +80,14 @@ export type PricingAlerts = Schemas['PricingAlertsDto'];
 export type LowProfitAlert = Schemas['LowProfitAlertDto'];
 /** A perfume whose cost moved more than the configured percent in the last sync. */
 export type CostChangeAlert = Schemas['CostChangeAlertDto'];
+/** Which list an alert belongs to: low profit or cost change. */
+export type PricingAlertKind = Schemas['PricingAlertKind'];
+/** One alert to mark as reviewed: the perfume and the kind of alert. */
+export type AlertKey = Schemas['AlertKeyDto'];
+/** Who reviewed an alert and when. */
+export type AlertReview = Schemas['AlertReviewDto'];
+/** How many alerts nobody has reviewed yet, the same number the list counts. */
+export type PendingAlertCount = Schemas['PendingAlertCountDto'];
 
 /** The sync waiting in the queue or running right now. */
 export type CurrentSync = Schemas['CurrentSyncDto'];

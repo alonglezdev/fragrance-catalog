@@ -1,21 +1,20 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
-import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
-import { CostChangeAlertListComponent } from '../components/cost-change-alert-list/cost-change-alert-list.component';
-import { LowProfitAlertListComponent } from '../components/low-profit-alert-list/low-profit-alert-list.component';
-import { AlertsStore } from '../data-access/alerts.store';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
+import { AlertListComponent } from '../components/alert-list/alert-list.component';
+import { alertsLabels } from '../data-access/alerts-labels';
+import { AlertsStore } from '../data-access/alerts.store';
 
-/** Pricing alerts: low profit and big cost changes, each product linked to the product list. */
+/** Pricing alerts: low profit and big cost changes, each with its new price, what sets it and where to fix it. */
 @Component({
   selector: 'app-alerts-page',
   imports: [
-    PageHeaderComponent,
+    AlertListComponent,
     ButtonComponent,
-    CostChangeAlertListComponent,
     EmptyStateComponent,
-    LowProfitAlertListComponent,
+    PageHeaderComponent,
     SkeletonComponent,
   ],
   providers: [AlertsStore],
@@ -24,4 +23,5 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
 })
 export class AlertsPage {
   protected readonly store = inject(AlertsStore);
+  protected readonly labels = alertsLabels;
 }

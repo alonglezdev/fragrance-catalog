@@ -1,3 +1,4 @@
+using FragranceCatalog.Domain.Alerts;
 using FragranceCatalog.Domain.Pricing;
 using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Domain.Store;
@@ -45,6 +46,9 @@ public sealed class FragranceCatalogDbContext(DbContextOptions<FragranceCatalogD
 
     /// <summary>History of catalog syncs, with their errors.</summary>
     public DbSet<SyncRun> SyncRuns => Set<SyncRun>();
+
+    /// <summary>Alerts an administrator already reviewed, with what they said, who and when.</summary>
+    public DbSet<AlertReview> AlertReviews => Set<AlertReview>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

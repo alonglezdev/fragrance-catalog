@@ -24,15 +24,10 @@ internal static class AuthenticationEndpoints
 
     private static async Task<Results<Ok<CurrentAdminResponse>, UnauthorizedHttpResult>> GetCurrentAdminAsync(ClaimsPrincipal principal, UserManager<IdentityUser> userManager)
     {
-        var user = await userManager.GetUserAsync(principal);
-        if (user?.Email is not { } email)
-        {
-            return TypedResults.Unauthorized();
-        }
-
-        var claims = await userManager.GetClaimsAsync(user);
-        var name = claims.FirstOrDefault(claim => claim.Type == AdminAccountClaims.DisplayName)?.Value;
-        return TypedResults.Ok(new CurrentAdminResponse(email, name));
+        var admin = await CurrentAdmin.FindAsync(principal, userManager);
+        return admin is { } found
+            ? TypedResults.Ok(new CurrentAdminResponse(found.Email, found.Name))
+            : TypedResults.Unauthorized();
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> LoginAsync(LoginRequest request, SignInManager<IdentityUser> signInManager)

@@ -1,18 +1,58 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { AlertKey, AlertReview, PricingAlerts } from '../../../../core/api/api-models';
+import { SessionService } from '../../../../core/auth/session.service';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
+import { ToastService } from '../../../../core/toast/toast.service';
+import { AlertRow, costChangeRow, lowProfitRow } from './alert-row';
+import { alertsLabels } from './alerts-labels';
 import { AlertsApi } from './alerts.api';
 
-/** State of the alerts page: the two lists, loaded together. */
+/** The rows of one list, split into the ones still to review and the ones already reviewed. */
+export interface AlertGroups {
+  /** Alerts nobody has reviewed with the data they show now. */
+  readonly pending: readonly AlertRow[];
+  /** Alerts already reviewed, with who and when. */
+  readonly reviewed: readonly AlertRow[];
+}
+
+const groupsOf = (rows: readonly AlertRow[]): AlertGroups => ({
+  pending: rows.filter((row) => row.reviewText === null),
+  reviewed: rows.filter((row) => row.reviewText !== null),
+});
+
+const sameKey = (left: AlertKey, right: AlertKey): boolean =>
+  left.productId === right.productId && left.kind === right.kind;
+
+/**
+ * State of the alerts page: the two lists and the reviews. A review shows on screen as soon as the API accepts it, under
+ * the name of the current administrator, without loading the lists again.
+ */
 @Injectable()
 export class AlertsStore {
-  private readonly alerts = inject(AlertsApi).alerts();
+  private readonly api = inject(AlertsApi);
+  private readonly session = inject(SessionService);
+  private readonly toastService = inject(ToastService);
+  private readonly alerts = this.api.alerts();
+  private readonly reviewing = signal<ReadonlySet<string>>(new Set());
 
-  /** Products earning less than the minimum. */
-  readonly lowProfit = computed(() => this.alerts.value()?.lowProfit ?? []);
-  /** Products whose cost moved more than the configured percentage in the last sync. */
-  readonly costChanges = computed(() => this.alerts.value()?.costChanges ?? []);
-  /** Whether the alerts are loading. */
-  readonly isLoading = computed(() => this.alerts.isLoading());
+  /** Perfumes earning less than the minimum. */
+  readonly lowProfit = computed(() =>
+    groupsOf((this.alerts.value()?.lowProfit ?? []).map(lowProfitRow)),
+  );
+  /** Perfumes whose cost moved more than the configured percentage in the last sync. */
+  readonly costChanges = computed(() =>
+    groupsOf((this.alerts.value()?.costChanges ?? []).map(costChangeRow)),
+  );
+  /** Alerts still to review in both lists. */
+  readonly pendingCount = computed(
+    () => this.lowProfit().pending.length + this.costChanges().pending.length,
+  );
+  /** Alerts being marked as reviewed one by one, by row id. */
+  readonly reviewingIds = this.reviewing.asReadonly();
+  /** Whether every pending alert is being marked at once. */
+  readonly isReviewingAll = signal(false);
+  /** Whether the alerts are loading for the first time or again after an error. */
+  readonly isLoading = computed(() => this.alerts.isLoading() && !this.alerts.hasValue());
   /** Message of a failed load, or null. */
   readonly errorMessage = computed(() => {
     const error = this.alerts.error();
@@ -22,5 +62,68 @@ export class AlertsStore {
   /** Loads the alerts again. */
   retry(): void {
     this.alerts.reload();
+  }
+
+  /** Marks one alert as reviewed. */
+  async review(row: AlertRow): Promise<void> {
+    this.reviewing.update((ids) => new Set([...ids, row.id]));
+    try {
+      await this.markReviewed([row.key]);
+    } finally {
+      this.reviewing.update((ids) => new Set([...ids].filter((id) => id !== row.id)));
+    }
+  }
+
+  /** Marks every pending alert of both lists as reviewed. */
+  async reviewAll(): Promise<void> {
+    const keys = [...this.lowProfit().pending, ...this.costChanges().pending].map((row) => row.key);
+    if (keys.length === 0) {
+      return;
+    }
+    this.isReviewingAll.set(true);
+    try {
+      await this.markReviewed(keys);
+    } finally {
+      this.isReviewingAll.set(false);
+    }
+  }
+
+  private async markReviewed(keys: readonly AlertKey[]): Promise<void> {
+    try {
+      await this.api.review(keys);
+    } catch (error) {
+      this.toastService.error(firstErrorMessage(error));
+      return;
+    }
+    this.showAsReviewed(keys);
+    this.toastService.success(
+      keys.length === 1 ? alertsLabels.reviewedOne : alertsLabels.reviewedMany(keys.length),
+    );
+  }
+
+  private showAsReviewed(keys: readonly AlertKey[]): void {
+    const review: AlertReview = {
+      reviewedBy: this.session.name() ?? this.session.email() ?? '',
+      reviewedAt: new Date().toISOString(),
+    };
+    const isReviewed = (key: AlertKey) => keys.some((reviewedKey) => sameKey(reviewedKey, key));
+    this.alerts.value.update((alerts): PricingAlerts | undefined =>
+      alerts
+        ? {
+            ...alerts,
+            lowProfit: alerts.lowProfit.map((alert) =>
+              isReviewed({ productId: alert.productId, kind: 'LowProfit' })
+                ? { ...alert, review }
+                : alert,
+            ),
+            costChanges: alerts.costChanges.map((alert) =>
+              isReviewed({ productId: alert.productId, kind: 'CostChange' })
+                ? { ...alert, review }
+                : alert,
+            ),
+            pendingCount: Math.max(alerts.pendingCount - keys.length, 0),
+          }
+        : alerts,
+    );
   }
 }

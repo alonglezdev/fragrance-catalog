@@ -1,8 +1,11 @@
+using System.Security.Claims;
+using FragranceCatalog.Api.Authentication;
 using FragranceCatalog.Api.Common;
 using FragranceCatalog.Application.Alerts;
 using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Domain.Pricing;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Identity;
 
 namespace FragranceCatalog.Api.Pricing;
 
@@ -25,6 +28,8 @@ internal static class AdminPricingEndpoints
         pricing.MapPost("/rules/{ruleId:guid}/deactivate", DeactivateRuleAsync).ProducesApiProblem(StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
         pricing.MapPost("/preview", PreviewAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status409Conflict);
         pricing.MapGet("/alerts", GetAlertsAsync);
+        pricing.MapGet("/alerts/count", CountPendingAlertsAsync);
+        pricing.MapPost("/alerts/reviews", ReviewAlertsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized, StatusCodes.Status404NotFound);
         return admin;
     }
 
@@ -82,4 +87,23 @@ internal static class AdminPricingEndpoints
 
     private static async Task<Ok<PricingAlertsDto>> GetAlertsAsync(GetPricingAlerts getPricingAlerts, CancellationToken cancellationToken) =>
         TypedResults.Ok(await getPricingAlerts.ExecuteAsync(cancellationToken));
+
+    private static async Task<Ok<PendingAlertCountDto>> CountPendingAlertsAsync(CountPendingAlerts countPendingAlerts, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await countPendingAlerts.ExecuteAsync(cancellationToken));
+
+    private static async Task<Results<Ok<PendingAlertCountDto>, ProblemHttpResult, UnauthorizedHttpResult>> ReviewAlertsAsync(
+        AlertReviewRequest request,
+        ClaimsPrincipal principal,
+        UserManager<IdentityUser> userManager,
+        ReviewPricingAlerts reviewPricingAlerts,
+        CancellationToken cancellationToken)
+    {
+        if (await CurrentAdmin.FindAsync(principal, userManager) is not { } admin)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var result = await reviewPricingAlerts.ExecuteAsync(request, admin.Name ?? admin.Email, cancellationToken);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.Errors.ToProblem();
+    }
 }

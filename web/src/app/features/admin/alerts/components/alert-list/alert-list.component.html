@@ -1,0 +1,31 @@
+@if (isEmpty()) {
+  <p class="rounded-card bg-surface-raised p-4 text-body text-muted">{{ emptyText() }}</p>
+} @else {
+  @if (groups().pending.length === 0) {
+    <p class="rounded-card bg-surface-raised p-4 text-body text-muted">{{ allReviewedText() }}</p>
+  } @else {
+    <ul class="flex flex-col divide-y divide-border rounded-card bg-surface-raised shadow-card">
+      @for (row of groups().pending; track row.id) {
+        <li>
+          <app-alert-row
+            [row]="row"
+            [isReviewing]="isReviewing(row)"
+            (reviewed)="reviewed.emit($event)"
+          />
+        </li>
+      }
+    </ul>
+  }
+  @if (groups().reviewed.length > 0) {
+    <details class="rounded-card border border-border">
+      <summary class="flex min-h-11 cursor-pointer items-center px-4 text-small font-medium">
+        {{ labels.reviewedSection(groups().reviewed.length) }}
+      </summary>
+      <ul class="flex flex-col divide-y divide-border border-t border-border">
+        @for (row of groups().reviewed; track row.id) {
+          <li><app-alert-row [row]="row" /></li>
+        }
+      </ul>
+    </details>
+  }
+}

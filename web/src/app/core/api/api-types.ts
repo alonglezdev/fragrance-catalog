@@ -1066,6 +1066,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/pricing/alerts/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PendingAlertCountDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pricing/alerts/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AlertReviewRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PendingAlertCountDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ApiProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/products": {
         parameters: {
             query?: never;
@@ -2042,11 +2152,36 @@ export interface components {
             /** @description First photo of the product, or null when it has none. */
             mainImageUrl: null | string;
         };
+        /** @description Which alert to mark as reviewed: the perfume and the kind of alert. */
+        AlertKeyDto: {
+            /**
+             * Format: uuid
+             * @description Perfume of the alert.
+             */
+            productId: string;
+            /** @description Low profit or cost change. */
+            kind: components["schemas"]["PricingAlertKind"];
+        };
+        /** @description Who reviewed an alert and when, shown among the reviewed alerts ("Revisada por Nelly, 17 dic"). */
+        AlertReviewDto: {
+            /** @description Name of the administrator. */
+            reviewedBy: string;
+            /**
+             * Format: date-time
+             * @description When she reviewed it.
+             */
+            reviewedAt: string;
+        };
+        /** @description Alerts the administrator already looked at, one or all of them at once. */
+        AlertReviewRequest: {
+            /** @description The alerts to mark as reviewed. */
+            alerts: components["schemas"]["AlertKeyDto"][];
+        };
         /**
          * @description Stable name of a business error; the panel shows a message for each one.
          * @enum {string}
          */
-        ApiErrorCode: "BasePercentOutOfRange" | "BrandNotFound" | "BusinessHoursTooLong" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EmptyProductBatch" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidFacebookUrl" | "InvalidInstagramUrl" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductBatchTooLarge" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownProductBatchAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort";
+        ApiErrorCode: "AlertNotFound" | "AlertReviewTooLarge" | "BasePercentOutOfRange" | "BrandNotFound" | "BusinessHoursTooLong" | "CostChangeAlertPercentOutOfRange" | "DailySyncTimeNotWholeMinute" | "DelayBetweenRequestsOutOfRange" | "DuplicateActiveRule" | "EmptyAlertReview" | "EmptyProductBatch" | "EndsNotAfterStart" | "FailureThresholdPercentOutOfRange" | "FixedPriceNotAboveZero" | "FixedPriceNotAllowedInRange" | "InvalidBrandSlug" | "InvalidCredentials" | "InvalidFacebookUrl" | "InvalidInstagramUrl" | "InvalidPage" | "InvalidPageSize" | "InvalidPriceRange" | "InvalidWhatsAppNumber" | "LastRangeNotOpen" | "MaxCostNotAboveMinCost" | "MessageTemplateRequired" | "MessageTemplateTooLong" | "NegativeAmount" | "NegativeMinCost" | "NegativeMinProfit" | "NoRanges" | "OpenRangeNotLast" | "PercentOutOfRange" | "PricingRuleNotFound" | "ProductBatchTooLarge" | "ProductNotFound" | "RangesDoNotStartAtZero" | "RangesHaveGap" | "RangesOverlap" | "RequestTimeoutOutOfRange" | "RuleTargetRequired" | "StoreNameRequired" | "StoreNameTooLong" | "SyncAlreadyRunning" | "SyncRunNotFound" | "TooManyLoginAttempts" | "UnknownAlertKind" | "UnknownBaseStrategy" | "UnknownGender" | "UnknownPlaceholder" | "UnknownPriceAction" | "UnknownProductBatchAction" | "UnknownRoundingMode" | "UnknownRuleScope" | "UnknownSort";
         /**
          * @description Shape of every error response, as the OpenAPI document describes it so the frontend can generate its types.
          *     The API writes it through ProblemDetails; this type exists only to document it.
@@ -2216,25 +2351,35 @@ export interface components {
          * @enum {unknown}
          */
         CatalogSort: "Name" | "PriceAscending" | "PriceDescending";
-        /** @description A product whose cost moved more than the configured percentage in the last sync. */
+        /**
+         * @description A perfume whose cost moved more than the alert percent in the last finished update, with the price and profit that
+         *     follow from the new cost and what sets them, so the owner can decide without leaving the alert.
+         */
         CostChangeAlertDto: {
             /**
              * Format: uuid
-             * @description Identifier of the product.
+             * @description Identifier of the perfume.
              */
             productId: string;
-            /** @description Product name. */
+            /** @description Name as the supplier wrote it, to search it in the product list. */
             name: string;
+            /** @description Name customers see. */
+            displayName: string;
             /** @description Brand name. */
             brandName: string;
             /**
+             * Format: int32
+             * @description Bottle size, or null when unknown.
+             */
+            sizeMl: null | number;
+            /**
              * Format: double
-             * @description Cost before that sync.
+             * @description Cost before that update.
              */
             previousCost: number;
             /**
              * Format: double
-             * @description Cost after that sync.
+             * @description Cost after that update.
              */
             currentCost: number;
             /**
@@ -2242,6 +2387,26 @@ export interface components {
              * @description Signed change, to 2 decimals; negative when the cost went down.
              */
             changePercent: number;
+            /**
+             * Format: double
+             * @description Price customers pay with the new cost.
+             */
+            salePrice: number;
+            /**
+             * Format: double
+             * @description Profit with the new cost; negative when it sells at a loss.
+             */
+            profit: number;
+            /** @description Whether that profit is under the minimum. */
+            isLowProfit: boolean;
+            /** @description What sets the price: the general profit or an exception. */
+            appliedRuleType: components["schemas"]["AppliedRuleType"];
+            /**
+             * Format: uuid
+             * @description The exception that sets the price, to edit it, or null for the general profit.
+             */
+            appliedRuleId: null | string;
+            review: null | components["schemas"]["AlertReviewDto"];
         };
         /** @description The administrator behind the current session, so the panel can tell whether it is signed in and who is. */
         CurrentAdminResponse: {
@@ -2330,17 +2495,24 @@ export interface components {
              */
             rememberMe: boolean;
         };
-        /** @description A product earning less than the configured minimum. */
+        /** @description A perfume earning less than the minimum profit, or losing money, with what sets its price. */
         LowProfitAlertDto: {
             /**
              * Format: uuid
-             * @description Identifier of the product.
+             * @description Identifier of the perfume.
              */
             productId: string;
-            /** @description Product name. */
+            /** @description Name as the supplier wrote it, to search it in the product list. */
             name: string;
+            /** @description Name customers see. */
+            displayName: string;
             /** @description Brand name. */
             brandName: string;
+            /**
+             * Format: int32
+             * @description Bottle size, or null when unknown.
+             */
+            sizeMl: null | number;
             /**
              * Format: double
              * @description Current supplier cost.
@@ -2348,14 +2520,24 @@ export interface components {
             cost: number;
             /**
              * Format: double
-             * @description Calculated sale price.
+             * @description Price customers pay.
              */
             salePrice: number;
             /**
              * Format: double
-             * @description Sale price minus cost; may be negative.
+             * @description Sale price minus cost; negative when it sells at a loss.
              */
             profit: number;
+            /** @description Whether the profit is under the minimum; always true here, kept so both lists read the same. */
+            isLowProfit: boolean;
+            /** @description What sets the price: the general profit or an exception. */
+            appliedRuleType: components["schemas"]["AppliedRuleType"];
+            /**
+             * Format: uuid
+             * @description The exception that sets the price, to edit it, or null for the general profit.
+             */
+            appliedRuleId: null | string;
+            review: null | components["schemas"]["AlertReviewDto"];
         };
         /** @description A rule the administrator wants to create. */
         NewPricingRule: {
@@ -2388,6 +2570,14 @@ export interface components {
              * @default false
              */
             showAsOffer: boolean;
+        };
+        /** @description How many alerts no administrator has reviewed, for the counter of the navigation. */
+        PendingAlertCountDto: {
+            /**
+             * Format: int32
+             * @description Alerts still pending.
+             */
+            pendingCount: number;
         };
         /** @description A brand in the public list of popular brands. */
         PopularBrandDto: {
@@ -2464,12 +2654,22 @@ export interface components {
              */
             value: number;
         };
-        /** @description Everything that needs the administrator's attention about prices. */
+        /**
+         * @description Why a perfume asks for the owner's attention in the alerts of the panel.
+         * @enum {unknown}
+         */
+        PricingAlertKind: "LowProfit" | "CostChange";
+        /** @description Every alert of today, reviewed or not, and how many are still pending. */
         PricingAlertsDto: {
-            /** @description Products earning less than the minimum. */
+            /** @description Perfumes earning less than the minimum, or losing money. */
             lowProfit: components["schemas"]["LowProfitAlertDto"][];
-            /** @description Products whose cost moved more than the alert percentage in the last sync. */
+            /** @description Perfumes whose cost moved more than the alert percent in the last finished update. */
             costChanges: components["schemas"]["CostChangeAlertDto"][];
+            /**
+             * Format: int32
+             * @description How many alerts no administrator has reviewed; the same number the navigation shows.
+             */
+            pendingCount: number;
         };
         /** @description The whole pricing configuration as the admin panel shows it. */
         PricingConfigurationDto: {

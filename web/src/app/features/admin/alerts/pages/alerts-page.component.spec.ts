@@ -2,9 +2,51 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { render, screen, within } from '@testing-library/angular';
+import { fireEvent, render, screen, within } from '@testing-library/angular';
+import { CostChangeAlert, LowProfitAlert, PricingAlerts } from '../../../../core/api/api-models';
+import { SessionService } from '../../../../core/auth/session.service';
 import { provideAppLocale } from '../../../../core/config/locale';
 import { AlertsPage } from './alerts-page.component';
+
+const lowProfitAlert = (overrides: Partial<LowProfitAlert> = {}): LowProfitAlert => ({
+  productId: 'a',
+  name: 'Khamrah EDP 100ml',
+  displayName: 'Khamrah EDP',
+  brandName: 'Lattafa',
+  sizeMl: 100,
+  cost: 900,
+  salePrice: 950,
+  profit: 50,
+  isLowProfit: true,
+  appliedRuleType: 'ProductRule',
+  appliedRuleId: 'rule-1',
+  review: null,
+  ...overrides,
+});
+
+const costChangeAlert = (overrides: Partial<CostChangeAlert> = {}): CostChangeAlert => ({
+  productId: 'b',
+  name: 'Asad EDP 100ml',
+  displayName: 'Asad EDP',
+  brandName: 'Lattafa',
+  sizeMl: 100,
+  previousCost: 400,
+  currentCost: 450,
+  changePercent: 12.5,
+  salePrice: 430,
+  profit: -20,
+  isLowProfit: true,
+  appliedRuleType: 'BaseRange',
+  appliedRuleId: null,
+  review: null,
+  ...overrides,
+});
+
+const alertsOf = (lowProfit: LowProfitAlert[], costChanges: CostChangeAlert[]): PricingAlerts => ({
+  lowProfit,
+  costChanges,
+  pendingCount: [...lowProfit, ...costChanges].filter((alert) => alert.review === null).length,
+});
 
 describe('AlertsPage', () => {
   const renderPage = async () => {
@@ -20,51 +62,132 @@ describe('AlertsPage', () => {
     return { ...result, backend: TestBed.inject(HttpTestingController) };
   };
 
-  it('lists both kinds of alert with a link to each product', async () => {
+  it('shows each alert with its new price, its profit and what sets it', async () => {
     const { backend, fixture } = await renderPage();
 
-    backend.expectOne('/api/admin/pricing/alerts').flush({
-      lowProfit: [
-        {
-          productId: 'a',
-          name: 'Khamrah',
-          brandName: 'Lattafa',
-          cost: 900,
-          salePrice: 950,
-          profit: 50,
-        },
-      ],
-      costChanges: [
-        {
-          productId: 'b',
-          name: 'Asad',
-          brandName: 'Lattafa',
-          previousCost: 400,
-          currentCost: 450,
-          changePercent: 12.5,
-        },
-      ],
-    });
+    backend
+      .expectOne('/api/admin/pricing/alerts')
+      .flush(alertsOf([lowProfitAlert()], [costChangeAlert()]));
     await fixture.whenStable();
 
     const lowProfit = screen.getByRole('region', { name: /Ganancia baja/ });
-    expect(
-      within(lowProfit)
-        .getByRole('link', { name: /Khamrah/ })
-        .getAttribute('href'),
-    ).toBe('/admin/productos?q=Khamrah');
-    expect(within(lowProfit).getByText('$50')).toBeTruthy();
+    expect(within(lowProfit).getByRole('heading', { name: 'Khamrah EDP' })).toBeTruthy();
+    expect(within(lowProfit).getByText('Excepción del perfume')).toBeTruthy();
+    expect(within(lowProfit).getByText('$50').className).toContain('text-warning');
     const costChanges = screen.getByRole('region', { name: /Cambios de costo/ });
-    expect(within(costChanges).getByRole('link', { name: /Asad/ }).getAttribute('href')).toBe(
-      '/admin/productos?q=Asad',
-    );
     expect(within(costChanges).getByText(/\+12\.5/)).toBeTruthy();
+    expect(within(costChanges).getByText('Precio nuevo')).toBeTruthy();
+    expect(within(costChanges).getByText('Ganancia general')).toBeTruthy();
+    expect(within(costChanges).getByText(/-\$20/).className).toContain('text-danger');
+    expect(within(costChanges).getByText('(con pérdida)')).toBeTruthy();
+  });
+
+  it('links an alert to the exception that sets its price', async () => {
+    const { backend, fixture } = await renderPage();
+
+    backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([lowProfitAlert()], []));
+    await fixture.whenStable();
+
+    const link = screen.getByRole('link', { name: 'Editar excepción: Khamrah EDP' });
+    expect(link.getAttribute('href')).toBe('/admin/precios/excepciones/rule-1');
+    expect(screen.queryByRole('link', { name: /Ver en Productos/ })).toBeNull();
+  });
+
+  it('offers a new exception and the perfume in Productos when the general profit sets the price', async () => {
+    const { backend, fixture } = await renderPage();
+
+    backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([], [costChangeAlert()]));
+    await fixture.whenStable();
+
+    expect(
+      screen.getByRole('link', { name: 'Crear excepción: Asad EDP' }).getAttribute('href'),
+    ).toBe('/admin/precios/excepciones/nueva?perfume=b');
+    expect(
+      screen.getByRole('link', { name: 'Ver en Productos: Asad EDP' }).getAttribute('href'),
+    ).toBe('/admin/productos?q=Asad%20EDP%20100ml');
+  });
+
+  it('moves an alert to the reviewed ones under the name of who reviewed it', async () => {
+    const { backend, fixture } = await renderPage();
+    vi.spyOn(TestBed.inject(SessionService), 'name').mockReturnValue('Nelly');
+    backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([lowProfitAlert()], []));
+    await fixture.whenStable();
+    expect(screen.getByText('1 alerta sin revisar')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP' }));
+    const request = backend.expectOne('/api/admin/pricing/alerts/reviews');
+    expect(request.request.body).toEqual({ alerts: [{ productId: 'a', kind: 'LowProfit' }] });
+    request.flush({ pendingCount: 0 });
+    await fixture.whenStable();
+
+    expect(await screen.findByText('Sin alertas por revisar')).toBeTruthy();
+    expect(screen.getByText('Ya revisaste todas las alertas de ganancia baja.')).toBeTruthy();
+    expect(screen.getByText('Revisadas (1)')).toBeTruthy();
+    expect(screen.getByText(/^Revisada por Nelly, \d+ \w+$/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Marcar todas como revisadas' })).toBeNull();
+  });
+
+  it('marks every pending alert of both lists at once', async () => {
+    const { backend, fixture } = await renderPage();
+    backend
+      .expectOne('/api/admin/pricing/alerts')
+      .flush(alertsOf([lowProfitAlert()], [costChangeAlert()]));
+    await fixture.whenStable();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar todas como revisadas' }));
+    const request = backend.expectOne('/api/admin/pricing/alerts/reviews');
+    expect(request.request.body).toEqual({
+      alerts: [
+        { productId: 'a', kind: 'LowProfit' },
+        { productId: 'b', kind: 'CostChange' },
+      ],
+    });
+    request.flush({ pendingCount: 0 });
+    await fixture.whenStable();
+
+    expect(await screen.findAllByText('Revisadas (1)')).toHaveLength(2);
+  });
+
+  it('keeps the alert pending when the review fails', async () => {
+    const { backend, fixture } = await renderPage();
+    backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([lowProfitAlert()], []));
+    await fixture.whenStable();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP' }));
+    backend
+      .expectOne('/api/admin/pricing/alerts/reviews')
+      .flush(
+        { errors: [{ code: 'AlertNotFound', value: 'a', position: 0 }] },
+        { status: 404, statusText: 'Not Found' },
+      );
+    await fixture.whenStable();
+
+    expect(screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP' })).toBeTruthy();
+    expect(screen.queryByText(/Revisadas/)).toBeNull();
+  });
+
+  it('shows reviewed alerts folded, with who reviewed them', async () => {
+    const { backend, fixture } = await renderPage();
+
+    backend
+      .expectOne('/api/admin/pricing/alerts')
+      .flush(
+        alertsOf(
+          [lowProfitAlert({ review: { reviewedBy: 'Nelly', reviewedAt: '2026-12-17T18:00:00Z' } })],
+          [],
+        ),
+      );
+    await fixture.whenStable();
+
+    expect(screen.getByText('Revisadas (1)')).toBeTruthy();
+    expect(screen.getByText('Revisada por Nelly, 17 dic')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Ya lo revisé/ })).toBeNull();
   });
 
   it('says so when there is nothing to watch', async () => {
     const { backend, fixture } = await renderPage();
 
-    backend.expectOne('/api/admin/pricing/alerts').flush({ lowProfit: [], costChanges: [] });
+    backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([], []));
     await fixture.whenStable();
 
     expect(screen.getByText('Todos los perfumes dejan la ganancia mínima.')).toBeTruthy();
