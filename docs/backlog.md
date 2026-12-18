@@ -41,10 +41,15 @@ Reporte completo, con los 41 hallazgos, archivos y líneas: `.impeccable/critiqu
 ### Ronda 3: Resumen como "Necesita tu atención"
 
 - **Resumen (F21).** Pasar de dos tarjetas de estado a una lista de pendientes con acción directa: perfumes con pérdida, excepciones que terminan esta semana, salud del sync y las primeras alertas. Incluye el número de alertas en la navegación (F22).
+- **Alertas con qué hacer (F2 de la critique del 18 dic, `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).** Cada alerta de cambio de costo muestra el precio nuevo y la ganancia que resultan del costo nuevo, y ofrece "Crear excepción" o "Editar excepción" (y "Ocultar del catálogo") en la misma fila. Requiere agregar precio, ganancia y la excepción del perfume al DTO de alertas; cambiar la API está aprobado para esta ronda.
 
 ### Después
 
 - **Destacados que no salen en el inicio.** Si la dueña destaca un perfume que también está en oferta, el inicio lo muestra solo en Ofertas y no en Destacados. Avisarle en el panel ("Sale en Ofertas del inicio, no en Destacados") para que no piense que no se guardó.
 
 - [x] **Acciones en lote (F37)** (hecha en la Ronda 2). Seleccionar varios perfumes para ocultar, mostrar, destacar o quitar de destacados de una vez: casillas en la tabla de escritorio y modo "Seleccionar" en celular, con una barra que cuenta los elegidos. `POST /api/admin/products/batch` con hasta 100 perfumes en una sola transacción; ocultar pide confirmar con el número.
+- **Deshacer en las acciones en lote (F7).** El aviso de un lote ofrece "Deshacer" como el de un solo perfume (reporte `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).
+- **Ordenar la lista de Productos (F3).** Un "Ordenar" (nombre, ganancia menor primero, precio, más recientes) que vive en la URL (reporte `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).
+- **Ayuda de formato del WhatsApp en Ajustes (F6).** Indicar "con 52 y lada, sin espacios" y un enlace para probar el número (reporte `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).
+- **Link al perfume público desde Productos (F24).** "Ver en la tienda" y "Copiar enlace" en el menú de cada perfume (reporte `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).
 - **Historial de cambios (F38).** Quién cambió la ganancia general o una excepción y cuándo ("Cambiado por Nelly, 7 dic"), porque hay dos administradoras.
