@@ -40,6 +40,10 @@ export const alertsLabels = {
   priceSource: 'Calculado con',
   lossLine: (profit: number) => `Pierdes ${formatPrice(Math.abs(profit))} en este perfume`,
   allLossesReviewed: 'Ya revisaste todos los perfumes con pérdida.',
+  lowProfitDescription: (minProfit: number) =>
+    `Perfumes que dejan menos de ${formatPrice(minProfit)} de ganancia.`,
+  costChangeDescription: (percent: number) =>
+    `Perfumes cuyo costo cambió más de ${percent}% en la última actualización.`,
   lowProfitEmpty: 'Todos los perfumes dejan la ganancia mínima.',
   costChangeEmpty: 'Ningún costo cambió de más en la última actualización.',
   allLowProfitReviewed: 'Ya revisaste todas las alertas de ganancia baja.',

@@ -48,6 +48,8 @@ const alertsOf = (lowProfit: LowProfitAlert[], costChanges: CostChangeAlert[]): 
   lowProfit,
   costChanges,
   pendingCount: [...lowProfit, ...costChanges].filter((alert) => alert.review === null).length,
+  minProfit: 100,
+  costChangeAlertPercent: 15,
 });
 
 describe('AlertsPage', () => {
@@ -125,6 +127,18 @@ describe('AlertsPage', () => {
     await fixture.whenStable();
 
     expect(screen.queryByRole('region', { name: /Con pérdida/ })).toBeNull();
+  });
+
+  it('says the thresholds of each list with the figures configured in Precios', async () => {
+    const { backend, fixture } = await renderPage();
+
+    backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([], []));
+    await fixture.whenStable();
+
+    expect(screen.getByText('Perfumes que dejan menos de $100 de ganancia.')).toBeTruthy();
+    expect(
+      screen.getByText('Perfumes cuyo costo cambió más de 15% en la última actualización.'),
+    ).toBeTruthy();
   });
 
   it('links an alert to the exception that sets its price', async () => {

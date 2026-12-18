@@ -27,7 +27,9 @@ public sealed class PricingAlertFinder(IPricingReader reader, IPricingAlertStore
 
         return new PricingAlertSet(
             FindLowProfit(products, configuration, now, reviewsByAlert),
-            FindCostChanges(costChanges, configuration, now, reviewsByAlert));
+            FindCostChanges(costChanges, configuration, now, reviewsByAlert),
+            configuration.Settings.MinProfit,
+            configuration.Settings.CostChangeAlertPercent);
     }
 
     private static List<PricingAlert> FindLowProfit(

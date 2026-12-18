@@ -11,7 +11,9 @@ public sealed class GetPricingAlerts(PricingAlertFinder finder)
         return new PricingAlertsDto(
             alerts.LowProfit.Select(ToLowProfitDto).ToList(),
             alerts.CostChanges.Select(ToCostChangeDto).ToList(),
-            alerts.PendingCount);
+            alerts.PendingCount,
+            alerts.MinProfit,
+            alerts.CostChangeAlertPercent);
     }
 
     private static LowProfitAlertDto ToLowProfitDto(PricingAlert alert) => new(

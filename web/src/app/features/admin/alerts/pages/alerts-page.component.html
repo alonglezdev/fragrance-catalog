@@ -54,9 +54,7 @@
       <h2 id="ganancia-baja" class="font-display text-subtitle">
         Ganancia baja <span class="text-muted">({{ store.lowProfit().pending.length }})</span>
       </h2>
-      <p class="text-small text-muted">
-        Perfumes que dejan menos que la ganancia mínima configurada en Precios.
-      </p>
+      <p class="text-small text-muted">{{ labels.lowProfitDescription(store.minProfit()) }}</p>
       <app-alert-list
         [groups]="store.lowProfit()"
         [reviewingIds]="store.reviewingIds()"
@@ -72,8 +70,7 @@
         Cambios de costo <span class="text-muted">({{ store.costChanges().pending.length }})</span>
       </h2>
       <p class="text-small text-muted">
-        Perfumes cuyo costo cambió más del porcentaje configurado en la última actualización, con el
-        precio y la ganancia que tienen ahora.
+        {{ labels.costChangeDescription(store.costChangeAlertPercent()) }}
       </p>
       <app-alert-list
         [groups]="store.costChanges()"

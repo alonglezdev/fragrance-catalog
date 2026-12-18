@@ -2851,6 +2851,16 @@ export interface components {
              * @description How many alerts no administrator has reviewed; the same number the navigation shows.
              */
             pendingCount: number;
+            /**
+             * Format: double
+             * @description Profit under which a perfume raises a low profit alert, so the panel can say the figure.
+             */
+            minProfit: number;
+            /**
+             * Format: int32
+             * @description Change of cost, in percent, above which a perfume raises a cost change alert.
+             */
+            costChangeAlertPercent: number;
         };
         /** @description The whole pricing configuration as the admin panel shows it. */
         PricingConfigurationDto: {

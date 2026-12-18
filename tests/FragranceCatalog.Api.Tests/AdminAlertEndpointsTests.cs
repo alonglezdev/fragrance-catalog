@@ -35,6 +35,8 @@ public sealed class AdminAlertEndpointsTests(PostgresContainerFixture postgres) 
         alert.GetProperty("appliedRuleId").GetGuid().ShouldBe(rule.Id);
         alert.GetProperty("review").ValueKind.ShouldBe(JsonValueKind.Null);
         alerts.GetProperty("pendingCount").GetInt32().ShouldBe(1);
+        alerts.GetProperty("minProfit").GetDecimal().ShouldBe(PricingSettings.DefaultMinProfit);
+        alerts.GetProperty("costChangeAlertPercent").GetInt32().ShouldBe(PricingSettings.DefaultCostChangeAlertPercent);
     }
 
     [Fact]

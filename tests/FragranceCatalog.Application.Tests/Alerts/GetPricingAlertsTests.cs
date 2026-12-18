@@ -86,6 +86,17 @@ public sealed class GetPricingAlertsTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_AnySettings_ReportsTheThresholdsTheAlertsUse()
+    {
+        _pricing.Settings.Update(BaseStrategy.Ranges, 10m, RoundingMode.None, 150m, 8);
+
+        var alerts = await ExecuteAsync();
+
+        alerts.MinProfit.ShouldBe(150m);
+        alerts.CostChangeAlertPercent.ShouldBe(8);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_FractionalChange_ComparesExactValueAndRoundsForDisplay()
     {
         _alerts.CostChanges.Add(ChangeOf(3000m, 3450.30m));

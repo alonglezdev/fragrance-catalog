@@ -62,6 +62,12 @@ export class AlertsStore {
   readonly hasLosses = computed(
     () => this.losses().pending.length + this.losses().reviewed.length > 0,
   );
+  /** Profit under which a perfume raises a low profit alert, as configured in Precios. */
+  readonly minProfit = computed(() => this.alerts.value()?.minProfit ?? 0);
+  /** Change of cost, in percent, above which a perfume raises a cost change alert. */
+  readonly costChangeAlertPercent = computed(
+    () => this.alerts.value()?.costChangeAlertPercent ?? 0,
+  );
   /** Alerts being marked as reviewed one by one, by row id. */
   readonly reviewingIds = this.reviewing.asReadonly();
   /** Whether every pending alert is being marked at once. */
