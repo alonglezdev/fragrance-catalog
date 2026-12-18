@@ -3019,7 +3019,7 @@ export interface components {
              * @description Targeted brand or product.
              */
             targetId: string;
-            /** @description Name of the targeted brand or product. */
+            /** @description Name of the targeted brand, or display name and size of the targeted product. */
             targetName: string;
             /** @description How the cost becomes a price. */
             action: components["schemas"]["PriceAction"];

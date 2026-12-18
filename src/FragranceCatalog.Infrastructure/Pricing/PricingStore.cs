@@ -1,5 +1,7 @@
+using System.Globalization;
 using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Infrastructure.Persistence;
 using FragranceCatalog.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -41,11 +43,20 @@ internal sealed class PricingStore(FragranceCatalogDbContext dbContext) : IPrici
         var brandNames = await dbContext.Brands.AsNoTracking()
             .Where(brand => brandIds.Contains(brand.Id))
             .ToDictionaryAsync(brand => brand.Id, brand => brand.Name, cancellationToken);
-        var productNames = await dbContext.Products.AsNoTracking()
-            .Where(product => productIds.Contains(product.Id))
-            .ToDictionaryAsync(product => product.Id, product => product.Name, cancellationToken);
+        var products = await (
+            from product in dbContext.Products.AsNoTracking()
+            join brand in dbContext.Brands on product.BrandId equals brand.Id
+            where productIds.Contains(product.Id)
+            select new { product.Id, product.Name, BrandName = brand.Name, product.SizeMl, product.Gender })
+            .ToListAsync(cancellationToken);
+        var productNames = products.ToDictionary(
+            product => product.Id,
+            product => ProductTargetName(ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender), product.SizeMl));
         return brandNames.Concat(productNames).ToDictionary();
     }
+
+    private static string ProductTargetName(string displayName, int? sizeMl) =>
+        sizeMl is { } size ? string.Create(CultureInfo.InvariantCulture, $"{displayName} {size} ml") : displayName;
 
     /// <inheritdoc />
     public Task<PricingSettings> GetSettingsForUpdateAsync(CancellationToken cancellationToken) =>

@@ -56,7 +56,7 @@ public sealed class AdminDashboardEndpointsTests(PostgresContainerFixture postgr
         ending.GetProperty("count").GetInt32().ShouldBe(1);
         var example = ending.GetProperty("examples").EnumerateArray().ShouldHaveSingleItem();
         example.GetProperty("ruleId").GetGuid().ShouldBe(rule.Id);
-        example.GetProperty("targetName").GetString().ShouldBe(product.Name);
+        example.GetProperty("targetName").GetString().ShouldBe("Asad EDP 100 ml");
     }
 
     [Fact]
