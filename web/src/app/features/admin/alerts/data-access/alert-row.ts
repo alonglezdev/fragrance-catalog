@@ -6,7 +6,11 @@ import {
   profitNotes,
 } from '../../../../core/price-source/price-source';
 import { formatPercentChange } from '../../../../shared/util/format-percent-change';
-import { profitTextClasses, profitTone } from '../../../../shared/util/profit-tone';
+import {
+  profitNoticeClasses,
+  profitTextClasses,
+  profitTone,
+} from '../../../../shared/util/profit-tone';
 import { alertsLabels } from './alerts-labels';
 
 /** An alert as both lists show it: the perfume, its cost, what it sells for now and where to fix it. */
@@ -35,6 +39,10 @@ export interface AlertRow {
   readonly profitClass: string;
   /** What a screen reader adds after a loss or a low profit, or null. */
   readonly profitNote: string | null;
+  /** "Pierdes $1,524 en este perfume", only when the perfume sells below its cost. */
+  readonly lossText: string | null;
+  /** Soft danger background and text of that line. */
+  readonly lossClasses: string;
   /** What sets the price: the general profit or an exception. */
   readonly sourceLabel: string;
   /** Where to fix the price. */
@@ -51,6 +59,8 @@ const profitPartsOf = (profit: number, isLowProfit: boolean) => {
   return {
     profitClass: profitTextClasses[tone],
     profitNote: tone === 'healthy' ? null : profitNotes[tone],
+    lossText: tone === 'loss' ? alertsLabels.lossLine(profit) : null,
+    lossClasses: profitNoticeClasses.loss,
   };
 };
 

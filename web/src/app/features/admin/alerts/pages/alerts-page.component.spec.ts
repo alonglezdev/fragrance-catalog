@@ -83,6 +83,49 @@ describe('AlertsPage', () => {
     expect(within(costChanges).getByText('(con pérdida)')).toBeTruthy();
   });
 
+  it('lists the perfumes sold at a loss in their own group above the low profit ones', async () => {
+    const { backend, fixture } = await renderPage();
+
+    backend.expectOne('/api/admin/pricing/alerts').flush(
+      alertsOf(
+        [
+          lowProfitAlert(),
+          lowProfitAlert({
+            productId: 'c',
+            displayName: '212 Heroes EDP',
+            cost: 1525,
+            salePrice: 1,
+            profit: -1524,
+          }),
+        ],
+        [],
+      ),
+    );
+    await fixture.whenStable();
+
+    const regions = screen
+      .getAllByRole('region')
+      .map((region) => region.getAttribute('aria-labelledby'));
+    expect(regions.slice(0, 2)).toEqual(['con-perdida', 'ganancia-baja']);
+    const losses = screen.getByRole('region', { name: /Con pérdida/ });
+    expect(within(losses).getByRole('heading', { name: '212 Heroes EDP' })).toBeTruthy();
+    expect(within(losses).getByText('Pierdes $1,524 en este perfume').className).toContain(
+      'bg-danger-soft',
+    );
+    const lowProfit = screen.getByRole('region', { name: /Ganancia baja/ });
+    expect(within(lowProfit).queryByRole('heading', { name: '212 Heroes EDP' })).toBeNull();
+    expect(screen.getByText('2 alertas sin revisar')).toBeTruthy();
+  });
+
+  it('leaves out the loss group when no perfume sells below its cost', async () => {
+    const { backend, fixture } = await renderPage();
+
+    backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([lowProfitAlert()], []));
+    await fixture.whenStable();
+
+    expect(screen.queryByRole('region', { name: /Con pérdida/ })).toBeNull();
+  });
+
   it('links an alert to the exception that sets its price', async () => {
     const { backend, fixture } = await renderPage();
 

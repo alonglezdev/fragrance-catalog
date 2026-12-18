@@ -33,6 +33,23 @@
       }
     </div>
 
+    @if (store.hasLosses()) {
+      <section aria-labelledby="con-perdida" class="flex flex-col gap-3">
+        <h2 id="con-perdida" class="font-display text-subtitle">
+          Con pérdida <span class="text-danger">({{ store.losses().pending.length }})</span>
+        </h2>
+        <p class="text-small text-muted">Perfumes que se venden por debajo de su costo.</p>
+        <app-alert-list
+          [groups]="store.losses()"
+          [reviewingIds]="store.reviewingIds()"
+          [isReviewingAll]="store.isReviewingAll()"
+          [emptyText]="labels.allLossesReviewed"
+          [allReviewedText]="labels.allLossesReviewed"
+          (reviewed)="store.review($event)"
+        />
+      </section>
+    }
+
     <section aria-labelledby="ganancia-baja" class="flex flex-col gap-3">
       <h2 id="ganancia-baja" class="font-display text-subtitle">
         Ganancia baja <span class="text-muted">({{ store.lowProfit().pending.length }})</span>

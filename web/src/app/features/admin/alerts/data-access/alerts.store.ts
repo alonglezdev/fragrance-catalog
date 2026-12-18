@@ -37,9 +37,15 @@ export class AlertsStore {
   private readonly alerts = this.api.alerts();
   private readonly reviewing = signal<ReadonlySet<string>>(new Set());
 
-  /** Perfumes earning less than the minimum. */
+  private readonly lowProfitRows = computed(() =>
+    (this.alerts.value()?.lowProfit ?? []).map(lowProfitRow),
+  );
+
+  /** Perfumes that sell below their cost: low profit alerts with a profit under zero, listed first. */
+  readonly losses = computed(() => groupsOf(this.lowProfitRows().filter((row) => row.profit < 0)));
+  /** Perfumes that earn something, but less than the minimum. */
   readonly lowProfit = computed(() =>
-    groupsOf((this.alerts.value()?.lowProfit ?? []).map(lowProfitRow)),
+    groupsOf(this.lowProfitRows().filter((row) => row.profit >= 0)),
   );
   /** Perfumes whose cost moved more than the configured percentage in the last sync. */
   readonly costChanges = computed(() =>
@@ -47,7 +53,14 @@ export class AlertsStore {
   );
   /** Alerts still to review in both lists. */
   readonly pendingCount = computed(
-    () => this.lowProfit().pending.length + this.costChanges().pending.length,
+    () =>
+      this.losses().pending.length +
+      this.lowProfit().pending.length +
+      this.costChanges().pending.length,
+  );
+  /** Whether any perfume sells below its cost, reviewed or not, so the page shows that group. */
+  readonly hasLosses = computed(
+    () => this.losses().pending.length + this.losses().reviewed.length > 0,
   );
   /** Alerts being marked as reviewed one by one, by row id. */
   readonly reviewingIds = this.reviewing.asReadonly();
@@ -76,9 +89,13 @@ export class AlertsStore {
     }
   }
 
-  /** Marks every pending alert of both lists as reviewed. */
+  /** Marks every pending alert of every list as reviewed. */
   async reviewAll(): Promise<void> {
-    const keys = [...this.lowProfit().pending, ...this.costChanges().pending].map((row) => row.key);
+    const keys = [
+      ...this.losses().pending,
+      ...this.lowProfit().pending,
+      ...this.costChanges().pending,
+    ].map((row) => row.key);
     if (keys.length === 0) {
       return;
     }

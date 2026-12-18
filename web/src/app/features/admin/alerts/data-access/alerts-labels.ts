@@ -1,4 +1,5 @@
 import { countText } from '../../../../shared/util/count-text';
+import { formatPrice } from '../../../../shared/util/format-price';
 
 const storeTimeZone = 'America/Mexico_City';
 const reviewDayFormat = new Intl.DateTimeFormat('es-MX', {
@@ -33,6 +34,8 @@ export const alertsLabels = {
   price: 'Precio',
   profit: 'Ganancia',
   priceSource: 'Calculado con',
+  lossLine: (profit: number) => `Pierdes ${formatPrice(Math.abs(profit))} en este perfume`,
+  allLossesReviewed: 'Ya revisaste todos los perfumes con pérdida.',
   lowProfitEmpty: 'Todos los perfumes dejan la ganancia mínima.',
   costChangeEmpty: 'Ningún costo cambió de más en la última actualización.',
   allLowProfitReviewed: 'Ya revisaste todas las alertas de ganancia baja.',
