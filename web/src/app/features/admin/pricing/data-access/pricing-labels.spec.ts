@@ -130,24 +130,21 @@ describe('pricing labels', () => {
   it('tells when an exception starts later and when it ends', () => {
     const rule = { startsAt: startsAtOf('2026-12-10'), endsAt: endsAtOf('2026-12-31') };
 
-    expect(exceptionDateNotes(rule, now)).toEqual([
-      'Empieza el 10 de diciembre',
-      'Termina el 31 de diciembre',
-    ]);
+    expect(exceptionDateNotes(rule, now)).toEqual(['Empieza el 10 dic', 'Termina el 31 dic']);
     expect(exceptionDateNotes({ startsAt: null, endsAt: endsAtOf('2026-11-30') }, now)).toEqual([
-      'Terminó el 30 de noviembre',
+      'Terminó el 30 nov',
     ]);
     expect(exceptionDateNotes({ startsAt: null, endsAt: endsAtOf('2027-01-15') }, now)).toEqual([
-      'Termina el 15 de enero de 2027',
+      'Termina el 15 ene 2027',
     ]);
   });
 
   it('says from when until when an exception applies', () => {
     expect(exceptionPeriodText({ startsAt: null, endsAt: endsAtOf('2026-12-31') }, now)).toBe(
-      'Desde hoy hasta el 31 de diciembre',
+      'Desde hoy hasta el 31 dic',
     );
     expect(exceptionPeriodText({ startsAt: startsAtOf('2026-12-10'), endsAt: null }, now)).toBe(
-      'Desde el 10 de diciembre hasta que la pauses',
+      'Desde el 10 dic hasta que la pauses',
     );
   });
 
@@ -172,7 +169,7 @@ describe('pricing labels', () => {
     expect(lines).toEqual([
       'Marca · Oferta',
       'Rasasi: lo que cuesta + 10%',
-      'Desde hoy hasta el 31 de diciembre',
+      'Desde hoy hasta el 31 dic',
     ]);
   });
 

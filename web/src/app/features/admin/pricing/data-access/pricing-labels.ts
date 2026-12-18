@@ -15,7 +15,8 @@ import { countText } from '../../../../shared/util/count-text';
 import { formatPrice } from '../../../../shared/util/format-price';
 import { exceptionOf, PricingChange, PricingChangeKind } from './pricing-change';
 import { RangeDraft } from './range-drafts';
-import { dayText, lastDayOf } from './rule-dates';
+import { dayText } from '../../../../shared/util/panel-dates';
+import { lastDayOf } from './rule-dates';
 
 const percentFormat = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
 const countFormat = new Intl.NumberFormat('es-MX');

@@ -1,11 +1,5 @@
 const datePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
 const twoDigits = (value: number): string => String(value).padStart(2, '0');
-const dayAndMonth = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long' });
-const dayMonthAndYear = new Intl.DateTimeFormat('es-MX', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
 
 /** Midnight of a calendar day written as a date field gives it (2026-12-24), in the browser's time zone; null if invalid. */
 export function startOfDay(dateText: string): Date | null {
@@ -48,11 +42,4 @@ export function lastDayOf(endsAt: string): Date {
 /** The last day a rule applies, as a date field shows it. */
 export function endDateText(endsAt: string | null): string {
   return endsAt ? dateFieldValue(lastDayOf(endsAt)) : '';
-}
-
-/** A day in words, "31 de diciembre", with the year only when it is not the current one. */
-export function dayText(day: Date, now: Date): string {
-  return day.getFullYear() === now.getFullYear()
-    ? dayAndMonth.format(day)
-    : dayMonthAndYear.format(day);
 }

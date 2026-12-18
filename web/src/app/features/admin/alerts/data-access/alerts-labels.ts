@@ -1,17 +1,6 @@
 import { countText } from '../../../../shared/util/count-text';
 import { formatPrice } from '../../../../shared/util/format-price';
-
-const storeTimeZone = 'America/Mexico_City';
-const reviewDayFormat = new Intl.DateTimeFormat('es-MX', {
-  timeZone: storeTimeZone,
-  day: 'numeric',
-  month: 'short',
-});
-
-/** Day an alert was reviewed, short as the list shows it: "17 dic". */
-export function reviewDayText(reviewedAt: string): string {
-  return reviewDayFormat.format(new Date(reviewedAt)).replace('.', '');
-}
+import { dayText } from '../../../../shared/util/panel-dates';
 
 /** Texts of the alerts page that the code puts together. */
 export const alertsLabels = {
@@ -19,7 +8,7 @@ export const alertsLabels = {
   markAllReviewed: 'Marcar todas como revisadas',
   reviewedSection: (count: number) => `Revisadas (${count})`,
   reviewedBy: (name: string, reviewedAt: string) =>
-    `Revisada por ${name}, ${reviewDayText(reviewedAt)}`,
+    `Revisada por ${name}, ${dayText(new Date(reviewedAt))}`,
   reviewedOne: 'Alerta marcada como revisada.',
   undo: 'Deshacer',
   undone: 'Listo, la alerta vuelve a estar sin revisar.',

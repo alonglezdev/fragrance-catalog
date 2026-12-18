@@ -2,28 +2,13 @@ import { SyncRun } from '../../../../core/api/api-models';
 import { countText } from '../../../../shared/util/count-text';
 import { formatPercentChange } from '../../../../shared/util/format-percent-change';
 import { formatPrice } from '../../../../shared/util/format-price';
+import { dayText, momentText } from '../../../../shared/util/panel-dates';
 
-const storeTimeZone = 'America/Mexico_City';
-const dayFormat = new Intl.DateTimeFormat('es-MX', {
-  timeZone: storeTimeZone,
-  day: 'numeric',
-  month: 'short',
-});
-const dayAndTimeFormat = new Intl.DateTimeFormat('es-MX', {
-  timeZone: storeTimeZone,
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
 const lastMomentOffset = 1;
-
-const withoutAbbreviationDot = (text: string): string => text.replace('.', '');
 
 /** A day in Mexico City time, short: "20 dic". */
 export function shortDayText(instant: string): string {
-  return withoutAbbreviationDot(dayFormat.format(new Date(instant)));
+  return dayText(new Date(instant));
 }
 
 /** The last day an exception applies: the day before the midnight it stops at. */
@@ -31,9 +16,9 @@ export function lastDayText(endsAt: string): string {
   return shortDayText(new Date(new Date(endsAt).getTime() - lastMomentOffset).toISOString());
 }
 
-/** When an update started, short with its time: "17 dic, 04:00". */
+/** When an update started, with its time: "17 dic, 4:00 a.m.". */
 export function runMomentText(run: Pick<SyncRun, 'startedAt'>): string {
-  return withoutAbbreviationDot(dayAndTimeFormat.format(new Date(run.startedAt)));
+  return momentText(new Date(run.startedAt));
 }
 
 /** A perfume with its bottle size, when known: "Khamrah EDP 100 ml". */

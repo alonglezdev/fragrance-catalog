@@ -1,5 +1,6 @@
 import { SyncSchedule } from '../api/api-models';
 import { countText } from '../../shared/util/count-text';
+import { calendarDay, timeText, weekdayMomentText } from '../../shared/util/panel-dates';
 
 /** What the panel says about the daily sync: a warning when it is off, or when it runs next. */
 export interface SyncScheduleNotice {
@@ -12,38 +13,20 @@ export interface SyncScheduleNotice {
 /** Text of the link to the settings that switch the daily sync on. */
 export const turnOnDailySyncLabel = 'Encenderla en Ajustes';
 
-const storeTimeZone = 'America/Mexico_City';
 const millisecondsPerHour = 3_600_000;
 const hoursPerDay = 24;
-
-const timeFormat = new Intl.DateTimeFormat('es-MX', {
-  timeZone: storeTimeZone,
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-const dayFormat = new Intl.DateTimeFormat('es-MX', {
-  timeZone: storeTimeZone,
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-});
-const dayKeyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: storeTimeZone });
 
 const addDays = (date: Date, days: number): Date =>
   new Date(date.getTime() + days * hoursPerDay * millisecondsPerHour);
 
-const dayInStoreOf = (date: Date): string => dayKeyFormat.format(date);
-
 const nextRunText = (nextRunAt: Date, now: Date): string => {
-  const time = timeFormat.format(nextRunAt);
-  if (dayInStoreOf(nextRunAt) === dayInStoreOf(now)) {
-    return `Próxima actualización: hoy ${time}`;
+  if (calendarDay(nextRunAt) === calendarDay(now)) {
+    return `Próxima actualización: hoy ${timeText(nextRunAt)}`;
   }
-  if (dayInStoreOf(nextRunAt) === dayInStoreOf(addDays(now, 1))) {
-    return `Próxima actualización: mañana ${time}`;
+  if (calendarDay(nextRunAt) === calendarDay(addDays(now, 1))) {
+    return `Próxima actualización: mañana ${timeText(nextRunAt)}`;
   }
-  return `Próxima actualización: ${dayFormat.format(nextRunAt)}, ${time}`;
+  return `Próxima actualización: ${weekdayMomentText(nextRunAt, now)}`;
 };
 
 const sinceText = (lastRunAt: Date, now: Date): string => {
