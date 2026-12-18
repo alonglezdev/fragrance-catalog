@@ -25,8 +25,8 @@ const sameKey = (left: AlertKey, right: AlertKey): boolean =>
   left.productId === right.productId && left.kind === right.kind;
 
 /**
- * State of the alerts page: the two lists and the reviews. A review shows on screen as soon as the API accepts it, under
- * the name of the current administrator, without loading the lists again.
+ * State of the alerts page: the lists and the reviews. A review shows on screen as soon as the API accepts it, under the
+ * name of the current administrator, without loading the lists again, and its toast offers to undo it for a few seconds.
  */
 @Injectable()
 export class AlertsStore {
@@ -115,17 +115,32 @@ export class AlertsStore {
       this.toastService.error(firstErrorMessage(error));
       return;
     }
-    this.showAsReviewed(keys);
+    this.showReview(keys, {
+      reviewedBy: this.session.name() ?? this.session.email() ?? '',
+      reviewedAt: new Date().toISOString(),
+    });
     this.toastService.success(
       keys.length === 1 ? alertsLabels.reviewedOne : alertsLabels.reviewedMany(keys.length),
+      { label: alertsLabels.undo, run: () => void this.undoReview(keys) },
     );
   }
 
-  private showAsReviewed(keys: readonly AlertKey[]): void {
-    const review: AlertReview = {
-      reviewedBy: this.session.name() ?? this.session.email() ?? '',
-      reviewedAt: new Date().toISOString(),
-    };
+  private async undoReview(keys: readonly AlertKey[]): Promise<void> {
+    try {
+      const { pendingCount } = await this.api.undoReview(keys);
+      this.pendingAlerts.update(pendingCount);
+    } catch (error) {
+      this.toastService.error(firstErrorMessage(error));
+      return;
+    }
+    this.showReview(keys, null);
+    this.toastService.success(
+      keys.length === 1 ? alertsLabels.undone : alertsLabels.undoneMany(keys.length),
+    );
+  }
+
+  private showReview(keys: readonly AlertKey[], review: AlertReview | null): void {
+    const pendingChange = review ? -keys.length : keys.length;
     const isReviewed = (key: AlertKey) => keys.some((reviewedKey) => sameKey(reviewedKey, key));
     this.alerts.value.update((alerts): PricingAlerts | undefined =>
       alerts
@@ -141,7 +156,7 @@ export class AlertsStore {
                 ? { ...alert, review }
                 : alert,
             ),
-            pendingCount: Math.max(alerts.pendingCount - keys.length, 0),
+            pendingCount: Math.max(alerts.pendingCount + pendingChange, 0),
           }
         : alerts,
     );

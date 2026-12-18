@@ -56,6 +56,35 @@ public sealed class AdminAlertEndpointsTests(PostgresContainerFixture postgres) 
     }
 
     [Fact]
+    public async Task UndoReviews_ReviewedAlert_CountsItAsPendingAgainInListAndCounter()
+    {
+        var (product, _) = await AddLowProfitProductAsync();
+        using var client = await _api.CreateSignedInClientAsync(Token);
+        var request = new { alerts = new[] { new { productId = product.Id, kind = "LowProfit" } } };
+        await client.PostAsJsonAsync("/api/admin/pricing/alerts/reviews", request, Token);
+
+        var response = await client.PostAsJsonAsync("/api/admin/pricing/alerts/reviews/undo", request, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("pendingCount").GetInt32().ShouldBe(1);
+        (await CountAsync(client)).ShouldBe(1);
+        var alerts = await client.GetFromJsonAsync<JsonElement>("/api/admin/pricing/alerts", Token);
+        alerts.GetProperty("lowProfit")[0].GetProperty("review").ValueKind.ShouldBe(JsonValueKind.Null);
+        await using var context = _api.CreateDbContext();
+        (await context.AlertReviews.CountAsync(Token)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task UndoReviews_NoAlerts_ReturnsBadRequest()
+    {
+        using var client = await _api.CreateSignedInClientAsync(Token);
+
+        var response = await client.PostAsJsonAsync("/api/admin/pricing/alerts/reviews/undo", new { alerts = Array.Empty<object>() }, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task ReviewAlerts_ProfitChangesAfterReview_CountsTheAlertAgain()
     {
         var (product, rule) = await AddLowProfitProductAsync();

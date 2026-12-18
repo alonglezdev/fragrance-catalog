@@ -78,6 +78,8 @@ internal sealed class PricingAlertStore(FragranceCatalogDbContext dbContext) : I
 
     public void AddReview(AlertReview review) => dbContext.AlertReviews.Add(review);
 
+    public void RemoveReview(AlertReview review) => dbContext.AlertReviews.Remove(review);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken) => dbContext.SaveChangesAsync(cancellationToken);
 
     private Task<SyncRun?> FindLastSucceededRunAsync(CancellationToken cancellationToken) =>

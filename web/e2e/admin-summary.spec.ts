@@ -13,7 +13,7 @@ const allClearDashboard = {
   lossProducts: { count: 0, examples: [] },
   scheduledLossExceptions: [],
   endingExceptions: { count: 0, examples: [] },
-  unreviewedAlerts: { count: 0, examples: [] },
+  unreviewedAlerts: { count: 0, examples: [], remainingCount: 0 },
   latestRun: null,
   schedule: { isDailySyncOn: true, dailySyncTime: '04:00:00', nextRunAt: '2099-01-01T10:00:00Z' },
 };
@@ -68,7 +68,9 @@ test.describe('admin summary and alerts', () => {
     await expectNoAccessibilityViolations(page);
   });
 
-  test('lowers the counter of the navigation after reviewing an alert', async ({ page }) => {
+  test('lowers the counter after reviewing an alert and raises it again on undo', async ({
+    page,
+  }) => {
     await page.goto('/admin/alertas');
     const alertsLink = page
       .getByRole('navigation', { name: 'Secciones del panel' })
@@ -96,5 +98,14 @@ test.describe('admin summary and alerts', () => {
         }),
     ).toBeVisible();
     await expect(page.getByText(/^Revisada por /).first()).toBeAttached();
+
+    await page.getByRole('button', { name: 'Deshacer' }).click();
+
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Secciones del panel' })
+        .filter({ visible: true })
+        .getByRole('link', { name: `Alertas, ${before} sin revisar`, exact: true }),
+    ).toBeVisible();
   });
 });

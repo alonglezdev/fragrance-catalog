@@ -19,4 +19,11 @@ export class AlertsApi {
   review(alerts: readonly AlertKey[]): Promise<PendingAlertCount> {
     return firstValueFrom(this.http.post<PendingAlertCount>(`${alertsPath}/reviews`, { alerts }));
   }
+
+  /** Takes back the reviews of these alerts, so they are pending again; answers how many are pending afterwards. */
+  undoReview(alerts: readonly AlertKey[]): Promise<PendingAlertCount> {
+    return firstValueFrom(
+      this.http.post<PendingAlertCount>(`${alertsPath}/reviews/undo`, { alerts }),
+    );
+  }
 }

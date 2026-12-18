@@ -30,6 +30,7 @@ internal static class AdminPricingEndpoints
         pricing.MapGet("/alerts", GetAlertsAsync);
         pricing.MapGet("/alerts/count", CountPendingAlertsAsync);
         pricing.MapPost("/alerts/reviews", ReviewAlertsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized, StatusCodes.Status404NotFound);
+        pricing.MapPost("/alerts/reviews/undo", UndoAlertReviewsAsync).ProducesApiProblem(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized);
         return admin;
     }
 
@@ -106,4 +107,10 @@ internal static class AdminPricingEndpoints
         var result = await reviewPricingAlerts.ExecuteAsync(request, admin.Name ?? admin.Email, cancellationToken);
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.Errors.ToProblem();
     }
+
+    private static async Task<Results<Ok<PendingAlertCountDto>, ProblemHttpResult>> UndoAlertReviewsAsync(
+        AlertReviewRequest request,
+        UndoPricingAlertReviews undoPricingAlertReviews,
+        CancellationToken cancellationToken) =>
+        (await undoPricingAlertReviews.ExecuteAsync(request, cancellationToken)).ToOkResult();
 }

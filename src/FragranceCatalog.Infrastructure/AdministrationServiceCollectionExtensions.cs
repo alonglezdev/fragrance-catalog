@@ -52,6 +52,7 @@ public static class AdministrationServiceCollectionExtensions
         .AddScoped<GetPricingAlerts>()
         .AddScoped<CountPendingAlerts>()
         .AddScoped<ReviewPricingAlerts>()
+        .AddScoped<UndoPricingAlertReviews>()
         .AddScoped<GetDashboard>()
         .AddScoped<GetSyncSettings>()
         .AddScoped<UpdateSyncSettings>()

@@ -21,6 +21,10 @@ export const alertsLabels = {
   reviewedBy: (name: string, reviewedAt: string) =>
     `Revisada por ${name}, ${reviewDayText(reviewedAt)}`,
   reviewedOne: 'Alerta marcada como revisada.',
+  undo: 'Deshacer',
+  undone: 'Listo, la alerta vuelve a estar sin revisar.',
+  undoneMany: (count: number) =>
+    `Listo, ${countText(count, 'alerta vuelve', 'alertas vuelven')} a estar sin revisar.`,
   reviewedMany: (count: number) =>
     `${countText(count, 'alerta marcada', 'alertas marcadas')} como revisadas.`,
   pendingCount: (count: number) =>

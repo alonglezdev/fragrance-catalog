@@ -27,6 +27,8 @@ internal sealed class FakePricingAlertStore : IPricingAlertStore
 
     public void AddReview(AlertReview review) => Reviews.Add(review);
 
+    public void RemoveReview(AlertReview review) => Reviews.Remove(review);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         SaveCount++;

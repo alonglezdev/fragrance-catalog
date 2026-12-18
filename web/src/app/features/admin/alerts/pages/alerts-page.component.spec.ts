@@ -7,6 +7,7 @@ import { CostChangeAlert, LowProfitAlert, PricingAlerts } from '../../../../core
 import { SessionService } from '../../../../core/auth/session.service';
 import { provideAppLocale } from '../../../../core/config/locale';
 import { PendingAlertsService } from '../../../../core/pending-alerts/pending-alerts.service';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { AlertsPage } from './alerts-page.component';
 
 const lowProfitAlert = (overrides: Partial<LowProfitAlert> = {}): LowProfitAlert => ({
@@ -169,6 +170,30 @@ describe('AlertsPage', () => {
     expect(screen.getByText('Revisadas (1)')).toBeTruthy();
     expect(screen.getByText(/^Revisada por Nelly, \d+ \w+$/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Marcar todas como revisadas' })).toBeNull();
+  });
+
+  it('offers to undo a review, which takes it back in the API and shows the alert pending again', async () => {
+    const { backend, fixture } = await renderPage();
+    const toasts = TestBed.inject(ToastService);
+    const pendingAlerts = TestBed.inject(PendingAlertsService);
+    backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([lowProfitAlert()], []));
+    await fixture.whenStable();
+    fireEvent.click(screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP' }));
+    backend.expectOne('/api/admin/pricing/alerts/reviews').flush({ pendingCount: 0 });
+    await screen.findByText('Revisadas (1)');
+    const reviewToast = toasts.toasts().at(-1);
+    expect(reviewToast?.actionLabel).toBe('Deshacer');
+
+    toasts.runAction(reviewToast?.id ?? 0);
+    const undo = backend.expectOne('/api/admin/pricing/alerts/reviews/undo');
+    expect(undo.request.body).toEqual({ alerts: [{ productId: 'a', kind: 'LowProfit' }] });
+    undo.flush({ pendingCount: 1 });
+
+    expect(await screen.findByRole('button', { name: 'Ya lo revisé: Khamrah EDP' })).toBeTruthy();
+    expect(screen.getByText('1 alerta sin revisar')).toBeTruthy();
+    expect(screen.queryByText(/Revisadas/)).toBeNull();
+    expect(pendingAlerts.count()).toBe(1);
+    expect(toasts.toasts().at(-1)?.message).toBe('Listo, la alerta vuelve a estar sin revisar.');
   });
 
   it('marks every pending alert of both lists at once', async () => {

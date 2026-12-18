@@ -26,7 +26,11 @@ public interface IPricingAlertStore
     /// <param name="review">Review to keep.</param>
     void AddReview(AlertReview review);
 
-    /// <summary>Saves the reviews added or renewed, all together.</summary>
+    /// <summary>Takes back a review, so its alert is pending again.</summary>
+    /// <param name="review">Review read with <see cref="FindReviewsForUpdateAsync"/>.</param>
+    void RemoveReview(AlertReview review);
+
+    /// <summary>Saves the reviews added, renewed or removed, all together.</summary>
     /// <param name="cancellationToken">Cancels the save.</param>
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

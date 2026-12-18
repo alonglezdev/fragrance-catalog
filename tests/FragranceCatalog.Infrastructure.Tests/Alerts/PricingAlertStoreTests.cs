@@ -65,6 +65,27 @@ public sealed class PricingAlertStoreTests(PostgresDatabaseFixture database)
     }
 
     [Fact]
+    public async Task RemoveReview_TrackedReview_IsGoneAfterSaving()
+    {
+        await using var context = database.CreateDbContext();
+        await using var transaction = await context.Database.BeginTransactionAsync(Token);
+        var brand = NewBrand();
+        var product = NewProduct(brand, capturedAt: _syncStart);
+        context.Brands.Add(brand);
+        context.Products.Add(product);
+        await context.SaveChangesAsync(Token);
+        var store = new PricingAlertStore(context);
+        store.AddReview(AlertReview.Create(product.Id, PricingAlertKind.LowProfit, "25.00", "Nelly", _syncStart));
+        await store.SaveChangesAsync(Token);
+
+        store.RemoveReview((await store.FindReviewsForUpdateAsync([product.Id], Token)).ShouldHaveSingleItem());
+        await store.SaveChangesAsync(Token);
+        context.ChangeTracker.Clear();
+
+        (await store.GetReviewsAsync(Token)).ShouldNotContain(review => review.ProductId == product.Id);
+    }
+
+    [Fact]
     public async Task AddReview_SecondReviewOfTheSameAlert_IsRefusedByTheDatabase()
     {
         await using var context = database.CreateDbContext();

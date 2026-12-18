@@ -21,7 +21,7 @@ public sealed class ReviewPricingAlerts(PricingAlertFinder finder, IPricingAlert
         ArgumentNullException.ThrowIfNull(request);
         ArgumentException.ThrowIfNullOrWhiteSpace(reviewedBy);
         var keys = request.Alerts.Distinct().ToList();
-        if (FindRequestErrors(keys) is { Count: > 0 } requestErrors)
+        if (AlertReviewRequestRules.FindErrors(keys) is { Count: > 0 } requestErrors)
         {
             return Result.Failure<PendingAlertCountDto>(requestErrors);
         }
@@ -42,25 +42,6 @@ public sealed class ReviewPricingAlerts(PricingAlertFinder finder, IPricingAlert
         await SaveReviewsAsync(reviewed, reviewedBy, cancellationToken);
         var stillPending = alerts.All.Count(alert => alert.IsPending && !reviewed.Contains(alert));
         return Result.Success(new PendingAlertCountDto(stillPending));
-    }
-
-    private static List<Error> FindRequestErrors(List<AlertKeyDto> keys)
-    {
-        if (keys.Count == 0)
-        {
-            return [AlertErrors.EmptyReview()];
-        }
-
-        if (keys.Count > MaxAlertCount)
-        {
-            return [AlertErrors.ReviewTooLarge(MaxAlertCount)];
-        }
-
-        return keys
-            .Select((key, position) => (key, position))
-            .Where(candidate => !Enum.IsDefined(candidate.key.Kind))
-            .Select(unknown => AlertErrors.UnknownKind(unknown.key.Kind, unknown.position))
-            .ToList();
     }
 
     private async Task SaveReviewsAsync(List<PricingAlert> alerts, string reviewedBy, CancellationToken cancellationToken)
