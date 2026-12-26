@@ -6,4 +6,5 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="Name">Brand name, or the name customers see of the perfume.</param>
 /// <param name="SizeMl">Bottle size of the perfume; null for a brand or when unknown.</param>
 /// <param name="Gender">Audience of the perfume; null for a brand.</param>
-public sealed record RuleTarget(string Name, int? SizeMl = null, Gender? Gender = null);
+/// <param name="PieceCount">Number of pieces when the perfume is a gift set; null for a single bottle or a brand.</param>
+public sealed record RuleTarget(string Name, int? SizeMl = null, Gender? Gender = null, int? PieceCount = null);

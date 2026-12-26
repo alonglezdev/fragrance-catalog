@@ -16,9 +16,9 @@ describe('PriceRangeEditorComponent', () => {
   it('folds each range into one line that says what it does', async () => {
     await renderEditor();
 
-    expect(summary(1).textContent).toMatch(/De \$0 a menos de \$500\s*→\s*\+ \$200/);
-    expect(summary(2).textContent).toMatch(/De \$500 a menos de \$1,000\s*→\s*\+ 30%/);
-    expect(summary(3).textContent).toMatch(/De \$1,000 en adelante\s*→\s*\+ 25%/);
+    expect(summary(1).textContent).toMatch(/De \$0 a menos de \$500\s+\+ \$200/);
+    expect(summary(2).textContent).toMatch(/De \$500 a menos de \$1,000\s+\+ 30%/);
+    expect(summary(3).textContent).toMatch(/De \$1,000 en adelante\s+\+ 25%/);
     expect(summary(1).getAttribute('aria-expanded')).toBe('false');
     expect(summary(1).getAttribute('aria-controls')).toBe('rango-1');
   });
@@ -51,7 +51,7 @@ describe('PriceRangeEditorComponent', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Agregar rango' }));
 
     expect(summary(4).getAttribute('aria-expanded')).toBe('true');
-    expect(summary(4).textContent).toMatch(/De … en adelante\s*→\s*\+ …/);
+    expect(summary(4).textContent).toMatch(/De … en adelante\s+\+ …/);
   });
 
   it('switches a range between pesos and percent with the segmented control next to its amount', async () => {
@@ -64,6 +64,6 @@ describe('PriceRangeEditorComponent', () => {
     expect(
       (within(unit).getByRole('radio', { name: 'porcentaje' }) as HTMLInputElement).checked,
     ).toBe(true);
-    expect(summary(1).textContent).toMatch(/→\s*\+ 200%/);
+    expect(summary(1).textContent).toMatch(/\+ 200%/);
   });
 });

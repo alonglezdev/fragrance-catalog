@@ -1,21 +1,36 @@
 @if (isEmpty()) {
-  <p class="rounded-card bg-surface-raised p-4 text-body text-muted">
-    Todavía no hay actualizaciones.
-  </p>
+  <p class="text-body text-muted">Todavía no hay actualizaciones.</p>
 } @else {
-  <ul class="flex flex-col divide-y divide-border rounded-card bg-surface-raised shadow-card">
-    @for (run of runs(); track run.id) {
+  <ul appRowList>
+    @for (row of rows(); track row.id) {
       <li>
         <a
-          [routerLink]="runLink(run)"
-          class="flex min-h-11 flex-col gap-1 p-4 hover:bg-surface-sunken"
+          [routerLink]="row.link"
+          class="-mx-2 flex items-center gap-4 rounded-control px-2 py-3 hover:bg-surface-sunken"
         >
-          <span class="flex flex-wrap items-center gap-2">
-            <span class="font-semibold">{{ dateText(run) }}</span>
-            <app-badge [tone]="statusTone(run)">{{ statusLabel(run) }}</app-badge>
-            <span class="text-caption text-muted">{{ triggerLabel(run) }}</span>
+          <span class="grid min-w-0 flex-1 gap-x-6 gap-y-1 lg:grid-cols-5 lg:items-center">
+            <span class="flex flex-wrap items-center gap-x-3 gap-y-1 lg:col-span-2">
+              <span class="font-semibold">{{ row.date }}</span>&ngsp;
+              @if (row.failure; as failure) {
+                <app-badge [tone]="failure.tone">{{ failure.label }}</app-badge>&ngsp;
+              }
+              <span class="text-small text-muted">{{ row.trigger }}</span>
+            </span>
+            &ngsp;<span
+              class="flex flex-wrap gap-x-5 text-small text-muted tabular-nums lg:col-span-3"
+            >
+              @for (item of row.counts; track item.label) {
+                <span>
+                  <span class="font-semibold text-ink">{{ item.count }}</span> {{ item.label }}
+                </span>
+                &ngsp;
+              }
+              @for (note of row.notes; track note) {
+                <span>{{ note }}</span>&ngsp;
+              }
+            </span>
           </span>
-          <span class="text-small text-muted">{{ summary(run) }}</span>
+          <app-row-arrow />
         </a>
       </li>
     }

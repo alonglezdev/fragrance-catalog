@@ -8,6 +8,7 @@ import {
 import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.component';
 import { MenuComponent, MenuItem } from '../../../../../shared/ui/menu/menu.component';
 import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
+import { RowListDirective } from '../../../../../shared/ui/row-list/row-list.directive';
 import { perfumeText } from '../../../../../shared/util/perfume-text';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { profitTextClasses, profitTone } from '../../../../../shared/util/profit-tone';
@@ -17,7 +18,7 @@ import {
   profitNotes,
 } from '../../../../../core/price-source/price-source';
 import { productBatchLabels, productMenuLabels } from '../../data-access/products-labels';
-import { ProductThumbnailComponent } from '../product-thumbnail/product-thumbnail.component';
+import { ProductThumbnailComponent } from '../../../../../shared/ui/product-thumbnail/product-thumbnail.component';
 
 /** A product with the change the administrator asked for, hiding or featuring it. */
 export interface ProductFlagChange {
@@ -40,8 +41,7 @@ interface ProductStatus {
   readonly tone: BadgeTone;
 }
 
-const cardBaseClasses =
-  'relative flex items-start gap-3 rounded-card bg-surface-raised p-3 shadow-card';
+const rowBaseClasses = 'relative flex items-start gap-3 py-3';
 
 type ProductAction = 'hidden' | 'featured' | 'exception';
 
@@ -49,11 +49,11 @@ const isProductAction = (value: string): value is ProductAction =>
   value === 'hidden' || value === 'featured' || value === 'exception';
 
 /**
- * Products of the panel with the name customers see, their cost, price, profit, what set the price and their status.
- * Each one has a menu to hide or show it, feature it or take it out, and create or edit its exception, and a box to
- * choose it for a batch action: always in the table, and on a card only while choosing, when tapping the card ticks it. Up to a laptop
- * each product is a compact card; from there up it is a table row, wide enough to need no scrolling, so menus are never
- * cut off.
+ * Products of the panel with the name customers see, their cost, price, profit and what set the price. A status shows
+ * only when it is worth knowing: hidden, featured, sold out or discontinued. Each product has a menu to hide or show it,
+ * feature it or take it out, and create or edit its exception, and a box to choose it for a batch action: always in the
+ * table, and on a phone only while choosing, when tapping the row ticks it. Up to a laptop each product is a compact
+ * row; from there up it is a table, wide enough to need no scrolling, so menus are never cut off.
  */
 @Component({
   selector: 'app-admin-product-list',
@@ -63,6 +63,7 @@ const isProductAction = (value: string): value is ProductAction =>
     PricePipe,
     ProductNameComponent,
     ProductThumbnailComponent,
+    RowListDirective,
   ],
   templateUrl: './admin-product-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,7 +77,7 @@ export class AdminProductListComponent {
   readonly selectedIds = input<ReadonlySet<string>>(new Set());
   /** Whether every product of the page is chosen. */
   readonly isPageSelected = input(false);
-  /** Whether the cards are being chosen, which turns each card into a box to tick and hides its menu. */
+  /** Whether products are being chosen on a phone, which turns each row into a box to tick and hides its menu. */
   readonly isSelecting = input(false);
   /** The administrator chose a product or took it out of the choice. */
   readonly selectionToggle = output<string>();
@@ -99,9 +100,9 @@ export class AdminProductListComponent {
     return `seleccionar-${product.id}`;
   }
 
-  protected cardClasses(product: AdminProduct): string {
-    const chosen = this.isSelecting() && this.isSelected(product) ? ' ring-2 ring-ink' : '';
-    return `${cardBaseClasses}${chosen}`;
+  protected rowClasses(product: AdminProduct): string {
+    const chosen = this.isSelecting() && this.isSelected(product) ? ' bg-surface-sunken' : '';
+    return `${rowBaseClasses}${chosen}`;
   }
 
   protected selectLabel(product: AdminProduct): string {
@@ -120,15 +121,20 @@ export class AdminProductListComponent {
     return product.appliedRuleType === 'ProductRule' || product.appliedRuleType === 'BrandRule';
   }
 
-  protected statuses(product: AdminProduct): ProductStatus[] {
-    return [this.availability(product), ...this.flags(product)];
-  }
-
   protected notableStatuses(product: AdminProduct): ProductStatus[] {
-    const availability = this.availability(product);
-    return availability.tone === 'success'
-      ? this.flags(product)
-      : [availability, ...this.flags(product)];
+    const statuses: ProductStatus[] = [];
+    if (product.isDiscontinued) {
+      statuses.push({ label: 'Descontinuado', tone: 'danger' });
+    } else if (!product.isAvailable) {
+      statuses.push({ label: 'Sin existencias', tone: 'warning' });
+    }
+    if (product.isHidden) {
+      statuses.push({ label: 'Oculto', tone: 'neutral' });
+    }
+    if (product.isFeatured) {
+      statuses.push({ label: 'Destacado', tone: 'sale' });
+    }
+    return statuses;
   }
 
   protected profitNote(product: AdminProduct): string | null {
@@ -183,25 +189,5 @@ export class AdminProductListComponent {
     return exceptionId
       ? { path: adminExceptionPath(exceptionId), queryParams: null }
       : { path: adminNewExceptionPath, queryParams: { [pricingProductParam]: product.id } };
-  }
-
-  private availability(product: AdminProduct): ProductStatus {
-    if (product.isDiscontinued) {
-      return { label: 'Descontinuado', tone: 'danger' };
-    }
-    return product.isAvailable
-      ? { label: 'Disponible', tone: 'success' }
-      : { label: 'Sin existencias', tone: 'warning' };
-  }
-
-  private flags(product: AdminProduct): ProductStatus[] {
-    const flags: ProductStatus[] = [];
-    if (product.isHidden) {
-      flags.push({ label: 'Oculto', tone: 'neutral' });
-    }
-    if (product.isFeatured) {
-      flags.push({ label: 'Destacado', tone: 'sale' });
-    }
-    return flags;
   }
 }

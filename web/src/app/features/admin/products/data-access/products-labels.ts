@@ -10,7 +10,7 @@ export const productGenderOptions: readonly { readonly value: Gender; readonly l
   { value: 'Unisex', label: 'Unisex' },
 ];
 
-/** Choices of the "Mostrar" filter, by what the owner decided about each perfume. */
+/** Choices of the "Mostrar" filter, by what the owner decided about each perfume and how much it earns. */
 export const productStateOptions: readonly {
   readonly value: Exclude<ProductStateFilter, ''>;
   readonly label: string;
@@ -18,6 +18,7 @@ export const productStateOptions: readonly {
   { value: 'hidden', label: 'Ocultos' },
   { value: 'featured', label: 'Destacados' },
   { value: 'exception', label: 'Con excepción' },
+  { value: 'lowProfit', label: 'Ganancia baja' },
   { value: 'loss', label: 'Con pérdida' },
 ];
 

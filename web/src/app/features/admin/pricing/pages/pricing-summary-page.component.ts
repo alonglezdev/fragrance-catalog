@@ -11,13 +11,14 @@ import { targetText } from '../../../../core/price-source/rule-target';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
+import { SectionHeaderComponent } from '../../../../shared/ui/section-header/section-header.component';
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
 import { ErrorSummaryComponent } from '../components/error-summary/error-summary.component';
 import {
   ExceptionActionRequest,
   ExceptionListComponent,
 } from '../components/exception-list/exception-list.component';
-import { GeneralProfitCardComponent } from '../components/general-profit-card/general-profit-card.component';
+import { GeneralProfitSummaryComponent } from '../components/general-profit-summary/general-profit-summary.component';
 import { PriceTesterComponent } from '../components/price-tester/price-tester.component';
 import { PricingReviewComponent } from '../components/pricing-review/pricing-review.component';
 import { PricingChange } from '../data-access/pricing-change';
@@ -38,10 +39,11 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
     EmptyStateComponent,
     ErrorSummaryComponent,
     ExceptionListComponent,
-    GeneralProfitCardComponent,
+    GeneralProfitSummaryComponent,
     PriceTesterComponent,
     PricingReviewComponent,
     RouterLink,
+    SectionHeaderComponent,
     SkeletonComponent,
   ],
   templateUrl: './pricing-summary-page.component.html',

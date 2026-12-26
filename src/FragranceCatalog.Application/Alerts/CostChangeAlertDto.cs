@@ -13,6 +13,7 @@ namespace FragranceCatalog.Application.Alerts;
 /// <param name="BrandName">Brand name.</param>
 /// <param name="SizeMl">Bottle size, or null when unknown.</param>
 /// <param name="Gender">Audience of the perfume.</param>
+/// <param name="PieceCount">Number of pieces when it is a gift set, or null when it is a single bottle.</param>
 /// <param name="PreviousCost">Cost before that update.</param>
 /// <param name="CurrentCost">Cost after that update.</param>
 /// <param name="ChangePercent">Signed change, to 2 decimals; negative when the cost went down.</param>
@@ -29,6 +30,7 @@ public sealed record CostChangeAlertDto(
     string BrandName,
     int? SizeMl,
     Gender Gender,
+    int? PieceCount,
     decimal PreviousCost,
     decimal CurrentCost,
     decimal ChangePercent,

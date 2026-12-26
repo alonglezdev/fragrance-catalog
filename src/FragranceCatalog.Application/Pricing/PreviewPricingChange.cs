@@ -51,6 +51,7 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
             ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender),
             product.SizeMl,
             product.Gender,
+            ProductGiftSet.Of(product.Name, product.BrandName).PieceCount,
             product.BrandName,
             product.Cost,
             currentQuote.SalePrice,

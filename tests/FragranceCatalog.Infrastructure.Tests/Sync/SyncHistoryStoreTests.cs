@@ -112,7 +112,7 @@ public sealed class SyncHistoryStoreTests(PostgresDatabaseFixture database)
 
         var match = found.ShouldHaveSingleItem();
         match.SourceUrl.ShouldBe(product.SourceUrl);
-        match.Product.ShouldBe(new SyncErrorProductDto(product.Id, product.Name, ProductDisplayName.Of(product.Name, brand.Name, product.SizeMl, product.Gender), product.SizeMl, product.Gender, brand.Name));
+        match.Product.ShouldBe(new SyncErrorProductDto(product.Id, product.Name, ProductDisplayName.Of(product.Name, brand.Name, product.SizeMl, product.Gender), product.SizeMl, product.Gender, null, brand.Name));
     }
 
     [Fact]
@@ -123,6 +123,22 @@ public sealed class SyncHistoryStoreTests(PostgresDatabaseFixture database)
         var stored = await new SyncHistoryStore(context).FindRunAsync(Guid.CreateVersion7(), Token);
 
         stored.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task FindLastSucceededAtAsync_LaterRunFailed_ReturnsTheEndOfTheSucceededOne()
+    {
+        var finishedAt = _latestRunStartedAt.AddDays(-2).AddMinutes(20);
+        var succeeded = SyncRun.Start(SyncTrigger.Manual, _latestRunStartedAt.AddDays(-2));
+        succeeded.Complete(new SyncChangeCounts(1, 0, 0, 0), finishedAt);
+        await using var context = database.CreateDbContext();
+        await using var rolledBackTransaction = await context.Database.BeginTransactionAsync(Token);
+        context.SyncRuns.AddRange(succeeded, FailedRunWithError(_latestRunStartedAt.AddDays(-1)));
+        await context.SaveChangesAsync(Token);
+
+        var lastSucceededAt = await new SyncHistoryStore(context).FindLastSucceededAtAsync(Token);
+
+        lastSucceededAt.ShouldBe(finishedAt);
     }
 
     private static SyncRun FailedRunWithError(DateTimeOffset startedAt)

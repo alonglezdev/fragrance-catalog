@@ -3,8 +3,9 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
 import { RouterLink } from '@angular/router';
 import { CatalogProduct } from '../../../../core/api/api-models';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
+import { FactColumnsComponent } from '../../../../shared/ui/fact-columns/fact-columns.component';
 import { PricePipe } from '../../../../shared/util/price.pipe';
-import { perfumeFactsLabel } from '../../data-access/catalog-labels';
+import { perfumeFacts } from '../../data-access/catalog-labels';
 import { PhotoPlaceholderComponent } from '../photo-placeholder/photo-placeholder.component';
 
 /** How a card lays out its photo and its text: stacked for grids and sliding rows, side by side for short rows. */
@@ -39,7 +40,14 @@ const orientationClasses: Readonly<
  */
 @Component({
   selector: 'app-product-card',
-  imports: [NgOptimizedImage, RouterLink, BadgeComponent, PricePipe, PhotoPlaceholderComponent],
+  imports: [
+    FactColumnsComponent,
+    NgOptimizedImage,
+    RouterLink,
+    BadgeComponent,
+    PricePipe,
+    PhotoPlaceholderComponent,
+  ],
   templateUrl: './product-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -58,7 +66,7 @@ export class ProductCardComponent {
 
   protected readonly layout = computed(() => orientationClasses[this.orientation()]);
   protected readonly link = computed(() => ['/perfumes', this.product().slug]);
-  protected readonly facts = computed(() => perfumeFactsLabel(this.product()));
+  protected readonly facts = computed(() => perfumeFacts(this.product()));
   protected readonly photoUrl = computed(() =>
     this.hasPhotoFailed() ? null : this.product().mainImageUrl,
   );

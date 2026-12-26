@@ -22,7 +22,7 @@ import { RelatedProductsComponent } from '../components/related-products/related
 import {
   catalogPageTexts,
   moreOfBrandLabel,
-  perfumeFactsLabel,
+  perfumeFacts,
   perfumePageTexts,
   perfumePageTitle,
 } from '../data-access/catalog-labels';
@@ -31,7 +31,7 @@ import { ProductDetailStore } from '../data-access/product-detail.store';
 
 const linkDescription = (product: CatalogProductDetail): string => {
   const fullName = perfumePageTitle(product.brandName, product.name);
-  const details = product.description || perfumeFactsLabel(product);
+  const details = product.description || perfumeFacts(product).join(', ');
   return details ? `${fullName}. ${details}` : fullName;
 };
 

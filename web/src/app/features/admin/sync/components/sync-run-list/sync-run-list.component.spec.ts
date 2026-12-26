@@ -1,44 +1,43 @@
 import { provideRouter } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
+import { SyncRun } from '../../../../../core/api/api-models';
 import { syncRun } from '../../../../../../testing/sync';
 import { provideAppLocale } from '../../../../../core/config/locale';
 import { SyncRunListComponent } from './sync-run-list.component';
 
+const renderRuns = (runs: readonly SyncRun[]) =>
+  render(SyncRunListComponent, {
+    inputs: { runs },
+    providers: [provideRouter([]), provideAppLocale()],
+  });
+
 describe('SyncRunListComponent', () => {
-  it('names each update by how it ended, with a gray chip for one cancelled on purpose', async () => {
-    await render(SyncRunListComponent, {
-      inputs: {
-        runs: [
-          syncRun({ id: 'a', status: 'Running', finishedAt: null }),
-          syncRun({ id: 'b' }),
-          syncRun({ id: 'c', errorCount: 3 }),
-          syncRun({ id: 'd', status: 'Failed', failureReason: 'Interrupted', errorCount: 1 }),
-          syncRun({ id: 'e', status: 'Failed', failureReason: 'Cancelled', errorCount: 1 }),
-          syncRun({
-            id: 'f',
-            status: 'Failed',
-            failureReason: 'TooManyFailedPages',
-            errorCount: 40,
-          }),
-        ],
-      },
-      providers: [provideRouter([]), provideAppLocale()],
-    });
+  it('marks only the updates that did not finish, with a gray chip for one cancelled on purpose', async () => {
+    await renderRuns([
+      syncRun({ id: 'a', status: 'Failed', failureReason: 'Interrupted', errorCount: 1 }),
+      syncRun({ id: 'b', status: 'Failed', failureReason: 'Cancelled', errorCount: 1 }),
+      syncRun({ id: 'c', status: 'Failed', failureReason: 'TooManyFailedPages', errorCount: 40 }),
+    ]);
 
-    const chips = [
-      'En curso',
-      'Finalizada',
-      'Finalizada con errores',
-      'Interrumpida',
-      'Cancelada',
-      'Fallida',
-    ].map((label) => screen.getByText(label, { exact: true }));
+    const toneOf = (label: string) =>
+      screen.getByText(label, { exact: true }).closest('app-badge')?.className;
+    expect(toneOf('Interrumpida')).toContain('bg-danger-soft');
+    expect(toneOf('Cancelada')).toContain('bg-surface-sunken');
+    expect(toneOf('Fallida')).toContain('bg-danger-soft');
+  });
 
-    const toneOf = (index: number) => chips[index]!.closest('app-badge')!.className;
-    expect(toneOf(1)).toContain('bg-success-soft');
-    expect(toneOf(2)).toContain('bg-warning-soft');
-    expect(toneOf(3)).toContain('bg-danger-soft');
-    expect(toneOf(4)).toContain('bg-surface-sunken');
-    expect(toneOf(5)).toContain('bg-danger-soft');
+  it('says what a finished update changed instead of its status, leaving out the zeros', async () => {
+    const { container } = await renderRuns([
+      syncRun({ id: 'a', status: 'Running', finishedAt: null }),
+      syncRun({ id: 'b' }),
+      syncRun({ id: 'c', priceChangedCount: 12, errorCount: 3 }),
+    ]);
+
+    const [running, quiet, changed] = screen.getAllByRole('link');
+    expect(within(running!).getByText('Sigue en curso')).toBeTruthy();
+    expect(within(quiet!).getByText('Sin cambios')).toBeTruthy();
+    expect(changed?.textContent).toMatch(/12 con otro costo\s+3 errores/);
+    expect(changed?.textContent).not.toContain('nuevos');
+    expect(container.querySelector('app-badge')).toBeNull();
   });
 });

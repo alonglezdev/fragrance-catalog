@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 export type PageHeaderExit = 'none' | 'back' | 'close';
 
 /**
- * Heading of every screen of the panel: an optional way out, the title, an optional purpose line under it, room on the
+ * Heading of every screen of the panel: an optional way out, the title, an optional line under it, room on the
  * right for a count or the main action, and, in a flow with steps, its progress. The title sits in the same place on
  * every screen.
  */
@@ -18,7 +18,9 @@ export type PageHeaderExit = 'none' | 'back' | 'close';
 export class PageHeaderComponent {
   /** Title of the screen. */
   readonly title = input.required<string>();
-  /** What the screen is for, in one line under the title. */
+  /** Which step of a flow the screen is, such as "Paso 1 de 2". */
+  readonly step = input<string>();
+  /** One line under the title, only when it says something the screen does not already show. */
   readonly description = input<string>();
   /** How the screen is left. */
   readonly exit = input<PageHeaderExit>('none');

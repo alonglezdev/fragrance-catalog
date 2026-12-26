@@ -96,11 +96,11 @@ public sealed class GetDashboardTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_ExceptionOfAPerfumeEnding_TellsItsSizeAndGender()
+    public async Task ExecuteAsync_ExceptionOfAPerfumeEnding_TellsItsSizeGenderAndPieces()
     {
         var product = AddProduct(1000m, Guid.CreateVersion7());
         _pricing.Rules.Add(PricingRule.ForProduct(product.ProductId, PriceAction.AddAmount, 300m, null, _now.AddDays(2), _now));
-        _pricing.Targets[product.ProductId] = new RuleTarget("Eros EDT", 100, Gender.Women);
+        _pricing.Targets[product.ProductId] = new RuleTarget("Eros EDT", 100, Gender.Women, 3);
 
         var dashboard = await ExecuteAsync();
 
@@ -108,6 +108,7 @@ public sealed class GetDashboardTests
         ending.TargetName.ShouldBe("Eros EDT");
         ending.TargetSizeMl.ShouldBe(100);
         ending.TargetGender.ShouldBe(Gender.Women);
+        ending.TargetPieceCount.ShouldBe(3);
     }
 
     [Fact]
@@ -202,6 +203,6 @@ public sealed class GetDashboardTests
             Finder(),
             _pricing,
             _history,
-            new GetSyncSchedule(_settings, _settings, new FixedTimeProvider(_now)),
+            new GetSyncSchedule(_settings, _settings, _history, new FixedTimeProvider(_now)),
             new FixedTimeProvider(_now)).ExecuteAsync(Token);
 }

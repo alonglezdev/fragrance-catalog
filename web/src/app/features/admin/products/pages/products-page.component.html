@@ -1,27 +1,23 @@
 <div class="flex flex-col gap-6">
-  <app-page-header
-    title="Productos"
-    description="El costo, el precio y la ganancia de cada perfume, y si tus clientas lo ven."
-  >
+  <app-page-header title="Productos">
     @if (showsCount()) {
       <p class="text-small text-muted" aria-live="polite">{{ resultCount() }}</p>
     }
   </app-page-header>
 
-  <section aria-label="Filtros" class="flex flex-col gap-3">
-    <div class="flex flex-wrap items-end gap-2">
+  <section aria-label="Filtros" class="flex flex-col gap-3 lg:flex-row lg:items-end lg:gap-4">
+    <div class="flex flex-wrap items-end gap-x-6 lg:w-64">
       <app-text-field
         type="search"
         label="Buscar por perfume o marca"
-        class="min-w-0 basis-full sm:flex-1 sm:basis-auto lg:max-w-sm"
+        class="min-w-0 basis-full sm:flex-1 sm:basis-auto lg:basis-full"
         [value]="store.filters().search"
         (valueChange)="store.search($event)"
       />
       <button
-        appButton
+        appTextAction
         type="button"
-        variant="secondary"
-        class="flex-1 sm:flex-none lg:hidden"
+        class="lg:hidden"
         aria-controls="filtros-de-productos"
         [attr.aria-expanded]="areFiltersOpen()"
         (click)="toggleFilters()"
@@ -29,10 +25,9 @@
         {{ filterButtonText() }}
       </button>
       <button
-        appButton
+        appTextAction
         type="button"
-        variant="secondary"
-        class="flex-1 sm:flex-none lg:hidden"
+        class="lg:hidden"
         [attr.aria-pressed]="isSelecting()"
         (click)="toggleSelecting()"
       >
@@ -42,14 +37,14 @@
     <div id="filtros-de-productos" [class]="filterPanelClasses()">
       <app-select-field
         label="Marca"
-        emptyOptionLabel="Todas las marcas"
+        emptyOptionLabel="Todas"
         [options]="brandOptions()"
         [value]="store.filters().brandName"
         (valueChange)="store.setBrand($event)"
       />
       <app-select-field
         label="Género"
-        emptyOptionLabel="Todos los géneros"
+        emptyOptionLabel="Todos"
         [options]="genderOptions"
         [value]="store.filters().gender"
         (valueChange)="store.setGender($event)"
@@ -61,18 +56,11 @@
         [value]="store.filters().state"
         (valueChange)="store.setState($event)"
       />
-      <div class="flex flex-col justify-end gap-2 sm:col-span-1 lg:col-span-1">
-        <app-checkbox
-          label="Solo ganancia baja"
-          [checked]="store.filters().isLowProfitOnly"
-          (checkedChange)="store.setLowProfitOnly($event)"
-        />
-        <app-checkbox
-          label="Incluir descontinuados"
-          [checked]="store.filters().includeDiscontinued"
-          (checkedChange)="store.setIncludeDiscontinued($event)"
-        />
-      </div>
+      <app-checkbox
+        label="Incluir descontinuados"
+        [checked]="store.filters().includeDiscontinued"
+        (checkedChange)="store.setIncludeDiscontinued($event)"
+      />
     </div>
   </section>
 

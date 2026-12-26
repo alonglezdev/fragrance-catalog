@@ -36,39 +36,24 @@ export interface PerfumeChoice {
   readonly perfume: PerfumeIdentity;
   /** Brand of the perfume. */
   readonly brandName: string;
+  /** Photo of the perfume, or null when it has none. */
+  readonly imageUrl: string | null;
 }
 
-const choiceLabel = (brandName: string, perfume: PerfumeIdentity): string =>
-  `${brandName} ${perfumeText(perfume)}`;
-
-/**
- * The perfumes to choose from in Precios, by the name customers see. A few gift sets share name, size and audience and
- * only differ in their pieces; those keep the full name of the supplier, so nobody prices the wrong one.
- */
+/** The perfumes to choose from in Precios, by the name customers see and with their photo. */
 export function perfumeChoices(products: readonly AdminProduct[]): PerfumeChoice[] {
-  const uses = new Map<string, number>();
-  for (const product of products) {
-    const key = choiceLabel(product.brandName, product).toLowerCase();
-    uses.set(key, (uses.get(key) ?? 0) + 1);
-  }
-  return products.map((product) => {
-    const { id, brandName, sizeMl, gender } = product;
-    const label = choiceLabel(brandName, product);
-    const isRepeated = (uses.get(label.toLowerCase()) ?? 0) > 1;
-    return isRepeated
-      ? {
-          id,
-          brandName,
-          label: `${brandName} ${product.name}`,
-          perfume: { displayName: product.name, sizeMl, gender },
-        }
-      : {
-          id,
-          brandName,
-          label,
-          perfume: { displayName: product.displayName, sizeMl, gender },
-        };
-  });
+  return products.map(
+    ({ id, brandName, displayName, sizeMl, gender, pieceCount, mainImageUrl }) => {
+      const perfume = { displayName, sizeMl, gender, pieceCount };
+      return {
+        id,
+        brandName,
+        label: `${brandName} ${perfumeText(perfume)}`,
+        perfume,
+        imageUrl: mainImageUrl,
+      };
+    },
+  );
 }
 
 /** A percent as the panel writes it: "10%" or "12.5%". */
@@ -124,9 +109,9 @@ export const roundingOptions: readonly SelectOption[] = [
 ];
 
 const roundingInWords: Readonly<Record<RoundingMode, string>> = {
-  None: 'sin redondeo',
-  UpToNearestTen: 'hacia arriba, a la decena',
-  EndsInNine: 'que termine en 9',
+  None: 'Sin redondeo',
+  UpToNearestTen: 'Hacia arriba, a la decena',
+  EndsInNine: 'Que termine en 9',
 };
 
 /** Options of the unit of a range: an amount in pesos or a percent of the cost. */
@@ -209,11 +194,22 @@ export function percentStrategyText(percent: number): string {
   return `Lo que cuesta + ${formatPercent(percent)}`;
 }
 
-/** Small line under the general profit: "Redondeo: hacia arriba, a la decena · Avisarme si gano menos de $100". */
-export function pricingDetailsText(
+/** One setting of the general profit, with its name. */
+export interface PricingDetail {
+  /** Name of the setting. */
+  readonly label: string;
+  /** Its value in words. */
+  readonly value: string;
+}
+
+/** The rounding and the minimum profit, each with its name, below the general profit. */
+export function pricingDetails(
   settings: Pick<PricingSettingsValues, 'roundingMode' | 'minProfit'>,
-): string {
-  return `Redondeo: ${roundingInWords[settings.roundingMode]} · Avisarme si gano menos de ${formatPrice(settings.minProfit)}`;
+): PricingDetail[] {
+  return [
+    { label: 'Redondeo', value: roundingInWords[settings.roundingMode] },
+    { label: 'Avisarme si gano menos de', value: formatPrice(settings.minProfit) },
+  ];
 }
 
 /**
@@ -304,31 +300,45 @@ export function exceptionFilterLabel(filter: ExceptionFilter, count: number): st
   return `${filter === 'active' ? 'Activas' : 'Todas'} (${countFormat.format(count)})`;
 }
 
-/** Summary of a change on top of the review, one line each. The perfume of an exception is shown apart, so only a brand is named here. */
-export function reviewSummaryLines(change: PricingChange, now: Date): string[] {
+/** What a change is, on top of its review. The perfume of an exception is shown apart, with its size and audience. */
+export interface ReviewSummary {
+  /** What is changed: the general profit, what is done to an exception, or the brand of a new one; null for a perfume. */
+  readonly title: string | null;
+  /** Whether customers will see the new price as an offer. */
+  readonly isOffer: boolean;
+  /** What the change does and when, one line each. */
+  readonly lines: readonly string[];
+  /** Settings of the general profit; empty for an exception. */
+  readonly details: readonly PricingDetail[];
+}
+
+/** Describes a change on top of its review. */
+export function reviewSummaryOf(change: PricingChange, now: Date): ReviewSummary {
   if (change.kind === 'general') {
-    return generalSummaryLines(change.settings, change.ranges);
+    return generalSummary(change.settings, change.ranges);
   }
   const exception = exceptionOf(change);
   if (!exception) {
-    return [];
+    return { title: null, isOffer: false, lines: [], details: [] };
   }
+  const brandName = targetPerfumeOf(exception) ? null : exception.targetName;
   const sentence = exceptionSentence(exception.action, exception.value);
-  const target = targetPerfumeOf(exception)
-    ? sentence
-    : `${exception.targetName}: ${lowerFirst(sentence)}`;
   switch (change.kind) {
     case 'newRule':
     case 'ruleChange':
-      return [
-        exception.showAsOffer
-          ? `${scopeLabels[exception.scope]} · Oferta`
-          : scopeLabels[exception.scope],
-        target,
-        exceptionPeriodText(exception, now),
-      ];
+      return {
+        title: brandName,
+        isOffer: exception.showAsOffer,
+        lines: [sentence, exceptionPeriodText(exception, now)],
+        details: [],
+      };
     default:
-      return [reviewActionTitles[change.kind], target];
+      return {
+        title: reviewActionTitles[change.kind],
+        isOffer: false,
+        lines: [brandName, sentence].filter((line) => line !== null),
+        details: [],
+      };
   }
 }
 
@@ -338,21 +348,22 @@ const reviewActionTitles: Readonly<Record<'pauseRule' | 'resumeRule' | 'removeRu
   removeRule: 'Eliminar excepción',
 };
 
-const generalSummaryLines = (
+const generalSummary = (
   settings: PricingSettingsValues,
   ranges: readonly PriceRangeDefinition[] | null,
-): string[] => {
-  const strategy =
+): ReviewSummary => ({
+  title: 'Ganancia general',
+  isOffer: false,
+  lines: [
     settings.activeBaseStrategy === 'Percent' || !ranges
       ? percentStrategyText(settings.basePercent)
-      : `Según lo que cuesta, en ${rangeCountText(ranges.length)}`;
-  return ['Ganancia general', strategy, pricingDetailsText(settings)];
-};
+      : `Según lo que cuesta, en ${rangeCountText(ranges.length)}`,
+  ],
+  details: pricingDetails(settings),
+});
 
 const rangeCountText = (count: number): string =>
   count === 1 ? '1 rango' : `${countFormat.format(count)} rangos`;
-
-const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** Big title of the review: how many perfumes change their price. */
 export function reviewTitle(changedCount: number): string {
@@ -364,12 +375,11 @@ export function reviewTitle(changedCount: number): string {
     : `Cambian ${countFormat.format(changedCount)} perfumes`;
 }
 
-/** Line under the title of the review; only the exception flow counts steps. */
-export function reviewSubtitle(isExceptionFlow: boolean): string {
-  return isExceptionFlow
-    ? 'Paso 2 de 2 · Nada se ha guardado todavía'
-    : 'Nada se ha guardado todavía';
-}
+/** Which step of creating or editing an exception a screen is. */
+export const exceptionSteps = { define: 'Paso 1 de 2', review: 'Paso 2 de 2' } as const;
+
+/** Line under the title of every review, so nobody thinks the change is already live. */
+export const nothingSavedText = 'Nada se ha guardado todavía';
 
 /** Profit of a perfume after the change. */
 export function profitText(profit: number): string {
@@ -421,10 +431,19 @@ export function offerOnlyChange(item: PricingPreviewItem): OfferOnlyChange | nul
   return { text, compareAtPrice: proposedCompareAtPrice };
 }
 
-/** "Y 120 más." when the review lists only the first perfumes. */
-export function moreChangesText(hiddenCount: number): string {
-  return `Y ${countFormat.format(hiddenCount)} más.`;
-}
+/** Texts of the review of a pricing change. */
+export const reviewLabels = {
+  perfume: 'Perfume',
+  today: 'Hoy',
+  after: 'Después',
+  profit: 'Ganancia',
+  losses: 'Con pérdida',
+  lowProfits: 'Con ganancia baja',
+  listed: (listedCount: number, changedCount: number) =>
+    `Aquí ves los primeros ${countFormat.format(listedCount)} de ${countFormat.format(changedCount)}.`,
+  showRest: (hiddenCount: number) =>
+    hiddenCount === 1 ? 'Ver el restante' : `Ver los ${countFormat.format(hiddenCount)} restantes`,
+} as const;
 
 /** Note of the review of a brand change about the perfumes of the brand that keep their own exception. */
 export interface UnchangedNote {

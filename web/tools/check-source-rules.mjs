@@ -20,6 +20,9 @@ const scriptExtensions = new Set(['.ts', '.js', '.mjs']);
 const hardcodedColorPattern =
   /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color-mix)\(/;
 const arbitraryUtilityPattern = /(?:^|[\s"'`])[\w:/-]+-\[[^\]]+\]/;
+const middleDotPattern = /\u00b7/;
+const visiblePipePattern = /(?:^|\s)\|(?:\s|$)/;
+const separatorMessage = 'separator not allowed, use rows, columns or labels';
 const fontFamilyPattern = /font-family\s*:/;
 
 const toPosixPath = (path) => path.split(sep).join('/');
@@ -98,6 +101,47 @@ const findMarkupComments = (text) => findPatternLines(text, /<!--/, 'HTML commen
 
 const findStyleComments = (text) => findPatternLines(text, /\/\*/, 'CSS comment not allowed');
 
+const blankOut = (text, pattern) => text.replace(pattern, (match) => match.replace(/[^\n]/g, ' '));
+
+const visibleMarkup = (html) =>
+  [/\{\{[\s\S]*?\}\}/g, /<[^>]*>/g, /@[a-z ]+\([^\n]*\{/g].reduce(blankOut, html);
+
+const findPipesInStrings = (path, text) => {
+  const sourceFile = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const problems = [];
+  const visit = (node) => {
+    const isText =
+      ts.isStringLiteralLike(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddleOrTemplateTail(node);
+    const isInlineTemplate =
+      ts.isPropertyAssignment(node.parent ?? node) &&
+      node.parent.name.getText(sourceFile) === 'template';
+    if (isText && !isInlineTemplate && visiblePipePattern.test(node.text)) {
+      problems.push({
+        line: lineOf(text, node.getStart(sourceFile)),
+        message: `${separatorMessage}: ${node.text.trim()}`,
+      });
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return problems;
+};
+
+const findSeparators = (path, text) => {
+  const middleDots = findPatternLines(text, middleDotPattern, separatorMessage);
+  if (extname(path) === '.html') {
+    return [
+      ...middleDots,
+      ...findPatternLines(visibleMarkup(text), visiblePipePattern, separatorMessage),
+    ];
+  }
+  const isShownText =
+    extname(path) === '.ts' && path.startsWith('src/') && !path.endsWith('.spec.ts');
+  return isShownText ? [...middleDots, ...findPipesInStrings(path, text)] : middleDots;
+};
+
 const findThemeViolations = (path, text) => {
   if (path === themeFile) {
     return [];
@@ -134,7 +178,8 @@ const inspectFile = (path) => {
         ? findStyleComments(text)
         : [];
   const themeProblems = path.startsWith('src/') ? findThemeViolations(path, text) : [];
-  return [...commentProblems, ...themeProblems].map(
+  const separatorProblems = path.startsWith('tools/') ? [] : findSeparators(path, text);
+  return [...commentProblems, ...themeProblems, ...separatorProblems].map(
     (problem) => `${path}:${problem.line} ${problem.message}`,
   );
 };

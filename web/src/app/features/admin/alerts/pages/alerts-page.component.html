@@ -1,8 +1,16 @@
-<div class="flex max-w-4xl flex-col gap-8">
-  <app-page-header
-    title="Alertas"
-    description="Perfumes que conviene revisar: los que dejan poca ganancia y los que cambiaron de costo."
-  />
+<div class="flex flex-col gap-10">
+  <app-page-header title="Alertas">
+    @if (canReviewAll()) {
+      <button
+        appTextAction
+        type="button"
+        [disabled]="store.isReviewingAll()"
+        (click)="store.reviewAll()"
+      >
+        {{ labels.markAllReviewed }}
+      </button>
+    }
+  </app-page-header>
 
   @if (store.isLoading()) {
     <div role="status" class="flex flex-col gap-3">
@@ -15,31 +23,17 @@
       <button appButton type="button" (click)="store.retry()">Reintentar</button>
     </app-empty-state>
   } @else {
-    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <p class="text-body font-medium" aria-live="polite">
-        {{ labels.pendingCount(store.pendingCount()) }}
-      </p>
-      @if (store.pendingCount() > 0) {
-        <button
-          appButton
-          type="button"
-          variant="secondary"
-          class="self-start"
-          [loading]="store.isReviewingAll()"
-          (click)="store.reviewAll()"
-        >
-          {{ labels.markAllReviewed }}
-        </button>
-      }
-    </div>
+    <p class="sr-only" aria-live="polite">{{ labels.pendingCount(store.pendingCount()) }}</p>
 
     @if (store.hasLosses()) {
       <section aria-labelledby="con-perdida" class="flex flex-col gap-3">
-        <h2 id="con-perdida" class="font-display text-subtitle">
-          Con pérdida <span class="text-danger">({{ store.losses().pending.length }})</span>
-        </h2>
-        <p class="text-small text-muted">Perfumes que se venden por debajo de su costo.</p>
+        <app-section-header
+          title="Con pérdida"
+          headingId="con-perdida"
+          [count]="store.losses().pending.length"
+        />
         <app-alert-list
+          listName="Con pérdida"
           [groups]="store.losses()"
           [reviewingIds]="store.reviewingIds()"
           [isReviewingAll]="store.isReviewingAll()"
@@ -51,11 +45,14 @@
     }
 
     <section aria-labelledby="ganancia-baja" class="flex flex-col gap-3">
-      <h2 id="ganancia-baja" class="font-display text-subtitle">
-        Ganancia baja <span class="text-muted">({{ store.lowProfit().pending.length }})</span>
-      </h2>
-      <p class="text-small text-muted">{{ labels.lowProfitDescription(store.minProfit()) }}</p>
+      <app-section-header
+        title="Ganancia baja"
+        headingId="ganancia-baja"
+        [count]="store.lowProfit().pending.length"
+        [note]="labels.lowProfitNote(store.minProfit())"
+      />
       <app-alert-list
+        listName="Ganancia baja"
         [groups]="store.lowProfit()"
         [reviewingIds]="store.reviewingIds()"
         [isReviewingAll]="store.isReviewingAll()"
@@ -66,13 +63,14 @@
     </section>
 
     <section aria-labelledby="cambios-de-costo" class="flex flex-col gap-3">
-      <h2 id="cambios-de-costo" class="font-display text-subtitle">
-        Cambios de costo <span class="text-muted">({{ store.costChanges().pending.length }})</span>
-      </h2>
-      <p class="text-small text-muted">
-        {{ labels.costChangeDescription(store.costChangeAlertPercent()) }}
-      </p>
+      <app-section-header
+        title="Cambios de costo"
+        headingId="cambios-de-costo"
+        [count]="store.costChanges().pending.length"
+        [note]="labels.costChangeNote(store.costChangeAlertPercent())"
+      />
       <app-alert-list
+        listName="Cambios de costo"
         [groups]="store.costChanges()"
         [reviewingIds]="store.reviewingIds()"
         [isReviewingAll]="store.isReviewingAll()"

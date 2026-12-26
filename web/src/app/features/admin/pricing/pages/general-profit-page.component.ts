@@ -17,7 +17,7 @@ import { GeneralProfitFormComponent } from '../components/general-profit-form/ge
 import { PricingReviewComponent } from '../components/pricing-review/pricing-review.component';
 import { PricingChange } from '../data-access/pricing-change';
 import { PricingStore } from '../data-access/pricing.store';
-import { injectReviewStep } from './review-step';
+import { flowPageClasses, injectReviewStep } from './review-step';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 /**
@@ -46,6 +46,7 @@ export class GeneralProfitPage {
   protected readonly now = new Date();
   protected readonly reviewStep = injectReviewStep(this.store);
   protected readonly isReviewing = computed(() => this.reviewStep.review() !== null);
+  protected readonly pageClasses = computed(() => flowPageClasses(this.isReviewing()));
   private readonly isFormDirty = signal(false);
   private readonly isSaved = signal(false);
   private readonly hasUnsavedChanges = computed(

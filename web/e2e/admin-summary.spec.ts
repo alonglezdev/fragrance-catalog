@@ -15,7 +15,12 @@ const allClearDashboard = {
   endingExceptions: { count: 0, examples: [] },
   unreviewedAlerts: { count: 0, examples: [], remainingCount: 0 },
   latestRun: null,
-  schedule: { isDailySyncOn: true, dailySyncTime: '04:00:00', nextRunAt: '2099-01-01T10:00:00Z' },
+  schedule: {
+    isDailySyncOn: true,
+    dailySyncTime: '04:00:00',
+    nextRunAt: '2099-01-01T10:00:00Z',
+    lastSucceededAt: null,
+  },
 };
 
 test.describe('admin summary and alerts', () => {
@@ -46,7 +51,7 @@ test.describe('admin summary and alerts', () => {
     await expectNoAccessibilityViolations(page);
 
     await page
-      .getByRole('link', { name: /· pierdes \$/ })
+      .getByRole('link', { name: /pierdes \$/ })
       .first()
       .click();
 

@@ -54,6 +54,7 @@ public sealed class PreviewPricingChangeTests
         change.DisplayName.ShouldBe("Khamrah EDP");
         change.SizeMl.ShouldBe(100);
         change.Gender.ShouldBe(Gender.Unisex);
+        change.PieceCount.ShouldBeNull();
     }
 
     [Fact]

@@ -1,6 +1,6 @@
-<ul class="grid gap-2 md:grid-cols-2 lg:hidden">
+<ul appRowList class="lg:hidden">
   @for (product of products(); track product.id) {
-    <li [class]="cardClasses(product)">
+    <li [class]="rowClasses(product)">
       @if (isSelecting()) {
         <input
           type="checkbox"
@@ -9,23 +9,23 @@
           [checked]="isSelected(product)"
           (change)="selectionToggle.emit(product.id)"
         />
-        <label [for]="selectId(product)" class="absolute inset-0 cursor-pointer rounded-card">
+        <label [for]="selectId(product)" class="absolute inset-0 cursor-pointer">
           <span class="sr-only">{{ selectLabel(product) }}</span>
         </label>
       }
       <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <app-product-name [product]="product" [brandName]="product.brandName" [headingLevel]="2" />
-        <dl class="flex flex-wrap gap-x-3 text-small">
-          <div class="flex gap-1">
+        <dl class="grid grid-cols-3 gap-x-3 text-small tabular-nums sm:max-w-sm">
+          <div class="flex flex-col">
             <dt class="text-muted">Costo</dt>
             <dd>{{ product.cost | price }}</dd>
           </div>
-          <div class="flex gap-1">
+          <div class="flex flex-col">
             <dt class="text-muted">Precio</dt>
             <dd>{{ product.salePrice | price }}</dd>
           </div>
-          <div class="flex gap-1">
+          <div class="flex flex-col">
             <dt class="text-muted">Ganancia</dt>
             <dd [class]="profitClass(product)">
               {{ product.profit | price }}
@@ -48,7 +48,7 @@
       </div>
       @if (!isSelecting()) {
         <app-menu
-          class="-mt-1 -mr-1 shrink-0"
+          class="-mt-1 -mr-2 shrink-0"
           [label]="menuLabel(product)"
           [items]="menuItems(product)"
           (selected)="choose(product, $event)"
@@ -58,11 +58,11 @@
   }
 </ul>
 
-<div class="hidden rounded-card bg-surface-raised shadow-card lg:block">
+<div class="hidden lg:block">
   <table class="w-full text-left text-small">
     <thead class="border-b border-border text-muted">
       <tr>
-        <th scope="col" class="w-12 py-3 pr-0 pl-4">
+        <th scope="col" class="w-10 py-3 pr-0 pl-2">
           <input
             type="checkbox"
             class="size-5 accent-primary align-middle"
@@ -82,11 +82,8 @@
     </thead>
     <tbody>
       @for (product of products(); track product.id) {
-        <tr
-          class="border-b border-border last:border-b-0"
-          [class.bg-surface-sunken]="isSelected(product)"
-        >
-          <td class="py-3 pr-0 pl-4">
+        <tr class="border-b border-border" [class.bg-surface-sunken]="isSelected(product)">
+          <td class="py-3 pr-0 pl-2">
             <input
               type="checkbox"
               class="size-5 accent-primary align-middle"
@@ -112,7 +109,7 @@
           <td class="px-4 py-3 text-muted">{{ priceSource(product) }}</td>
           <td class="px-4 py-3">
             <div class="flex flex-wrap gap-1">
-              @for (status of statuses(product); track status.label) {
+              @for (status of notableStatuses(product); track status.label) {
                 <app-badge [tone]="status.tone">{{ status.label }}</app-badge>
               }
             </div>

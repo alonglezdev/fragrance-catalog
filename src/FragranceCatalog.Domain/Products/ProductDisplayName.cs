@@ -27,8 +27,10 @@ public static partial class ProductDisplayName
     /// EDP"), because the brand is then the fragrance's name; the same holds when only the set words would be left
     /// ("Coach Estuche 3 Piezas"). A gift set is named by its <see cref="GiftSet.Title"/>, without its list of pieces and
     /// without "Estuche N Piezas" or "+ Travel" ("212 Heroes"), because the pieces and the piece count are shown on their
-    /// own; when nothing but those words would be left, the set keeps them ("Ferrioni Estuche 4 Piezas"). Calculated on
-    /// every read, never stored.
+    /// own; when nothing but those words would be left, the set keeps its brand ("Ferrioni"). The concentration of its main
+    /// bottle, which the supplier states in the first piece, closes the name ("212 Heroes EDP") unless the title already
+    /// has it, because the same set may exist in two concentrations; a set whose first piece states none is named without
+    /// it. Calculated on every read, never stored.
     /// </summary>
     /// <param name="name">Full product name from the supplier.</param>
     /// <param name="brandName">Name of the product's brand.</param>
@@ -44,10 +46,9 @@ public static partial class ProductDisplayName
         var giftSet = ProductGiftSet.Of(name, trimmedBrandName);
         var withoutBrandSuffix = RemoveBrandSuffix(giftSet.Title, trimmedBrandName);
         var displayName = RemoveSizeAndGender(RemoveBrandPrefix(withoutBrandSuffix, trimmedBrandName), sizeMl, gender);
-        var withoutGiftSetWords = Tidy(GiftSetWords().Replace(displayName, string.Empty));
-        if (giftSet.IsGiftSet && IsMeaningful(withoutGiftSetWords))
+        if (giftSet.IsGiftSet && NameOfGiftSet(giftSet, displayName, RemoveSizeAndGender(withoutBrandSuffix, sizeMl, gender)) is { } giftSetName)
         {
-            return withoutGiftSetWords;
+            return giftSetName;
         }
 
         if (OnlyConcentration().IsMatch(displayName) || OnlyGiftSetWords().IsMatch(displayName))
@@ -56,6 +57,21 @@ public static partial class ProductDisplayName
         }
 
         return displayName.Length == 0 ? name : displayName;
+    }
+
+    private static string? NameOfGiftSet(GiftSet giftSet, string titleWithoutBrand, string title)
+    {
+        var name = new[] { titleWithoutBrand, title }.Select(RemoveGiftSetWords).FirstOrDefault(IsMeaningful);
+        return name is null ? null : WithConcentration(name, giftSet);
+    }
+
+    private static string RemoveGiftSetWords(string name) => Tidy(GiftSetWords().Replace(name, string.Empty));
+
+    private static string WithConcentration(string name, GiftSet giftSet)
+    {
+        var concentration = LeadingConcentration().Match(giftSet.Pieces.FirstOrDefault() ?? string.Empty).Value;
+        var isAlreadyInName = concentration.Length == 0 || Regex.IsMatch(name, $@"\b{Regex.Escape(concentration)}\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return isAlreadyInName ? name : $"{name} {concentration}";
     }
 
     private static bool IsMeaningful(string displayName) =>
@@ -150,6 +166,11 @@ public static partial class ProductDisplayName
         @"^(?:(?:eau\s+de\s+(?:parfum|toilette|cologne)|eau\s+fra[iî]che|extrait(?:\s+de\s+parfum)?|parfum|perfume|edp|edt|edc|cologne|elixir|intense|absolue?)(?:\s+|$))+$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OnlyConcentration();
+
+    [GeneratedRegex(
+        @"^(?:eau\s+de\s+(?:parfum|toilette|cologne)|extrait(?:\s+de\s+parfum)?|parfum|edp|edt|edc|elixir)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LeadingConcentration();
 
     [GeneratedRegex(@"\bestuche\s+\d+\s+piezas\b|\+\s*travel\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex GiftSetWords();

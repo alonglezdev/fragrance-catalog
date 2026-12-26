@@ -58,3 +58,8 @@ export function injectReviewStep(store: PricingStore): ReviewStep {
     back: () => location.back(),
   };
 }
+
+/** Width of a page that edits prices: a form reads best narrow, and its review uses the room of a laptop for columns. */
+export function flowPageClasses(isReviewing: boolean): string {
+  return `flex flex-col gap-6 ${isReviewing ? 'max-w-4xl' : 'max-w-2xl'}`;
+}

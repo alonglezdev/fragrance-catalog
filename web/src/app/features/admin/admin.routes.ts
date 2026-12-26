@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { adminGuard, anonymousOnlyGuard } from '../../core/auth/admin.guard';
 import { unsavedChangesGuard } from '../../core/unsaved-changes/unsaved-changes.guard';
+import { lowProfitLinkGuard } from './products/data-access/low-profit-link.guard';
 
 /**
  * Routes of the admin panel: the sign-in page, and the six sections behind the session guard inside the panel shell.
@@ -25,7 +26,7 @@ export const adminRoutes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        title: 'Resumen · Panel',
+        title: 'Resumen',
         loadComponent: () =>
           import('./dashboard/pages/dashboard-page.component').then(
             (module) => module.DashboardPage,
@@ -33,7 +34,8 @@ export const adminRoutes: Routes = [
       },
       {
         path: 'productos',
-        title: 'Productos · Panel',
+        title: 'Productos',
+        canActivate: [lowProfitLinkGuard],
         loadComponent: () =>
           import('./products/pages/products-page.component').then((module) => module.ProductsPage),
       },
@@ -44,19 +46,19 @@ export const adminRoutes: Routes = [
       },
       {
         path: 'alertas',
-        title: 'Alertas · Panel',
+        title: 'Alertas',
         loadComponent: () =>
           import('./alerts/pages/alerts-page.component').then((module) => module.AlertsPage),
       },
       {
         path: 'actualizaciones',
-        title: 'Actualizaciones · Panel',
+        title: 'Actualizaciones',
         loadComponent: () =>
           import('./sync/pages/sync-page.component').then((module) => module.SyncPage),
       },
       {
         path: 'actualizaciones/:runId',
-        title: 'Detalle de la actualización · Panel',
+        title: 'Detalle de la actualización',
         loadComponent: () =>
           import('./sync/pages/sync-run-page.component').then((module) => module.SyncRunPage),
       },
@@ -64,7 +66,7 @@ export const adminRoutes: Routes = [
       { path: 'sync/:runId', redirectTo: 'actualizaciones/:runId' },
       {
         path: 'ajustes',
-        title: 'Ajustes · Panel',
+        title: 'Ajustes',
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./settings/pages/settings-page.component').then((module) => module.SettingsPage),

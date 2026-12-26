@@ -1,7 +1,12 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
   input,
   linkedSignal,
   output,
@@ -17,9 +22,9 @@ import {
 import { ErrorMessage, formMessages } from '../../../../../core/errors/error-messages';
 import { FieldCodes, fieldError } from '../../../../../core/errors/field-errors';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
-import { CardComponent } from '../../../../../shared/ui/card/card.component';
 import { ChoiceGroupComponent } from '../../../../../shared/ui/choice-group/choice-group.component';
 import { NumberFieldComponent } from '../../../../../shared/ui/number-field/number-field.component';
+import { SectionHeaderComponent } from '../../../../../shared/ui/section-header/section-header.component';
 import { SelectFieldComponent } from '../../../../../shared/ui/select-field/select-field.component';
 import { PricingChange } from '../../data-access/pricing-change';
 import { percentExample, roundingOptions, strategyChoices } from '../../data-access/pricing-labels';
@@ -33,6 +38,7 @@ import {
 import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
 import { PricingActionBarComponent } from '../pricing-action-bar/pricing-action-bar.component';
 import { PriceRangeEditorComponent } from '../price-range-editor/price-range-editor.component';
+import { focusFirstError } from '../../../../../shared/util/focus-first-error';
 
 type SettingsField =
   'activeBaseStrategy' | 'basePercent' | 'roundingMode' | 'minProfit' | 'costChangeAlertPercent';
@@ -73,18 +79,21 @@ const isRoundingMode = (value: string): value is RoundingMode =>
   selector: 'app-general-profit-form',
   imports: [
     ButtonComponent,
-    CardComponent,
     ChoiceGroupComponent,
     ErrorSummaryComponent,
     NumberFieldComponent,
     PriceRangeEditorComponent,
     PricingActionBarComponent,
+    SectionHeaderComponent,
     SelectFieldComponent,
   ],
   templateUrl: './general-profit-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GeneralProfitFormComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
   /** General pricing settings saved today. */
   readonly settings = input.required<PricingSettings>();
   /** Ranges saved today, cheapest first. */
@@ -134,6 +143,14 @@ export class GeneralProfitFormComponent {
     ),
   );
 
+  constructor() {
+    effect(() => {
+      if (this.errors().length > 0) {
+        this.showFirstError();
+      }
+    });
+  }
+
   protected errorOf(field: SettingsField, value: number | null): string | null {
     if (this.isSubmitted() && value === null) {
       return formMessages.requiredValue;
@@ -157,6 +174,7 @@ export class GeneralProfitFormComponent {
       !isBaseStrategy(strategy) ||
       !isRoundingMode(roundingMode)
     ) {
+      this.showFirstError();
       return;
     }
     this.reviewRequested.emit({
@@ -182,5 +200,9 @@ export class GeneralProfitFormComponent {
       minProfit: this.minProfit(),
       costChangeAlertPercent: this.costChangeAlertPercent(),
     };
+  }
+
+  private showFirstError(): void {
+    afterNextRender(() => focusFirstError(this.host.nativeElement), { injector: this.injector });
   }
 }

@@ -22,7 +22,7 @@ describe('AdminProductListComponent', () => {
     await renderList();
 
     expect(screen.getAllByText('Khamrah EDP').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('100 ml · Unisex').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('100 ml').length).toBeGreaterThan(0);
     expect(screen.queryByText('Khamrah EDP 100ml Unisex')).toBeNull();
   });
 

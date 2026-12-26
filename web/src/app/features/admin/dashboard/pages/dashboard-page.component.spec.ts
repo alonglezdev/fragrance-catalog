@@ -16,7 +16,12 @@ const allClear = (overrides: Partial<Dashboard> = {}): Dashboard => ({
   endingExceptions: { count: 0, examples: [] },
   unreviewedAlerts: { count: 0, examples: [], remainingCount: 0 },
   latestRun: syncRun({ startedAt: '2026-12-17T10:00:00Z', finishedAt: '2026-12-17T10:20:00Z' }),
-  schedule: { isDailySyncOn: true, dailySyncTime: '04:00:00', nextRunAt: daysAgo(-1) },
+  schedule: {
+    isDailySyncOn: true,
+    dailySyncTime: '04:00:00',
+    nextRunAt: daysAgo(-1),
+    lastSucceededAt: daysAgo(1),
+  },
   ...overrides,
 });
 
@@ -31,6 +36,7 @@ const withPendings = (): Dashboard =>
           displayName: 'Khamrah EDP',
           sizeMl: 100,
           gender: 'Men',
+          pieceCount: null,
           profit: -120,
           appliedRuleType: 'ProductRule',
           appliedRuleId: 'rule-1',
@@ -41,6 +47,7 @@ const withPendings = (): Dashboard =>
           displayName: 'Asad EDP',
           sizeMl: 100,
           gender: 'Men',
+          pieceCount: null,
           profit: -40,
           appliedRuleType: 'BaseRange',
           appliedRuleId: null,
@@ -54,6 +61,7 @@ const withPendings = (): Dashboard =>
         targetName: 'Lattafa',
         targetSizeMl: null,
         targetGender: null,
+        targetPieceCount: null,
         startsAt: '2026-12-20T06:00:00Z',
         lossProductCount: 4,
       },
@@ -67,6 +75,7 @@ const withPendings = (): Dashboard =>
           targetName: 'Afnan',
           targetSizeMl: null,
           targetGender: null,
+          targetPieceCount: null,
           endsAt: '2026-12-21T06:00:00Z',
         },
       ],
@@ -81,6 +90,7 @@ const withPendings = (): Dashboard =>
           displayName: 'Yara',
           sizeMl: 100,
           gender: 'Men',
+          pieceCount: null,
           profit: 200,
           changePercent: 16.4,
           appliedRuleType: 'BaseRange',
@@ -95,7 +105,12 @@ const withPendings = (): Dashboard =>
       failureReason: 'Interrupted',
       processedProductCount: 275,
     }),
-    schedule: { isDailySyncOn: false, dailySyncTime: '04:00:00', nextRunAt: null },
+    schedule: {
+      isDailySyncOn: false,
+      dailySyncTime: '04:00:00',
+      nextRunAt: null,
+      lastSucceededAt: daysAgo(19),
+    },
   });
 
 describe('DashboardPage', () => {
@@ -127,13 +142,13 @@ describe('DashboardPage', () => {
     return result;
   };
 
-  const cardTitles = () =>
+  const itemTitles = () =>
     screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim());
 
   it('lists what needs attention, most urgent first', async () => {
     await renderPage(withPendings());
 
-    expect(cardTitles()).toEqual([
+    expect(itemTitles()).toEqual([
       '5 perfumes se venden con pérdida',
       '1 oferta programada va a dar pérdida',
       'La última actualización se interrumpió',
@@ -148,20 +163,32 @@ describe('DashboardPage', () => {
 
     expect(
       screen
-        .getByRole('link', { name: 'Khamrah EDP · pierdes $120 100 ml · Caballero' })
+        .getByRole('link', { name: 'Khamrah EDP 100 ml Caballero pierdes $120' })
         .getAttribute('href'),
     ).toBe('/admin/precios/excepciones/rule-1');
     expect(
       screen
-        .getByRole('link', { name: 'Asad EDP · pierdes $40 100 ml · Caballero' })
+        .getByRole('link', { name: 'Asad EDP 100 ml Caballero pierdes $40' })
         .getAttribute('href'),
     ).toBe('/admin/productos?q=Asad%20EDP%20100ml');
-    expect(screen.getByRole('link', { name: 'y 3 más' }).getAttribute('href')).toBe(
-      '/admin/productos?mostrar=con-perdida',
-    );
     expect(screen.getByRole('link', { name: 'Ver en Productos' }).getAttribute('href')).toBe(
       '/admin/productos?mostrar=con-perdida',
     );
+  });
+
+  it('writes money lost in the danger color and any other note without color', async () => {
+    await renderPage(withPendings());
+
+    expect(screen.getByText('pierdes $120').parentElement?.className).toContain('text-danger');
+    expect(screen.getByText('costo +16%').parentElement?.className).not.toContain('text-danger');
+  });
+
+  it('tells a failed update once, as a pending item with how far it got', async () => {
+    await renderPage(withPendings());
+
+    expect(screen.getByText('Revisó 275 de 973 perfumes')).toBeTruthy();
+    expect(screen.getByText('Última finalizada hace 19 días')).toBeTruthy();
+    expect(screen.queryByText(/^Última actualización:/)).toBeNull();
   });
 
   it('leads each other pending item to the place that deals with it', async () => {
@@ -176,17 +203,12 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('link', { name: 'Encenderla en Ajustes' }).getAttribute('href')).toBe(
       '/admin/ajustes',
     );
-    expect(
-      screen.getByRole('link', { name: /Afnan · termina el 20 dic/ }).getAttribute('href'),
-    ).toBe('/admin/precios/excepciones/rule-3');
-    expect(
-      screen
-        .getByRole('link', { name: 'Yara · costo +16% 100 ml · Caballero' })
-        .getAttribute('href'),
-    ).toBe('/admin/productos?q=Yara%20EDP%20100ml');
-    expect(screen.getByRole('link', { name: 'y 4 más' }).getAttribute('href')).toBe(
-      '/admin/alertas',
+    expect(screen.getByRole('link', { name: 'Afnan termina el 20 dic' }).getAttribute('href')).toBe(
+      '/admin/precios/excepciones/rule-3',
     );
+    expect(
+      screen.getByRole('link', { name: 'Yara 100 ml Caballero costo +16%' }).getAttribute('href'),
+    ).toBe('/admin/productos?q=Yara%20EDP%20100ml');
     expect(screen.getByRole('link', { name: 'Ir a Alertas' }).getAttribute('href')).toBe(
       '/admin/alertas',
     );
@@ -198,7 +220,7 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('heading', { name: 'Todo en orden' })).toBeTruthy();
     expect(screen.getByText('Sin pérdidas, alertas ni excepciones por terminar.')).toBeTruthy();
     expect(screen.queryByRole('list', { name: /Pendientes/ })).toBeNull();
-    expect(screen.getByText('Finalizada')).toBeTruthy();
+    expect(screen.getByText(/^Última actualización: 17 dic/)).toBeTruthy();
     expect(screen.getByText(/^Próxima actualización: /)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Ver actualizaciones' }).getAttribute('href')).toBe(
       '/admin/actualizaciones',
@@ -219,12 +241,12 @@ describe('DashboardPage', () => {
   it('lists alerts only by count when their perfumes are already shown as losses', async () => {
     await renderPage(allClear({ unreviewedAlerts: { count: 2, examples: [], remainingCount: 0 } }));
 
-    const card = screen
+    const item = screen
       .getByRole('heading', { name: '2 alertas sin revisar' })
-      .closest('app-attention-card');
-    expect(card).toBeTruthy();
+      .closest('app-attention-item');
+    expect(item).toBeTruthy();
     expect(
-      within(card as HTMLElement)
+      within(item as HTMLElement)
         .getAllByRole('link')
         .map((link) => link.textContent?.trim()),
     ).toEqual(['Ir a Alertas']);

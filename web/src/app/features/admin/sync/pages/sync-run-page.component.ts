@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { adminSyncPath } from '../../../../core/navigation/admin-links';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
-import { CardComponent } from '../../../../shared/ui/card/card.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { ProductNameComponent } from '../../../../shared/ui/product-name/product-name.component';
+import { RowListDirective } from '../../../../shared/ui/row-list/row-list.directive';
+import { SectionHeaderComponent } from '../../../../shared/ui/section-header/section-header.component';
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
 import { syncRunErrorLabels } from '../data-access/sync-labels';
 import { SyncRunStore } from '../data-access/sync-run.store';
@@ -19,9 +20,10 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
     RouterLink,
     BadgeComponent,
     ButtonComponent,
-    CardComponent,
     EmptyStateComponent,
     ProductNameComponent,
+    RowListDirective,
+    SectionHeaderComponent,
     SkeletonComponent,
   ],
   providers: [SyncRunStore],
@@ -32,7 +34,4 @@ export class SyncRunPage {
   protected readonly store = inject(SyncRunStore);
   protected readonly syncPath = adminSyncPath;
   protected readonly labels = syncRunErrorLabels;
-  protected readonly errorHeading = computed(() =>
-    syncRunErrorLabels.heading(this.store.errors().length),
-  );
 }

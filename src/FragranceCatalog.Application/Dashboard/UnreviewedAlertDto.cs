@@ -11,6 +11,7 @@ namespace FragranceCatalog.Application.Dashboard;
 /// <param name="DisplayName">Name customers see.</param>
 /// <param name="SizeMl">Bottle size, or null when unknown.</param>
 /// <param name="Gender">Audience of the perfume.</param>
+/// <param name="PieceCount">Number of pieces when it is a gift set, or null when it is a single bottle.</param>
 /// <param name="Profit">Profit of the current price.</param>
 /// <param name="ChangePercent">Signed change of the cost, only for a cost change.</param>
 /// <param name="AppliedRuleType">What sets the price, so the summary links to the exception or to the product list.</param>
@@ -22,6 +23,7 @@ public sealed record UnreviewedAlertDto(
     string DisplayName,
     int? SizeMl,
     Gender Gender,
+    int? PieceCount,
     decimal Profit,
     decimal? ChangePercent,
     AppliedRuleType AppliedRuleType,

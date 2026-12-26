@@ -11,8 +11,8 @@ import {
 } from '../../../../core/navigation/admin-links';
 import { searchableText } from '../../../../shared/util/searchable-text';
 
-/** Which perfumes to list by their state: hidden, featured, priced by an exception, or sold below their cost. */
-export type ProductStateFilter = '' | 'hidden' | 'featured' | 'exception' | 'loss';
+/** Which perfumes to list by their state: hidden, featured, priced by an exception, under the minimum profit, or sold below their cost. */
+export type ProductStateFilter = '' | 'hidden' | 'featured' | 'exception' | 'lowProfit' | 'loss';
 
 /** What narrows the product list of the panel. */
 export interface ProductFilters {
@@ -22,10 +22,8 @@ export interface ProductFilters {
   readonly brandName: string;
   /** Only this audience, or an empty string for all. */
   readonly gender: Gender | '';
-  /** Only hidden, featured, exception-priced or loss-making products, or an empty string for all. */
+  /** Only the products in this state, or an empty string for all. */
   readonly state: ProductStateFilter;
-  /** Only products earning less than the minimum. */
-  readonly isLowProfitOnly: boolean;
   /** Whether products that left the supplier catalog are listed too. */
   readonly includeDiscontinued: boolean;
 }
@@ -39,7 +37,6 @@ export const emptyProductFilters: ProductFilters = {
   brandName: '',
   gender: '',
   state: '',
-  isLowProfitOnly: false,
   includeDiscontinued: false,
 };
 
@@ -54,6 +51,8 @@ const matchesState = (product: AdminProduct, state: ProductStateFilter): boolean
       return product.isFeatured;
     case 'exception':
       return product.appliedRuleType === 'ProductRule' || product.appliedRuleType === 'BrandRule';
+    case 'lowProfit':
+      return product.isLowProfit;
     case 'loss':
       return product.profit < 0;
     default:
@@ -73,7 +72,6 @@ export function filterProducts(
       (filters.brandName === '' || product.brandName === filters.brandName) &&
       (filters.gender === '' || product.gender === filters.gender) &&
       matchesState(product, filters.state) &&
-      (!filters.isLowProfitOnly || product.isLowProfit) &&
       (filters.includeDiscontinued || !product.isDiscontinued),
   );
 }
@@ -99,17 +97,18 @@ export const productListParamNames = {
   brand: 'marca',
   gender: 'genero',
   state: productStateParam,
-  lowProfit: 'ganancia',
   discontinued: 'descontinuados',
   page: 'pagina',
 } as const;
 
-const lowProfitUrlValue = 'baja';
+/** Value of the state parameter that lists the perfumes under the minimum profit. */
+export const productsWithLowProfitValue = 'ganancia-baja';
 
 const urlValueByState: Readonly<Record<Exclude<ProductStateFilter, ''>, string>> = {
   hidden: 'ocultos',
   featured: 'destacados',
   exception: 'con-excepcion',
+  lowProfit: productsWithLowProfitValue,
   loss: productsWithLossValue,
 };
 
@@ -147,7 +146,6 @@ export function productListFromQueryParams(params: Params): ProductListState {
       brandName: textParam(params, productListParamNames.brand),
       gender: genderByUrlValue[textParam(params, productListParamNames.gender)] ?? '',
       state: stateByUrlValue[textParam(params, productListParamNames.state)] ?? '',
-      isLowProfitOnly: textParam(params, productListParamNames.lowProfit) === lowProfitUrlValue,
       includeDiscontinued:
         textParam(params, productListParamNames.discontinued) === catalogFilterOnValue,
     },
@@ -163,7 +161,6 @@ export function queryParamsFromProductList(state: ProductListState): Params {
     [productListParamNames.brand]: filters.brandName || null,
     [productListParamNames.gender]: genderUrlValue(filters.gender),
     [productListParamNames.state]: filters.state === '' ? null : urlValueByState[filters.state],
-    [productListParamNames.lowProfit]: filters.isLowProfitOnly ? lowProfitUrlValue : null,
     [productListParamNames.discontinued]: filters.includeDiscontinued ? catalogFilterOnValue : null,
     [productListParamNames.page]: page === firstPage ? null : page,
   };
@@ -175,7 +172,6 @@ export function activeFilterCount(filters: ProductFilters): number {
     filters.brandName !== '',
     filters.gender !== '',
     filters.state !== '',
-    filters.isLowProfitOnly,
     filters.includeDiscontinued,
   ].filter(Boolean).length;
 }

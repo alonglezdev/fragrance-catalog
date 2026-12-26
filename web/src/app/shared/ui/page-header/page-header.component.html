@@ -40,6 +40,9 @@
     }
     <div class="flex min-w-0 flex-1 basis-56 flex-col gap-1">
       <h1 class="font-display text-title text-balance">{{ title() }}</h1>
+      @if (step(); as text) {
+        <p class="text-small text-muted">{{ text }}</p>
+      }
       @if (description(); as text) {
         <p class="text-small text-pretty text-muted">{{ text }}</p>
       }

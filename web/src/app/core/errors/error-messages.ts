@@ -35,7 +35,7 @@ const messagesByCode: Readonly<Record<ApiErrorCode, MessageTemplate>> = {
   MessageTemplateRequired: 'Escribe el mensaje de WhatsApp.',
   MessageTemplateTooLong: 'El mensaje de WhatsApp puede tener hasta 500 caracteres.',
   UnknownPlaceholder: (placeholder) =>
-    `El marcador ${placeholder} no existe. Usa {product}, {brand}, {size} o {price}.`,
+    `El marcador ${placeholder} no existe. Usa {perfume}, {marca}, {tamaño} o {precio}.`,
   InvalidInstagramUrl:
     'El enlace de Instagram debe empezar con https://instagram.com/ (por ejemplo https://instagram.com/tutienda).',
   InvalidFacebookUrl:

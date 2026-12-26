@@ -16,10 +16,11 @@
         <li>
           <button
             type="button"
-            class="flex min-h-11 w-full items-center px-3 py-2 text-left text-small hover:bg-surface-sunken"
+            class="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-small hover:bg-surface-sunken"
             (click)="choose(target)"
           >
             @if (target.perfume; as perfume) {
+              <app-product-thumbnail aria-hidden="true" [imageUrl]="target.imageUrl" />
               <app-product-name [product]="perfume" [brandName]="target.brandName" />
             } @else {
               {{ target.label }}

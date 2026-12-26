@@ -28,8 +28,8 @@
     <p class="line-clamp-2 min-h-two-lines text-small font-medium text-pretty text-ink">
       {{ product().displayName }}
     </p>
-    @if (facts()) {
-      <p class="text-caption text-muted">{{ facts() }}</p>
+    @if (facts().length > 0) {
+      <app-fact-columns class="text-caption text-muted" [facts]="facts()" />
     }
     <p [class]="layout().price" class="flex flex-wrap items-baseline gap-x-2 pt-1 tabular-nums">
       <span class="text-body font-semibold text-ink">{{ product().price | price }}</span>

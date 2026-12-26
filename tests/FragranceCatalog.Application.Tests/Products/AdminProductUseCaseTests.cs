@@ -62,6 +62,17 @@ public sealed class AdminProductUseCaseTests
     }
 
     [Fact]
+    public async Task ListAdminProducts_GiftSet_TellsItsPieces()
+    {
+        _store.Records.Add(Record(775m) with { Name = "Asad Estuche 3 Piezas Caballero EDP 100ml + Desodorante 150ml + Miniatura 10ml" });
+        _store.Records.Add(Record(775m) with { Name = "Yara EDP 100ml" });
+
+        var products = await ListAsync(new AdminProductFilter());
+
+        products.Select(product => product.PieceCount).ShouldBe([3, null], ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task ListAdminProducts_NameWithItsBrandAfterBy_RemovesTheBrandFromTheDisplayName()
     {
         _store.Records.Add(Record(775m) with { Name = "Yara by LATTAFA EDP 100ml Caballero" });

@@ -27,9 +27,9 @@ import {
   productsPricedBy,
 } from '../data-access/exception-draft';
 import { previewRequestOf } from '../data-access/pricing-change';
-import { exceptionFormTitles } from '../data-access/pricing-labels';
+import { exceptionFormTitles, exceptionSteps } from '../data-access/pricing-labels';
 import { PricingStore } from '../data-access/pricing.store';
-import { injectReviewStep } from './review-step';
+import { flowPageClasses, injectReviewStep } from './review-step';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 const firstStepProgress = 50;
@@ -62,6 +62,7 @@ export class ExceptionPage {
   protected readonly now = new Date();
   protected readonly pricingPath = adminPricingPath;
   protected readonly firstStepProgress = firstStepProgress;
+  protected readonly step = exceptionSteps.define;
   private readonly ruleId = this.route.snapshot.paramMap.get('ruleId');
   protected readonly isEditing = this.ruleId !== null;
   protected readonly preselectedProductId =
@@ -71,6 +72,7 @@ export class ExceptionPage {
   protected readonly isRuleMissing = computed(() => this.isEditing && this.rule() === null);
   protected readonly reviewStep = injectReviewStep(this.store);
   protected readonly isReviewing = computed(() => this.reviewStep.review() !== null);
+  protected readonly pageClasses = computed(() => flowPageClasses(this.isReviewing()));
   private readonly isFormDirty = signal(false);
   private readonly isSaved = signal(false);
   private readonly hasUnsavedChanges = computed(

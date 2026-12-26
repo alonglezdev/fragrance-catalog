@@ -4,12 +4,9 @@ import { CatalogProductDetail } from '../../../../core/api/api-models';
 import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { InViewDirective } from '../../../../shared/ui/in-view/in-view.directive';
+import { FactColumnsComponent } from '../../../../shared/ui/fact-columns/fact-columns.component';
 import { PricePipe } from '../../../../shared/util/price.pipe';
-import {
-  perfumeFactsLabel,
-  perfumePageTexts,
-  storePromises,
-} from '../../data-access/catalog-labels';
+import { perfumeFacts, perfumePageTexts, storePromises } from '../../data-access/catalog-labels';
 import { listingParamNames } from '../../data-access/listing-filters';
 import { FragranceNotesComponent } from '../fragrance-notes/fragrance-notes.component';
 import { ProductGalleryComponent } from '../product-gallery/product-gallery.component';
@@ -24,6 +21,7 @@ const longTitleLength = 60;
 @Component({
   selector: 'app-product-details',
   imports: [
+    FactColumnsComponent,
     RouterLink,
     BadgeComponent,
     ButtonComponent,
@@ -46,7 +44,7 @@ export class ProductDetailsComponent {
   protected readonly brandQueryParams = computed(() => ({
     [listingParamNames.brand]: this.product().brandSlug,
   }));
-  protected readonly facts = computed(() => perfumeFactsLabel(this.product()));
+  protected readonly facts = computed(() => perfumeFacts(this.product()));
   protected readonly titleClasses = computed(() =>
     this.product().displayName.length > longTitleLength ? 'text-subtitle' : 'text-title',
   );

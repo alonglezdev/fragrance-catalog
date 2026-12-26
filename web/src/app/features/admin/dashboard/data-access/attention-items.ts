@@ -1,5 +1,4 @@
 import { Dashboard, SyncRun } from '../../../../core/api/api-models';
-import { syncFailureHeadline } from '../../../../core/errors/sync-error-messages';
 import {
   adminAlertsPath,
   adminExceptionPath,
@@ -21,37 +20,34 @@ import {
   lastSyncAgoText,
   turnOnDailySyncLabel,
 } from '../../../../core/sync-schedule/sync-schedule-notice';
-import { RuleTarget, targetPerfumeOf, targetText } from '../../../../core/price-source/rule-target';
-import { PerfumeIdentity, perfumeText } from '../../../../shared/util/perfume-text';
+import { RuleTarget, targetPerfumeOf } from '../../../../core/price-source/rule-target';
+import { PerfumeIdentity } from '../../../../shared/util/perfume-text';
 import { dashboardLabels as labels } from './dashboard-labels';
 
-/** How urgent a pending item is: money lost or an update broken, something to plan, or something to read. */
-export type AttentionTone = 'danger' | 'warning' | 'neutral';
-
 /** One example of a pending item, linked to where it is fixed. */
-export interface AttentionRow {
+export interface AttentionRow extends Pick<PanelLink, 'path' | 'queryParams'> {
+  /** Unique within its item. */
+  readonly id: string;
   /** The perfume, or null when the example is a brand. */
   readonly perfume: PerfumeIdentity | null;
-  /** What is happening to it, such as "pierdes $120". */
-  readonly note: string;
-  /** Where the line leads, with the whole line as its text. */
-  readonly link: PanelLink;
+  /** Name of the perfume or the brand. */
+  readonly name: string;
+  /** What is happening to it, one line each, such as "pierdes $120". */
+  readonly notes: readonly string[];
+  /** Whether the note is money lost today, which the panel writes in the danger color. */
+  readonly isLoss: boolean;
 }
 
 /** Something the administrator should look at, with examples and the one action that deals with it. */
-export interface AttentionCard {
+export interface AttentionItem {
   /** Stable name of the item. */
   readonly id: string;
-  /** How urgent it is. */
-  readonly tone: AttentionTone;
   /** The sentence with the count. */
   readonly title: string;
-  /** A second line that explains it, or null. */
-  readonly detail: string | null;
+  /** Lines that explain it, or none when the title says it all. */
+  readonly details: readonly string[];
   /** The first examples. */
   readonly rows: readonly AttentionRow[];
-  /** "y N más", leading to the rest, or null when every example is listed. */
-  readonly more: PanelLink | null;
   /** The action of the item. */
   readonly action: PanelLink;
 }
@@ -61,27 +57,40 @@ export const endingExceptionDays = 7;
 
 const exampleCount = 3;
 
-const moreLink = (count: number, shown: number, target: PanelLink): PanelLink | null =>
-  count > shown ? { ...target, label: labels.more(count - shown) } : null;
-
 const perfumeRow = (note: string, perfume: PricedPerfume & PerfumeIdentity): AttentionRow => {
-  const target =
+  const { path, queryParams } =
     isPricedByException(perfume) && perfume.appliedRuleId
-      ? { path: adminExceptionPath(perfume.appliedRuleId) }
+      ? { path: adminExceptionPath(perfume.appliedRuleId), queryParams: undefined }
       : productsSearchLink(perfume);
-  return { perfume, note, link: { ...target, label: labels.row(perfumeText(perfume), note) } };
+  return {
+    id: perfume.productId,
+    perfume,
+    name: perfume.displayName,
+    notes: [note],
+    isLoss: false,
+    path,
+    ...(queryParams ? { queryParams } : {}),
+  };
 };
 
-const exceptionRow = (note: string, exception: RuleTarget & { ruleId: string }): AttentionRow => ({
-  perfume: targetPerfumeOf(exception),
-  note,
-  link: {
-    label: labels.row(targetText(exception), note),
-    path: adminExceptionPath(exception.ruleId),
-  },
+const lossRow = (loss: PricedPerfume & PerfumeIdentity & { profit: number }): AttentionRow => ({
+  ...perfumeRow(labels.lossNote(loss.profit), loss),
+  isLoss: true,
 });
 
-const lossesCard = (dashboard: Dashboard): AttentionCard | null => {
+const exceptionRow = (
+  notes: readonly string[],
+  exception: RuleTarget & { ruleId: string },
+): AttentionRow => ({
+  id: exception.ruleId,
+  perfume: targetPerfumeOf(exception),
+  name: exception.targetName,
+  notes,
+  isLoss: false,
+  path: adminExceptionPath(exception.ruleId),
+});
+
+const lossesItem = (dashboard: Dashboard): AttentionItem | null => {
   const { count, examples } = dashboard.lossProducts;
   if (count === 0) {
     return null;
@@ -93,16 +102,14 @@ const lossesCard = (dashboard: Dashboard): AttentionCard | null => {
   };
   return {
     id: 'losses',
-    tone: 'danger',
     title: labels.lossTitle(count),
-    detail: null,
-    rows: examples.map((loss) => perfumeRow(labels.lossNote(loss.profit), loss)),
-    more: moreLink(count, examples.length, action),
+    details: [],
+    rows: examples.map(lossRow),
     action,
   };
 };
 
-const scheduledLossesCard = (dashboard: Dashboard): AttentionCard | null => {
+const scheduledLossesItem = (dashboard: Dashboard): AttentionItem | null => {
   const scheduled = dashboard.scheduledLossExceptions;
   if (scheduled.length === 0) {
     return null;
@@ -111,16 +118,14 @@ const scheduledLossesCard = (dashboard: Dashboard): AttentionCard | null => {
   const examples = scheduled.slice(0, exampleCount);
   return {
     id: 'scheduled-losses',
-    tone: 'danger',
     title: labels.scheduledLossTitle(scheduled.length),
-    detail: null,
+    details: [],
     rows: examples.map((exception) =>
       exceptionRow(
-        labels.scheduledLossNote(exception.startsAt, exception.lossProductCount),
+        labels.scheduledLossNotes(exception.startsAt, exception.lossProductCount),
         exception,
       ),
     ),
-    more: moreLink(scheduled.length, examples.length, pricingLink),
     action:
       scheduled.length === 1 && examples[0]
         ? { label: labels.editException, path: adminExceptionPath(examples[0].ruleId) }
@@ -128,7 +133,7 @@ const scheduledLossesCard = (dashboard: Dashboard): AttentionCard | null => {
   };
 };
 
-const failedSyncCard = (latestRun: SyncRun | null): AttentionCard | null => {
+const failedSyncItem = (latestRun: SyncRun | null): AttentionItem | null => {
   if (!latestRun) {
     return null;
   }
@@ -138,32 +143,28 @@ const failedSyncCard = (latestRun: SyncRun | null): AttentionCard | null => {
   }
   return {
     id: 'failed-sync',
-    tone: 'danger',
     title: outcome === 'Interrupted' ? labels.interruptedTitle : labels.failedTitle,
-    detail: syncFailureHeadline(latestRun),
+    details: labels.failedSyncDetails(latestRun),
     rows: [],
-    more: null,
     action: { label: labels.showDetail, path: adminSyncRunPath(latestRun.id) },
   };
 };
 
-const dailySyncOffCard = (dashboard: Dashboard, now: Date): AttentionCard | null => {
+const dailySyncOffItem = (dashboard: Dashboard, now: Date): AttentionItem | null => {
   if (dashboard.schedule.isDailySyncOn) {
     return null;
   }
-  const lastRun = dashboard.latestRun;
+  const { lastSucceededAt } = dashboard.schedule;
   return {
     id: 'daily-sync-off',
-    tone: 'warning',
     title: labels.dailySyncOffTitle,
-    detail: lastRun ? lastSyncAgoText(lastRun.finishedAt ?? lastRun.startedAt, now) : null,
+    details: lastSucceededAt ? [lastSyncAgoText(lastSucceededAt, now)] : [],
     rows: [],
-    more: null,
     action: { label: turnOnDailySyncLabel, path: adminSettingsPath },
   };
 };
 
-const endingCard = (dashboard: Dashboard): AttentionCard | null => {
+const endingItem = (dashboard: Dashboard): AttentionItem | null => {
   const { count, examples } = dashboard.endingExceptions;
   if (count === 0) {
     return null;
@@ -171,35 +172,33 @@ const endingCard = (dashboard: Dashboard): AttentionCard | null => {
   const action: PanelLink = { label: labels.showInPricing, path: adminPricingPath };
   return {
     id: 'ending',
-    tone: 'warning',
     title: labels.endingTitle(count, endingExceptionDays),
-    detail: null,
-    rows: examples.map((exception) => exceptionRow(labels.endingNote(exception.endsAt), exception)),
-    more: moreLink(count, examples.length, action),
+    details: [],
+    rows: examples.map((exception) =>
+      exceptionRow([labels.endingNote(exception.endsAt)], exception),
+    ),
     action,
   };
 };
 
-const alertsCard = (dashboard: Dashboard): AttentionCard | null => {
-  const { count, examples, remainingCount } = dashboard.unreviewedAlerts;
+const alertRow = (alert: Dashboard['unreviewedAlerts']['examples'][number]): AttentionRow => {
+  if (alert.changePercent !== null) {
+    return perfumeRow(labels.costChangeNote(alert.changePercent), alert);
+  }
+  return alert.profit < 0 ? lossRow(alert) : perfumeRow(labels.lowProfitNote(alert.profit), alert);
+};
+
+const alertsItem = (dashboard: Dashboard): AttentionItem | null => {
+  const { count, examples } = dashboard.unreviewedAlerts;
   if (count === 0) {
     return null;
   }
   const action: PanelLink = { label: labels.goToAlerts, path: adminAlertsPath };
   return {
     id: 'alerts',
-    tone: 'neutral',
     title: labels.alertsTitle(count),
-    detail: null,
-    rows: examples.map((alert) =>
-      perfumeRow(
-        alert.changePercent === null
-          ? labels.lowProfitNote(alert.profit)
-          : labels.costChangeNote(alert.changePercent),
-        alert,
-      ),
-    ),
-    more: remainingCount > 0 ? { ...action, label: labels.more(remainingCount) } : null,
+    details: [],
+    rows: examples.map(alertRow),
     action,
   };
 };
@@ -208,13 +207,13 @@ const alertsCard = (dashboard: Dashboard): AttentionCard | null => {
  * What needs attention today, most urgent first: perfumes sold at a loss, offers that will sell at a loss, a broken
  * update, the daily update switched off, exceptions about to stop and alerts nobody has reviewed. Empty when all is fine.
  */
-export function attentionCardsOf(dashboard: Dashboard, now: Date): AttentionCard[] {
+export function attentionItemsOf(dashboard: Dashboard, now: Date): AttentionItem[] {
   return [
-    lossesCard(dashboard),
-    scheduledLossesCard(dashboard),
-    failedSyncCard(dashboard.latestRun),
-    dailySyncOffCard(dashboard, now),
-    endingCard(dashboard),
-    alertsCard(dashboard),
-  ].filter((card): card is AttentionCard => card !== null);
+    lossesItem(dashboard),
+    scheduledLossesItem(dashboard),
+    failedSyncItem(dashboard.latestRun),
+    dailySyncOffItem(dashboard, now),
+    endingItem(dashboard),
+    alertsItem(dashboard),
+  ].filter((item): item is AttentionItem => item !== null);
 }

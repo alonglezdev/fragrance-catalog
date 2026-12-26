@@ -19,16 +19,6 @@
       [attr.aria-label]="accessibleNameOf(section, section.label)"
       class="flex min-h-11 items-center gap-3 rounded-control px-3 text-small hover:bg-surface-raised"
     >
-      <svg
-        viewBox="0 0 24 24"
-        class="size-5"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        aria-hidden="true"
-      >
-        <path [attr.d]="section.iconPath" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
       {{ section.label }}
       @if (section.showsPendingAlerts && pendingAlertsBadge(); as badge) {
         <span
@@ -39,45 +29,19 @@
       }
     </a>
   }
+  @if (showsSignOut()) {
+    <button
+      type="button"
+      class="mt-auto flex min-h-11 items-center rounded-control px-3 text-small hover:bg-surface-raised disabled:opacity-55"
+      [disabled]="signOut.isSigningOut()"
+      (click)="signOut.signOut()"
+    >
+      Cerrar sesión
+    </button>
+  }
 </nav>
 
 <div class="flex min-w-0 flex-1 flex-col">
-  <header
-    class="sticky top-0 z-30 flex min-h-15 items-center justify-between gap-3 border-b border-border bg-surface-raised px-4 py-2 md:px-8"
-  >
-    <p class="truncate text-small text-muted">
-      @if (session.name(); as name) {
-        Hola, {{ name }}
-      } @else if (session.email(); as email) {
-        {{ email }}
-      }
-    </p>
-    @if (showsSignOut()) {
-      <button
-        type="button"
-        class="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-small font-medium text-ink hover:bg-surface-sunken disabled:opacity-55"
-        [disabled]="isSigningOut()"
-        (click)="signOut()"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="size-5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
-        >
-          <path
-            d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        Cerrar sesión
-      </button>
-    }
-  </header>
-
   <main id="panel-contenido" tabindex="-1" [class]="mainClasses()">
     <div class="mx-auto w-full max-w-6xl">
       <router-outlet />

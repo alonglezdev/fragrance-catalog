@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { pricingRule } from '../../../../../../testing/pricing';
 import { PricingPreviewItem } from '../../../../../core/api/api-models';
 import { PricingReview } from '../../data-access/pricing.store';
@@ -12,6 +12,7 @@ const item = (overrides: Partial<PricingPreviewItem>): PricingPreviewItem => ({
   displayName: 'Khamrah EDP',
   sizeMl: 100,
   gender: 'Unisex',
+  pieceCount: null,
   brandName: 'Lattafa',
   cost: 800,
   currentPrice: 1000,
@@ -62,7 +63,7 @@ describe('PricingReviewComponent', () => {
     await renderReview([item({ proposedPrice: 1100 })], false);
 
     expect(screen.getAllByText('Khamrah EDP')).toHaveLength(2);
-    expect(screen.getAllByText('100 ml · Unisex')).toHaveLength(2);
+    expect(screen.getAllByText('100 ml')).toHaveLength(2);
     expect(screen.queryByText('Khamrah EDP 100ml Unisex')).toBeNull();
   });
 
@@ -74,7 +75,6 @@ describe('PricingReviewComponent', () => {
     const crossedOut = screen.getByText('Precio anterior').nextElementSibling;
     expect(crossedOut?.tagName).toBe('S');
     expect(crossedOut?.textContent).toBe('$1,200');
-    expect(screen.queryByText('Precio actual')).toBeNull();
   });
 
   it('says a perfume with the same price is no longer shown as an offer, without a crossed-out price', async () => {
@@ -86,12 +86,62 @@ describe('PricingReviewComponent', () => {
     expect(screen.queryByText('$1,200')).toBeNull();
   });
 
-  it('keeps showing the price before and after for a perfume whose price changes', async () => {
-    await renderReview([item({ proposedPrice: 900, proposedCompareAtPrice: 1000 })], true);
+  it('shows the price of today and after the change, without crossing out the one of today', async () => {
+    const { container } = await renderReview(
+      [item({ proposedPrice: 900, proposedCompareAtPrice: 1000 })],
+      true,
+    );
 
-    expect(screen.getByText('Precio actual')).toBeTruthy();
+    const row = within(screen.getByRole('listitem'));
+    expect(row.getByText('Hoy').nextElementSibling?.textContent.trim()).toBe('$1,000');
+    expect(row.getByText('Después').nextElementSibling?.textContent.trim()).toBe('$900');
+    expect(container.querySelector('s')).toBeNull();
     expect(screen.queryByText('Mismo precio, ahora se muestra como oferta')).toBeNull();
     expect(screen.getByText('$900')).toBeTruthy();
+  });
+
+  const riskCount = (label: string) => screen.getByText(label).nextElementSibling;
+
+  it('sums up how many perfumes would lose money or earn too little before the list', async () => {
+    await renderReview(
+      [
+        item({ productId: 'a', proposedPrice: 500, proposedProfit: -300, isLowProfit: true }),
+        item({ productId: 'b', proposedPrice: 850, proposedProfit: 50, isLowProfit: true }),
+        item({ productId: 'c', proposedPrice: 860, proposedProfit: 60, isLowProfit: true }),
+        item({ productId: 'd', proposedPrice: 1200, proposedProfit: 400 }),
+      ],
+      false,
+      { lossCount: 1, totalLoss: 300 },
+    );
+
+    expect(screen.getByRole('heading', { name: 'Cambian 4 perfumes' })).toBeTruthy();
+    expect(riskCount('Con pérdida')?.textContent.trim()).toBe('1');
+    expect(riskCount('Con pérdida')?.className).toContain('text-danger');
+    expect(riskCount('Con ganancia baja')?.textContent.trim()).toBe('2');
+  });
+
+  it('says there is no risk with zeros and without color', async () => {
+    await renderReview([item({ proposedPrice: 1100 })], false);
+
+    expect(riskCount('Con pérdida')?.textContent.trim()).toBe('0');
+    expect(riskCount('Con pérdida')?.className).not.toContain('text-danger');
+    expect(riskCount('Con ganancia baja')?.textContent.trim()).toBe('0');
+  });
+
+  it('lists the first 100 changes, says so and shows the rest on request', async () => {
+    const changes = Array.from({ length: 130 }, (_, index) =>
+      item({ productId: `p-${index}`, proposedPrice: 1100 }),
+    );
+    await renderReview(changes, false);
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(100);
+    expect(screen.getByText('Aquí ves los primeros 100 de 130.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver los 30 restantes' }));
+
+    expect(await screen.findAllByText('Khamrah EDP')).toHaveLength(131);
+    expect(screen.getAllByRole('listitem')).toHaveLength(130);
+    expect(screen.queryByRole('button', { name: /restantes/ })).toBeNull();
   });
 
   it('marks a price below cost as a loss, in the danger color', async () => {

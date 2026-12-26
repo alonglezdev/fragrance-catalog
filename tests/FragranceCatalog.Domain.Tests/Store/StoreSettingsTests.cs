@@ -56,9 +56,29 @@ public sealed class StoreSettingsTests
     {
         var settings = StoreSettings.CreateDefault();
 
+        settings.Update("Noreli", "", "{marca} {perfume} {tamaño} {precio}");
+
+        settings.WhatsAppMessageTemplate.ShouldBe("{marca} {perfume} {tamaño} {precio}");
+    }
+
+    [Fact]
+    public void Update_TemplateWithEnglishPlaceholders_SavesTheCurrentOnes()
+    {
+        var settings = StoreSettings.CreateDefault();
+
         settings.Update("Noreli", "", "{brand} {product} {size} {price}");
 
-        settings.WhatsAppMessageTemplate.ShouldBe("{brand} {product} {size} {price}");
+        settings.WhatsAppMessageTemplate.ShouldBe("{marca} {perfume} {tamaño} {precio}");
+    }
+
+    [Fact]
+    public void Validate_TemplateThatOnlyFitsWithEnglishPlaceholders_ReportsItAsTooLong()
+    {
+        var template = new string('a', StoreSettings.MaxMessageTemplateLength - "{size}".Length) + "{size}";
+
+        var errors = StoreSettings.Validate("Noreli", "", template);
+
+        errors.ShouldHaveSingleItem().Code.ShouldBe(StoreSettingsErrorCode.MessageTemplateTooLong);
     }
 
     [Fact]
@@ -96,7 +116,7 @@ public sealed class StoreSettingsTests
     [Fact]
     public void FindUnknownPlaceholders_MixedPlaceholders_ReturnsOnlyUnknownOnes()
     {
-        var unknown = StoreSettings.FindUnknownPlaceholders("{product} {name} {price} {name} {color}");
+        var unknown = StoreSettings.FindUnknownPlaceholders("{perfume} {name} {product} {precio} {name} {color}");
 
         unknown.ShouldBe(["{name}", "{color}"]);
     }

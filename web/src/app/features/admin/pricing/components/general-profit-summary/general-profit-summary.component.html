@@ -1,0 +1,25 @@
+<section aria-labelledby="ganancia-general" class="flex flex-col gap-3">
+  <app-section-header title="Ganancia general" headingId="ganancia-general">
+    <a appTextAction [routerLink]="editLink()">Cambiar</a>
+  </app-section-header>
+  @if (isByRanges()) {
+    <dl appRowList class="text-body">
+      @for (line of rangeLines(); track line.id) {
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
+          <dt>{{ line.cost }}</dt>
+          <dd class="font-semibold tabular-nums">{{ line.added }}</dd>
+        </div>
+      }
+    </dl>
+  } @else {
+    <p class="text-body font-semibold">{{ percentText() }}</p>
+  }
+  <dl class="flex flex-col gap-1 text-small">
+    @for (detail of details(); track detail.label) {
+      <div class="flex flex-wrap justify-between gap-x-4">
+        <dt class="text-muted">{{ detail.label }}</dt>
+        <dd>{{ detail.value }}</dd>
+      </div>
+    }
+  </dl>
+</section>

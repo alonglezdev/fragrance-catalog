@@ -29,7 +29,8 @@ describe('ExceptionListComponent', () => {
     ]);
 
     expect(screen.getByText('Khamrah EDP')).toBeTruthy();
-    expect(screen.getByText('100 ml · Unisex')).toBeTruthy();
+    expect(screen.getByText('100 ml')).toBeTruthy();
+    expect(screen.getByText('Unisex')).toBeTruthy();
     expect(screen.getByText('Lattafa')).toBeTruthy();
     expect(
       screen.getByRole('button', {

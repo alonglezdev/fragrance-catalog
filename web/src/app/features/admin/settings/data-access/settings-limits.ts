@@ -14,10 +14,10 @@ export const storeSettingLimits = {
 
 /** Placeholders the WhatsApp message accepts, with what each one becomes. */
 export const messagePlaceholders = [
-  { placeholder: '{product}', meaning: 'Marca y nombre del perfume' },
-  { placeholder: '{brand}', meaning: 'Marca' },
-  { placeholder: '{size}', meaning: 'Tamaño, o nada si no lo tiene' },
-  { placeholder: '{price}', meaning: 'Precio de venta' },
+  { placeholder: '{perfume}', meaning: 'Marca y nombre del perfume' },
+  { placeholder: '{marca}', meaning: 'Marca' },
+  { placeholder: '{tamaño}', meaning: 'Tamaño, o nada si no lo tiene' },
+  { placeholder: '{precio}', meaning: 'Precio de venta' },
 ] as const;
 
 /** Perfume used to show how the WhatsApp message will look. */

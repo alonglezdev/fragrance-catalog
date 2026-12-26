@@ -1,17 +1,15 @@
-<form class="flex flex-col gap-6" novalidate (submit)="submit($event)">
+<form class="flex flex-col gap-10" novalidate (submit)="submit($event)">
   <app-error-summary [errors]="topErrors()" />
 
   <div class="flex flex-col gap-3">
     @if (isEditing()) {
       <p class="text-body font-semibold text-ink">¿Para qué es?</p>
       @if (chosenTarget(); as target) {
-        <div class="rounded-card border border-border bg-surface-raised p-4">
-          @if (target.perfume; as perfume) {
-            <app-product-name [product]="perfume" [brandName]="target.brandName" />
-          } @else {
-            <p class="font-semibold">{{ scopeLabel() }} · {{ target.label }}</p>
-          }
-        </div>
+        @if (target.perfume; as perfume) {
+          <app-product-name [product]="perfume" [brandName]="target.brandName" />
+        } @else {
+          <p class="font-semibold">{{ target.label }}</p>
+        }
       }
       @if (errorOf('target'); as targetError) {
         <p role="alert" class="text-small font-medium text-danger">{{ targetError }}</p>
@@ -25,9 +23,7 @@
         (valueChange)="chooseScope($event)"
       />
       @if (chosenTarget(); as target) {
-        <div
-          class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-raised p-4"
-        >
+        <div class="flex items-center justify-between gap-3">
           <div class="min-w-0" aria-live="polite">
             @if (target.perfume; as perfume) {
               <app-product-name [product]="perfume" [brandName]="target.brandName" />
@@ -35,9 +31,7 @@
               <p class="font-semibold">{{ target.label }}</p>
             }
           </div>
-          <button appButton type="button" variant="secondary" size="sm" (click)="changeTarget()">
-            Cambiar
-          </button>
+          <button appTextAction type="button" (click)="changeTarget()">Cambiar</button>
         </div>
         @if (errorOf('target'); as targetError) {
           <p role="alert" class="text-small font-medium text-danger">{{ targetError }}</p>
@@ -74,41 +68,35 @@
   </div>
 
   @if (example(); as example) {
-    <app-card>
-      <section aria-labelledby="ejemplo-excepcion" class="flex flex-col gap-3">
-        <h2 id="ejemplo-excepcion" class="flex flex-col">
-          <span class="text-caption font-medium tracking-wide text-muted uppercase">Ejemplo</span>
-          <app-product-name
-            class="text-small"
-            [product]="example.perfume"
-            [brandName]="example.brandName"
-          />
-        </h2>
-        <dl class="grid grid-cols-3 items-end gap-3">
-          <div class="flex flex-col gap-1">
-            <dt class="text-caption text-muted">Te cuesta</dt>
-            <dd class="text-body tabular-nums">{{ example.cost | price }}</dd>
-          </div>
-          <div class="flex flex-col gap-1">
-            <dt class="text-caption text-muted">Hoy se vende en</dt>
-            <dd class="text-body tabular-nums">{{ example.todayPrice | price }}</dd>
-          </div>
-          <div class="flex flex-col gap-1" aria-live="polite">
-            <dt class="text-caption text-muted">Con esta excepción</dt>
-            <dd class="text-subtitle font-semibold tabular-nums">
-              @if (example.isLoading) {
-                <app-skeleton class="h-7 w-20" />
-                <span class="sr-only">{{ exampleTexts.loading }}</span>
-              } @else if (example.newPrice !== null) {
-                {{ example.newPrice | price }}
-              } @else {
-                <span class="text-small font-normal text-muted">{{ exampleTexts.unknown }}</span>
-              }
-            </dd>
-          </div>
-        </dl>
-      </section>
-    </app-card>
+    <section aria-labelledby="ejemplo-excepcion" class="flex flex-col gap-3">
+      <h2 id="ejemplo-excepcion" class="text-body font-semibold">Ejemplo</h2>
+      @if (isBrand()) {
+        <app-product-name [product]="example.perfume" [brandName]="example.brandName" />
+      }
+      <dl class="grid grid-cols-3 items-end gap-3">
+        <div class="flex flex-col">
+          <dt class="text-small text-muted">Te cuesta</dt>
+          <dd class="text-body tabular-nums">{{ example.cost | price }}</dd>
+        </div>
+        <div class="flex flex-col">
+          <dt class="text-small text-muted">Hoy se vende en</dt>
+          <dd class="text-body tabular-nums">{{ example.todayPrice | price }}</dd>
+        </div>
+        <div class="flex flex-col" aria-live="polite">
+          <dt class="text-small text-muted">Con esta excepción</dt>
+          <dd class="text-body font-semibold tabular-nums">
+            @if (example.isLoading) {
+              <app-skeleton class="h-6 w-20" />
+              <span class="sr-only">{{ exampleTexts.loading }}</span>
+            } @else if (example.newPrice !== null) {
+              {{ example.newPrice | price }}
+            } @else {
+              <span class="text-small font-normal text-muted">{{ exampleTexts.unknown }}</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
   }
 
   <div class="flex flex-col gap-3">

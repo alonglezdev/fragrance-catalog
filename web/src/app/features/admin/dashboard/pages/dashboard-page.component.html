@@ -1,5 +1,5 @@
-<div class="flex max-w-3xl flex-col gap-6">
-  <app-page-header title="Resumen" [description]="labels.description" />
+<div class="flex flex-col gap-6">
+  <app-page-header title="Resumen" />
 
   @if (store.isLoading()) {
     <div role="status" class="flex flex-col gap-3">
@@ -13,27 +13,24 @@
       <button appButton type="button" (click)="store.retry()">{{ labels.retry }}</button>
     </app-empty-state>
   } @else {
-    @if (store.cards().length > 0) {
-      <ol class="flex flex-col gap-3" aria-label="Pendientes, del más urgente al menos urgente">
-        @for (card of store.cards(); track card.id) {
-          <li><app-attention-card [card]="card" /></li>
+    @if (store.items().length > 0) {
+      <ol appRowList aria-label="Pendientes, del más urgente al menos urgente">
+        @for (item of store.items(); track item.id) {
+          <li><app-attention-item [item]="item" /></li>
         }
       </ol>
     } @else {
-      <section
-        class="flex flex-col gap-1 rounded-card bg-surface-raised p-5 shadow-card"
-        aria-labelledby="todo-en-orden"
-      >
+      <section class="flex flex-col gap-1" aria-labelledby="todo-en-orden">
         <h2 id="todo-en-orden" class="font-display text-subtitle">{{ labels.allClearTitle }}</h2>
         <p class="text-body text-muted">{{ labels.allClearDescription }}</p>
       </section>
     }
 
     <app-latest-sync-line
-      class="border-t border-border pt-4"
       [currentSync]="store.currentSync()"
       [currentPercent]="store.currentPercent()"
-      [latestRun]="store.latestRun()"
+      [hasRuns]="store.hasRuns()"
+      [latestRunText]="store.latestRunText()"
       [nextRunText]="store.nextRunText()"
     />
   }

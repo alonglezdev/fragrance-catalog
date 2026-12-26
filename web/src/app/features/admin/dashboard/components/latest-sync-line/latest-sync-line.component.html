@@ -10,26 +10,15 @@
   >
     <span class="block h-full rounded-pill bg-primary" [style.width.%]="currentPercent()"></span>
   </div>
-} @else {
-  <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
-    @if (latestRun(); as run) {
-      <span>{{ labels.latestSync }}</span>
-      <app-badge [tone]="run.tone">{{ run.label }}</app-badge>
-      <span aria-hidden="true">·</span>
-      <span>{{ run.moment }}</span>
-    } @else {
-      <span>{{ labels.noSyncYet }}</span>
-    }
-    <span class="inline-flex basis-full items-center gap-2 md:basis-auto">
-      <span class="hidden md:inline" aria-hidden="true">·</span>
-      <a
-        class="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline md:min-h-9"
-        [routerLink]="syncPath"
-        >{{ labels.showSyncs }}</a
-      >
-    </span>
-  </p>
 }
-@if (nextRunText(); as nextRun) {
-  <p class="text-muted">{{ nextRun }}</p>
-}
+<div class="flex flex-wrap items-center gap-x-8 text-muted">
+  @if (!hasRuns()) {
+    <p>{{ labels.noSyncYet }}</p>
+  } @else if (latestRunText(); as latestRun) {
+    <p>{{ labels.latestSync }}: {{ latestRun }}</p>
+  }
+  @if (nextRunText(); as nextRun) {
+    <p>{{ nextRun }}</p>
+  }
+  <a appTextAction [routerLink]="syncPath">{{ labels.showSyncs }}</a>
+</div>

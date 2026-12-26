@@ -55,7 +55,7 @@ public static partial class WhatsAppLinkBuilder
             [StoreSettings.PricePlaceholder] = FormatPrice(price),
         };
 
-        return Placeholder().Replace(template, match => values.GetValueOrDefault(match.Value, match.Value));
+        return Placeholder().Replace(StoreSettings.WithCurrentPlaceholders(template), match => values.GetValueOrDefault(match.Value, match.Value));
     }
 
     private static string FullName(WhatsAppProduct product) =>

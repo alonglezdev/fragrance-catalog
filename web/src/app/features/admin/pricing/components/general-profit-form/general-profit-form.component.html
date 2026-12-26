@@ -1,4 +1,4 @@
-<form class="flex flex-col gap-6" novalidate (submit)="submit($event)">
+<form class="flex flex-col gap-10" novalidate (submit)="submit($event)">
   <app-error-summary [errors]="topErrors()" />
 
   <app-choice-group
@@ -24,34 +24,32 @@
     <app-price-range-editor [(rows)]="rows" [errors]="rangeErrors()" />
   }
 
-  <app-card>
-    <section aria-labelledby="detalles-ganancia" class="flex flex-col gap-4">
-      <h2 id="detalles-ganancia" class="font-display text-subtitle">Detalles</h2>
-      <app-select-field
-        label="Redondear el precio"
-        [options]="roundingOptions"
-        [value]="roundingMode()"
-        (valueChange)="roundingMode.set($event)"
-      />
-      <app-number-field
-        label="Avisarme si gano menos de"
-        prefix="$"
-        [min]="0"
-        [value]="minProfit()"
-        [error]="errorOf('minProfit', minProfit())"
-        (valueChange)="minProfit.set($event)"
-      />
-      <app-number-field
-        label="Avisarme si un costo cambia más de"
-        suffix="%"
-        [min]="1"
-        [max]="100"
-        [value]="costChangeAlertPercent()"
-        [error]="errorOf('costChangeAlertPercent', costChangeAlertPercent())"
-        (valueChange)="costChangeAlertPercent.set($event)"
-      />
-    </section>
-  </app-card>
+  <section aria-labelledby="detalles-ganancia" class="flex flex-col gap-4">
+    <app-section-header title="Detalles" headingId="detalles-ganancia" />
+    <app-select-field
+      label="Redondear el precio"
+      [options]="roundingOptions"
+      [value]="roundingMode()"
+      (valueChange)="roundingMode.set($event)"
+    />
+    <app-number-field
+      label="Avisarme si gano menos de"
+      prefix="$"
+      [min]="0"
+      [value]="minProfit()"
+      [error]="errorOf('minProfit', minProfit())"
+      (valueChange)="minProfit.set($event)"
+    />
+    <app-number-field
+      label="Avisarme si un costo cambia más de"
+      suffix="%"
+      [min]="1"
+      [max]="100"
+      [value]="costChangeAlertPercent()"
+      [error]="errorOf('costChangeAlertPercent', costChangeAlertPercent())"
+      (valueChange)="costChangeAlertPercent.set($event)"
+    />
+  </section>
 
   <app-pricing-action-bar>
     <button appButton type="submit" [fullWidth]="true" [loading]="isBusy()">Revisar cambios</button>

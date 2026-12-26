@@ -35,7 +35,7 @@ describe('ProductCardComponent', () => {
 
     expect(screen.getByText('Lattafa')).toBeTruthy();
     expect(screen.getByText('Khamrah EDP')).toBeTruthy();
-    expect(screen.getByText('Caballero · 100 ml')).toBeTruthy();
+    expect(screen.getByText('100 ml').nextElementSibling?.textContent).toBe('Caballero');
     expect(screen.getByText('$1,197.90')).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe(
       '/perfumes/khamrah-edp-100ml-unisex',
@@ -59,7 +59,7 @@ describe('ProductCardComponent', () => {
       pieces: ['EDP 80ml', 'Locion Corporal 100ml', 'Miniatura 10ml'],
     });
 
-    expect(screen.getByText('Dama · Estuche de 3 piezas')).toBeTruthy();
+    expect(screen.getByText('Estuche de 3 piezas').nextElementSibling?.textContent).toBe('Dama');
     expect(screen.queryByText(/80 ml/)).toBeNull();
   });
 

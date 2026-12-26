@@ -10,6 +10,7 @@ namespace FragranceCatalog.Application.Alerts;
 /// <param name="BrandName">Brand name.</param>
 /// <param name="SizeMl">Bottle size, or null when unknown.</param>
 /// <param name="Gender">Audience of the perfume.</param>
+/// <param name="PieceCount">Number of pieces when it is a gift set, or null when it is a single bottle.</param>
 /// <param name="Cost">Current supplier cost.</param>
 /// <param name="SalePrice">Price customers pay.</param>
 /// <param name="Profit">Sale price minus cost; negative when it sells at a loss.</param>
@@ -24,6 +25,7 @@ public sealed record LowProfitAlertDto(
     string BrandName,
     int? SizeMl,
     Gender Gender,
+    int? PieceCount,
     decimal Cost,
     decimal SalePrice,
     decimal Profit,

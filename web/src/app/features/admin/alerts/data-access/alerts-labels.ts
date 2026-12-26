@@ -20,19 +20,20 @@ export const alertsLabels = {
     count === 0
       ? 'Sin alertas por revisar'
       : `${countText(count, 'alerta', 'alertas')} sin revisar`,
-  costBefore: 'Costo antes',
-  costNow: 'Costo ahora',
+  perfume: 'Perfume',
   cost: 'Costo',
-  newPrice: 'Precio nuevo',
   price: 'Precio',
   profit: 'Ganancia',
-  priceSource: 'Calculado con',
-  lossLine: (profit: number) => `Pierdes ${formatPrice(Math.abs(profit))} en este perfume`,
+  costChange: (previousCost: number, cost: number) =>
+    `${formatPrice(previousCost)} a ${formatPrice(cost)}`,
+  profitText: (profit: number) =>
+    `${profit < 0 ? 'Pierdes' : 'Ganas'} ${formatPrice(Math.abs(profit))}`,
+  brandGroup: (brandName: string, count: number) =>
+    `Excepción de ${brandName}: ${countText(count, 'perfume', 'perfumes')}`,
+  showMore: (count: number) => `Ver ${count} más`,
   allLossesReviewed: 'Ya revisaste todos los perfumes con pérdida.',
-  lowProfitDescription: (minProfit: number) =>
-    `Perfumes que dejan menos de ${formatPrice(minProfit)} de ganancia.`,
-  costChangeDescription: (percent: number) =>
-    `Perfumes cuyo costo cambió más de ${percent}% en la última actualización.`,
+  lowProfitNote: (minProfit: number) => `menos de ${formatPrice(minProfit)}`,
+  costChangeNote: (percent: number) => `más de ${percent}% en la última actualización`,
   lowProfitEmpty: 'Todos los perfumes dejan la ganancia mínima.',
   costChangeEmpty: 'Ningún costo cambió de más en la última actualización.',
   allLowProfitReviewed: 'Ya revisaste todas las alertas de ganancia baja.',

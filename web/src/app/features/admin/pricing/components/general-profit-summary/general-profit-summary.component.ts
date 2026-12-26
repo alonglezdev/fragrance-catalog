@@ -1,23 +1,24 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PriceRange, PricingSettings } from '../../../../../core/api/api-models';
-import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
-import { CardComponent } from '../../../../../shared/ui/card/card.component';
+import { RowListDirective } from '../../../../../shared/ui/row-list/row-list.directive';
+import { SectionHeaderComponent } from '../../../../../shared/ui/section-header/section-header.component';
+import { TextActionDirective } from '../../../../../shared/ui/text-action/text-action.directive';
 import {
   addedValueText,
   percentStrategyText,
-  pricingDetailsText,
+  pricingDetails,
   rangeCostText,
 } from '../../data-access/pricing-labels';
 
 /** The general profit in plain words: one line per range, or the percent, and the rounding and minimum profit. */
 @Component({
-  selector: 'app-general-profit-card',
-  imports: [ButtonComponent, CardComponent, RouterLink],
-  templateUrl: './general-profit-card.component.html',
+  selector: 'app-general-profit-summary',
+  imports: [RouterLink, RowListDirective, SectionHeaderComponent, TextActionDirective],
+  templateUrl: './general-profit-summary.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GeneralProfitCardComponent {
+export class GeneralProfitSummaryComponent {
   /** General pricing settings. */
   readonly settings = input.required<PricingSettings>();
   /** Ranges of the general profit, cheapest first. */
@@ -34,5 +35,5 @@ export class GeneralProfitCardComponent {
     })),
   );
   protected readonly percentText = computed(() => percentStrategyText(this.settings().basePercent));
-  protected readonly detailsText = computed(() => pricingDetailsText(this.settings()));
+  protected readonly details = computed(() => pricingDetails(this.settings()));
 }

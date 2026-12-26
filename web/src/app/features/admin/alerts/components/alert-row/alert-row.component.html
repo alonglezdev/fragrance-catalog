@@ -1,65 +1,53 @@
-<app-product-name [product]="row().perfume" [brandName]="row().brandName" [headingLevel]="3" />
+<app-product-name
+  class="col-span-2 min-w-0 lg:col-span-3"
+  [product]="row().perfume"
+  [brandName]="isGrouped() ? null : row().brandName"
+  [headingLevel]="isGrouped() ? 4 : 3"
+/>
 
-@if (row().lossText; as lossText) {
-  <p class="rounded-control px-3 py-2 text-small font-medium" [class]="row().lossClasses">
-    {{ lossText }}
-  </p>
-}
-
-<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-small md:grid-cols-4">
-  <div>
-    <dt class="text-muted">{{ labels.cost }}</dt>
+<dl class="contents text-small tabular-nums">
+  <div class="order-3 col-span-2 flex flex-wrap gap-x-2 lg:order-none">
+    <dt class="text-muted lg:sr-only">{{ labels.cost }}</dt>
     <dd>
-      @if (isCostChange()) {
-        {{ row().previousCost | price }} <span aria-hidden="true">→</span
-        ><span class="sr-only"> a </span> {{ row().cost | price }}
-        <span class="font-semibold">({{ row().changeText }})</span>
-      } @else {
-        {{ row().cost | price }}
+      {{ costText() }}
+      @if (row().changeText; as changeText) {
+        <span class="font-semibold">{{ changeText }}</span>
       }
     </dd>
   </div>
-  <div>
-    <dt class="text-muted">{{ isCostChange() ? labels.newPrice : labels.price }}</dt>
+  <div class="order-3 flex flex-wrap justify-end gap-x-2 lg:order-none lg:justify-start">
+    <dt class="text-muted lg:sr-only">{{ labels.price }}</dt>
     <dd>{{ row().salePrice | price }}</dd>
   </div>
-  <div>
-    <dt class="text-muted">{{ labels.profit }}</dt>
+  <div class="order-2 text-right lg:order-none lg:col-span-2 lg:text-left">
+    <dt class="sr-only">{{ labels.profit }}</dt>
     <dd class="font-semibold" [class]="row().profitClass">
-      {{ row().profit | price }}
+      {{ row().profitText }}
       @if (row().profitNote; as profitNote) {
         <span class="sr-only">({{ profitNote }})</span>
       }
     </dd>
   </div>
-  <div>
-    <dt class="text-muted">{{ labels.priceSource }}</dt>
-    <dd>{{ row().sourceLabel }}</dd>
-  </div>
 </dl>
 
-<div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-6">
-  <div class="flex flex-wrap gap-x-5">
+<div
+  class="order-4 col-span-3 flex flex-wrap items-center gap-x-5 lg:order-none lg:col-span-4 lg:justify-end"
+>
+  @if (!isGrouped()) {
     @for (action of row().actions; track action.label) {
-      <a
-        class="inline-flex min-h-11 items-center text-small font-medium text-primary underline-offset-4 hover:underline"
-        [routerLink]="action.path"
-        [queryParams]="action.queryParams"
-      >
+      <a appTextAction [routerLink]="action.path" [queryParams]="action.queryParams">
         {{ action.label }}<span class="sr-only">: {{ row().perfumeText }}</span>
       </a>
     }
-  </div>
+  }
   @if (row().reviewText; as reviewText) {
-    <p class="text-small text-muted">{{ reviewText }}</p>
+    <p class="py-2 text-small text-muted">{{ reviewText }}</p>
   } @else {
     <button
-      appButton
+      appTextAction
       type="button"
-      variant="secondary"
-      size="sm"
-      class="self-start md:self-auto"
-      [loading]="isReviewing()"
+      class="ml-auto lg:ml-0"
+      [disabled]="isReviewing()"
       (click)="reviewed.emit(row())"
     >
       {{ labels.markReviewed }}<span class="sr-only">: {{ row().perfumeText }}</span>

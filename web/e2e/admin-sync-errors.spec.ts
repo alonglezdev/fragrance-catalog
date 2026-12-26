@@ -25,15 +25,13 @@ test.describe('admin sync errors', () => {
   }) => {
     await page.goto('/admin/actualizaciones');
     const failedRun = page.getByRole('link', {
-      name: /Se interrumpió · revisó 275 de 973 perfumes/,
+      name: /Interrumpida.*Revisó 275 de 973 perfumes/,
     });
     await expect(failedRun).toBeVisible();
 
     await failedRun.click();
     await expect(
-      page.getByText(
-        'Se interrumpió: revisó 275 de 973 perfumes. No cambió ningún precio ni perfume.',
-      ),
+      page.getByText('Revisó 275 de 973 perfumes. No cambió ningún precio ni perfume.'),
     ).toBeVisible();
     await expect(page.getByText('Vuelve a intentarlo con “Actualizar ahora”.')).toBeVisible();
     const errors = page.getByRole('region', { name: 'Errores (1)' });

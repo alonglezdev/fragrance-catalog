@@ -1,12 +1,16 @@
 @if (brandName(); as brand) {
   <span class="text-caption font-normal text-muted">{{ brand }}</span>&ngsp;
 }
-<span class="text-pretty" [class]="lineClasses()"
-  ><span class="font-semibold" [attr.role]="role()" [attr.aria-level]="headingLevel()">{{
-    product().displayName
-  }}</span
-  ><ng-content
-/></span>
-@if (details(); as sizeAndGender) {
-  &ngsp; <span class="text-caption font-normal text-muted">{{ sizeAndGender }}</span>
+<span
+  class="font-semibold text-pretty"
+  [class]="lineClasses()"
+  [attr.role]="role()"
+  [attr.aria-level]="headingLevel()"
+  >{{ product().displayName }}</span
+>
+@if (columns().length > 0) {
+  &ngsp;<app-fact-columns class="text-caption font-normal text-muted" [facts]="columns()" />
+}
+@if (pieces(); as giftSet) {
+  &ngsp;<span class="text-caption font-normal text-muted">{{ giftSet }}</span>
 }

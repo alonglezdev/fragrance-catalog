@@ -63,20 +63,20 @@ export function isPerfumeError(error: Pick<SyncRunError, 'kind' | 'url'>): boole
 
 const reviewedText = (run: SyncRunProgress): string =>
   run.totalProductCount === null
-    ? 'antes de leer la lista de perfumes'
-    : `revisó ${formatCount(run.processedProductCount)} de ${countText(run.totalProductCount, 'perfume', 'perfumes')}`;
+    ? 'No alcanzó a leer la lista de perfumes'
+    : `Revisó ${formatCount(run.processedProductCount)} de ${countText(run.totalProductCount, 'perfume', 'perfumes')}`;
 
 const failedOfText = (run: SyncRunProgress): string =>
-  `fallaron ${formatCount(run.errorCount)} de ${countText(run.totalProductCount ?? run.errorCount, 'perfume', 'perfumes')}`;
+  `Fallaron ${formatCount(run.errorCount)} de ${countText(run.totalProductCount ?? run.errorCount, 'perfume', 'perfumes')}`;
 
 const summaries: Readonly<Record<SyncFailureReason, (run: SyncRunProgress) => string>> = {
-  Unknown: (run) => `Falló ${reviewedText(run)}.`,
+  Unknown: (run) => `${reviewedText(run)}.`,
   SitemapUnreadable: () => 'No pudo leer la lista de perfumes del catálogo de origen.',
   CatalogEmpty: () => 'El catálogo de origen llegó sin perfumes.',
-  TooManyFailedPages: (run) => `Se detuvo porque ${failedOfText(run)}, más de lo permitido.`,
-  Interrupted: (run) => `Se interrumpió: ${reviewedText(run)}.`,
-  Cancelled: (run) => `Se canceló: ${reviewedText(run)}.`,
-  Unexpected: (run) => `Un error inesperado la detuvo: ${reviewedText(run)}.`,
+  TooManyFailedPages: (run) => `${failedOfText(run)}, más de lo permitido.`,
+  Interrupted: (run) => `${reviewedText(run)}.`,
+  Cancelled: (run) => `${reviewedText(run)}.`,
+  Unexpected: (run) => `Un error inesperado la detuvo. ${reviewedText(run)}.`,
 };
 
 const nextSteps: Readonly<Record<SyncFailureReason, string>> = {
@@ -89,14 +89,14 @@ const nextSteps: Readonly<Record<SyncFailureReason, string>> = {
   Unexpected: retryStep,
 };
 
-const headlines: Readonly<Record<SyncFailureReason, (run: SyncRunProgress) => string>> = {
-  Unknown: (run) => `Falló · ${reviewedText(run)}`,
-  SitemapUnreadable: () => 'No pudo leer la lista de perfumes',
-  CatalogEmpty: () => 'El catálogo de origen llegó sin perfumes',
-  TooManyFailedPages: (run) => `Se detuvo: ${failedOfText(run)}`,
-  Interrupted: (run) => `Se interrumpió · ${reviewedText(run)}`,
-  Cancelled: (run) => `Se canceló · ${reviewedText(run)}`,
-  Unexpected: (run) => `Error inesperado · ${reviewedText(run)}`,
+const failureLines: Readonly<Record<SyncFailureReason, (run: SyncRunProgress) => string[]>> = {
+  Unknown: (run) => [reviewedText(run)],
+  SitemapUnreadable: () => ['No pudo leer la lista de perfumes'],
+  CatalogEmpty: () => ['El catálogo de origen llegó sin perfumes'],
+  TooManyFailedPages: (run) => [failedOfText(run)],
+  Interrupted: (run) => [reviewedText(run)],
+  Cancelled: (run) => [reviewedText(run)],
+  Unexpected: (run) => ['Error inesperado', reviewedText(run)],
 };
 
 const reasonOf = (run: SyncRunProgress): SyncFailureReason => run.failureReason ?? 'Unknown';
@@ -110,7 +110,10 @@ export function explainSyncFailure(run: SyncRunProgress): SyncFailureExplanation
   };
 }
 
-/** A failed sync in one short line, for the history list. */
-export function syncFailureHeadline(run: SyncRunProgress): string {
-  return headlines[reasonOf(run)](run);
+/**
+ * How far a failed sync got and what stopped it, one short line each. How it ended is not repeated, because the panel
+ * always says it beside these lines ("Interrumpida").
+ */
+export function syncFailureLines(run: SyncRunProgress): readonly string[] {
+  return failureLines[reasonOf(run)](run);
 }

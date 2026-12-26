@@ -29,6 +29,10 @@ public sealed class WhatsAppLinkBuilderTests
     }
 
     [Theory]
+    [InlineData("{perfume}", "Rasasi Hawas Private Dulce 100ml Unisex")]
+    [InlineData("{marca}", "Rasasi")]
+    [InlineData("{tamaño}", "100ml")]
+    [InlineData("{precio}", "$1,390")]
     [InlineData("{product}", "Rasasi Hawas Private Dulce 100ml Unisex")]
     [InlineData("{brand}", "Rasasi")]
     [InlineData("{size}", "100ml")]
@@ -38,6 +42,18 @@ public sealed class WhatsAppLinkBuilderTests
         var link = WhatsAppLinkBuilder.Build(SettingsWith(template), _product, 1390m);
 
         MessageOf(link).ShouldBe(expectedMessage);
+    }
+
+    [Fact]
+    public void Build_MessageSavedWithEnglishPlaceholders_StillFillsThem()
+    {
+        var saved = StoreSettings.CreateDefault();
+        saved.Update(StoreSettings.DefaultStoreName, "523312345678", "Hola");
+        typeof(StoreSettings).GetProperty(nameof(StoreSettings.WhatsAppMessageTemplate))!.SetValue(saved, "Quiero {product} en {price}");
+
+        var link = WhatsAppLinkBuilder.Build(saved, _product, 1390m);
+
+        MessageOf(link).ShouldBe("Quiero Rasasi Hawas Private Dulce 100ml Unisex en $1,390");
     }
 
     [Fact]

@@ -1,6 +1,7 @@
-<div class="flex max-w-2xl flex-col gap-8">
+<div class="flex flex-col gap-10">
   @if (store.review(); as review) {
     <app-pricing-review
+      class="max-w-4xl"
       [review]="review"
       [products]="store.products()"
       [minProfit]="minProfit()"
@@ -11,7 +12,7 @@
       (saveRequested)="save()"
     />
   } @else {
-    <app-page-header title="Precios" description="Así se calcula el precio que ven tus clientas." />
+    <app-page-header title="Precios" />
 
     @if (store.isLoading()) {
       <div role="status" class="flex flex-col gap-4">
@@ -25,27 +26,23 @@
         <button appButton type="button" (click)="store.retry()">Reintentar</button>
       </app-empty-state>
     } @else {
-      @if (store.settings(); as settings) {
-        <app-general-profit-card
-          [settings]="settings"
-          [ranges]="store.ranges()"
-          [editLink]="generalProfitPath"
-        />
-      }
+      <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+        @if (store.settings(); as settings) {
+          <app-general-profit-summary
+            [settings]="settings"
+            [ranges]="store.ranges()"
+            [editLink]="generalProfitPath"
+          />
+        }
+        <app-price-tester [products]="store.products()" [rules]="store.rules()" />
+      </div>
 
-      <app-price-tester [products]="store.products()" [rules]="store.rules()" />
-
-      <section aria-labelledby="excepciones" class="flex flex-col gap-4">
-        <div class="flex flex-col gap-1">
-          <h2 id="excepciones" class="font-display text-subtitle">Excepciones</h2>
-          <p class="text-small text-muted">Perfumes o marcas con un precio distinto al general.</p>
-        </div>
+      <section aria-labelledby="excepciones" class="flex flex-col gap-3">
+        <app-section-header title="Excepciones" headingId="excepciones">
+          <a appButton variant="secondary" [routerLink]="newExceptionPath">Nueva excepción</a>
+        </app-section-header>
         <app-error-summary [errors]="store.proposalErrors()" />
         <app-exception-list [rules]="store.rules()" [now]="now" (actionRequested)="act($event)" />
-        <a appButton [fullWidth]="true" [routerLink]="newExceptionPath">
-          <span aria-hidden="true">+</span>
-          Nueva excepción
-        </a>
       </section>
     }
   }

@@ -1,73 +1,122 @@
-<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-8">
   <app-page-header
     title="Revisar cambios"
     exit="back"
     exitLabel="Regresar"
-    [description]="subtitle()"
+    [step]="step()"
+    [description]="nothingSaved"
     [progress]="progress()"
     (left)="backRequested.emit()"
   />
 
-  <app-card>
-    <ul class="flex flex-col gap-1">
-      @for (line of summaryLines(); track $index; let isFirst = $first) {
-        <li [class]="lineClasses(isFirst)">
-          {{ line }}
-        </li>
-        @if (isFirst && summaryPerfume(); as perfume) {
-          <li><app-product-name [product]="perfume" /></li>
-        }
+  @if (summary(); as summary) {
+    <div class="flex flex-col gap-1 text-body">
+      @if (summary.title; as title) {
+        <p class="font-semibold">{{ title }}</p>
       }
-    </ul>
-  </app-card>
-
-  <app-error-summary [errors]="errors()" />
+      @if (summaryPerfume(); as perfume) {
+        <app-product-name [product]="perfume" />
+      }
+      @for (line of summary.lines; track line) {
+        <p>{{ line }}</p>
+      }
+      @if (summary.isOffer) {
+        <app-badge tone="sale" class="self-start">Oferta</app-badge>
+      }
+      @if (summary.details.length > 0) {
+        <dl class="flex flex-col gap-1 text-small">
+          @for (detail of summary.details; track detail.label) {
+            <div class="flex flex-wrap gap-x-3">
+              <dt class="text-muted">{{ detail.label }}</dt>
+              <dd>{{ detail.value }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </div>
+  }
 
   <section aria-labelledby="perfumes-que-cambian" class="flex flex-col gap-4">
-    <h2 id="perfumes-que-cambian" class="font-display text-title">{{ title() }}</h2>
+    <h2 id="perfumes-que-cambian" class="font-display text-subtitle">{{ title() }}</h2>
+
+    @if (hasChanges()) {
+      <dl class="flex flex-wrap gap-x-10 gap-y-3">
+        @for (risk of risks(); track risk.label) {
+          <div class="flex flex-col">
+            <dt class="text-small text-muted">{{ risk.label }}</dt>
+            <dd class="text-body font-semibold tabular-nums" [class]="risk.classes">
+              {{ risk.count }}
+            </dd>
+          </div>
+        }
+      </dl>
+    }
 
     @if (note(); as note) {
-      <div class="flex flex-col gap-1 rounded-card bg-surface-sunken p-4">
+      <div class="flex flex-col gap-1">
         <p class="text-body font-semibold">{{ note.title }}</p>
         <p class="text-small text-muted">{{ note.detail }}</p>
       </div>
     }
 
-    <ul class="flex flex-col gap-3">
-      @for (change of listedChanges(); track change.productId) {
-        <li class="flex flex-col gap-2 rounded-card bg-surface-raised p-4 shadow-card">
-          <app-product-name class="text-small" [product]="change" [brandName]="change.brandName" />
-          @if (change.offerOnly; as offer) {
-            <p class="text-small font-medium text-ink">{{ offer.text }}</p>
-            <p class="flex flex-wrap items-baseline gap-2 tabular-nums">
-              @if (offer.compareAtPrice; as compareAtPrice) {
-                <span class="sr-only">Precio anterior</span>
-                <s class="text-small text-muted">{{ compareAtPrice | price }}</s>
-                <span class="sr-only">precio de oferta</span>
-              } @else {
-                <span class="sr-only">Precio</span>
-              }
-              <span class="text-subtitle font-semibold">{{ change.proposedPrice | price }}</span>
-            </p>
-          } @else {
-            <p class="flex flex-wrap items-baseline gap-2 tabular-nums">
-              <span class="sr-only">Precio actual</span>
-              <s class="text-small text-muted">{{ change.currentPrice | price }}</s>
-              <span aria-hidden="true">→</span>
-              <span class="sr-only">precio nuevo</span>
-              <span class="text-subtitle font-semibold">{{ change.proposedPrice | price }}</span>
-            </p>
-          }
-          <p [class]="change.profitClasses">{{ change.profitLine }}</p>
-        </li>
+    <div>
+      @if (hasChanges()) {
+        <div
+          aria-hidden="true"
+          class="hidden grid-cols-12 gap-x-4 pb-2 text-small text-muted lg:grid"
+        >
+          <span class="col-span-5">{{ labels.perfume }}</span>
+          <span class="col-span-2 text-right">{{ labels.today }}</span>
+          <span class="col-span-2 text-right">{{ labels.after }}</span>
+          <span class="col-span-3 text-right">{{ labels.profit }}</span>
+        </div>
       }
-    </ul>
+      <ul appRowList>
+        @for (change of listedChanges(); track change.productId) {
+          <li class="flex flex-col gap-2 py-3 lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-4">
+            <app-product-name
+              class="lg:col-span-5"
+              [product]="change"
+              [brandName]="change.brandName"
+            />
+            <dl class="grid grid-cols-2 gap-x-4 tabular-nums lg:col-span-4">
+              <div class="flex flex-col lg:text-right">
+                <dt class="text-small text-muted lg:sr-only">{{ labels.today }}</dt>
+                <dd class="text-body">{{ change.currentPrice | price }}</dd>
+              </div>
+              <div class="flex flex-col lg:text-right">
+                <dt class="text-small text-muted lg:sr-only">{{ labels.after }}</dt>
+                <dd class="text-body font-semibold">
+                  {{ change.proposedPrice | price }}
+                  @if (change.offerOnly?.compareAtPrice; as compareAtPrice) {
+                    <span class="sr-only">Precio anterior</span>
+                    <s class="text-small font-normal text-muted">{{ compareAtPrice | price }}</s>
+                  }
+                </dd>
+              </div>
+            </dl>
+            <div class="text-small lg:col-span-3 lg:text-right">
+              @if (change.offerOnly; as offer) {
+                <p>{{ offer.text }}</p>
+              }
+              <p [class]="change.profitClasses">{{ change.profitLine }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
     @if (hasHiddenChanges()) {
-      <p class="text-small text-muted">{{ hiddenText() }}</p>
+      <div class="flex flex-col items-start">
+        <p class="text-small text-muted">{{ hiddenText() }}</p>
+        <button appTextAction type="button" (click)="isExpanded.set(true)">
+          {{ showRestLabel() }}
+        </button>
+      </div>
     }
   </section>
 
   <app-pricing-action-bar>
+    <app-error-summary [errors]="errors()" />
     <button
       appButton
       type="button"

@@ -60,7 +60,8 @@ internal sealed class PricingStore(FragranceCatalogDbContext dbContext) : IPrici
             product => new RuleTarget(
                 ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender),
                 product.SizeMl,
-                product.Gender));
+                product.Gender,
+                ProductGiftSet.Of(product.Name, product.BrandName).PieceCount));
         return brands.Concat(productTargets).ToDictionary();
     }
 

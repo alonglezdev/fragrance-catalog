@@ -98,12 +98,15 @@ export class SyncRunStore {
     const run = this.run();
     return syncRunTitle(run?.startedAt ?? null);
   });
-  /** Outcome with its color, or null. */
-  readonly status = computed(() => {
+  /** How a sync that did not finish ended, with its color; null for any other, whose facts already say it. */
+  readonly failedStatus = computed(() => {
     const run = this.run();
-    return run ? syncRunStatus(run) : null;
+    return run?.status === 'Failed' ? syncRunStatus(run) : null;
   });
-  /** Dates, origin, last step, how far it got, and the counts that are not zero. */
+  /**
+   * Dates, origin and the counts that are not zero. The last step only matters when the sync stopped at it, and how far
+   * it got is already told by {@link failure}.
+   */
   readonly facts = computed<SyncRunFact[]>(() => {
     const run = this.run();
     if (!run) {
@@ -117,11 +120,12 @@ export class SyncRunStore {
         value: run.finishedAt ? formatSyncDate(run.finishedAt) : labels.stillRunning,
       },
       { label: labels.trigger, value: syncTriggerLabels[run.trigger] },
-      { label: labels.stage, value: run.stage ? syncStageLabels[run.stage] : labels.notStarted },
-      {
-        label: labels.processed,
-        value: labels.processedOf(run.processedProductCount, run.totalProductCount),
-      },
+      run.status === 'Failed'
+        ? { label: labels.stage, value: run.stage ? syncStageLabels[run.stage] : labels.notStarted }
+        : {
+            label: labels.processed,
+            value: labels.processedOf(run.processedProductCount, run.totalProductCount),
+          },
       ...counts.map((count) => ({ label: count.label, value: String(count.value) })),
     ];
   });
@@ -135,20 +139,16 @@ export class SyncRunStore {
       { label: labels.created, value: run.createdCount },
       {
         label: labels.priceChanged,
-
         value: run.priceChangedCount,
       },
       {
         label: labels.discontinued,
-
         value: run.discontinuedCount,
       },
       {
         label: labels.reactivated,
-
         value: run.reactivatedCount,
       },
-      { label: labels.errors, value: this.errors().length },
     ];
   });
 
