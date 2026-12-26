@@ -87,7 +87,8 @@ describe('SyncPage', () => {
       .flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
 
-    expect(screen.getByText('Actualización diaria apagada · Última hace 3 días')).toBeTruthy();
+    expect(screen.getByText('Actualización diaria apagada')).toBeTruthy();
+    expect(screen.getByText('Última hace 3 días')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Encenderla en Ajustes' }).getAttribute('href')).toBe(
       '/admin/ajustes',
     );

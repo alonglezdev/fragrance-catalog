@@ -44,6 +44,7 @@ describe('SyncRunPage', () => {
       displayName: 'Khamrah EDP',
       sizeMl: 100,
       gender: 'Unisex',
+      pieceCount: null,
       brandName: 'Lattafa',
     },
   };
@@ -63,9 +64,7 @@ describe('SyncRunPage', () => {
     });
 
     expect(
-      screen.getByText(
-        'Se interrumpió: revisó 275 de 973 perfumes. No cambió ningún precio ni perfume.',
-      ),
+      screen.getByText('Revisó 275 de 973 perfumes. No cambió ningún precio ni perfume.'),
     ).toBeTruthy();
     expect(screen.getByText('Vuelve a intentarlo con “Actualizar ahora”.')).toBeTruthy();
     expect(screen.queryByText(interruptedMessage)).toBeNull();
@@ -81,7 +80,7 @@ describe('SyncRunPage', () => {
     expect(screen.getByRole('heading', { name: 'Errores (1)' })).toBeTruthy();
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.queryByText(/se interrumpió antes de terminar/)).toBeNull();
-    expect(factValue('Errores')).toBe('1');
+    expect(screen.queryByText('Errores', { selector: 'dt' })).toBeNull();
   });
 
   it('shows no errors section when the only error is the cause of the sync', async () => {
@@ -111,7 +110,7 @@ describe('SyncRunPage', () => {
     });
 
     const link = screen.getByRole('link', {
-      name: 'Ver en productos: Lattafa Khamrah EDP 100 ml · Unisex',
+      name: 'Ver en productos: Lattafa Khamrah EDP 100 ml Unisex',
     });
     expect(link.getAttribute('href')).toBe('/admin/productos?q=Khamrah%20EDP%20100ml');
     expect(

@@ -1,6 +1,5 @@
 import { SyncRun, SyncStage, SyncTrigger } from '../../../../core/api/api-models';
-import { syncFailureHeadline } from '../../../../core/errors/sync-error-messages';
-import { countText } from '../../../../shared/util/count-text';
+import { syncFailureLines } from '../../../../core/errors/sync-error-messages';
 import { momentText } from '../../../../shared/util/panel-dates';
 
 /** Names of the steps of a sync. */
@@ -59,26 +58,42 @@ export const syncRunFactLabels = {
   errors: 'Errores',
 } as const;
 
-/** What a sync of the history did, in one line: its changes when it finished, or why it stopped when it failed. */
-export function syncRunSummary(run: SyncRun): string {
+/** One thing a sync changed, with how many perfumes: 12 "con otro costo". */
+export interface SyncRunCount {
+  /** How many perfumes. */
+  readonly count: number;
+  /** What happened to them. */
+  readonly label: string;
+}
+
+/** What a sync of the history changed, leaving out every count that is zero. */
+export function syncRunCounts(run: SyncRun): SyncRunCount[] {
+  const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
+  return [
+    { count: run.createdCount, label: plural(run.createdCount, 'nuevo', 'nuevos') },
+    { count: run.priceChangedCount, label: 'con otro costo' },
+    {
+      count: run.discontinuedCount,
+      label: plural(run.discontinuedCount, 'descontinuado', 'descontinuados'),
+    },
+    { count: run.errorCount, label: plural(run.errorCount, 'error', 'errores') },
+  ].filter(({ count }) => count > 0);
+}
+
+/** What the history says of a sync with nothing to count: that it goes on, why it stopped, or that nothing changed. */
+export function syncRunNotes(run: SyncRun): readonly string[] {
   if (run.status === 'Running') {
-    return 'Sigue en curso';
+    return ['Sigue en curso'];
   }
   if (run.status === 'Failed') {
-    return syncFailureHeadline(run);
+    return syncFailureLines(run);
   }
-  const changes = [
-    countText(run.createdCount, 'nuevo', 'nuevos'),
-    countText(run.priceChangedCount, 'con otro costo', 'con otro costo'),
-    countText(run.discontinuedCount, 'descontinuado', 'descontinuados'),
-  ];
-  const errors = run.errorCount > 0 ? [countText(run.errorCount, 'error', 'errores')] : [];
-  return [...changes, ...errors].join(' · ');
+  return syncRunCounts(run).length === 0 ? ['Sin cambios'] : [];
 }
 
 /** Texts of the perfume errors of one sync. */
 export const syncRunErrorLabels = {
-  heading: (count: number) => `Errores (${count})`,
+  heading: 'Errores',
   newPerfume: 'Perfume que todavía no está en el catálogo:',
   openPerfume: 'Ver en productos:',
 } as const;

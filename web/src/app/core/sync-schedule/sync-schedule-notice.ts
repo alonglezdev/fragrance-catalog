@@ -6,8 +6,10 @@ import { calendarDay, timeText, weekdayMomentText } from '../../shared/util/pane
 export interface SyncScheduleNotice {
   /** Whether the catalog stops updating by itself, which the panel shows as a warning. */
   readonly isOff: boolean;
-  /** The line to show. */
-  readonly text: string;
+  /** What the daily sync does: when it runs next, or that it is off. */
+  readonly title: string;
+  /** How old the last sync is, only when the daily one is off and there is one. */
+  readonly detail: string | null;
 }
 
 /** Text of the link to the settings that switch the daily sync on. */
@@ -46,7 +48,7 @@ export function lastSyncAgoText(lastRunAt: string, now: Date): string {
 }
 
 /**
- * The daily sync in one line. Off, it warns that the catalog no longer updates by itself and says how old the last sync
+ * The daily sync in words. Off, it warns that the catalog no longer updates by itself and says how old the last sync
  * is, when there is one; on, it says when the next one runs, in Mexico City time like the setting.
  */
 export function syncScheduleNotice(
@@ -55,11 +57,15 @@ export function syncScheduleNotice(
   now: Date,
 ): SyncScheduleNotice {
   if (schedule.isDailySyncOn && schedule.nextRunAt) {
-    return { isOff: false, text: nextRunText(new Date(schedule.nextRunAt), now) };
+    return {
+      isOff: false,
+      title: nextRunText(new Date(schedule.nextRunAt), now),
+      detail: null,
+    };
   }
-  const offText = 'Actualización diaria apagada';
-  if (!lastRunAt) {
-    return { isOff: true, text: offText };
-  }
-  return { isOff: true, text: `${offText} · Última ${sinceText(new Date(lastRunAt), now)}` };
+  return {
+    isOff: true,
+    title: 'Actualización diaria apagada',
+    detail: lastRunAt ? lastSyncAgoText(lastRunAt, now) : null,
+  };
 }

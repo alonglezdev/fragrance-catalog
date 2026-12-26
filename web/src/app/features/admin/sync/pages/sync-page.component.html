@@ -1,13 +1,9 @@
-<div class="flex max-w-4xl flex-col gap-8">
+<div class="flex flex-col gap-10">
   <div class="flex flex-col gap-4">
-    <app-page-header
-      title="Actualizaciones"
-      description="Trae los productos, costos y existencias del catálogo de origen."
-    >
+    <app-page-header title="Actualizaciones">
       <button
         appButton
         type="button"
-        size="lg"
         [disabled]="!store.canStart()"
         [loading]="store.isStarting()"
         (click)="store.start()"
@@ -17,29 +13,28 @@
     </app-page-header>
     @if (store.scheduleNotice(); as notice) {
       <app-notice [tone]="notice.isOff ? 'warning' : 'quiet'">
-        <span>{{ notice.text }}</span>
+        <span class="flex flex-col">
+          <span>{{ notice.title }}</span>
+          @if (notice.detail; as detail) {
+            <span class="text-muted">{{ detail }}</span>
+          }
+        </span>
         @if (notice.isOff) {
-          <a
-            [routerLink]="settingsPath"
-            class="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
-            >{{ turnOnLabel }}</a
-          >
+          <a appTextAction class="ml-auto" [routerLink]="settingsPath">{{ turnOnLabel }}</a>
         }
       </app-notice>
     }
   </div>
 
   @if (store.current(); as current) {
-    <section aria-labelledby="sync-actual">
-      <app-card>
-        <h2 id="sync-actual" class="mb-3 font-display text-subtitle">Actualización en curso</h2>
-        <app-sync-progress [sync]="current" />
-      </app-card>
+    <section aria-labelledby="sync-actual" class="flex flex-col gap-3">
+      <app-section-header title="Actualización en curso" headingId="sync-actual" />
+      <app-sync-progress [sync]="current" />
     </section>
   }
 
-  <section aria-labelledby="historial" class="flex flex-col gap-4">
-    <h2 id="historial" class="font-display text-subtitle">Historial</h2>
+  <section aria-labelledby="historial" class="flex flex-col gap-3">
+    <app-section-header title="Historial" headingId="historial" />
     @if (store.isLoadingRuns()) {
       <div role="status" class="flex flex-col gap-3">
         <span class="sr-only">Cargando historial</span>

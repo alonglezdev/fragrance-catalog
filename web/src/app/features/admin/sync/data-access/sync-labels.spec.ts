@@ -1,8 +1,8 @@
 import { syncRun } from '../../../../../testing/sync';
-import { syncRunSummary } from './sync-labels';
+import { describeRemainingTime, syncRunCounts, syncRunNotes } from './sync-labels';
 
-describe('syncRunSummary', () => {
-  it('agrees each count with its noun', () => {
+describe('sync labels', () => {
+  it('counts what a finished sync changed, each count with its name', () => {
     const run = syncRun({
       createdCount: 1,
       priceChangedCount: 2,
@@ -10,23 +10,42 @@ describe('syncRunSummary', () => {
       errorCount: 1,
     });
 
-    expect(syncRunSummary(run)).toBe('1 nuevo · 2 con otro costo · 1 descontinuado · 1 error');
+    expect(syncRunCounts(run)).toEqual([
+      { count: 1, label: 'nuevo' },
+      { count: 2, label: 'con otro costo' },
+      { count: 1, label: 'descontinuado' },
+      { count: 1, label: 'error' },
+    ]);
+    expect(syncRunNotes(run)).toEqual([]);
   });
 
-  it('leaves the errors out of a sync that had none', () => {
-    expect(syncRunSummary(syncRun({ createdCount: 3 }))).toBe(
-      '3 nuevos · 0 con otro costo · 0 descontinuados',
-    );
+  it('leaves out the counts that are zero, and says so when nothing changed', () => {
+    const quiet = {
+      createdCount: 0,
+      priceChangedCount: 0,
+      discontinuedCount: 0,
+      errorCount: 0,
+    };
+
+    expect(syncRunCounts(syncRun({ ...quiet, createdCount: 3 }))).toEqual([
+      { count: 3, label: 'nuevos' },
+    ]);
+    expect(syncRunNotes(syncRun(quiet))).toEqual(['Sin cambios']);
   });
 
-  it('says why a failed sync stopped instead of listing zero changes', () => {
+  it('says how far a failed sync got', () => {
     const run = syncRun({
       status: 'Failed',
       failureReason: 'Interrupted',
       processedProductCount: 275,
-      errorCount: 1,
+      totalProductCount: 973,
     });
 
-    expect(syncRunSummary(run)).toBe('Se interrumpió · revisó 275 de 973 perfumes');
+    expect(syncRunNotes(run)).toEqual(['Revisó 275 de 973 perfumes']);
+  });
+
+  it('says the time left in words', () => {
+    expect(describeRemainingTime(30)).toBe('menos de un minuto');
+    expect(describeRemainingTime(240)).toBe('unos 4 min');
   });
 });
