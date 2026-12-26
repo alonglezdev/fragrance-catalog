@@ -44,6 +44,57 @@ Reporte completo, con los 41 hallazgos, archivos y líneas: `.impeccable/critiqu
 - [x] **Número de alertas en la navegación (F22).** Contador neutro junto a Alertas en escritorio y sobre el ícono en la barra del celular, "99+" arriba de 99, oculto en 0, que baja al revisar y se vuelve a leer al regresar a la pestaña. Usa la misma lógica que la lista (`GET /api/admin/pricing/alerts/count`).
 - [x] **Alertas con qué hacer (F2 de la critique del 18 dic, `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).** Cada alerta, de ganancia baja o de cambio de costo, trae el costo (antes y ahora), el precio y la ganancia que resultan con las reglas de hoy (calculados con `PriceCalculator` en la API) y qué los calcula. Liga a "Editar excepción", o a "Crear excepción" y "Ver en Productos" bajo la ganancia general. "Ya lo revisé" y "Marcar todas como revisadas" guardan quién y cuándo; una alerta vuelve a pendiente si cambian sus datos, y las revisadas se pliegan en "Revisadas (n)". Queda pendiente "Ocultar del catálogo" en la misma fila.
 
+### Lo que queda de la critique del 26 dic 2026
+
+Reporte: `.impeccable/critique/2026-12-26T20-58-16Z__web-src-app-features-admin.md` (local, fuera de git). Nota 27/40. Los identificadores `F` de esta sección son los de ese reporte. Ya se hicieron los cuatro P1 (F1 a F4), el precio de hoy sin tachar (F6) y la casilla de 44 px (F47). De F4 queda ordenar la revisión con las pérdidas primero.
+
+**P2: revisión y excepciones**
+
+- **Ganancia o pérdida en el ejemplo del paso 1 (F5).** "Pierdes $1,038" o "Ganas $X" bajo el precio nuevo, con el tono de siempre.
+- **Pausar, reanudar y eliminar con su paso en la URL (F7).** Hoy el botón Atrás del celular sale de Precios en lugar de cancelar la revisión.
+- **Rangos vecinos (F13).** Pedir solo el límite superior y calcular el "De" con el rango anterior; cerrar el hueco al quitar uno.
+- **Foco entre pasos (F24).** Al abrir la revisión, al elegir un perfume y al tocar "Cambiar", el foco se pierde.
+- **Búsqueda que carga o falla (F21).** Hoy dice "Ningún perfume coincide" cuando los perfumes no han cargado.
+
+**P2: Alertas y Resumen**
+
+- **Marcar un grupo como revisado (F17).** "Ya revisé las 27" junto a "Editar excepción".
+- **"Marcar todas" sin incluir pérdidas (F11)** y **volver a pendientes una alerta revisada (F9).**
+- **A dónde lleva cada renglón del Resumen (F12).** Nombrar la excepción de la marca cuando el enlace la abre.
+- **Peso de lo urgente en el Resumen (F25).** Separar lo que cuesta dinero hoy de lo demás.
+- **Avance de la actualización en el Resumen (F16).** Se lee una vez y se queda fijo.
+
+**P2: Productos**
+
+- **Deshacer en lote (F8)** y **ordenar la lista (F18):** ya están en "Después".
+- **Selección que se pierde al buscar, filtrar o cambiar de página (F10).**
+- **"Editar excepción de la marca" en el menú del perfume (F15).**
+- **"Seleccionar esta página" en celular (F19).**
+
+**P2: Actualizaciones, Ajustes y piezas compartidas**
+
+- **Qué cambió en cada actualización (F20).** Enlazar cada conteo a su lista; necesita la API.
+- **"Actualizar ahora" en el detalle y en el pendiente del Resumen (F22).**
+- **Interruptor de la actualización diaria (F14).** Parece encendido antes de guardar.
+- **Marcadores de WhatsApp que se insertan al tocarlos (F23).**
+- **Avisos que tapan la barra de abajo (F26)** y **sección activa en celular que solo cambia de color (F27).**
+
+**P3: textos**
+
+- "Ganas" y "Ganarías" mezclados en la revisión (F28), "Actualizar" como nombre de sección (F29), palabras técnicas en Actualizaciones y Avanzado (F30), "Prueba con un perfume" (F31), "producto" y "perfume", "Programado" (F32), asteriscos en el login (F33).
+
+**P3: Productos y búsqueda**
+
+- "Quitar filtros" con resultados (F36), buscar palabras en cualquier orden (F37), avisar cuando la búsqueda corta en 8 (F38), 49 páginas con solo Anterior y Siguiente (F39).
+
+**P3: acceso, formularios y ayuda**
+
+- Ayuda para recuperar el acceso y ver la contraseña (F34), "Recordarme" encendido (F35), duración de la actualización y cancelarla (F40), revisar sin cambios (F41), formato del WhatsApp (F42, ya está en "Después"), enlace a los umbrales desde Alertas (F43).
+
+**P3: accesibilidad y detalles**
+
+- Foco visible en los menús (F44), botones de los avisos de 44 px y sin límite al enfocarlos (F45), "Ver actualizaciones" suelto al final del Resumen (F46).
+
 ### Después
 
 - **Destacados que no salen en el inicio.** Si la dueña destaca un perfume que también está en oferta, el inicio lo muestra solo en Ofertas y no en Destacados. Avisarle en el panel ("Sale en Ofertas del inicio, no en Destacados") para que no piense que no se guardó.

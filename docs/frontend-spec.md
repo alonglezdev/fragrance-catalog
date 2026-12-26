@@ -167,7 +167,8 @@ Crear o editar una excepción son dos pasos dentro de la misma página (definir 
 
 - Encabezado con flecha para regresar al paso anterior, "Revisar cambios" y debajo, en dos renglones, "Paso 2 de 2" y "Nada se ha guardado todavía" (en ganancia general, pausar, reanudar y eliminar, sin "Paso 2 de 2"). Barra de progreso completa en el flujo de excepción.
 - Resumen del cambio en renglones, por ejemplo "Rasasi", "Lo que cuesta + 10%", "Desde hoy hasta el 31 dic" y la etiqueta "Oferta".
-- Título "Cambian N perfumes" (o "Ningún precio cambia") y una fila por perfume: nombre, precio actual tachado y precio nuevo, y "Ganas $X" sin color; si la ganancia nueva es menor a la mínima, "Ganarías $87, menos de $100" en ámbar, y si pierde, "Pierdes $275 con este precio" en rojo.
+- Bajo el título, cuántos perfumes quedan "Con pérdida" y cuántos "Con ganancia baja". Si cambian más de 100, se listan los primeros 100, se dice cuántos son y "Ver los N restantes" muestra los demás.
+- Título "Cambian N perfumes" (o "Ningún precio cambia") y una fila por perfume: nombre, el precio de hoy y el de después en dos columnas ("Hoy" y "Después", sin tachar el de hoy), y "Ganas $X" sin color; si la ganancia nueva es menor a la mínima, "Ganarías $87, menos de $100" en ámbar, y si pierde, "Pierdes $275 con este precio" en rojo.
 - Si el cambio es de una marca y alguno de sus perfumes tiene su propia excepción, una nota "N perfumes de <marca> no cambian" con "<perfume> tiene su propia excepción y esa gana sobre la de la marca." Sale de `/api/admin/products`: perfumes de esa marca cuya regla aplicada es de perfume.
 - Pie fijo: botón principal ("Guardar excepción", "Guardar cambios", "Pausar excepción", "Reanudar excepción" o "Eliminar excepción", según el caso) y secundario con borde "Regresar y editar".
 - Al guardar: toast de éxito y regreso a `/admin/precios`. Si la API responde con error, se queda en la revisión con el mensaje.
