@@ -39,7 +39,8 @@ const listBaseClasses =
 
 /**
  * Button with three dots that opens a short list of actions, for secondary actions of a card. It follows the menu
- * button pattern: arrow keys, Home and End move between actions, Escape closes and returns focus to the button.
+ * button pattern: arrow keys, Home and End move between actions, Escape closes and returns focus to the button. The list
+ * opens towards the larger half of the screen, so the last row of a page never hides it under a bar at the bottom.
  */
 @Component({
   selector: 'app-menu',
@@ -55,7 +56,7 @@ export class MenuComponent {
   readonly label = input.required<string>();
   /** The actions, in the order they are shown. */
   readonly items = input.required<readonly MenuItem[]>();
-  /** Opens the list above the button, for a menu that sits at the bottom of the screen. */
+  /** Always opens the list above the button, for a menu inside a bar at the bottom of the screen. */
   readonly opensUpward = input(false);
   /** Emits the id of the chosen action. */
   readonly selected = output<string>();
@@ -67,9 +68,11 @@ export class MenuComponent {
 
   protected readonly menuId = `menu-${++lastMenuNumber}`;
   protected readonly isOpen = signal(false);
+  private readonly isInLowerHalf = signal(false);
 
   protected readonly listClasses = computed(
-    () => `${listBaseClasses} ${this.opensUpward() ? 'bottom-full mb-1' : 'top-full mt-1'}`,
+    () =>
+      `${listBaseClasses} ${this.opensUpward() || this.isInLowerHalf() ? 'bottom-full mb-1' : 'top-full mt-1'}`,
   );
 
   protected itemClasses(item: MenuItem): string {
@@ -139,7 +142,13 @@ export class MenuComponent {
     }
   }
 
+  private isTriggerInLowerHalf(): boolean {
+    const { top, bottom } = this.trigger().nativeElement.getBoundingClientRect();
+    return top + bottom > window.innerHeight;
+  }
+
   private openAt(index: number): void {
+    this.isInLowerHalf.set(this.isTriggerInLowerHalf());
     this.isOpen.set(true);
     afterNextRender(() => this.focusItem(index), { injector: this.injector });
   }
