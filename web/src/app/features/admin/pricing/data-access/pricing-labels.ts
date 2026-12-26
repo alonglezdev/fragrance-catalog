@@ -8,12 +8,13 @@ import {
   PricingSettingsValues,
   RoundingMode,
 } from '../../../../core/api/api-models';
+import { targetPerfumeOf } from '../../../../core/price-source/rule-target';
 import { ChoiceOption } from '../../../../shared/ui/choice-group/choice-group.component';
 import { SegmentedOption } from '../../../../shared/ui/segmented-control/segmented-control.component';
 import { SelectOption } from '../../../../shared/ui/select-field/select-field.component';
 import { countText } from '../../../../shared/util/count-text';
 import { formatPrice } from '../../../../shared/util/format-price';
-import { perfumeText } from '../../../../shared/util/perfume-text';
+import { PerfumeIdentity, perfumeText } from '../../../../shared/util/perfume-text';
 import { exceptionOf, PricingChange, PricingChangeKind } from './pricing-change';
 import { RangeDraft } from './range-drafts';
 import { dayText } from '../../../../shared/util/panel-dates';
@@ -25,29 +26,48 @@ const exampleCost = 1000;
 const percentBase = 100;
 const maxNamedPerfumes = 3;
 
-/** A perfume with its brand, as Precios lists it to choose one: "Lattafa Khamrah EDP 100 ml". */
-export function brandedPerfumeText(
-  product: Pick<AdminProduct, 'brandName' | 'displayName' | 'sizeMl'>,
-): string {
-  return `${product.brandName} ${perfumeText(product.displayName, product.sizeMl)}`;
+/** A perfume to choose from in Precios. */
+export interface PerfumeChoice {
+  /** Id of the perfume. */
+  readonly id: string;
+  /** Brand, name, size and audience in one line, which the search looks in. */
+  readonly label: string;
+  /** The perfume as the panel shows it. */
+  readonly perfume: PerfumeIdentity;
+  /** Brand of the perfume. */
+  readonly brandName: string;
 }
 
+const choiceLabel = (brandName: string, perfume: PerfumeIdentity): string =>
+  `${brandName} ${perfumeText(perfume)}`;
+
 /**
- * The perfumes to choose from in Precios, by their short name. The short name leaves out the audience and the pieces of a
- * gift set, so the perfumes that would read the same keep the full name of the supplier and nobody prices the wrong one.
+ * The perfumes to choose from in Precios, by the name customers see. A few gift sets share name, size and audience and
+ * only differ in their pieces; those keep the full name of the supplier, so nobody prices the wrong one.
  */
-export function perfumeChoices(
-  products: readonly AdminProduct[],
-): { readonly id: string; readonly label: string }[] {
+export function perfumeChoices(products: readonly AdminProduct[]): PerfumeChoice[] {
   const uses = new Map<string, number>();
   for (const product of products) {
-    const key = brandedPerfumeText(product).toLowerCase();
+    const key = choiceLabel(product.brandName, product).toLowerCase();
     uses.set(key, (uses.get(key) ?? 0) + 1);
   }
   return products.map((product) => {
-    const label = brandedPerfumeText(product);
+    const { id, brandName, sizeMl, gender } = product;
+    const label = choiceLabel(brandName, product);
     const isRepeated = (uses.get(label.toLowerCase()) ?? 0) > 1;
-    return { id: product.id, label: isRepeated ? `${product.brandName} ${product.name}` : label };
+    return isRepeated
+      ? {
+          id,
+          brandName,
+          label: `${brandName} ${product.name}`,
+          perfume: { displayName: product.name, sizeMl, gender },
+        }
+      : {
+          id,
+          brandName,
+          label,
+          perfume: { displayName: product.displayName, sizeMl, gender },
+        };
   });
 }
 
@@ -284,7 +304,7 @@ export function exceptionFilterLabel(filter: ExceptionFilter, count: number): st
   return `${filter === 'active' ? 'Activas' : 'Todas'} (${countFormat.format(count)})`;
 }
 
-/** Summary of a change on top of the review, one line each. */
+/** Summary of a change on top of the review, one line each. The perfume of an exception is shown apart, so only a brand is named here. */
 export function reviewSummaryLines(change: PricingChange, now: Date): string[] {
   if (change.kind === 'general') {
     return generalSummaryLines(change.settings, change.ranges);
@@ -293,7 +313,10 @@ export function reviewSummaryLines(change: PricingChange, now: Date): string[] {
   if (!exception) {
     return [];
   }
-  const target = `${exception.targetName}: ${lowerFirst(exceptionSentence(exception.action, exception.value))}`;
+  const sentence = exceptionSentence(exception.action, exception.value);
+  const target = targetPerfumeOf(exception)
+    ? sentence
+    : `${exception.targetName}: ${lowerFirst(sentence)}`;
   switch (change.kind) {
     case 'newRule':
     case 'ruleChange':
@@ -422,7 +445,7 @@ export function unchangedNote(
   const brandName = brand.name;
   const names = products
     .filter((product) => product.brandId === brand.id && product.appliedRuleType === 'ProductRule')
-    .map((product) => perfumeText(product.displayName, product.sizeMl));
+    .map((product) => perfumeText(product));
   if (names.length === 0) {
     return null;
   }

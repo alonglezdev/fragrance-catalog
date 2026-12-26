@@ -11,8 +11,8 @@ internal static class PricingRuleDtos
         CancellationToken cancellationToken,
         IReadOnlyDictionary<Guid, PricingRuleImpactDto>? impacts = null)
     {
-        var targetNames = await reader.GetRuleTargetNamesAsync(rules, cancellationToken);
-        return rules.Select(rule => PricingRuleDto.From(rule, targetNames[rule.TargetId], impacts?.GetValueOrDefault(rule.Id))).ToList();
+        var targets = await reader.GetRuleTargetsAsync(rules, cancellationToken);
+        return rules.Select(rule => PricingRuleDto.From(rule, targets[rule.TargetId], impacts?.GetValueOrDefault(rule.Id))).ToList();
     }
 
     public static async Task<PricingRuleDto> FromAsync(IPricingReader reader, PricingRule rule, CancellationToken cancellationToken)

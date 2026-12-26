@@ -1,4 +1,3 @@
-using System.Globalization;
 using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Domain.Pricing;
 using FragranceCatalog.Domain.Products;
@@ -41,29 +40,29 @@ internal sealed class PricingStore(FragranceCatalogDbContext dbContext) : IPrici
             .ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<Guid, string>> GetRuleTargetNamesAsync(IReadOnlyCollection<PricingRule> rules, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<Guid, RuleTarget>> GetRuleTargetsAsync(IReadOnlyCollection<PricingRule> rules, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(rules);
 
         var brandIds = rules.Where(rule => rule.BrandId is not null).Select(rule => rule.BrandId!.Value).Distinct().ToList();
         var productIds = rules.Where(rule => rule.ProductId is not null).Select(rule => rule.ProductId!.Value).Distinct().ToList();
-        var brandNames = await dbContext.Brands.AsNoTracking()
+        var brands = await dbContext.Brands.AsNoTracking()
             .Where(brand => brandIds.Contains(brand.Id))
-            .ToDictionaryAsync(brand => brand.Id, brand => brand.Name, cancellationToken);
+            .ToDictionaryAsync(brand => brand.Id, brand => new RuleTarget(brand.Name), cancellationToken);
         var products = await (
             from product in dbContext.Products.AsNoTracking()
             join brand in dbContext.Brands on product.BrandId equals brand.Id
             where productIds.Contains(product.Id)
             select new { product.Id, product.Name, BrandName = brand.Name, product.SizeMl, product.Gender })
             .ToListAsync(cancellationToken);
-        var productNames = products.ToDictionary(
+        var productTargets = products.ToDictionary(
             product => product.Id,
-            product => ProductTargetName(ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender), product.SizeMl));
-        return brandNames.Concat(productNames).ToDictionary();
+            product => new RuleTarget(
+                ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender),
+                product.SizeMl,
+                product.Gender));
+        return brands.Concat(productTargets).ToDictionary();
     }
-
-    private static string ProductTargetName(string displayName, int? sizeMl) =>
-        sizeMl is { } size ? string.Create(CultureInfo.InvariantCulture, $"{displayName} {size} ml") : displayName;
 
     /// <inheritdoc />
     public Task<PricingSettings> GetSettingsForUpdateAsync(CancellationToken cancellationToken) =>

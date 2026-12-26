@@ -4,7 +4,7 @@ import { adminProduct } from '../../../../../../testing/admin-products';
 import { provideAppLocale } from '../../../../../core/config/locale';
 import { AdminProductListComponent } from './admin-product-list.component';
 
-const menuName = 'Acciones de Lattafa Khamrah EDP 100 ml';
+const menuName = 'Acciones de Lattafa Khamrah EDP 100 ml Unisex';
 
 describe('AdminProductListComponent', () => {
   const renderList = (products = [adminProduct()], extraInputs: Record<string, unknown> = {}) =>
@@ -102,7 +102,7 @@ describe('AdminProductListComponent', () => {
     fixture.componentInstance.pageSelectionChange.subscribe(pageSelectionChange);
 
     const rowBoxes = screen.getAllByRole('checkbox', {
-      name: 'Seleccionar Lattafa Khamrah EDP 100 ml',
+      name: 'Seleccionar Lattafa Khamrah EDP 100 ml Unisex',
     });
     expect(rowBoxes.map((box) => (box as HTMLInputElement).checked)).toEqual([false, true]);
     fireEvent.click(rowBoxes[0]!);
@@ -121,7 +121,7 @@ describe('AdminProductListComponent', () => {
 
     expect(screen.getAllByRole('button', { name: menuName })).toHaveLength(1);
     fireEvent.click(
-      screen.getByLabelText('Seleccionar Lattafa Khamrah EDP 100 ml', { selector: '[id]' }),
+      screen.getByLabelText('Seleccionar Lattafa Khamrah EDP 100 ml Unisex', { selector: '[id]' }),
     );
 
     expect(selectionToggle).toHaveBeenCalledWith('p-1');

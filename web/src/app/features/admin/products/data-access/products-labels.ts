@@ -1,5 +1,4 @@
-import { AdminProduct, Gender, ProductBatchAction } from '../../../../core/api/api-models';
-import { perfumeText } from '../../../../shared/util/perfume-text';
+import { Gender, ProductBatchAction } from '../../../../core/api/api-models';
 import { ProductStateFilter } from './product-filters';
 
 const countFormat = new Intl.NumberFormat('es-MX');
@@ -35,25 +34,6 @@ export const productToastLabels = {
 /** How many perfumes match the filters, as "1 perfume" or "1,024 perfumes". */
 export function productCountLabel(count: number): string {
   return perfumeCount(count);
-}
-
-const genderNames: Readonly<Record<Gender, string | null>> = {
-  Women: 'Dama',
-  Men: 'Caballero',
-  Unisex: 'Unisex',
-  Unspecified: null,
-};
-
-/** The perfume as customers read it, with its size so two bottles of the same perfume tell apart: "Khamrah EDP 100 ml". */
-export function productTitle(product: AdminProduct): string {
-  return perfumeText(product.displayName, product.sizeMl);
-}
-
-/** Size and audience under the name, as "100 ml · Unisex", or an empty text when neither is known. */
-export function productDetails(product: AdminProduct): string {
-  return [product.sizeMl === null ? null : `${product.sizeMl} ml`, genderNames[product.gender]]
-    .filter((part) => part !== null)
-    .join(' · ');
 }
 
 /** Texts of the menu of actions of each perfume. */

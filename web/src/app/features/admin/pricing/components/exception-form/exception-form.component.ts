@@ -21,12 +21,18 @@ import {
   messageForCode,
 } from '../../../../../core/errors/error-messages';
 import { FieldCodes, fieldError, formLevelErrors } from '../../../../../core/errors/field-errors';
+import {
+  RuleTarget,
+  targetPerfumeOf,
+  targetText,
+} from '../../../../../core/price-source/rule-target';
 import { BadgeComponent } from '../../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { CardComponent } from '../../../../../shared/ui/card/card.component';
 import { CheckboxComponent } from '../../../../../shared/ui/checkbox/checkbox.component';
 import { ChoiceGroupComponent } from '../../../../../shared/ui/choice-group/choice-group.component';
 import { NumberFieldComponent } from '../../../../../shared/ui/number-field/number-field.component';
+import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
 import { SkeletonComponent } from '../../../../../shared/ui/skeleton/skeleton.component';
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
@@ -68,7 +74,19 @@ const isScope = (value: string): value is PricingRuleScope => Object.hasOwn(scop
 const isPriceAction = (value: string): value is PriceAction =>
   Object.hasOwn(priceValueLabels, value);
 
-const brandTarget = (brand: AdminBrand): SearchTarget => ({ id: brand.id, label: brand.name });
+const brandTarget = (brand: AdminBrand): SearchTarget => ({
+  id: brand.id,
+  label: brand.name,
+  perfume: null,
+  brandName: null,
+});
+
+const ruleTargetOf = (target: SearchTarget | null): RuleTarget | null =>
+  target && {
+    targetName: target.perfume?.displayName ?? target.label,
+    targetSizeMl: target.perfume?.sizeMl ?? null,
+    targetGender: target.perfume?.gender ?? null,
+  };
 
 /**
  * First step of an exception: what it is for, how it sets the price, an example perfume, the offer and the dates. The
@@ -87,6 +105,7 @@ const brandTarget = (brand: AdminBrand): SearchTarget => ({ id: brand.id, label:
     NumberFieldComponent,
     PricePipe,
     PricingActionBarComponent,
+    ProductNameComponent,
     SkeletonComponent,
     TargetSearchComponent,
     TextFieldComponent,
@@ -165,14 +184,17 @@ export class ExceptionFormComponent {
   protected readonly chosenTarget = computed<SearchTarget | null>(() => {
     const rule = this.rule();
     if (rule) {
-      return { id: rule.targetId, label: rule.targetName };
+      const product = this.products().find((candidate) => candidate.id === rule.targetId);
+      return {
+        id: rule.targetId,
+        label: targetText(rule),
+        perfume: targetPerfumeOf(rule),
+        brandName: product?.brandName ?? null,
+      };
     }
     return this.targets().find((target) => target.id === this.chosenTargetId()) ?? null;
   });
-  protected readonly editedTargetLabel = computed(() => {
-    const rule = this.rule();
-    return rule ? `${scopeLabels[rule.scope]} · ${rule.targetName}` : '';
-  });
+  protected readonly scopeLabel = computed(() => scopeLabels[this.chosenScope()]);
   protected readonly valueLabel = computed(() => priceValueLabels[this.chosenAction()]);
   protected readonly valuePrefix = computed(() =>
     this.chosenAction() === 'AddPercent' ? undefined : '$',
@@ -183,7 +205,7 @@ export class ExceptionFormComponent {
   protected readonly draft = computed<ExceptionDraft>(() => ({
     scope: this.chosenScope(),
     targetId: this.chosenTarget()?.id ?? null,
-    targetName: this.chosenTarget()?.label ?? null,
+    target: ruleTargetOf(this.chosenTarget()),
     action: this.chosenAction(),
     value: this.value(),
     startDate: this.startDate(),

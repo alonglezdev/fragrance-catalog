@@ -41,10 +41,13 @@ public sealed class AdminPricingEndpointsTests(PostgresContainerFixture postgres
 
         var pricing = await client.GetFromJsonAsync<JsonElement>("/api/admin/pricing", Token);
 
-        var namesByScope = pricing.GetProperty("rules").EnumerateArray()
-            .ToDictionary(rule => rule.GetProperty("scope").GetString()!, rule => rule.GetProperty("targetName").GetString());
-        namesByScope["Brand"].ShouldBe("Lattafa");
-        namesByScope["Product"].ShouldBe("Asad EDP 100 ml");
+        var rulesByScope = pricing.GetProperty("rules").EnumerateArray()
+            .ToDictionary(rule => rule.GetProperty("scope").GetString()!);
+        rulesByScope["Brand"].GetProperty("targetName").GetString().ShouldBe("Lattafa");
+        rulesByScope["Brand"].GetProperty("targetGender").ValueKind.ShouldBe(JsonValueKind.Null);
+        rulesByScope["Product"].GetProperty("targetName").GetString().ShouldBe("Asad EDP");
+        rulesByScope["Product"].GetProperty("targetSizeMl").GetInt32().ShouldBe(100);
+        rulesByScope["Product"].GetProperty("targetGender").GetString().ShouldBe(product.Gender.ToString());
     }
 
     [Fact]

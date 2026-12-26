@@ -7,6 +7,7 @@ import {
   adminGeneralProfitPath,
   adminNewExceptionPath,
 } from '../../../../core/navigation/admin-links';
+import { targetText } from '../../../../core/price-source/rule-target';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { ConfirmDialogComponent } from '../../../../shared/ui/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
@@ -60,7 +61,7 @@ export class PricingSummaryPage {
   protected readonly isDeleteOpen = computed(() => this.ruleToDelete() !== null);
   protected readonly deleteMessage = computed(() => {
     const rule = this.ruleToDelete();
-    return rule ? pausedRemovalMessage(rule.targetName) : '';
+    return rule ? pausedRemovalMessage(targetText(rule)) : '';
   });
 
   constructor() {

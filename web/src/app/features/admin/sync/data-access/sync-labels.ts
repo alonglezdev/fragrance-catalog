@@ -80,5 +80,5 @@ export function syncRunSummary(run: SyncRun): string {
 export const syncRunErrorLabels = {
   heading: (count: number) => `Errores (${count})`,
   newPerfume: 'Perfume que todavía no está en el catálogo:',
-  openPerfume: (name: string) => `Ver ${name} en productos`,
+  openPerfume: 'Ver en productos:',
 } as const;

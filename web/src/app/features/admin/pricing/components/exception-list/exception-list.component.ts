@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { PricingRule } from '../../../../../core/api/api-models';
+import { targetPerfumeOf, targetText } from '../../../../../core/price-source/rule-target';
 import { BadgeComponent } from '../../../../../shared/ui/badge/badge.component';
 import { MenuComponent, MenuItem } from '../../../../../shared/ui/menu/menu.component';
+import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
 import { FilterChipDirective } from '../../../../../shared/ui/filter-chip/filter-chip.directive';
 import { profitNoticeClasses } from '../../../../../shared/util/profit-tone';
 import {
@@ -39,7 +41,7 @@ const impactLineClasses = 'mt-1 rounded-control px-3 py-2 text-small font-medium
  */
 @Component({
   selector: 'app-exception-list',
-  imports: [FilterChipDirective, BadgeComponent, MenuComponent],
+  imports: [FilterChipDirective, BadgeComponent, MenuComponent, ProductNameComponent],
   templateUrl: './exception-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -62,6 +64,7 @@ export class ExceptionListComponent {
   protected readonly shownRules = computed(() =>
     filterExceptions(this.rules(), this.filter()).map((rule) => ({
       rule,
+      perfume: targetPerfumeOf(rule),
       scope: scopeLabels[rule.scope],
       sentence: exceptionSentence(rule.action, rule.value),
       dateNotes: exceptionDateNotes(rule, this.now()),
@@ -69,7 +72,7 @@ export class ExceptionListComponent {
         text: line.text,
         classes: `${impactLineClasses} ${profitNoticeClasses[line.tone]}`,
       })),
-      menuLabel: exceptionMenuLabel(rule.targetName),
+      menuLabel: exceptionMenuLabel(targetText(rule)),
       menuItems: menuItemsOf(rule),
     })),
   );

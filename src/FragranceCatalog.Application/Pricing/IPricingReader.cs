@@ -14,11 +14,11 @@ public interface IPricingReader
     Task<IReadOnlyList<ProductCost>> GetProductCostsAsync(CancellationToken cancellationToken);
 
     /// <summary>
-    /// Reads the name of the brand or product each rule targets, keyed by target id, so the panel can list rules without looking names up.
-    /// A product is named as the panel lists it elsewhere: its display name and its bottle size ("212 Heroes EDP 80 ml").
-    /// Brands and products are never deleted, so every target has a name.
+    /// Reads the brand or product each rule targets, keyed by target id, so the panel can list rules without looking names up.
+    /// A product comes as the panel lists it elsewhere: its display name, its bottle size and its audience.
+    /// Brands and products are never deleted, so every target is found.
     /// </summary>
     /// <param name="rules">Rules whose targets are named.</param>
     /// <param name="cancellationToken">Stops the read.</param>
-    Task<IReadOnlyDictionary<Guid, string>> GetRuleTargetNamesAsync(IReadOnlyCollection<PricingRule> rules, CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<Guid, RuleTarget>> GetRuleTargetsAsync(IReadOnlyCollection<PricingRule> rules, CancellationToken cancellationToken);
 }

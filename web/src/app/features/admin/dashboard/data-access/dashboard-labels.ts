@@ -31,23 +31,21 @@ export const dashboardLabels = {
   allClearDescription: 'Sin pérdidas, alertas ni excepciones por terminar.',
   lossTitle: (count: number) =>
     `${countText(count, 'perfume se vende', 'perfumes se venden')} con pérdida`,
-  lossRow: (perfume: string, profit: number) =>
-    `${perfume} · pierdes ${formatPrice(Math.abs(profit))}`,
+  row: (name: string, note: string) => `${name} · ${note}`,
+  lossNote: (profit: number) => `pierdes ${formatPrice(Math.abs(profit))}`,
   scheduledLossTitle: (count: number) =>
     `${countText(count, 'oferta programada va', 'ofertas programadas van')} a dar pérdida`,
-  scheduledLossRow: (targetName: string, startsAt: string, lossCount: number) =>
-    `${targetName} · empieza el ${shortDayText(startsAt)} · ${countText(lossCount, 'perfume con pérdida', 'perfumes con pérdida')}`,
+  scheduledLossNote: (startsAt: string, lossCount: number) =>
+    `empieza el ${shortDayText(startsAt)} · ${countText(lossCount, 'perfume con pérdida', 'perfumes con pérdida')}`,
   interruptedTitle: 'La última actualización se interrumpió',
   failedTitle: 'La última actualización falló',
   dailySyncOffTitle: 'La actualización diaria está apagada',
   endingTitle: (count: number, days: number) =>
     `${countText(count, 'excepción termina', 'excepciones terminan')} en los próximos ${days} días`,
-  endingRow: (targetName: string, endsAt: string) =>
-    `${targetName} · termina el ${lastDayText(endsAt)}`,
+  endingNote: (endsAt: string) => `termina el ${lastDayText(endsAt)}`,
   alertsTitle: (count: number) => `${countText(count, 'alerta', 'alertas')} sin revisar`,
-  costChangeRow: (perfume: string, changePercent: number) =>
-    `${perfume} · costo ${formatPercentChange(changePercent)}`,
-  lowProfitRow: (perfume: string, profit: number) => `${perfume} · ganancia ${formatPrice(profit)}`,
+  costChangeNote: (changePercent: number) => `costo ${formatPercentChange(changePercent)}`,
+  lowProfitNote: (profit: number) => `ganancia ${formatPrice(profit)}`,
   more: (count: number) => `y ${count} más`,
   showInProducts: 'Ver en Productos',
   showInPricing: 'Ver en Precios',

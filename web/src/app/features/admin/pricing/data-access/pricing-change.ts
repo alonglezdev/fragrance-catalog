@@ -7,6 +7,7 @@ import {
   PricingRuleChangeRequest,
   PricingSettingsValues,
 } from '../../../../core/api/api-models';
+import { RuleTarget } from '../../../../core/price-source/rule-target';
 
 /**
  * A change that moves public prices. Every one goes through the review before it is saved, so this is what the review
@@ -18,7 +19,7 @@ export type PricingChange =
       readonly settings: PricingSettingsValues;
       readonly ranges: readonly PriceRangeDefinition[] | null;
     }
-  | { readonly kind: 'newRule'; readonly rule: NewPricingRule; readonly targetName: string }
+  | { readonly kind: 'newRule'; readonly rule: NewPricingRule; readonly target: RuleTarget }
   | {
       readonly kind: 'ruleChange';
       readonly rule: PricingRule;
@@ -32,13 +33,11 @@ export type PricingChange =
 export type PricingChangeKind = PricingChange['kind'];
 
 /** What an exception looks like once the change is saved, as the review describes it. */
-export interface ExceptionSummary {
+export interface ExceptionSummary extends RuleTarget {
   /** Whether it targets a brand or a perfume. */
   readonly scope: PricingRule['scope'];
   /** Id of the brand or perfume. */
   readonly targetId: string;
-  /** Name of the brand or perfume. */
-  readonly targetName: string;
   /** How it sets the price. */
   readonly action: PricingRule['action'];
   /** Amount, percent or price of the action. */
@@ -62,7 +61,7 @@ export function exceptionOf(change: PricingChange): ExceptionSummary | null {
     case 'general':
       return null;
     case 'newRule':
-      return { ...change.rule, targetName: change.targetName };
+      return { ...change.rule, ...change.target };
     case 'ruleChange':
       return { ...change.rule, ...change.change };
     default:

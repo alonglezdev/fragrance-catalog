@@ -13,7 +13,7 @@ import {
 const draft: ExceptionDraft = {
   scope: 'Brand',
   targetId: 'b-1',
-  targetName: 'Rasasi',
+  target: { targetName: 'Rasasi', targetSizeMl: null, targetGender: null },
   action: 'AddPercent',
   value: 10,
   startDate: '',
@@ -25,7 +25,7 @@ describe('exception draft', () => {
   it('proposes a new exception with the name of its target', () => {
     expect(changeOfDraft(draft, null)).toEqual({
       kind: 'newRule',
-      targetName: 'Rasasi',
+      target: { targetName: 'Rasasi', targetSizeMl: null, targetGender: null },
       rule: {
         scope: 'Brand',
         targetId: 'b-1',
@@ -90,6 +90,7 @@ describe('exception draft', () => {
           name: 'Khamrah',
           displayName: 'Khamrah',
           sizeMl: 100,
+          gender: 'Unisex' as const,
           brandName: 'Lattafa',
           cost: 600,
           currentPrice: 1200,
@@ -114,6 +115,7 @@ describe('exception draft', () => {
       name: 'Khamrah',
       displayName: 'Khamrah',
       sizeMl: 100,
+      gender: 'Unisex' as const,
       brandName: 'Lattafa',
       cost: 600,
       currentPrice: 1000,
@@ -158,6 +160,7 @@ describe('exception draft', () => {
       name: 'Asad',
       displayName: 'Asad',
       sizeMl: 100,
+      gender: 'Unisex' as const,
       brandName: 'Lattafa',
       cost: 600,
       currentPrice: 1200,

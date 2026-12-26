@@ -21,18 +21,21 @@ import {
   lastSyncAgoText,
   turnOnDailySyncLabel,
 } from '../../../../core/sync-schedule/sync-schedule-notice';
-import { perfumeText } from '../../../../shared/util/perfume-text';
+import { RuleTarget, targetPerfumeOf, targetText } from '../../../../core/price-source/rule-target';
+import { PerfumeIdentity, perfumeText } from '../../../../shared/util/perfume-text';
 import { dashboardLabels as labels } from './dashboard-labels';
 
 /** How urgent a pending item is: money lost or an update broken, something to plan, or something to read. */
 export type AttentionTone = 'danger' | 'warning' | 'neutral';
 
-/** One line of a pending item, linked to where it is fixed when there is such a place. */
+/** One example of a pending item, linked to where it is fixed. */
 export interface AttentionRow {
-  /** Text of the line. */
-  readonly text: string;
-  /** Where the line leads, or null for plain text. */
-  readonly link: PanelLink | null;
+  /** The perfume, or null when the example is a brand. */
+  readonly perfume: PerfumeIdentity | null;
+  /** What is happening to it, such as "pierdes $120". */
+  readonly note: string;
+  /** Where the line leads, with the whole line as its text. */
+  readonly link: PanelLink;
 }
 
 /** Something the administrator should look at, with examples and the one action that deals with it. */
@@ -61,13 +64,22 @@ const exampleCount = 3;
 const moreLink = (count: number, shown: number, target: PanelLink): PanelLink | null =>
   count > shown ? { ...target, label: labels.more(count - shown) } : null;
 
-const perfumeRow = (text: string, perfume: PricedPerfume): AttentionRow => {
+const perfumeRow = (note: string, perfume: PricedPerfume & PerfumeIdentity): AttentionRow => {
   const target =
     isPricedByException(perfume) && perfume.appliedRuleId
       ? { path: adminExceptionPath(perfume.appliedRuleId) }
       : productsSearchLink(perfume);
-  return { text, link: { ...target, label: text } };
+  return { perfume, note, link: { ...target, label: labels.row(perfumeText(perfume), note) } };
 };
+
+const exceptionRow = (note: string, exception: RuleTarget & { ruleId: string }): AttentionRow => ({
+  perfume: targetPerfumeOf(exception),
+  note,
+  link: {
+    label: labels.row(targetText(exception), note),
+    path: adminExceptionPath(exception.ruleId),
+  },
+});
 
 const lossesCard = (dashboard: Dashboard): AttentionCard | null => {
   const { count, examples } = dashboard.lossProducts;
@@ -84,9 +96,7 @@ const lossesCard = (dashboard: Dashboard): AttentionCard | null => {
     tone: 'danger',
     title: labels.lossTitle(count),
     detail: null,
-    rows: examples.map((loss) =>
-      perfumeRow(labels.lossRow(perfumeText(loss.displayName, loss.sizeMl), loss.profit), loss),
-    ),
+    rows: examples.map((loss) => perfumeRow(labels.lossNote(loss.profit), loss)),
     more: moreLink(count, examples.length, action),
     action,
   };
@@ -104,14 +114,12 @@ const scheduledLossesCard = (dashboard: Dashboard): AttentionCard | null => {
     tone: 'danger',
     title: labels.scheduledLossTitle(scheduled.length),
     detail: null,
-    rows: examples.map((exception) => {
-      const text = labels.scheduledLossRow(
-        exception.targetName,
-        exception.startsAt,
-        exception.lossProductCount,
-      );
-      return { text, link: { label: text, path: adminExceptionPath(exception.ruleId) } };
-    }),
+    rows: examples.map((exception) =>
+      exceptionRow(
+        labels.scheduledLossNote(exception.startsAt, exception.lossProductCount),
+        exception,
+      ),
+    ),
     more: moreLink(scheduled.length, examples.length, pricingLink),
     action:
       scheduled.length === 1 && examples[0]
@@ -166,10 +174,7 @@ const endingCard = (dashboard: Dashboard): AttentionCard | null => {
     tone: 'warning',
     title: labels.endingTitle(count, endingExceptionDays),
     detail: null,
-    rows: examples.map((exception) => {
-      const text = labels.endingRow(exception.targetName, exception.endsAt);
-      return { text, link: { label: text, path: adminExceptionPath(exception.ruleId) } };
-    }),
+    rows: examples.map((exception) => exceptionRow(labels.endingNote(exception.endsAt), exception)),
     more: moreLink(count, examples.length, action),
     action,
   };
@@ -186,14 +191,14 @@ const alertsCard = (dashboard: Dashboard): AttentionCard | null => {
     tone: 'neutral',
     title: labels.alertsTitle(count),
     detail: null,
-    rows: examples.map((alert) => {
-      const perfume = perfumeText(alert.displayName, alert.sizeMl);
-      const text =
+    rows: examples.map((alert) =>
+      perfumeRow(
         alert.changePercent === null
-          ? labels.lowProfitRow(perfume, alert.profit)
-          : labels.costChangeRow(perfume, alert.changePercent);
-      return perfumeRow(text, alert);
-    }),
+          ? labels.lowProfitNote(alert.profit)
+          : labels.costChangeNote(alert.changePercent),
+        alert,
+      ),
+    ),
     more: remainingCount > 0 ? { ...action, label: labels.more(remainingCount) } : null,
     action,
   };

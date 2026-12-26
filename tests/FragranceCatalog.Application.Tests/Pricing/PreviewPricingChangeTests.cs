@@ -41,7 +41,7 @@ public sealed class PreviewPricingChangeTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_SupplierNameRepeatsSizeAndGender_ReturnsDisplayNameAndSize()
+    public async Task ExecuteAsync_SupplierNameRepeatsSizeAndGender_ReturnsDisplayNameSizeAndGender()
     {
         var product = new ProductCost(Guid.CreateVersion7(), "Khamrah EDP 100ml Unisex", 100, Gender.Unisex, _brandId, "Lattafa", 600m);
         _store.Products.Add(product);
@@ -53,6 +53,7 @@ public sealed class PreviewPricingChangeTests
         change.Name.ShouldBe("Khamrah EDP 100ml Unisex");
         change.DisplayName.ShouldBe("Khamrah EDP");
         change.SizeMl.ShouldBe(100);
+        change.Gender.ShouldBe(Gender.Unisex);
     }
 
     [Fact]

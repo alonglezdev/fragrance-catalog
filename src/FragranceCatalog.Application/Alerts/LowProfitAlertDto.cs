@@ -1,4 +1,5 @@
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Alerts;
 
@@ -8,6 +9,7 @@ namespace FragranceCatalog.Application.Alerts;
 /// <param name="DisplayName">Name customers see.</param>
 /// <param name="BrandName">Brand name.</param>
 /// <param name="SizeMl">Bottle size, or null when unknown.</param>
+/// <param name="Gender">Audience of the perfume.</param>
 /// <param name="Cost">Current supplier cost.</param>
 /// <param name="SalePrice">Price customers pay.</param>
 /// <param name="Profit">Sale price minus cost; negative when it sells at a loss.</param>
@@ -21,6 +23,7 @@ public sealed record LowProfitAlertDto(
     string DisplayName,
     string BrandName,
     int? SizeMl,
+    Gender Gender,
     decimal Cost,
     decimal SalePrice,
     decimal Profit,

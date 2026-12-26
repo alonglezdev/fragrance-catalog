@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { AdminProduct } from '../../../../../core/api/api-models';
 import { ErrorMessage } from '../../../../../core/errors/error-messages';
+import { targetPerfumeOf } from '../../../../../core/price-source/rule-target';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { CardComponent } from '../../../../../shared/ui/card/card.component';
 import { ConfirmDialogComponent } from '../../../../../shared/ui/confirm-dialog/confirm-dialog.component';
@@ -9,7 +10,7 @@ import {
   ProfitTone,
   profitTone,
 } from '../../../../../shared/util/profit-tone';
-import { perfumeText } from '../../../../../shared/util/perfume-text';
+import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { exceptionOf, isExceptionEdit } from '../../data-access/pricing-change';
 import {
@@ -68,6 +69,7 @@ const profitLineOf = (profit: number, tone: ProfitTone, minProfit: number): stri
     ErrorSummaryComponent,
     PricePipe,
     PricingActionBarComponent,
+    ProductNameComponent,
     PageHeaderComponent,
   ],
   templateUrl: './pricing-review.component.html',
@@ -102,6 +104,10 @@ export class PricingReviewComponent {
   protected readonly subtitle = computed(() => reviewSubtitle(this.isExceptionFlow()));
   protected readonly progress = computed(() => (this.isExceptionFlow() ? completeProgress : null));
   protected readonly summaryLines = computed(() => reviewSummaryLines(this.change(), this.now()));
+  protected readonly summaryPerfume = computed(() => {
+    const exception = exceptionOf(this.change());
+    return exception ? targetPerfumeOf(exception) : null;
+  });
   protected readonly title = computed(() => reviewTitle(this.review().preview.changedCount));
   protected readonly saveLabel = computed(() => reviewSaveLabels[this.change().kind]);
   protected readonly saveVariant = computed(() =>
@@ -121,7 +127,6 @@ export class PricingReviewComponent {
         const tone = profitTone(change.proposedProfit, change.isLowProfit);
         return {
           ...change,
-          perfumeName: perfumeText(change.displayName, change.sizeMl),
           offerOnly: offerOnlyChange(change),
           profitClasses: `${profitLineClasses[tone]} ${profitNoticeClasses[tone]}`,
           profitLine: profitLineOf(change.proposedProfit, tone, this.minProfit()),

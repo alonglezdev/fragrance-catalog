@@ -30,6 +30,7 @@ const withPendings = (): Dashboard =>
           name: 'Khamrah EDP 100ml',
           displayName: 'Khamrah EDP',
           sizeMl: 100,
+          gender: 'Men',
           profit: -120,
           appliedRuleType: 'ProductRule',
           appliedRuleId: 'rule-1',
@@ -39,6 +40,7 @@ const withPendings = (): Dashboard =>
           name: 'Asad EDP 100ml',
           displayName: 'Asad EDP',
           sizeMl: 100,
+          gender: 'Men',
           profit: -40,
           appliedRuleType: 'BaseRange',
           appliedRuleId: null,
@@ -50,6 +52,8 @@ const withPendings = (): Dashboard =>
         ruleId: 'rule-2',
         scope: 'Brand',
         targetName: 'Lattafa',
+        targetSizeMl: null,
+        targetGender: null,
         startsAt: '2026-12-20T06:00:00Z',
         lossProductCount: 4,
       },
@@ -57,7 +61,14 @@ const withPendings = (): Dashboard =>
     endingExceptions: {
       count: 1,
       examples: [
-        { ruleId: 'rule-3', scope: 'Brand', targetName: 'Afnan', endsAt: '2026-12-21T06:00:00Z' },
+        {
+          ruleId: 'rule-3',
+          scope: 'Brand',
+          targetName: 'Afnan',
+          targetSizeMl: null,
+          targetGender: null,
+          endsAt: '2026-12-21T06:00:00Z',
+        },
       ],
     },
     unreviewedAlerts: {
@@ -69,6 +80,7 @@ const withPendings = (): Dashboard =>
           name: 'Yara EDP 100ml',
           displayName: 'Yara',
           sizeMl: 100,
+          gender: 'Men',
           profit: 200,
           changePercent: 16.4,
           appliedRuleType: 'BaseRange',
@@ -135,10 +147,14 @@ describe('DashboardPage', () => {
     await renderPage(withPendings());
 
     expect(
-      screen.getByRole('link', { name: 'Khamrah EDP 100 ml · pierdes $120' }).getAttribute('href'),
+      screen
+        .getByRole('link', { name: 'Khamrah EDP · pierdes $120 100 ml · Caballero' })
+        .getAttribute('href'),
     ).toBe('/admin/precios/excepciones/rule-1');
     expect(
-      screen.getByRole('link', { name: 'Asad EDP 100 ml · pierdes $40' }).getAttribute('href'),
+      screen
+        .getByRole('link', { name: 'Asad EDP · pierdes $40 100 ml · Caballero' })
+        .getAttribute('href'),
     ).toBe('/admin/productos?q=Asad%20EDP%20100ml');
     expect(screen.getByRole('link', { name: 'y 3 más' }).getAttribute('href')).toBe(
       '/admin/productos?mostrar=con-perdida',
@@ -164,7 +180,9 @@ describe('DashboardPage', () => {
       screen.getByRole('link', { name: /Afnan · termina el 20 dic/ }).getAttribute('href'),
     ).toBe('/admin/precios/excepciones/rule-3');
     expect(
-      screen.getByRole('link', { name: 'Yara 100 ml · costo +16%' }).getAttribute('href'),
+      screen
+        .getByRole('link', { name: 'Yara · costo +16% 100 ml · Caballero' })
+        .getAttribute('href'),
     ).toBe('/admin/productos?q=Yara%20EDP%20100ml');
     expect(screen.getByRole('link', { name: 'y 4 más' }).getAttribute('href')).toBe(
       '/admin/alertas',

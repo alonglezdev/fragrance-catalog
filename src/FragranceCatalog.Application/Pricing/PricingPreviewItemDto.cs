@@ -1,3 +1,5 @@
+using FragranceCatalog.Domain.Products;
+
 namespace FragranceCatalog.Application.Pricing;
 
 /// <summary>A product whose price, or crossed-out offer price, would change.</summary>
@@ -5,6 +7,7 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="Name">Product name.</param>
 /// <param name="DisplayName">Name without the size, gender and "by brand" the supplier repeats in it, for display; Name stays the full name.</param>
 /// <param name="SizeMl">Bottle size in milliliters, or null when unknown.</param>
+/// <param name="Gender">Audience of the perfume.</param>
 /// <param name="BrandName">Brand name.</param>
 /// <param name="Cost">Current supplier cost.</param>
 /// <param name="CurrentPrice">Sale price today.</param>
@@ -18,6 +21,7 @@ public sealed record PricingPreviewItemDto(
     string Name,
     string DisplayName,
     int? SizeMl,
+    Gender Gender,
     string BrandName,
     decimal Cost,
     decimal CurrentPrice,

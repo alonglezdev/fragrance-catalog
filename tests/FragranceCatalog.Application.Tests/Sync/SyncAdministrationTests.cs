@@ -1,5 +1,6 @@
 using FragranceCatalog.Application.Common;
 using FragranceCatalog.Application.Sync;
+using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Domain.Sync;
 
 namespace FragranceCatalog.Application.Tests.Sync;
@@ -102,7 +103,7 @@ public sealed class SyncAdministrationTests
         run.RecordError(SyncErrorKind.ProductPageUnreadable, SyncTestData.UrlOf("2"), "No price");
         run.Fail(SyncFailureReason.TooManyFailedPages, SyncTestData.Now);
         _history.Runs.Add(run);
-        var perfume = new SyncErrorProductDto(Guid.CreateVersion7(), "Khamrah EDP 100ml", "Lattafa");
+        var perfume = new SyncErrorProductDto(Guid.CreateVersion7(), "Khamrah EDP 100ml Unisex", "Khamrah EDP", 100, Gender.Unisex, "Lattafa");
         _history.Products.Add(new SyncErrorProduct(SyncTestData.UrlOf("1"), perfume));
 
         var result = await new GetSyncRun(_history).ExecuteAsync(run.Id, Token);

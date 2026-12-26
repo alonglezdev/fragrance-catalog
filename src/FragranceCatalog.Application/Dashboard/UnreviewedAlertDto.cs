@@ -1,5 +1,6 @@
 using FragranceCatalog.Domain.Alerts;
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Dashboard;
 
@@ -9,6 +10,7 @@ namespace FragranceCatalog.Application.Dashboard;
 /// <param name="Name">Name as the supplier wrote it, to search it in the product list.</param>
 /// <param name="DisplayName">Name customers see.</param>
 /// <param name="SizeMl">Bottle size, or null when unknown.</param>
+/// <param name="Gender">Audience of the perfume.</param>
 /// <param name="Profit">Profit of the current price.</param>
 /// <param name="ChangePercent">Signed change of the cost, only for a cost change.</param>
 /// <param name="AppliedRuleType">What sets the price, so the summary links to the exception or to the product list.</param>
@@ -19,6 +21,7 @@ public sealed record UnreviewedAlertDto(
     string Name,
     string DisplayName,
     int? SizeMl,
+    Gender Gender,
     decimal Profit,
     decimal? ChangePercent,
     AppliedRuleType AppliedRuleType,

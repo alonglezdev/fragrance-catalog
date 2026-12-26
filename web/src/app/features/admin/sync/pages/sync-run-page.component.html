@@ -52,10 +52,10 @@
                 <a
                   [routerLink]="store.productsPath"
                   [queryParams]="perfume.queryParams"
-                  [attr.aria-label]="perfume.linkLabel"
-                  class="inline-flex min-h-11 items-center self-start font-semibold text-primary underline-offset-4 hover:underline"
+                  class="inline-flex min-h-11 items-center self-start text-primary underline-offset-4 hover:underline"
                 >
-                  {{ perfume.name }}
+                  <span class="sr-only">{{ labels.openPerfume }}</span>&ngsp;
+                  <app-product-name [product]="perfume.product" [brandName]="perfume.brandName" />
                 </a>
               } @else if (error.pageUrl; as pageUrl) {
                 <span class="text-small text-muted">{{ labels.newPerfume }}</span>

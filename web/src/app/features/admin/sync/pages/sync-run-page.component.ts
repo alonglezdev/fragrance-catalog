@@ -5,6 +5,7 @@ import { BadgeComponent } from '../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { CardComponent } from '../../../../shared/ui/card/card.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
+import { ProductNameComponent } from '../../../../shared/ui/product-name/product-name.component';
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
 import { syncRunErrorLabels } from '../data-access/sync-labels';
 import { SyncRunStore } from '../data-access/sync-run.store';
@@ -20,6 +21,7 @@ import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-head
     ButtonComponent,
     CardComponent,
     EmptyStateComponent,
+    ProductNameComponent,
     SkeletonComponent,
   ],
   providers: [SyncRunStore],

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { AdminProduct, PricingRule } from '../../../../../core/api/api-models';
 import { CardComponent } from '../../../../../shared/ui/card/card.component';
+import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
-import { perfumeText } from '../../../../../shared/util/perfume-text';
 import { profitTextClasses, profitTone } from '../../../../../shared/util/profit-tone';
 import { perfumeChoices, ruleUsedText, targetSearchTexts } from '../../data-access/pricing-labels';
 import { SearchTarget, TargetSearchComponent } from '../target-search/target-search.component';
@@ -13,7 +13,7 @@ import { SearchTarget, TargetSearchComponent } from '../target-search/target-sea
  */
 @Component({
   selector: 'app-price-tester',
-  imports: [CardComponent, PricePipe, TargetSearchComponent],
+  imports: [CardComponent, PricePipe, ProductNameComponent, TargetSearchComponent],
   templateUrl: './price-tester.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -29,10 +29,6 @@ export class PriceTesterComponent {
   protected readonly product = computed(
     () => this.products().find((product) => product.id === this.chosenId()) ?? null,
   );
-  protected readonly productName = computed(() => {
-    const product = this.product();
-    return product ? perfumeText(product.displayName, product.sizeMl) : '';
-  });
   protected readonly ruleUsed = computed(() => {
     const product = this.product();
     return product ? ruleUsedText(product, this.rules()) : '';

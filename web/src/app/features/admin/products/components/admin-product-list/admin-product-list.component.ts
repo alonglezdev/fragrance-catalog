@@ -7,6 +7,8 @@ import {
 } from '../../../../../core/navigation/admin-links';
 import { BadgeComponent, BadgeTone } from '../../../../../shared/ui/badge/badge.component';
 import { MenuComponent, MenuItem } from '../../../../../shared/ui/menu/menu.component';
+import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
+import { perfumeText } from '../../../../../shared/util/perfume-text';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { profitTextClasses, profitTone } from '../../../../../shared/util/profit-tone';
 import {
@@ -14,12 +16,7 @@ import {
   priceSourceLabels,
   profitNotes,
 } from '../../../../../core/price-source/price-source';
-import {
-  productBatchLabels,
-  productDetails,
-  productMenuLabels,
-  productTitle,
-} from '../../data-access/products-labels';
+import { productBatchLabels, productMenuLabels } from '../../data-access/products-labels';
 import { ProductThumbnailComponent } from '../product-thumbnail/product-thumbnail.component';
 
 /** A product with the change the administrator asked for, hiding or featuring it. */
@@ -60,7 +57,13 @@ const isProductAction = (value: string): value is ProductAction =>
  */
 @Component({
   selector: 'app-admin-product-list',
-  imports: [BadgeComponent, MenuComponent, PricePipe, ProductThumbnailComponent],
+  imports: [
+    BadgeComponent,
+    MenuComponent,
+    PricePipe,
+    ProductNameComponent,
+    ProductThumbnailComponent,
+  ],
   templateUrl: './admin-product-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -102,19 +105,11 @@ export class AdminProductListComponent {
   }
 
   protected selectLabel(product: AdminProduct): string {
-    return productBatchLabels.select(`${product.brandName} ${productTitle(product)}`);
+    return productBatchLabels.select(`${product.brandName} ${perfumeText(product)}`);
   }
 
   protected changePageSelection(event: Event): void {
     this.pageSelectionChange.emit((event.target as HTMLInputElement).checked);
-  }
-
-  protected title(product: AdminProduct): string {
-    return productTitle(product);
-  }
-
-  protected details(product: AdminProduct): string {
-    return productDetails(product);
   }
 
   protected priceSource(product: AdminProduct): string {
@@ -147,7 +142,7 @@ export class AdminProductListComponent {
   }
 
   protected menuLabel(product: AdminProduct): string {
-    return productMenuLabels.menu(`${product.brandName} ${productTitle(product)}`);
+    return productMenuLabels.menu(`${product.brandName} ${perfumeText(product)}`);
   }
 
   protected menuItems(product: AdminProduct): MenuItem[] {

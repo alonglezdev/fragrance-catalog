@@ -12,9 +12,9 @@ import {
   syncErrorMessages,
 } from '../../../../core/errors/sync-error-messages';
 import { adminProductsPath, productSearchParam } from '../../../../core/navigation/admin-links';
+import { PerfumeIdentity } from '../../../../shared/util/perfume-text';
 import {
   formatSyncDate,
-  syncRunErrorLabels,
   syncRunFactLabels,
   syncRunTitle,
   syncStageLabels,
@@ -36,8 +36,8 @@ export interface SyncRunErrorView {
   readonly message: string;
   /** The catalog perfume of the failed page, with the search that finds it in products, or null. */
   readonly perfume: {
-    readonly name: string;
-    readonly linkLabel: string;
+    readonly product: PerfumeIdentity;
+    readonly brandName: string;
     readonly queryParams: Readonly<Record<string, string>>;
   } | null;
   /** Supplier page of a perfume not yet in the catalog, or null when the perfume is already in it. */
@@ -49,17 +49,15 @@ const supplierPagePrefix = 'http';
 
 const errorViewOf = (error: SyncRunError): SyncRunErrorView => {
   const product = error.product;
-  const name = product ? `${product.brandName} ${product.name}` : null;
   return {
     message: syncErrorMessages[error.kind],
-    perfume:
-      product && name
-        ? {
-            name,
-            linkLabel: syncRunErrorLabels.openPerfume(name),
-            queryParams: { [productSearchParam]: product.name },
-          }
-        : null,
+    perfume: product
+      ? {
+          product,
+          brandName: product.brandName,
+          queryParams: { [productSearchParam]: product.name },
+        }
+      : null,
     pageUrl: !product && error.url.startsWith(supplierPagePrefix) ? error.url : null,
   };
 };

@@ -1,12 +1,4 @@
-<div class="flex min-w-0 flex-col">
-  <span class="text-caption text-muted">
-    {{ row().brandName }}
-    @if (row().sizeText; as sizeText) {
-      · {{ sizeText }}
-    }
-  </span>
-  <h3 class="font-semibold text-ink">{{ row().displayName }}</h3>
-</div>
+<app-product-name [product]="row().perfume" [brandName]="row().brandName" [headingLevel]="3" />
 
 @if (row().lossText; as lossText) {
   <p class="rounded-control px-3 py-2 text-small font-medium" [class]="row().lossClasses">
@@ -54,7 +46,7 @@
         [routerLink]="action.path"
         [queryParams]="action.queryParams"
       >
-        {{ action.label }}<span class="sr-only">: {{ row().displayName }}</span>
+        {{ action.label }}<span class="sr-only">: {{ row().perfumeText }}</span>
       </a>
     }
   </div>
@@ -70,7 +62,7 @@
       [loading]="isReviewing()"
       (click)="reviewed.emit(row())"
     >
-      {{ labels.markReviewed }}<span class="sr-only">: {{ row().displayName }}</span>
+      {{ labels.markReviewed }}<span class="sr-only">: {{ row().perfumeText }}</span>
     </button>
   }
 </div>

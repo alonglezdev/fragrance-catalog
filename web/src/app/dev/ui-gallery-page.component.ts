@@ -15,6 +15,8 @@ import {
   SelectFieldComponent,
   SelectOption,
 } from '../shared/ui/select-field/select-field.component';
+import { ProductNameComponent } from '../shared/ui/product-name/product-name.component';
+import { PerfumeIdentity } from '../shared/util/perfume-text';
 import { SkeletonComponent } from '../shared/ui/skeleton/skeleton.component';
 import { SpinnerComponent } from '../shared/ui/spinner/spinner.component';
 import { TextFieldComponent } from '../shared/ui/text-field/text-field.component';
@@ -50,6 +52,7 @@ const maximumMessageLength = 500;
     EmptyStateComponent,
     NumberFieldComponent,
     PaginationComponent,
+    ProductNameComponent,
     SelectFieldComponent,
     SkeletonComponent,
     SpinnerComponent,
@@ -63,6 +66,11 @@ const maximumMessageLength = 500;
 export class UiGalleryPage {
   private readonly toastService = inject(ToastService);
 
+  protected readonly perfume: PerfumeIdentity = {
+    displayName: 'Khamrah EDP',
+    sizeMl: 100,
+    gender: 'Unisex',
+  };
   protected readonly totalPages = totalGalleryPages;
   protected readonly currentPage = signal(3);
   protected readonly isDialogOpen = signal(false);

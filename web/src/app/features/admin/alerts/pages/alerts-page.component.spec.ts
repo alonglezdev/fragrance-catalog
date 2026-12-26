@@ -16,6 +16,7 @@ const lowProfitAlert = (overrides: Partial<LowProfitAlert> = {}): LowProfitAlert
   displayName: 'Khamrah EDP',
   brandName: 'Lattafa',
   sizeMl: 100,
+  gender: 'Unisex',
   cost: 900,
   salePrice: 950,
   profit: 50,
@@ -32,6 +33,7 @@ const costChangeAlert = (overrides: Partial<CostChangeAlert> = {}): CostChangeAl
   displayName: 'Asad EDP',
   brandName: 'Lattafa',
   sizeMl: 100,
+  gender: 'Unisex',
   previousCost: 400,
   currentCost: 450,
   changePercent: 12.5,
@@ -147,7 +149,7 @@ describe('AlertsPage', () => {
     backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([lowProfitAlert()], []));
     await fixture.whenStable();
 
-    const link = screen.getByRole('link', { name: 'Editar excepción: Khamrah EDP' });
+    const link = screen.getByRole('link', { name: 'Editar excepción: Khamrah EDP 100 ml Unisex' });
     expect(link.getAttribute('href')).toBe('/admin/precios/excepciones/rule-1');
     expect(screen.queryByRole('link', { name: /Ver en Productos/ })).toBeNull();
   });
@@ -159,10 +161,14 @@ describe('AlertsPage', () => {
     await fixture.whenStable();
 
     expect(
-      screen.getByRole('link', { name: 'Crear excepción: Asad EDP' }).getAttribute('href'),
+      screen
+        .getByRole('link', { name: 'Crear excepción: Asad EDP 100 ml Unisex' })
+        .getAttribute('href'),
     ).toBe('/admin/precios/excepciones/nueva?perfume=b');
     expect(
-      screen.getByRole('link', { name: 'Ver en Productos: Asad EDP' }).getAttribute('href'),
+      screen
+        .getByRole('link', { name: 'Ver en Productos: Asad EDP 100 ml Unisex' })
+        .getAttribute('href'),
     ).toBe('/admin/productos?q=Asad%20EDP%20100ml');
   });
 
@@ -173,7 +179,9 @@ describe('AlertsPage', () => {
     await fixture.whenStable();
     expect(screen.getByText('1 alerta sin revisar')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP 100 ml Unisex' }),
+    );
     const request = backend.expectOne('/api/admin/pricing/alerts/reviews');
     expect(request.request.body).toEqual({ alerts: [{ productId: 'a', kind: 'LowProfit' }] });
     request.flush({ pendingCount: 0 });
@@ -192,7 +200,9 @@ describe('AlertsPage', () => {
     const pendingAlerts = TestBed.inject(PendingAlertsService);
     backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([lowProfitAlert()], []));
     await fixture.whenStable();
-    fireEvent.click(screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP 100 ml Unisex' }),
+    );
     backend.expectOne('/api/admin/pricing/alerts/reviews').flush({ pendingCount: 0 });
     await screen.findByText('Revisadas (1)');
     const reviewToast = toasts.toasts().at(-1);
@@ -203,7 +213,9 @@ describe('AlertsPage', () => {
     expect(undo.request.body).toEqual({ alerts: [{ productId: 'a', kind: 'LowProfit' }] });
     undo.flush({ pendingCount: 1 });
 
-    expect(await screen.findByRole('button', { name: 'Ya lo revisé: Khamrah EDP' })).toBeTruthy();
+    expect(
+      await screen.findByRole('button', { name: 'Ya lo revisé: Khamrah EDP 100 ml Unisex' }),
+    ).toBeTruthy();
     expect(screen.getByText('1 alerta sin revisar')).toBeTruthy();
     expect(screen.queryByText(/Revisadas/)).toBeNull();
     expect(pendingAlerts.count()).toBe(1);
@@ -240,7 +252,7 @@ describe('AlertsPage', () => {
       .flush(alertsOf([lowProfitAlert()], [costChangeAlert()]));
     await fixture.whenStable();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ya lo revisé: Asad EDP' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ya lo revisé: Asad EDP 100 ml Unisex' }));
     backend.expectOne('/api/admin/pricing/alerts/reviews').flush({ pendingCount: 1 });
     await screen.findByText('1 alerta sin revisar');
 
@@ -252,7 +264,9 @@ describe('AlertsPage', () => {
     backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([lowProfitAlert()], []));
     await fixture.whenStable();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP 100 ml Unisex' }),
+    );
     backend
       .expectOne('/api/admin/pricing/alerts/reviews')
       .flush(
@@ -261,7 +275,9 @@ describe('AlertsPage', () => {
       );
     await fixture.whenStable();
 
-    expect(screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Ya lo revisé: Khamrah EDP 100 ml Unisex' }),
+    ).toBeTruthy();
     expect(screen.queryByText(/Revisadas/)).toBeNull();
   });
 

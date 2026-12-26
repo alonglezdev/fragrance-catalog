@@ -28,6 +28,7 @@ describe('pricing labels', () => {
     name: 'Hawas EDP 100ml Men',
     displayName: 'Hawas EDP',
     sizeMl: 100,
+    gender: 'Men' as const,
     brandName: 'Rasasi',
     cost: 800,
     currentPrice: 1000,
@@ -155,7 +156,7 @@ describe('pricing labels', () => {
     const lines = reviewSummaryLines(
       {
         kind: 'newRule',
-        targetName: 'Rasasi',
+        target: { targetName: 'Rasasi', targetSizeMl: null, targetGender: null },
         rule: {
           scope: 'Brand',
           targetId: 'b-1',
@@ -176,24 +177,49 @@ describe('pricing labels', () => {
     ]);
   });
 
+  it('leaves the perfume out of the lines of the review, which shows it apart', () => {
+    const rule = pricingRule({ action: 'FixedPrice', value: 990 });
+
+    expect(reviewSummaryLines({ kind: 'removeRule', rule }, now)).toEqual([
+      'Eliminar excepción',
+      'Siempre se vende en $990',
+    ]);
+  });
+
   it('counts the perfumes that change in the title of the review', () => {
     expect(reviewTitle(0)).toBe('Ningún precio cambia');
     expect(reviewTitle(1)).toBe('Cambia 1 perfume');
     expect(reviewTitle(1200)).toBe('Cambian 1,200 perfumes');
   });
 
-  it('offers perfumes by their short name, and by the full one when two would read the same', () => {
+  it('offers perfumes by the name customers see, told apart by their audience', () => {
     const eros = { brandName: 'Versace', displayName: 'Eros EDT' };
     const choices = perfumeChoices([
-      adminProduct({ id: 'a' }),
-      adminProduct({ ...eros, id: 'b', name: 'Eros EDT 100ml Dama' }),
-      adminProduct({ ...eros, id: 'c', name: 'Eros EDT 100ml Caballero' }),
+      adminProduct({ ...eros, id: 'a', name: 'Eros EDT 100ml Dama', gender: 'Women' }),
+      adminProduct({ ...eros, id: 'b', name: 'Eros EDT 100ml Caballero', gender: 'Men' }),
     ]);
 
-    expect(choices).toEqual([
-      { id: 'a', label: 'Lattafa Khamrah EDP 100 ml' },
-      { id: 'b', label: 'Versace Eros EDT 100ml Dama' },
-      { id: 'c', label: 'Versace Eros EDT 100ml Caballero' },
+    expect(choices.map((choice) => choice.label)).toEqual([
+      'Versace Eros EDT 100 ml Dama',
+      'Versace Eros EDT 100 ml Caballero',
+    ]);
+    expect(choices.map((choice) => choice.perfume.displayName)).toEqual(['Eros EDT', 'Eros EDT']);
+  });
+
+  it('keeps the full name of the gift sets that only differ in their pieces', () => {
+    const fame = { brandName: 'Rabanne', displayName: 'Fame', sizeMl: 80 };
+    const choices = perfumeChoices([
+      adminProduct({ ...fame, id: 'a', name: 'Fame Estuche Miniatura' }),
+      adminProduct({ ...fame, id: 'b', name: 'Fame Estuche Miniatura Tubo' }),
+    ]);
+
+    expect(choices.map((choice) => choice.label)).toEqual([
+      'Rabanne Fame Estuche Miniatura',
+      'Rabanne Fame Estuche Miniatura Tubo',
+    ]);
+    expect(choices.map((choice) => choice.perfume.displayName)).toEqual([
+      'Fame Estuche Miniatura',
+      'Fame Estuche Miniatura Tubo',
     ]);
   });
 
@@ -229,7 +255,7 @@ describe('pricing labels', () => {
 
     expect(unchangedNote(rasasi, products)).toEqual({
       title: '1 perfume de Rasasi no cambia',
-      detail: 'Hawas 100 ml tiene su propia excepción y esa gana sobre la de la marca.',
+      detail: 'Hawas 100 ml Unisex tiene su propia excepción y esa gana sobre la de la marca.',
     });
     expect(
       unchangedNote(rasasi, [
@@ -242,7 +268,9 @@ describe('pricing labels', () => {
           appliedRuleType: 'ProductRule',
         }),
       ])?.detail,
-    ).toBe('Hawas 100 ml y Shuhrah tienen su propia excepción y esa gana sobre la de la marca.');
+    ).toBe(
+      'Hawas 100 ml Unisex y Shuhrah Unisex tienen su propia excepción y esa gana sobre la de la marca.',
+    );
     expect(unchangedNote({ id: 'b-afnan', name: 'Afnan' }, products)).toBeNull();
   });
 });

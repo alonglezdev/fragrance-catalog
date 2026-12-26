@@ -14,17 +14,25 @@
 
 @if (card().rows.length > 0) {
   <ul class="flex flex-col pl-5.5 text-small">
-    @for (row of card().rows; track row.text) {
+    @for (row of card().rows; track row.link.label) {
       <li>
-        @if (row.link; as link) {
+        @if (row.perfume; as perfume) {
+          <a
+            class="group inline-flex min-h-11 items-center py-1.5 text-ink"
+            [routerLink]="row.link.path"
+            [queryParams]="row.link.queryParams"
+          >
+            <app-product-name [product]="perfume" [isUnderlined]="true">
+              · {{ row.note }}</app-product-name
+            >
+          </a>
+        } @else {
           <a
             class="inline-flex min-h-11 items-center text-ink underline decoration-border-strong underline-offset-4 hover:decoration-ink md:min-h-9"
-            [routerLink]="link.path"
-            [queryParams]="link.queryParams"
-            >{{ row.text }}</a
+            [routerLink]="row.link.path"
+            [queryParams]="row.link.queryParams"
+            >{{ row.link.label }}</a
           >
-        } @else {
-          <span class="inline-flex min-h-9 items-center text-ink">{{ row.text }}</span>
         }
       </li>
     }

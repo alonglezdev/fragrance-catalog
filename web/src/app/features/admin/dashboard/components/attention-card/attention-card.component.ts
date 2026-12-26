@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
 import { AttentionCard, AttentionTone } from '../../data-access/attention-cards';
 
 const markerClasses: Readonly<Record<AttentionTone, string>> = {
@@ -11,7 +12,7 @@ const markerClasses: Readonly<Record<AttentionTone, string>> = {
 /** One pending item of the summary: the sentence with the count, a few examples and the action that deals with it. */
 @Component({
   selector: 'app-attention-card',
-  imports: [RouterLink],
+  imports: [ProductNameComponent, RouterLink],
   templateUrl: './attention-card.component.html',
   host: { class: 'flex flex-col gap-3 rounded-card bg-surface-raised p-4 shadow-card md:p-5' },
   changeDetection: ChangeDetectionStrategy.OnPush,

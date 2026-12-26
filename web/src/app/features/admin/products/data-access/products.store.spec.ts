@@ -43,6 +43,7 @@ describe('ProductsStore', () => {
           name: `Perfume ${index}`,
           displayName: `Perfume ${index}`,
           sizeMl: null,
+          gender: 'Unspecified',
           brandName: index % 2 ? 'Rasasi' : 'Lattafa',
         }),
       ),

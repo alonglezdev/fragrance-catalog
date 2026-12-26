@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
+import { PerfumeIdentity } from '../../../../../shared/util/perfume-text';
 import { searchableText } from '../../../../../shared/util/searchable-text';
 import { TargetSearchTexts } from '../../data-access/pricing-labels';
 
@@ -7,8 +9,12 @@ import { TargetSearchTexts } from '../../data-access/pricing-labels';
 export interface SearchTarget {
   /** Id the API knows it by. */
   readonly id: string;
-  /** Name shown and searched, ignoring case and accents. */
+  /** Name searched, ignoring case and accents. */
   readonly label: string;
+  /** The perfume, or null for a brand, which shows its label. */
+  readonly perfume: PerfumeIdentity | null;
+  /** Brand of the perfume, or null for a brand or when unknown. */
+  readonly brandName: string | null;
 }
 
 const maxMatches = 8;
@@ -16,7 +22,7 @@ const maxMatches = 8;
 /** Search of a perfume or a brand by name, showing the first matches as buttons to choose one. */
 @Component({
   selector: 'app-target-search',
-  imports: [TextFieldComponent],
+  imports: [ProductNameComponent, TextFieldComponent],
   templateUrl: './target-search.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

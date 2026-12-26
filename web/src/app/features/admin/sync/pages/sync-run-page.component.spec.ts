@@ -38,7 +38,14 @@ describe('SyncRunPage', () => {
     kind: 'ProductPageUnavailable',
     url: 'https://magnaperfumes.com/khamrah/',
     message: 'Could not download https://magnaperfumes.com/khamrah/: 503',
-    product: { id: 'p-1', name: 'Khamrah EDP 100ml', brandName: 'Lattafa' },
+    product: {
+      id: 'p-1',
+      name: 'Khamrah EDP 100ml',
+      displayName: 'Khamrah EDP',
+      sizeMl: 100,
+      gender: 'Unisex',
+      brandName: 'Lattafa',
+    },
   };
 
   const factValue = (label: string) =>
@@ -103,7 +110,9 @@ describe('SyncRunPage', () => {
       ],
     });
 
-    const link = screen.getByRole('link', { name: 'Ver Lattafa Khamrah EDP 100ml en productos' });
+    const link = screen.getByRole('link', {
+      name: 'Ver en productos: Lattafa Khamrah EDP 100 ml · Unisex',
+    });
     expect(link.getAttribute('href')).toBe('/admin/productos?q=Khamrah%20EDP%20100ml');
     expect(
       screen.getByText('La página de este perfume no respondió en el catálogo de origen.'),
