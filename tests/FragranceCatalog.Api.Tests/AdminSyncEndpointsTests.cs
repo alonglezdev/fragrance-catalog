@@ -178,6 +178,7 @@ public sealed class AdminSyncEndpointsTests(PostgresContainerFixture postgres)
 
         schedule.GetProperty("isDailySyncOn").GetBoolean().ShouldBeFalse();
         schedule.GetProperty("nextRunAt").ValueKind.ShouldBe(JsonValueKind.Null);
+        schedule.GetProperty("lastSucceededAt").ValueKind.ShouldBe(JsonValueKind.Null);
     }
     private static string EnqueueSync(IBackgroundJobClient jobs) =>
         jobs.Enqueue<SupplierSyncJob>(job => job.RunAsync(SyncTrigger.Manual, CancellationToken.None));

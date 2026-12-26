@@ -1,7 +1,7 @@
 import { HttpClient, httpResource, HttpResourceRef, HttpStatusCode } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, map, Observable } from 'rxjs';
-import { CurrentSync, SyncRunDetail, SyncRunPage } from '../../../../core/api/api-models';
+import { CurrentSync, SyncRun, SyncRunDetail, SyncRunPage } from '../../../../core/api/api-models';
 
 const syncPath = '/api/admin/sync';
 
@@ -22,6 +22,13 @@ export class SyncApi {
       .pipe(
         map((response) => (response.status === HttpStatusCode.NoContent ? null : response.body)),
       );
+  }
+
+  /** The most recent run, or null while the history is empty. */
+  latestRun(): Observable<SyncRun | null> {
+    return this.http
+      .get<SyncRunPage>(`${syncPath}/runs`, { params: { Page: 1, PageSize: 1 } })
+      .pipe(map((page) => page.items[0] ?? null));
   }
 
   /** One page of the history, most recent first. Must be called where injection works. */

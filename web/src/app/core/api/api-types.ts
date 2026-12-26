@@ -3470,6 +3470,11 @@ export interface components {
              * @description UTC instant of the next daily sync, or null when the daily sync is off.
              */
             nextRunAt: null | string;
+            /**
+             * Format: date-time
+             * @description UTC end of the last sync that finished, or null when none has. Failed, interrupted and cancelled syncs do not count: they change nothing, so the costs are as old as the last one that finished.
+             */
+            lastSucceededAt: null | string;
         };
         /** @description Sync settings as the admin panel shows them. */
         SyncSettingsDto: {

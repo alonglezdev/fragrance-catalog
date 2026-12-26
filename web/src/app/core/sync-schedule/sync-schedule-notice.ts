@@ -8,7 +8,7 @@ export interface SyncScheduleNotice {
   readonly isOff: boolean;
   /** What the daily sync does: when it runs next, or that it is off. */
   readonly title: string;
-  /** How old the last sync is, only when the daily one is off and there is one. */
+  /** How old the last sync that finished is, only when the daily one is off and there is one. */
   readonly detail: string | null;
 }
 
@@ -31,8 +31,8 @@ const nextRunText = (nextRunAt: Date, now: Date): string => {
   return `Próxima actualización: ${weekdayMomentText(nextRunAt, now)}`;
 };
 
-const sinceText = (lastRunAt: Date, now: Date): string => {
-  const hours = Math.floor((now.getTime() - lastRunAt.getTime()) / millisecondsPerHour);
+const sinceText = (endedAt: Date, now: Date): string => {
+  const hours = Math.floor((now.getTime() - endedAt.getTime()) / millisecondsPerHour);
   if (hours < 1) {
     return 'hace menos de una hora';
   }
@@ -42,20 +42,19 @@ const sinceText = (lastRunAt: Date, now: Date): string => {
   return `hace ${countText(Math.floor(hours / hoursPerDay), 'día', 'días')}`;
 };
 
-/** How long ago the last update ran, as the summary says it: "Última hace 10 días". */
-export function lastSyncAgoText(lastRunAt: string, now: Date): string {
-  return `Última ${sinceText(new Date(lastRunAt), now)}`;
+/**
+ * How long ago the last update that finished ended: "Última finalizada hace 10 días". A failed, interrupted or cancelled
+ * one changes nothing, so it never counts as fresh costs.
+ */
+export function lastSyncAgoText(lastSucceededAt: string, now: Date): string {
+  return `Última finalizada ${sinceText(new Date(lastSucceededAt), now)}`;
 }
 
 /**
  * The daily sync in words. Off, it warns that the catalog no longer updates by itself and says how old the last sync
- * is, when there is one; on, it says when the next one runs, in Mexico City time like the setting.
+ * that finished is, when there is one; on, it says when the next one runs, in Mexico City time like the setting.
  */
-export function syncScheduleNotice(
-  schedule: SyncSchedule,
-  lastRunAt: string | null,
-  now: Date,
-): SyncScheduleNotice {
+export function syncScheduleNotice(schedule: SyncSchedule, now: Date): SyncScheduleNotice {
   if (schedule.isDailySyncOn && schedule.nextRunAt) {
     return {
       isOff: false,
@@ -66,6 +65,6 @@ export function syncScheduleNotice(
   return {
     isOff: true,
     title: 'Actualización diaria apagada',
-    detail: lastRunAt ? lastSyncAgoText(lastRunAt, now) : null,
+    detail: schedule.lastSucceededAt ? lastSyncAgoText(schedule.lastSucceededAt, now) : null,
   };
 }

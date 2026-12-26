@@ -21,6 +21,9 @@ internal sealed class FakeSyncHistoryStore : ISyncHistoryStore, ISyncJobQueue
     public Task<SyncRun?> FindRunningRunAsync(CancellationToken cancellationToken) =>
         Task.FromResult(Runs.Where(run => run.Status == SyncStatus.Running).OrderByDescending(run => run.StartedAt).FirstOrDefault());
 
+    public Task<DateTimeOffset?> FindLastSucceededAtAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Runs.Where(run => run.Status == SyncStatus.Succeeded).Max(run => run.FinishedAt));
+
     public Task<int> CountRunsAsync(CancellationToken cancellationToken) => Task.FromResult(Runs.Count);
 
     public Task<IReadOnlyList<SyncRun>> ListRunsAsync(int skip, int take, CancellationToken cancellationToken)

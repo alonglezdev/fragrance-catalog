@@ -22,6 +22,12 @@ internal sealed class SyncHistoryStore(FragranceCatalogDbContext dbContext) : IS
             .FirstOrDefaultAsync(cancellationToken);
 
     /// <inheritdoc />
+    public Task<DateTimeOffset?> FindLastSucceededAtAsync(CancellationToken cancellationToken) =>
+        dbContext.SyncRuns
+            .Where(run => run.Status == SyncStatus.Succeeded)
+            .MaxAsync(run => run.FinishedAt, cancellationToken);
+
+    /// <inheritdoc />
     public Task<int> CountRunsAsync(CancellationToken cancellationToken) => dbContext.SyncRuns.CountAsync(cancellationToken);
 
     /// <inheritdoc />

@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import {
   catchError,
   combineLatest,
@@ -16,6 +17,7 @@ import {
   timer,
 } from 'rxjs';
 import { CurrentSync } from '../../../../core/api/api-models';
+import { adminSyncRunPath } from '../../../../core/navigation/admin-links';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import { ToastService } from '../../../../core/toast/toast.service';
 import {
@@ -23,7 +25,7 @@ import {
   syncScheduleNotice,
 } from '../../../../core/sync-schedule/sync-schedule-notice';
 import { SyncScheduleApi } from '../../../../core/sync-schedule/sync-schedule.api';
-import { syncToastLabels } from './sync-labels';
+import { syncEndedNotice, syncToastLabels } from './sync-labels';
 import { SyncApi } from './sync.api';
 
 /** Pause between two checks of the sync in progress. */
@@ -46,20 +48,20 @@ const queuedSync: CurrentSync = {
 
 /**
  * State of the sync page. The sync in progress is checked every 3 seconds only while there is one queued or running
- * and the tab is visible; checking stops when it ends, when the page closes or the tab is hidden, and the history
- * reloads when it ends.
+ * and the tab is visible; checking stops when it ends, when the page closes or the tab is hidden, and when it
+ * ends the history reloads and a toast says how it ended.
  */
 @Injectable()
 export class SyncStore {
   private readonly api = inject(SyncApi);
   private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly currentSync = signal<CurrentSync | null>(null);
   private readonly hasCheckedCurrent = signal(false);
   private readonly isStartingNow = signal(false);
   private readonly historyPage = signal(1);
   private readonly runPage = this.api.runs(this.historyPage, syncRunsPageSize);
-  private readonly latestRun = this.api.runs(() => 1, 1);
   private readonly schedule = inject(SyncScheduleApi).schedule();
 
   /** The sync queued or running, or null. */
@@ -86,19 +88,10 @@ export class SyncStore {
     return error ? firstErrorMessage(error) : null;
   });
 
-  /** Whether the daily sync runs and when, or a warning that it is off with the age of the last sync; null until known. */
+  /** Whether the daily sync runs and when, or a warning that it is off with the age of the last sync that finished; null until known. */
   readonly scheduleNotice = computed<SyncScheduleNotice | null>(() => {
     const schedule = this.schedule.value();
-    const latestRuns = this.latestRun.value();
-    if (!schedule || !latestRuns) {
-      return null;
-    }
-    const lastRun = latestRuns.items[0];
-    return syncScheduleNotice(
-      schedule,
-      lastRun ? (lastRun.finishedAt ?? lastRun.startedAt) : null,
-      new Date(),
-    );
+    return schedule ? syncScheduleNotice(schedule, new Date()) : null;
   });
 
   constructor() {
@@ -147,13 +140,33 @@ export class SyncStore {
   }
 
   private applyCurrent(current: CurrentSync | null): void {
-    const hasEnded = this.currentSync() !== null && current === null;
+    const previous = this.currentSync();
     this.currentSync.set(current);
-    if (hasEnded) {
+    if (previous !== null && current === null) {
       this.runPage.reload();
-      this.latestRun.reload();
-      this.toastService.show({ message: syncToastLabels.finished });
+      this.schedule.reload();
+      this.announceEnd(previous.runId);
     }
+  }
+
+  private announceEnd(followedRunId: string | null): void {
+    this.api
+      .latestRun()
+      .pipe(catchError(() => of(null)))
+      .subscribe((run) => {
+        const isFollowedRun = followedRunId === null || run?.id === followedRunId;
+        if (!run || !isFollowedRun || run.status === 'Running') {
+          this.toastService.show({ message: syncToastLabels.ended });
+          return;
+        }
+        this.toastService.show({
+          ...syncEndedNotice(run),
+          action: {
+            label: syncToastLabels.showDetail,
+            run: () => void this.router.navigateByUrl(adminSyncRunPath(run.id)),
+          },
+        });
+      });
   }
 
   private pollWhileActive(): Observable<CurrentSync | null> {

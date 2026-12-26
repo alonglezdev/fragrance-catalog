@@ -1,5 +1,12 @@
 import { SyncRun, SyncStage, SyncTrigger } from '../../../../core/api/api-models';
-import { syncFailureLines } from '../../../../core/errors/sync-error-messages';
+import { explainSyncFailure, syncFailureLines } from '../../../../core/errors/sync-error-messages';
+import {
+  syncRunOutcome,
+  SyncRunOutcome,
+  syncRunOutcomeLabels,
+} from '../../../../core/sync-outcome/sync-run-outcome';
+import { ToastTone } from '../../../../shared/ui/toast/toast';
+import { formatCount } from '../../../../shared/util/count-text';
 import { momentText } from '../../../../shared/util/panel-dates';
 
 /** Names of the steps of a sync. */
@@ -33,7 +40,8 @@ export function formatSyncDate(isoDate: string): string {
 /** Texts of the toasts that follow a sync started from the panel. */
 export const syncToastLabels = {
   queued: 'La actualización está en cola.',
-  finished: 'La actualización terminó.',
+  ended: 'La actualización ya no está en curso. Mira cómo quedó en el historial.',
+  showDetail: 'Ver detalle',
 } as const;
 
 /** Heading of the page of one sync: its start date, or a generic name while it loads. */
@@ -97,3 +105,37 @@ export const syncRunErrorLabels = {
   newPerfume: 'Perfume que todavía no está en el catálogo:',
   openPerfume: 'Ver en productos:',
 } as const;
+
+const endedTones: Readonly<Record<SyncRunOutcome, ToastTone>> = {
+  Running: 'info',
+  Finished: 'success',
+  FinishedWithErrors: 'info',
+  Interrupted: 'error',
+  Cancelled: 'info',
+  Failed: 'error',
+};
+
+/** What the panel announces when the sync it was following ends. */
+export interface SyncEndedNotice {
+  /** How it ended and what it did, in the words of its detail. */
+  readonly message: string;
+  /** Meaning of the notice. */
+  readonly tone: ToastTone;
+}
+
+/**
+ * Announces how a sync ended with the names and the explanation of its detail, so one that failed, was interrupted or
+ * was cancelled never reads as finished: "Actualización interrumpida. Revisó 275 de 973 perfumes. No cambió…".
+ */
+export function syncEndedNotice(run: SyncRun): SyncEndedNotice {
+  const outcome = syncRunOutcome(run);
+  const changes = syncRunCounts(run).map(({ count, label }) => `${formatCount(count)} ${label}`);
+  const explanation =
+    run.status === 'Failed'
+      ? explainSyncFailure(run).summary
+      : `${changes.join(', ') || 'Sin cambios'}.`;
+  return {
+    message: `Actualización ${syncRunOutcomeLabels[outcome].toLowerCase()}. ${explanation}`,
+    tone: endedTones[outcome],
+  };
+}

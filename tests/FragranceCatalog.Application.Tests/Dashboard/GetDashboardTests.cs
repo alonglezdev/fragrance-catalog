@@ -203,6 +203,6 @@ public sealed class GetDashboardTests
             Finder(),
             _pricing,
             _history,
-            new GetSyncSchedule(_settings, _settings, new FixedTimeProvider(_now)),
+            new GetSyncSchedule(_settings, _settings, _history, new FixedTimeProvider(_now)),
             new FixedTimeProvider(_now)).ExecuteAsync(Token);
 }

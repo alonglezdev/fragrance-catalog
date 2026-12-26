@@ -154,11 +154,11 @@ const dailySyncOffItem = (dashboard: Dashboard, now: Date): AttentionItem | null
   if (dashboard.schedule.isDailySyncOn) {
     return null;
   }
-  const lastRun = dashboard.latestRun;
+  const { lastSucceededAt } = dashboard.schedule;
   return {
     id: 'daily-sync-off',
     title: labels.dailySyncOffTitle,
-    details: lastRun ? [lastSyncAgoText(lastRun.finishedAt ?? lastRun.startedAt, now)] : [],
+    details: lastSucceededAt ? [lastSyncAgoText(lastSucceededAt, now)] : [],
     rows: [],
     action: { label: turnOnDailySyncLabel, path: adminSettingsPath },
   };

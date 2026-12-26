@@ -5,8 +5,10 @@ import {
   TestRequest,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { runningSync, setTabVisibility } from '../../../../../testing/sync';
+import { SyncRun } from '../../../../core/api/api-models';
+import { runningSync, setTabVisibility, syncRun } from '../../../../../testing/sync';
 import { apiErrorInterceptor } from '../../../../core/http/api-error.interceptor';
+import { ToastService } from '../../../../core/toast/toast.service';
 import { syncPollIntervalMs, SyncStore } from './sync.store';
 
 const currentUrl = '/api/admin/sync/current';
@@ -83,6 +85,47 @@ describe('SyncStore polling', () => {
     expect(reloadedPageSizes.sort()).toEqual(['1', '10']);
     advance(syncPollIntervalMs * 3);
     backend.expectNone(currentUrl);
+  });
+
+  const endWith = (run: SyncRun | null) => {
+    backend.expectOne(currentUrl).flush(runningSync());
+    TestBed.tick();
+    advance(syncPollIntervalMs);
+    answerNothingRunning(backend.expectOne(currentUrl));
+    TestBed.tick();
+    backend
+      .match((request) => isRunsRequest(request) && request.params.get('PageSize') === '1')
+      .forEach((request) => request.flush({ items: run ? [run] : [] }));
+    return TestBed.inject(ToastService).toasts().at(-1);
+  };
+
+  it('announces what a sync that finished changed', () => {
+    const toast = endWith(syncRun({ createdCount: 19, priceChangedCount: 1429 }));
+
+    expect(toast?.message).toBe('Actualización finalizada. 19 nuevos, 1,429 con otro costo.');
+    expect(toast?.tone).toBe('success');
+  });
+
+  it.each([
+    ['Interrupted', 'Actualización interrumpida.', 'error'],
+    ['Cancelled', 'Actualización cancelada.', 'info'],
+    ['Unexpected', 'Actualización fallida. Un error inesperado la detuvo.', 'error'],
+  ] as const)('never announces a sync stopped by %s as finished', (failureReason, start, tone) => {
+    const toast = endWith(syncRun({ status: 'Failed', failureReason, processedProductCount: 275 }));
+
+    expect(toast?.message).toBe(
+      `${start} Revisó 275 de 973 perfumes. No cambió ningún precio ni perfume.`,
+    );
+    expect(toast?.tone).toBe(tone);
+    expect(toast?.actionLabel).toBe('Ver detalle');
+  });
+
+  it('does not guess how it ended when the history does not have that sync yet', () => {
+    const toast = endWith(syncRun({ id: 'an-older-run' }));
+
+    expect(toast?.message).toBe(
+      'La actualización ya no está en curso. Mira cómo quedó en el historial.',
+    );
   });
 
   it('pauses while the tab is hidden and resumes when it is back', () => {

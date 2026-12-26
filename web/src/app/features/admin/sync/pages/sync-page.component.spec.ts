@@ -11,7 +11,12 @@ import { ToastService } from '../../../../core/toast/toast.service';
 import { SyncPage } from './sync-page.component';
 
 const emptyHistory = { items: [], totalCount: 0, page: 1, pageSize: 10, totalPages: 0 };
-const dailySyncOff = { isDailySyncOn: false, dailySyncTime: '04:00:00', nextRunAt: null };
+const dailySyncOff = {
+  isDailySyncOn: false,
+  dailySyncTime: '04:00:00',
+  nextRunAt: null,
+  lastSucceededAt: null,
+};
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
 describe('SyncPage', () => {
@@ -74,21 +79,31 @@ describe('SyncPage', () => {
     expect(startButton().disabled).toBe(true);
   });
 
-  it('warns that the daily sync is off, with the age of the last sync and a link to the settings', async () => {
+  it('warns that the daily sync is off, with the age of the last sync that finished and a link to the settings', async () => {
     const history = {
       ...emptyHistory,
-      items: [syncRun({ startedAt: daysAgo(3), finishedAt: daysAgo(3) })],
+      items: [
+        syncRun({
+          startedAt: daysAgo(0),
+          finishedAt: daysAgo(0),
+          status: 'Failed',
+          failureReason: 'Interrupted',
+        }),
+      ],
       totalCount: 1,
       totalPages: 1,
     };
-    const { backend, fixture } = await renderPage(history);
+    const { backend, fixture } = await renderPage(history, {
+      ...dailySyncOff,
+      lastSucceededAt: daysAgo(3),
+    });
     backend
       .expectOne('/api/admin/sync/current')
       .flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
 
     expect(screen.getByText('Actualización diaria apagada')).toBeTruthy();
-    expect(screen.getByText('Última hace 3 días')).toBeTruthy();
+    expect(screen.getByText('Última finalizada hace 3 días')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Encenderla en Ajustes' }).getAttribute('href')).toBe(
       '/admin/ajustes',
     );
@@ -100,6 +115,7 @@ describe('SyncPage', () => {
       isDailySyncOn: true,
       dailySyncTime: '04:00:00',
       nextRunAt: tomorrowAtFour,
+      lastSucceededAt: null,
     });
     backend
       .expectOne('/api/admin/sync/current')

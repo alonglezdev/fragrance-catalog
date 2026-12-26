@@ -37,7 +37,7 @@ export class DashboardStore {
     if (!dashboard?.schedule.isDailySyncOn) {
       return null;
     }
-    return syncScheduleNotice(dashboard.schedule, null, new Date()).title;
+    return syncScheduleNotice(dashboard.schedule, new Date()).title;
   });
   /** The sync queued or running, or null. */
   readonly currentSync = computed(() => this.current.value() ?? null);

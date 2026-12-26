@@ -125,6 +125,21 @@ public sealed class SyncHistoryStoreTests(PostgresDatabaseFixture database)
         stored.ShouldBeNull();
     }
 
+    [Fact]
+    public async Task FindLastSucceededAtAsync_LaterRunFailed_ReturnsTheEndOfTheSucceededOne()
+    {
+        var finishedAt = _latestRunStartedAt.AddDays(-2).AddMinutes(20);
+        var succeeded = SyncRun.Start(SyncTrigger.Manual, _latestRunStartedAt.AddDays(-2));
+        succeeded.Complete(new SyncChangeCounts(1, 0, 0, 0), finishedAt);
+        await SaveAsync(succeeded);
+        await SaveAsync(FailedRunWithError(_latestRunStartedAt.AddDays(-1)));
+        await using var context = database.CreateDbContext();
+
+        var lastSucceededAt = await new SyncHistoryStore(context).FindLastSucceededAtAsync(Token);
+
+        lastSucceededAt.ShouldBe(finishedAt);
+    }
+
     private static SyncRun FailedRunWithError(DateTimeOffset startedAt)
     {
         var run = SyncRun.Start(SyncTrigger.Scheduled, startedAt);

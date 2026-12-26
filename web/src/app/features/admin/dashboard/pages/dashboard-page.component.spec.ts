@@ -16,7 +16,12 @@ const allClear = (overrides: Partial<Dashboard> = {}): Dashboard => ({
   endingExceptions: { count: 0, examples: [] },
   unreviewedAlerts: { count: 0, examples: [], remainingCount: 0 },
   latestRun: syncRun({ startedAt: '2026-12-17T10:00:00Z', finishedAt: '2026-12-17T10:20:00Z' }),
-  schedule: { isDailySyncOn: true, dailySyncTime: '04:00:00', nextRunAt: daysAgo(-1) },
+  schedule: {
+    isDailySyncOn: true,
+    dailySyncTime: '04:00:00',
+    nextRunAt: daysAgo(-1),
+    lastSucceededAt: daysAgo(1),
+  },
   ...overrides,
 });
 
@@ -100,7 +105,12 @@ const withPendings = (): Dashboard =>
       failureReason: 'Interrupted',
       processedProductCount: 275,
     }),
-    schedule: { isDailySyncOn: false, dailySyncTime: '04:00:00', nextRunAt: null },
+    schedule: {
+      isDailySyncOn: false,
+      dailySyncTime: '04:00:00',
+      nextRunAt: null,
+      lastSucceededAt: daysAgo(19),
+    },
   });
 
 describe('DashboardPage', () => {
@@ -177,6 +187,7 @@ describe('DashboardPage', () => {
     await renderPage(withPendings());
 
     expect(screen.getByText('Revisó 275 de 973 perfumes')).toBeTruthy();
+    expect(screen.getByText('Última finalizada hace 19 días')).toBeTruthy();
     expect(screen.queryByText(/^Última actualización:/)).toBeNull();
   });
 
