@@ -131,6 +131,10 @@ Reglas de dependencias:
 - No se usan `typeset`, `colorize`, `bolder` ni `delight`, ni se deciden colores, fuentes o logo.
 - Sí se usan `layout`, `distill`, `clarify`, `adapt`, `harden`, `audit`, `optimize` y `polish`, con los tokens actuales del tema.
 - El hook de diseño está apagado. Antes de cada commit de diseño se corre el detector a mano contra los archivos cambiados (y contra la URL del dev server si aplica), y su resultado va en el resumen.
+- `deslop-ui` (`.claude/skills/deslop-ui/`) se usa como lista de revisión junto con Impeccable: cada pantalla nueva o cambiada se revisa contra sus secciones. Excepciones de este proyecto, que mandan sobre la skill:
+  - Nada importante va en tooltips, porque el panel se usa en celular. Si un texto secundario sobra, se borra.
+  - Las marcas se muestran con su nombre, nunca con logo.
+- Para que el detector y las capturas entren al panel, `npx playwright test --project=setup` inicia sesión con la cuenta de `web/.env.e2e.local` y guarda la sesión en `web/e2e/.auth/admin.json`, que git ignora. Las credenciales no se copian a ningún otro lado.
 
 ## Comandos
 
