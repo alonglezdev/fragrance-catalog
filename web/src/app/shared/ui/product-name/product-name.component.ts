@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { perfumeDetails, PerfumeIdentity } from '../../util/perfume-text';
+import { giftSetText, perfumeColumns, PerfumeIdentity } from '../../util/perfume-text';
+import { FactColumnsComponent } from '../fact-columns/fact-columns.component';
 
 const underlineClasses =
   'underline decoration-border-strong underline-offset-4 group-hover:decoration-ink';
 
 /**
- * How the whole panel names a perfume: the name customers see and, below, its size and audience ("80 ml · Dama"), which
- * tell apart perfumes with the same name. Content placed inside follows the name on its line, such as "· pierdes $120".
+ * How the whole panel names a perfume: the name customers see and, below, its size and audience in two columns, which
+ * tell apart perfumes with the same name. A gift set adds a line with its pieces.
  */
 @Component({
   selector: 'app-product-name',
+  imports: [FactColumnsComponent],
   templateUrl: './product-name.component.html',
   host: { class: 'flex min-w-0 flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,7 +26,11 @@ export class ProductNameComponent {
   /** Whether the line of the name is underlined, for a link among plain text; the link carries the `group` class. */
   readonly isUnderlined = input(false);
 
-  protected readonly details = computed(() => perfumeDetails(this.product()));
+  protected readonly columns = computed(() => perfumeColumns(this.product()));
+  protected readonly pieces = computed(() => {
+    const { pieceCount } = this.product();
+    return pieceCount === null ? null : giftSetText(pieceCount);
+  });
   protected readonly role = computed(() => (this.headingLevel() === null ? null : 'heading'));
   protected readonly lineClasses = computed(() => (this.isUnderlined() ? underlineClasses : ''));
 }

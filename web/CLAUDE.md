@@ -106,6 +106,7 @@ Reglas de dependencias:
 - Tailwind con los tokens del tema. **Ningún color, fuente ni tamaño fijo fuera del archivo de tema**: nada de `#7a1f2b` ni `text-[13px]` en los componentes.
 - Tokens con nombres semánticos (`primary`, `surface`, `ink`, `muted`, `danger`), no de color (`burgundy`). La marca todavía puede cambiar, y debe bastar con editar el tema.
 - Mobile first.
+- **Sin separadores `·` ni `|` en la interfaz**, en el panel y en el sitio público, sin excepciones. Lo que separarían se resuelve con layout: renglones distintos, grupos, columnas o etiquetas. `npm run lint` lo revisa.
 
 ### Estado y datos
 

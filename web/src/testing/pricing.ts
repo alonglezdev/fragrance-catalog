@@ -8,6 +8,7 @@ export function pricingRule(overrides: Partial<PricingRule> = {}): PricingRule {
     targetName: 'Khamrah EDP',
     targetSizeMl: 100,
     targetGender: 'Unisex',
+    targetPieceCount: null,
     action: 'AddPercent',
     value: 20,
     startsAt: null,

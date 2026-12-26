@@ -9,6 +9,7 @@ export function adminProduct(overrides: Partial<AdminProduct> = {}): AdminProduc
     brandName: 'Lattafa',
     gender: 'Unisex',
     sizeMl: 100,
+    pieceCount: null,
     cost: 600,
     salePrice: 1200,
     compareAtPrice: null,

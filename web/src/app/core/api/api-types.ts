@@ -2208,6 +2208,11 @@ export interface components {
              */
             sizeMl: null | number;
             /**
+             * Format: int32
+             * @description Number of pieces when it is a gift set, or null when it is a single bottle.
+             */
+            pieceCount: null | number;
+            /**
              * Format: double
              * @description Current supplier cost.
              */
@@ -2476,6 +2481,11 @@ export interface components {
             /** @description Audience of the perfume. */
             gender: components["schemas"]["Gender"];
             /**
+             * Format: int32
+             * @description Number of pieces when it is a gift set, or null when it is a single bottle.
+             */
+            pieceCount: null | number;
+            /**
              * Format: double
              * @description Cost before that update.
              */
@@ -2596,6 +2606,11 @@ export interface components {
             targetSizeMl: null | number;
             targetGender: null | components["schemas"]["Gender"];
             /**
+             * Format: int32
+             * @description Number of pieces when the targeted perfume is a gift set; null for a single bottle or a brand.
+             */
+            targetPieceCount: null | number;
+            /**
              * Format: date-time
              * @description Instant it stops: midnight after its last day.
              */
@@ -2664,6 +2679,11 @@ export interface components {
             /** @description Audience of the perfume. */
             gender: components["schemas"]["Gender"];
             /**
+             * Format: int32
+             * @description Number of pieces when it is a gift set, or null when it is a single bottle.
+             */
+            pieceCount: null | number;
+            /**
              * Format: double
              * @description Profit of the current price, below zero.
              */
@@ -2706,6 +2726,11 @@ export interface components {
             sizeMl: null | number;
             /** @description Audience of the perfume. */
             gender: components["schemas"]["Gender"];
+            /**
+             * Format: int32
+             * @description Number of pieces when it is a gift set, or null when it is a single bottle.
+             */
+            pieceCount: null | number;
             /**
              * Format: double
              * @description Current supplier cost.
@@ -2926,6 +2951,11 @@ export interface components {
             sizeMl: null | number;
             /** @description Audience of the perfume. */
             gender: components["schemas"]["Gender"];
+            /**
+             * Format: int32
+             * @description Number of pieces when it is a gift set, or null when it is a single bottle.
+             */
+            pieceCount: null | number;
             /** @description Brand name. */
             brandName: string;
             /**
@@ -3048,6 +3078,11 @@ export interface components {
              */
             targetSizeMl: null | number;
             targetGender: null | components["schemas"]["Gender"];
+            /**
+             * Format: int32
+             * @description Number of pieces when the targeted perfume is a gift set; null for a single bottle or a brand.
+             */
+            targetPieceCount: null | number;
             /** @description How the cost becomes a price. */
             action: components["schemas"]["PriceAction"];
             /**
@@ -3220,6 +3255,11 @@ export interface components {
             targetSizeMl: null | number;
             targetGender: null | components["schemas"]["Gender"];
             /**
+             * Format: int32
+             * @description Number of pieces when the targeted perfume is a gift set; null for a single bottle or a brand.
+             */
+            targetPieceCount: null | number;
+            /**
              * Format: date-time
              * @description Instant it starts.
              */
@@ -3253,7 +3293,7 @@ export interface components {
             storeName: string;
             /** @description Digits only, or empty when not configured. */
             whatsAppNumber: string;
-            /** @description Message with placeholders. */
+            /** @description Message with the current placeholders, even when the saved one still has the English ones. */
             whatsAppMessageTemplate: string;
             /** @description Instagram profile link, or null when not configured. */
             instagramUrl: null | string;
@@ -3301,6 +3341,11 @@ export interface components {
             sizeMl: null | number;
             /** @description Audience of the perfume. */
             gender: components["schemas"]["Gender"];
+            /**
+             * Format: int32
+             * @description Number of pieces when it is a gift set, or null when it is a single bottle.
+             */
+            pieceCount: null | number;
             /** @description Brand of the perfume. */
             brandName: string;
         };
@@ -3511,6 +3556,11 @@ export interface components {
             sizeMl: null | number;
             /** @description Audience of the perfume. */
             gender: components["schemas"]["Gender"];
+            /**
+             * Format: int32
+             * @description Number of pieces when it is a gift set, or null when it is a single bottle.
+             */
+            pieceCount: null | number;
             /**
              * Format: double
              * @description Profit of the current price.
