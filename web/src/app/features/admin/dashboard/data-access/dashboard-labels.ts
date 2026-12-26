@@ -1,4 +1,5 @@
 import { SyncRun } from '../../../../core/api/api-models';
+import { syncFailureLines } from '../../../../core/errors/sync-error-messages';
 import { countText } from '../../../../shared/util/count-text';
 import { formatPercentChange } from '../../../../shared/util/format-percent-change';
 import { formatPrice } from '../../../../shared/util/format-price';
@@ -23,7 +24,6 @@ export function runMomentText(run: Pick<SyncRun, 'startedAt'>): string {
 
 /** Texts of the summary of the panel. */
 export const dashboardLabels = {
-  description: 'Lo que necesita tu atención hoy.',
   loading: 'Cargando el resumen',
   loadError: 'No pudimos cargar el resumen',
   retry: 'Reintentar',
@@ -31,14 +31,19 @@ export const dashboardLabels = {
   allClearDescription: 'Sin pérdidas, alertas ni excepciones por terminar.',
   lossTitle: (count: number) =>
     `${countText(count, 'perfume se vende', 'perfumes se venden')} con pérdida`,
-  row: (name: string, note: string) => `${name} · ${note}`,
   lossNote: (profit: number) => `pierdes ${formatPrice(Math.abs(profit))}`,
   scheduledLossTitle: (count: number) =>
     `${countText(count, 'oferta programada va', 'ofertas programadas van')} a dar pérdida`,
-  scheduledLossNote: (startsAt: string, lossCount: number) =>
-    `empieza el ${shortDayText(startsAt)} · ${countText(lossCount, 'perfume con pérdida', 'perfumes con pérdida')}`,
+  scheduledLossNotes: (startsAt: string, lossCount: number): readonly string[] => [
+    `empieza el ${shortDayText(startsAt)}`,
+    countText(lossCount, 'perfume con pérdida', 'perfumes con pérdida'),
+  ],
   interruptedTitle: 'La última actualización se interrumpió',
   failedTitle: 'La última actualización falló',
+  failedSyncDetails: (run: SyncRun): readonly string[] => [
+    runMomentText(run),
+    ...syncFailureLines(run),
+  ],
   dailySyncOffTitle: 'La actualización diaria está apagada',
   endingTitle: (count: number, days: number) =>
     `${countText(count, 'excepción termina', 'excepciones terminan')} en los próximos ${days} días`,
@@ -46,13 +51,12 @@ export const dashboardLabels = {
   alertsTitle: (count: number) => `${countText(count, 'alerta', 'alertas')} sin revisar`,
   costChangeNote: (changePercent: number) => `costo ${formatPercentChange(changePercent)}`,
   lowProfitNote: (profit: number) => `ganancia ${formatPrice(profit)}`,
-  more: (count: number) => `y ${count} más`,
   showInProducts: 'Ver en Productos',
   showInPricing: 'Ver en Precios',
   editException: 'Editar excepción',
   showDetail: 'Ver detalle',
   goToAlerts: 'Ir a Alertas',
-  latestSync: 'Última actualización:',
+  latestSync: 'Última actualización',
   noSyncYet: 'Todavía no hay actualizaciones.',
   showSyncs: 'Ver actualizaciones',
   progressLabel: 'Avance de la actualización',

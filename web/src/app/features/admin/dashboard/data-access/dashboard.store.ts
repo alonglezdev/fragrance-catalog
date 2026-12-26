@@ -1,8 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
-import { syncRunStatus } from '../../../../core/sync-outcome/sync-run-outcome';
 import { syncScheduleNotice } from '../../../../core/sync-schedule/sync-schedule-notice';
-import { attentionCardsOf } from './attention-cards';
+import { attentionItemsOf } from './attention-items';
 import { runMomentText } from './dashboard-labels';
 import { DashboardApi } from './dashboard.api';
 
@@ -21,14 +20,16 @@ export class DashboardStore {
     return error ? firstErrorMessage(error) : null;
   });
   /** What needs attention, most urgent first; empty when all is fine. */
-  readonly cards = computed(() => {
+  readonly items = computed(() => {
     const dashboard = this.dashboard.value();
-    return dashboard ? attentionCardsOf(dashboard, new Date()) : [];
+    return dashboard ? attentionItemsOf(dashboard, new Date()) : [];
   });
-  /** How the latest update ended, in the words and colors of Actualizaciones, and when it started; null without one. */
-  readonly latestRun = computed(() => {
+  /** Whether any update has run, so the summary can say when there is none yet. */
+  readonly hasRuns = computed(() => this.dashboard.value()?.latestRun != null);
+  /** When the latest update started, or null without one or when it failed, which a pending item already says. */
+  readonly latestRunText = computed(() => {
     const run = this.dashboard.value()?.latestRun;
-    return run ? { id: run.id, ...syncRunStatus(run), moment: runMomentText(run) } : null;
+    return run && run.status !== 'Failed' ? runMomentText(run) : null;
   });
   /** When the next daily update runs, or null while it is off, which a pending item already says. */
   readonly nextRunText = computed(() => {
@@ -36,7 +37,7 @@ export class DashboardStore {
     if (!dashboard?.schedule.isDailySyncOn) {
       return null;
     }
-    return syncScheduleNotice(dashboard.schedule, null, new Date()).text;
+    return syncScheduleNotice(dashboard.schedule, null, new Date()).title;
   });
   /** The sync queued or running, or null. */
   readonly currentSync = computed(() => this.current.value() ?? null);

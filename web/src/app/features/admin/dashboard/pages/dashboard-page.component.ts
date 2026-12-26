@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
+import { RowListDirective } from '../../../../shared/ui/row-list/row-list.directive';
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
-import { AttentionCardComponent } from '../components/attention-card/attention-card.component';
+import { AttentionItemComponent } from '../components/attention-item/attention-item.component';
 import { LatestSyncLineComponent } from '../components/latest-sync-line/latest-sync-line.component';
 import { dashboardLabels } from '../data-access/dashboard-labels';
 import { DashboardStore } from '../data-access/dashboard.store';
@@ -15,11 +16,12 @@ import { DashboardStore } from '../data-access/dashboard.store';
 @Component({
   selector: 'app-dashboard-page',
   imports: [
-    AttentionCardComponent,
+    AttentionItemComponent,
     ButtonComponent,
     EmptyStateComponent,
     LatestSyncLineComponent,
     PageHeaderComponent,
+    RowListDirective,
     SkeletonComponent,
   ],
   providers: [DashboardStore],

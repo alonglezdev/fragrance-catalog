@@ -46,7 +46,7 @@ test.describe('admin summary and alerts', () => {
     await expectNoAccessibilityViolations(page);
 
     await page
-      .getByRole('link', { name: /· pierdes \$/ })
+      .getByRole('link', { name: /pierdes \$/ })
       .first()
       .click();
 
