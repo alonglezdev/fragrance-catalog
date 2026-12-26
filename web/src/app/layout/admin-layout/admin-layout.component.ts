@@ -1,17 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { loginPath } from '../../core/auth/admin-routes';
-import { SessionService } from '../../core/auth/session.service';
+import { SignOutService } from '../../core/auth/sign-out.service';
 import { isFocusedRoute } from '../../core/navigation/focused-route';
 import {
   pendingAlertsBadgeText,
@@ -23,9 +15,10 @@ import { ConfirmDialogComponent } from '../../shared/ui/confirm-dialog/confirm-d
 import { AdminSection, adminSections } from './admin-navigation';
 
 /**
- * Shell of the admin panel, made for a phone: a short header with sign out, the page, and a bottom bar with the six
- * sections. From medium screens up the sections move to a side bar. Editing screens hide the bottom bar and sign out,
- * since they have their own button to go back or close. Leaving a form with unsaved changes asks first.
+ * Shell of the admin panel, made for a phone: the page and a bottom bar with the six sections; signing out is in
+ * Ajustes. From medium screens up the sections move to a side bar that ends with sign out. Editing screens hide the
+ * bottom bar and sign out, since they have their own button to go back or close. Leaving a form with unsaved changes
+ * asks first.
  */
 @Component({
   selector: 'app-admin-layout',
@@ -38,7 +31,7 @@ import { AdminSection, adminSections } from './admin-navigation';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLayoutComponent {
-  protected readonly session = inject(SessionService);
+  protected readonly signOut = inject(SignOutService);
   protected readonly unsavedChanges = inject(UnsavedChangesService);
   private readonly router = inject(Router);
 
@@ -50,7 +43,6 @@ export class AdminLayoutComponent {
   private readonly pendingAlertsNote = computed(() =>
     pendingAlertsScreenReaderText(this.pendingAlerts.count()),
   );
-  protected readonly isSigningOut = signal(false);
   private readonly isOnFocusedRoute = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -80,19 +72,6 @@ export class AdminLayoutComponent {
   protected answerDiscardQuestion(isOpen: boolean): void {
     if (!isOpen) {
       this.unsavedChanges.answer(false);
-    }
-  }
-
-  protected async signOut(): Promise<void> {
-    if (!(await this.unsavedChanges.confirmLeave())) {
-      return;
-    }
-    this.isSigningOut.set(true);
-    try {
-      await this.session.logout();
-    } finally {
-      this.isSigningOut.set(false);
-      await this.router.navigateByUrl(loginPath);
     }
   }
 }
