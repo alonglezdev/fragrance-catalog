@@ -1,6 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { settle } from '../../../../../testing/settle';
 import { waitForRequest } from '../../../../../testing/wait-for-request';
@@ -19,7 +20,7 @@ const syncSettings = {
 const storeSettings = {
   storeName: 'Tienda de prueba',
   whatsAppNumber: '523312345678',
-  whatsAppMessageTemplate: 'Hola, me interesa el {product} ({price})',
+  whatsAppMessageTemplate: 'Hola, me interesa el {perfume} ({precio})',
   instagramUrl: 'https://instagram.com/tienda',
   facebookUrl: null,
   businessHours: null,
@@ -40,6 +41,16 @@ describe('SettingsPage', () => {
     await result.fixture.whenStable();
     return { ...result, backend };
   };
+
+  it('signs out from the end of the page, where the phone has no sidebar', async () => {
+    const { backend } = await renderPage();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    (await waitForRequest(backend, '/api/auth/logout')).flush(null);
+
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/admin/login'));
+  });
 
   it('shows the allowed range of each sync setting', async () => {
     await renderPage();
@@ -87,7 +98,9 @@ describe('SettingsPage', () => {
     expect(saveStore.hasAttribute('disabled')).toBe(true);
     expect(saveSync.className).not.toContain('bg-primary');
 
-    fireEvent.input(screen.getByLabelText('Horario de atención'), { target: { value: 'Diario' } });
+    fireEvent.input(screen.getByLabelText('Horario de atención (opcional)'), {
+      target: { value: 'Diario' },
+    });
     await settle(fixture);
 
     expect(saveStore.hasAttribute('disabled')).toBe(false);
@@ -108,7 +121,9 @@ describe('SettingsPage', () => {
   it('marks the fields the API rejects', async () => {
     const { backend, fixture } = await renderPage();
 
-    fireEvent.input(screen.getByLabelText('Horario de atención'), { target: { value: 'Diario' } });
+    fireEvent.input(screen.getByLabelText('Horario de atención (opcional)'), {
+      target: { value: 'Diario' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de la tienda' }));
     const save = await waitForRequest(backend, '/api/admin/settings/store');
     expect(save.request.method).toBe('PUT');
@@ -126,18 +141,20 @@ describe('SettingsPage', () => {
 
     expect(screen.getByText(/El número de WhatsApp debe tener entre 10 y 15 dígitos/)).toBeTruthy();
     expect(
-      screen.getByText('El marcador {color} no existe. Usa {product}, {brand}, {size} o {price}.'),
+      screen.getByText(
+        'El marcador {color} no existe. Usa {perfume}, {marca}, {tamaño} o {precio}.',
+      ),
     ).toBeTruthy();
   });
 
   it('sends the social links and hours trimmed, and blank ones as null', async () => {
     const { backend } = await renderPage();
 
-    fireEvent.input(screen.getByLabelText('Instagram'), { target: { value: '   ' } });
-    fireEvent.input(screen.getByLabelText('Facebook'), {
+    fireEvent.input(screen.getByLabelText('Instagram (opcional)'), { target: { value: '   ' } });
+    fireEvent.input(screen.getByLabelText('Facebook (opcional)'), {
       target: { value: ' https://facebook.com/tienda ' },
     });
-    fireEvent.input(screen.getByLabelText('Horario de atención'), {
+    fireEvent.input(screen.getByLabelText('Horario de atención (opcional)'), {
       target: { value: 'Lunes a sábado de 10 a 7' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de la tienda' }));
@@ -146,7 +163,7 @@ describe('SettingsPage', () => {
     expect(save.request.body).toEqual({
       storeName: 'Tienda de prueba',
       whatsAppNumber: '523312345678',
-      whatsAppMessageTemplate: 'Hola, me interesa el {product} ({price})',
+      whatsAppMessageTemplate: 'Hola, me interesa el {perfume} ({precio})',
       instagramUrl: null,
       facebookUrl: 'https://facebook.com/tienda',
       businessHours: 'Lunes a sábado de 10 a 7',
@@ -156,7 +173,9 @@ describe('SettingsPage', () => {
   it('marks the social link and hours fields the API rejects', async () => {
     const { backend, fixture } = await renderPage();
 
-    fireEvent.input(screen.getByLabelText('Horario de atención'), { target: { value: 'Diario' } });
+    fireEvent.input(screen.getByLabelText('Horario de atención (opcional)'), {
+      target: { value: 'Diario' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar datos de la tienda' }));
     const save = await waitForRequest(backend, '/api/admin/settings/store');
     save.flush(
@@ -172,8 +191,8 @@ describe('SettingsPage', () => {
     );
     await settle(fixture);
 
-    expect(screen.getByLabelText('Instagram').getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByLabelText('Facebook').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText('Instagram (opcional)').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText('Facebook (opcional)').getAttribute('aria-invalid')).toBe('true');
     expect(screen.getByText('El horario puede tener hasta 80 caracteres.')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -199,7 +218,7 @@ describe('SettingsPage', () => {
     const unsavedChanges = TestBed.inject(UnsavedChangesService);
     expect(unsavedChanges.hasUnsavedChanges()).toBe(false);
 
-    fireEvent.input(screen.getByLabelText('Horario de atención'), {
+    fireEvent.input(screen.getByLabelText('Horario de atención (opcional)'), {
       target: { value: 'Lunes a sábado de 10 a 7' },
     });
     await settle(fixture);

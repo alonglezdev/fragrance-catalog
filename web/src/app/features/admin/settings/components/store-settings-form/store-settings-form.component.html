@@ -1,4 +1,4 @@
-<form class="flex flex-col gap-4" novalidate (submit)="submit($event)">
+<form class="flex flex-col gap-6" novalidate (submit)="submit($event)">
   @if (hasTopErrors()) {
     <ul
       role="alert"
@@ -53,36 +53,33 @@
       <p
         aria-labelledby="vista-previa-mensaje"
         aria-live="polite"
-        class="rounded-card bg-success-soft p-3 text-small whitespace-pre-wrap text-ink"
-      >
-        {{ messagePreview() }}
-      </p>
+        class="rounded-card bg-surface-sunken p-3 text-small whitespace-pre-wrap text-ink"
+        [textContent]="messagePreview()"
+      ></p>
     </div>
   </div>
   <div class="grid gap-4 md:grid-cols-2">
     <app-text-field
       type="url"
-      label="Instagram"
+      label="Instagram (opcional)"
       placeholder="https://instagram.com/tutienda"
-      hint="Opcional. Si lo dejas vacío, no aparece en el pie."
       [value]="draft().instagramUrl"
       [error]="errorOf('instagramUrl')"
       (valueChange)="change({ instagramUrl: $event })"
     />
     <app-text-field
       type="url"
-      label="Facebook"
+      label="Facebook (opcional)"
       placeholder="https://facebook.com/tutienda"
-      hint="Opcional. Si lo dejas vacío, no aparece en el pie."
       [value]="draft().facebookUrl"
       [error]="errorOf('facebookUrl')"
       (valueChange)="change({ facebookUrl: $event })"
     />
   </div>
   <app-text-field
-    label="Horario de atención"
+    label="Horario de atención (opcional)"
     placeholder="Lunes a sábado de 10 a 7"
-    hint="Opcional. Se muestra en el pie, junto al WhatsApp."
+    hint="Se muestra en el pie de la tienda, junto al WhatsApp."
     [maxLength]="limits.businessHoursMaxLength"
     [value]="draft().businessHours"
     [error]="errorOf('businessHours')"
