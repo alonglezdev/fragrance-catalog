@@ -3,12 +3,15 @@ import { FormCheckboxControl } from '@angular/forms/signals';
 import { FieldMessagesComponent } from '../field/field-messages.component';
 import { FormFieldBase } from '../field/form-field-base';
 
-/** Native checkbox with its label to the right, help text and error. Works with `[formField]` or `[(checked)]`. */
+/**
+ * Native checkbox with its label to the right, help text and error. The whole line is the label and is 44 px high, so it
+ * is easy to touch on a phone. Works with `[formField]` or `[(checked)]`.
+ */
 @Component({
   selector: 'app-checkbox',
   imports: [FieldMessagesComponent],
   template: `
-    <div class="flex items-start gap-3">
+    <label class="flex min-h-11 cursor-pointer items-center gap-3 has-disabled:cursor-not-allowed">
       <input
         type="checkbox"
         [id]="controlId"
@@ -18,12 +21,12 @@ import { FormFieldBase } from '../field/form-field-base';
         [attr.name]="name() || null"
         [attr.aria-invalid]="ariaInvalid()"
         [attr.aria-describedby]="describedBy()"
-        class="mt-0.5 size-5 shrink-0 accent-primary disabled:cursor-not-allowed"
+        class="size-5 shrink-0 accent-primary disabled:cursor-not-allowed"
         (change)="updateChecked($event)"
         (blur)="touch.emit()"
       />
-      <label [for]="controlId" class="text-body text-ink">{{ label() }}</label>
-    </div>
+      <span class="text-body text-ink">{{ label() }}</span>
+    </label>
     <app-field-messages
       [hint]="hint()"
       [hintId]="hintId"
