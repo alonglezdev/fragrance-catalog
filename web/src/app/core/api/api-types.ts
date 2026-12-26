@@ -2473,6 +2473,8 @@ export interface components {
              * @description Bottle size, or null when unknown.
              */
             sizeMl: null | number;
+            /** @description Audience of the perfume. */
+            gender: components["schemas"]["Gender"];
             /**
              * Format: double
              * @description Cost before that update.
@@ -2585,8 +2587,14 @@ export interface components {
             ruleId: string;
             /** @description Whether it covers a brand or one perfume. */
             scope: components["schemas"]["PricingRuleScope"];
-            /** @description Name of the brand or perfume. */
+            /** @description Name of the brand, or name customers see of the perfume. */
             targetName: string;
+            /**
+             * Format: int32
+             * @description Bottle size of the targeted perfume; null for a brand or when unknown.
+             */
+            targetSizeMl: null | number;
+            targetGender: null | components["schemas"]["Gender"];
             /**
              * Format: date-time
              * @description Instant it stops: midnight after its last day.
@@ -2653,6 +2661,8 @@ export interface components {
              * @description Bottle size, or null when unknown.
              */
             sizeMl: null | number;
+            /** @description Audience of the perfume. */
+            gender: components["schemas"]["Gender"];
             /**
              * Format: double
              * @description Profit of the current price, below zero.
@@ -2694,6 +2704,8 @@ export interface components {
              * @description Bottle size, or null when unknown.
              */
             sizeMl: null | number;
+            /** @description Audience of the perfume. */
+            gender: components["schemas"]["Gender"];
             /**
              * Format: double
              * @description Current supplier cost.
@@ -2912,6 +2924,8 @@ export interface components {
              * @description Bottle size in milliliters, or null when unknown.
              */
             sizeMl: null | number;
+            /** @description Audience of the perfume. */
+            gender: components["schemas"]["Gender"];
             /** @description Brand name. */
             brandName: string;
             /**
@@ -3026,8 +3040,14 @@ export interface components {
              * @description Targeted brand or product.
              */
             targetId: string;
-            /** @description Name of the targeted brand, or display name and size of the targeted product. */
+            /** @description Name of the targeted brand, or name customers see of the targeted product. */
             targetName: string;
+            /**
+             * Format: int32
+             * @description Bottle size of the targeted perfume; null for a brand or when unknown.
+             */
+            targetSizeMl: null | number;
+            targetGender: null | components["schemas"]["Gender"];
             /** @description How the cost becomes a price. */
             action: components["schemas"]["PriceAction"];
             /**
@@ -3191,8 +3211,14 @@ export interface components {
             ruleId: string;
             /** @description Whether it covers a brand or one perfume. */
             scope: components["schemas"]["PricingRuleScope"];
-            /** @description Name of the brand or perfume. */
+            /** @description Name of the brand, or name customers see of the perfume. */
             targetName: string;
+            /**
+             * Format: int32
+             * @description Bottle size of the targeted perfume; null for a brand or when unknown.
+             */
+            targetSizeMl: null | number;
+            targetGender: null | components["schemas"]["Gender"];
             /**
              * Format: date-time
              * @description Instant it starts.
@@ -3266,6 +3292,15 @@ export interface components {
             id: string;
             /** @description Name of the perfume as the supplier writes it, the one the admin product search finds. */
             name: string;
+            /** @description Name customers see. */
+            displayName: string;
+            /**
+             * Format: int32
+             * @description Bottle size, or null when unknown.
+             */
+            sizeMl: null | number;
+            /** @description Audience of the perfume. */
+            gender: components["schemas"]["Gender"];
             /** @description Brand of the perfume. */
             brandName: string;
         };
@@ -3474,6 +3509,8 @@ export interface components {
              * @description Bottle size, or null when unknown.
              */
             sizeMl: null | number;
+            /** @description Audience of the perfume. */
+            gender: components["schemas"]["Gender"];
             /**
              * Format: double
              * @description Profit of the current price.

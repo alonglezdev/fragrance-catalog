@@ -27,7 +27,7 @@ import {
   productsPricedBy,
 } from '../data-access/exception-draft';
 import { previewRequestOf } from '../data-access/pricing-change';
-import { brandedPerfumeText, exceptionFormTitles } from '../data-access/pricing-labels';
+import { exceptionFormTitles } from '../data-access/pricing-labels';
 import { PricingStore } from '../data-access/pricing.store';
 import { injectReviewStep } from './review-step';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
@@ -98,7 +98,8 @@ export class ExceptionPage {
     }
     const preview = this.store.example();
     return {
-      productName: brandedPerfumeText(product),
+      perfume: product,
+      brandName: product.brandName,
       cost: product.cost,
       todayPrice: product.salePrice,
       newPrice: previewedPrice(preview, product),

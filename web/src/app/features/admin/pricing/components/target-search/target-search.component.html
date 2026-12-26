@@ -16,10 +16,14 @@
         <li>
           <button
             type="button"
-            class="flex min-h-11 w-full items-center px-3 text-left text-small hover:bg-surface-sunken"
+            class="flex min-h-11 w-full items-center px-3 py-2 text-left text-small hover:bg-surface-sunken"
             (click)="choose(target)"
           >
-            {{ target.label }}
+            @if (target.perfume; as perfume) {
+              <app-product-name [product]="perfume" [brandName]="target.brandName" />
+            } @else {
+              {{ target.label }}
+            }
           </button>
         </li>
       }

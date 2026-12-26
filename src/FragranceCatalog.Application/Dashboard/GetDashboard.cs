@@ -36,7 +36,7 @@ public sealed class GetDashboard(
         var alerts = await alertFinder.FindAsync(cancellationToken);
         var configuration = await reader.GetConfigurationAsync(cancellationToken);
         var products = await reader.GetProductCostsAsync(cancellationToken);
-        var targetNames = await reader.GetRuleTargetNamesAsync(configuration.Rules, cancellationToken);
+        var targets = await reader.GetRuleTargetsAsync(configuration.Rules, cancellationToken);
         var latestRuns = await history.ListRunsAsync(0, 1, cancellationToken);
         var schedule = await getSyncSchedule.ExecuteAsync(cancellationToken);
         var now = timeProvider.GetUtcNow();
@@ -44,8 +44,8 @@ public sealed class GetDashboard(
         var lossProducts = LossProductsOf(alerts);
         return new DashboardDto(
             lossProducts,
-            ScheduledLossExceptionsOf(configuration, products, targetNames, now),
-            EndingExceptionsOf(configuration, targetNames, now),
+            ScheduledLossExceptionsOf(configuration, products, targets, now),
+            EndingExceptionsOf(configuration, targets, now),
             UnreviewedAlertsOf(alerts, lossProducts),
             latestRuns.Count > 0 ? SyncRunDto.From(latestRuns[0]) : null,
             schedule);
@@ -65,6 +65,7 @@ public sealed class GetDashboard(
                 alert.Name,
                 alert.DisplayName,
                 alert.SizeMl,
+                alert.Gender,
                 alert.Quote.Profit,
                 alert.Quote.AppliedRule.Type,
                 alert.ExceptionId))
@@ -75,17 +76,20 @@ public sealed class GetDashboard(
     private static List<ScheduledLossExceptionDto> ScheduledLossExceptionsOf(
         PricingConfiguration configuration,
         IReadOnlyList<ProductCost> products,
-        IReadOnlyDictionary<Guid, string> targetNames,
+        IReadOnlyDictionary<Guid, RuleTarget> targets,
         DateTimeOffset now) =>
         configuration.Rules
             .Where(rule => rule.IsActive && rule.StartsAt is { } startsAt && startsAt > now)
             .Select(rule => (Rule: rule, LossCount: CountLossesWhenStarted(rule, configuration, products)))
             .Where(scheduled => scheduled.LossCount > 0)
             .OrderBy(scheduled => scheduled.Rule.StartsAt)
+            .Select(scheduled => (scheduled.Rule, scheduled.LossCount, Target: targets[scheduled.Rule.TargetId]))
             .Select(scheduled => new ScheduledLossExceptionDto(
                 scheduled.Rule.Id,
                 scheduled.Rule.Scope,
-                targetNames.GetValueOrDefault(scheduled.Rule.TargetId, string.Empty),
+                scheduled.Target.Name,
+                scheduled.Target.SizeMl,
+                scheduled.Target.Gender,
                 scheduled.Rule.StartsAt!.Value,
                 scheduled.LossCount))
             .ToList();
@@ -101,7 +105,7 @@ public sealed class GetDashboard(
 
     private static EndingExceptionsDto EndingExceptionsOf(
         PricingConfiguration configuration,
-        IReadOnlyDictionary<Guid, string> targetNames,
+        IReadOnlyDictionary<Guid, RuleTarget> targets,
         DateTimeOffset now)
     {
         var windowEnd = EndOfEndingWindow(now);
@@ -111,7 +115,14 @@ public sealed class GetDashboard(
             .ToList();
         var examples = ending
             .Take(ExampleCount)
-            .Select(rule => new EndingExceptionDto(rule.Id, rule.Scope, targetNames.GetValueOrDefault(rule.TargetId, string.Empty), rule.EndsAt!.Value))
+            .Select(rule => (Rule: rule, Target: targets[rule.TargetId]))
+            .Select(ending => new EndingExceptionDto(
+                ending.Rule.Id,
+                ending.Rule.Scope,
+                ending.Target.Name,
+                ending.Target.SizeMl,
+                ending.Target.Gender,
+                ending.Rule.EndsAt!.Value))
             .ToList();
         return new EndingExceptionsDto(ending.Count, examples);
     }
@@ -137,6 +148,7 @@ public sealed class GetDashboard(
                 alert.Name,
                 alert.DisplayName,
                 alert.SizeMl,
+                alert.Gender,
                 alert.Quote.Profit,
                 alert.ChangePercent,
                 alert.Quote.AppliedRule.Type,

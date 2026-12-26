@@ -1,4 +1,5 @@
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Pricing;
 
@@ -6,7 +7,9 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="Id">Identifier of the rule.</param>
 /// <param name="Scope">Whether it targets a brand or a product.</param>
 /// <param name="TargetId">Targeted brand or product.</param>
-/// <param name="TargetName">Name of the targeted brand, or display name and size of the targeted product.</param>
+/// <param name="TargetName">Name of the targeted brand, or name customers see of the targeted product.</param>
+/// <param name="TargetSizeMl">Bottle size of the targeted perfume; null for a brand or when unknown.</param>
+/// <param name="TargetGender">Audience of the targeted perfume; null for a brand.</param>
 /// <param name="Action">How the cost becomes a price.</param>
 /// <param name="Value">Amount, percentage or fixed price.</param>
 /// <param name="StartsAt">Optional start.</param>
@@ -20,6 +23,8 @@ public sealed record PricingRuleDto(
     PricingRuleScope Scope,
     Guid TargetId,
     string TargetName,
+    int? TargetSizeMl,
+    Gender? TargetGender,
     PriceAction Action,
     decimal Value,
     DateTimeOffset? StartsAt,
@@ -29,15 +34,29 @@ public sealed record PricingRuleDto(
     DateTimeOffset CreatedAt,
     PricingRuleImpactDto? Impact = null)
 {
-    /// <summary>Copies the rule entity and adds the name of what it targets.</summary>
+    /// <summary>Copies the rule entity and adds how the panel names what it targets.</summary>
     /// <param name="rule">The rule.</param>
-    /// <param name="targetName">Name of the targeted brand or product.</param>
+    /// <param name="target">The targeted brand or product.</param>
     /// <param name="impact">What the exception does to profit, when it was calculated.</param>
-    public static PricingRuleDto From(PricingRule rule, string targetName, PricingRuleImpactDto? impact = null)
+    public static PricingRuleDto From(PricingRule rule, RuleTarget target, PricingRuleImpactDto? impact = null)
     {
         ArgumentNullException.ThrowIfNull(rule);
-        ArgumentNullException.ThrowIfNull(targetName);
+        ArgumentNullException.ThrowIfNull(target);
 
-        return new PricingRuleDto(rule.Id, rule.Scope, rule.TargetId, targetName, rule.Action, rule.Value, rule.StartsAt, rule.EndsAt, rule.ShowAsOffer, rule.IsActive, rule.CreatedAt, impact);
+        return new PricingRuleDto(
+            rule.Id,
+            rule.Scope,
+            rule.TargetId,
+            target.Name,
+            target.SizeMl,
+            target.Gender,
+            rule.Action,
+            rule.Value,
+            rule.StartsAt,
+            rule.EndsAt,
+            rule.ShowAsOffer,
+            rule.IsActive,
+            rule.CreatedAt,
+            impact);
     }
 }

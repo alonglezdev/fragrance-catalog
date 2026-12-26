@@ -104,7 +104,8 @@ describe('ExceptionPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Nueva excepción', level: 1 })).toBeTruthy();
     expect(screen.getByText('Paso 1 de 2 · Define la excepción')).toBeTruthy();
-    expect(screen.getAllByText('Lattafa Khamrah EDP 100 ml')).toHaveLength(2);
+    expect(screen.getAllByText('Khamrah EDP')).toHaveLength(2);
+    expect(screen.getAllByText('100 ml · Unisex')).toHaveLength(2);
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('50');
   });
 
@@ -129,6 +130,7 @@ describe('ExceptionPage', () => {
           name: 'Khamrah EDP 100ml Unisex',
           displayName: 'Khamrah EDP',
           sizeMl: 100,
+          gender: 'Unisex',
           brandName: 'Lattafa',
           cost: 600,
           currentPrice: 1200,
@@ -273,6 +275,7 @@ describe('ExceptionPage', () => {
           name: 'Khamrah EDP 100ml Unisex',
           displayName: 'Khamrah EDP',
           sizeMl: 100,
+          gender: 'Unisex',
           brandName: 'Lattafa',
           cost: 600,
           currentPrice: 720,
@@ -383,6 +386,8 @@ describe('ExceptionPage', () => {
       scope: 'Brand',
       targetId: 'b-lattafa',
       targetName: 'Lattafa',
+      targetSizeMl: null,
+      targetGender: null,
       action: 'AddAmount',
       value: 100,
       showAsOffer: false,
@@ -403,7 +408,7 @@ describe('ExceptionPage', () => {
     );
     await settle(fixture);
 
-    expect(screen.getAllByText('Lattafa Khamrah EDP 100 ml').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Khamrah EDP').length).toBeGreaterThan(0);
     expect(offerCheckbox().disabled).toBe(false);
   });
 

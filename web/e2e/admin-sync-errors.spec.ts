@@ -44,9 +44,7 @@ test.describe('admin sync errors', () => {
     await expect(page.getByText('sync', { exact: true })).toHaveCount(0);
     await expectNoAccessibilityViolations(page);
 
-    await page
-      .getByRole('link', { name: `Ver ${seeded.perfumeBrand} ${seeded.perfumeName} en productos` })
-      .click();
+    await page.getByRole('link', { name: /^Ver en productos: / }).click();
     await expect(page).toHaveURL(/\/admin\/productos\?q=/);
     await expect(page.getByRole('searchbox', { name: 'Buscar por perfume o marca' })).toHaveValue(
       seeded.perfumeName,

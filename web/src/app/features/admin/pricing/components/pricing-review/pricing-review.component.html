@@ -14,6 +14,9 @@
         <li [class]="lineClasses(isFirst)">
           {{ line }}
         </li>
+        @if (isFirst && summaryPerfume(); as perfume) {
+          <li><app-product-name [product]="perfume" /></li>
+        }
       }
     </ul>
   </app-card>
@@ -33,10 +36,7 @@
     <ul class="flex flex-col gap-3">
       @for (change of listedChanges(); track change.productId) {
         <li class="flex flex-col gap-2 rounded-card bg-surface-raised p-4 shadow-card">
-          <p class="flex flex-col">
-            <span class="text-caption text-muted">{{ change.brandName }}</span>
-            <span class="text-small font-semibold">{{ change.perfumeName }}</span>
-          </p>
+          <app-product-name class="text-small" [product]="change" [brandName]="change.brandName" />
           @if (change.offerOnly; as offer) {
             <p class="text-small font-medium text-ink">{{ offer.text }}</p>
             <p class="flex flex-wrap items-baseline gap-2 tabular-nums">

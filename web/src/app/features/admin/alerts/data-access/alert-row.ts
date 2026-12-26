@@ -6,6 +6,7 @@ import {
   profitNotes,
 } from '../../../../core/price-source/price-source';
 import { formatPercentChange } from '../../../../shared/util/format-percent-change';
+import { PerfumeIdentity, perfumeText } from '../../../../shared/util/perfume-text';
 import {
   profitNoticeClasses,
   profitTextClasses,
@@ -21,10 +22,10 @@ export interface AlertRow {
   readonly id: string;
   /** Brand of the perfume. */
   readonly brandName: string;
-  /** Name customers see. */
-  readonly displayName: string;
-  /** Bottle size, such as "100 ml", or null when unknown. */
-  readonly sizeText: string | null;
+  /** Perfume of the alert. */
+  readonly perfume: PerfumeIdentity;
+  /** The perfume in one line, for accessible names. */
+  readonly perfumeText: string;
   /** Cost before the last update, only for a cost change. */
   readonly previousCost: number | null;
   /** Current supplier cost. */
@@ -51,9 +52,6 @@ export interface AlertRow {
   readonly reviewText: string | null;
 }
 
-const sizeTextOf = (sizeMl: number | null): string | null =>
-  sizeMl === null ? null : `${sizeMl} ml`;
-
 const profitPartsOf = (profit: number, isLowProfit: boolean) => {
   const tone = profitTone(profit, isLowProfit);
   return {
@@ -68,8 +66,8 @@ const sharedPartsOf = (alert: LowProfitAlert | CostChangeAlert, kind: AlertKey['
   key: { productId: alert.productId, kind },
   id: `${kind}:${alert.productId}`,
   brandName: alert.brandName,
-  displayName: alert.displayName,
-  sizeText: sizeTextOf(alert.sizeMl),
+  perfume: alert,
+  perfumeText: perfumeText(alert),
   salePrice: alert.salePrice,
   profit: alert.profit,
   ...profitPartsOf(alert.profit, alert.isLowProfit),

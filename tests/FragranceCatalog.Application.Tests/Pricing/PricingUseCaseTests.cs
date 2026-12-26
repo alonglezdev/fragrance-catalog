@@ -2,6 +2,7 @@ using FragranceCatalog.Application.Common;
 using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Application.Tests.Sync;
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Tests.Pricing;
 
@@ -17,8 +18,8 @@ public sealed class PricingUseCaseTests
     {
         _store.ExistingTargets.Add(_brandId);
         _store.ExistingTargets.Add(_productId);
-        _store.TargetNames[_brandId] = "Lattafa";
-        _store.TargetNames[_productId] = "Asad";
+        _store.Targets[_brandId] = new RuleTarget("Lattafa");
+        _store.Targets[_productId] = new RuleTarget("Asad EDP", 100, Gender.Men);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -44,7 +45,7 @@ public sealed class PricingUseCaseTests
 
         var configuration = await new GetPricingConfiguration(_store, new FixedTimeProvider(_now)).ExecuteAsync(Token);
 
-        configuration.Rules.Select(rule => (rule.TargetId, rule.TargetName)).ShouldBe([(_brandId, "Lattafa"), (_productId, "Asad")], ignoreOrder: true);
+        configuration.Rules.Select(rule => (rule.TargetId, rule.TargetName, rule.TargetSizeMl, rule.TargetGender)).ShouldBe([(_brandId, "Lattafa", null, null), (_productId, "Asad EDP", 100, Gender.Men)], ignoreOrder: true);
     }
 
     [Fact]

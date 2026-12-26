@@ -1,4 +1,5 @@
 using FragranceCatalog.Application.Sync;
+using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Domain.Sync;
 using FragranceCatalog.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -46,13 +47,25 @@ internal sealed class SyncHistoryStore(FragranceCatalogDbContext dbContext) : IS
             return [];
         }
 
-        return await dbContext.Products.AsNoTracking()
+        var products = await dbContext.Products.AsNoTracking()
             .Where(product => sourceUrls.Contains(product.SourceUrl))
             .Join(
                 dbContext.Brands,
                 product => product.BrandId,
                 brand => brand.Id,
-                (product, brand) => new SyncErrorProduct(product.SourceUrl, new SyncErrorProductDto(product.Id, product.Name, brand.Name)))
+                (product, brand) => new { product.SourceUrl, product.Id, product.Name, product.SizeMl, product.Gender, BrandName = brand.Name })
             .ToListAsync(cancellationToken);
+
+        return products
+            .Select(product => new SyncErrorProduct(
+                product.SourceUrl,
+                new SyncErrorProductDto(
+                    product.Id,
+                    product.Name,
+                    ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender),
+                    product.SizeMl,
+                    product.Gender,
+                    product.BrandName)))
+            .ToList();
     }
 }

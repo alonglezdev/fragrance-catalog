@@ -24,7 +24,11 @@
                 <app-badge>Pausada</app-badge>
               }
             </div>
-            <p class="font-semibold">{{ item.rule.targetName }}</p>
+            @if (item.perfume; as perfume) {
+              <app-product-name [product]="perfume" />
+            } @else {
+              <p class="font-semibold">{{ item.rule.targetName }}</p>
+            }
             <p class="text-small">{{ item.sentence }}</p>
             @for (note of item.dateNotes; track note) {
               <p class="text-small text-muted">{{ note }}</p>

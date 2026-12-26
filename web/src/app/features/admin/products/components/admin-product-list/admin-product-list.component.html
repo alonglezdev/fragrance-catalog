@@ -15,13 +15,7 @@
       }
       <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <div>
-          <p class="text-caption text-muted">{{ product.brandName }}</p>
-          <h2 class="text-body font-semibold text-pretty">{{ product.displayName }}</h2>
-          @if (details(product); as productDetails) {
-            <p class="text-caption text-muted">{{ productDetails }}</p>
-          }
-        </div>
+        <app-product-name [product]="product" [brandName]="product.brandName" [headingLevel]="2" />
         <dl class="flex flex-wrap gap-x-3 text-small">
           <div class="flex gap-1">
             <dt class="text-muted">Costo</dt>
@@ -104,13 +98,7 @@
           <th scope="row" class="px-4 py-3 font-normal">
             <div class="flex items-center gap-3">
               <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
-              <div class="min-w-0">
-                <span class="block text-caption text-muted">{{ product.brandName }}</span>
-                <span class="block font-semibold text-pretty">{{ product.displayName }}</span>
-                @if (details(product); as productDetails) {
-                  <span class="block text-caption text-muted">{{ productDetails }}</span>
-                }
-              </div>
+              <app-product-name [product]="product" [brandName]="product.brandName" />
             </div>
           </th>
           <td class="px-4 py-3 text-right whitespace-nowrap">{{ product.cost | price }}</td>

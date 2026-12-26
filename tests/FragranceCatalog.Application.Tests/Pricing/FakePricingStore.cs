@@ -19,7 +19,7 @@ internal sealed class FakePricingStore : IPricingStore, IPricingReader
 
     public HashSet<Guid> ExistingTargets { get; } = [];
 
-    public Dictionary<Guid, string> TargetNames { get; } = [];
+    public Dictionary<Guid, RuleTarget> Targets { get; } = [];
 
     public bool IsRefusingRuleSaves { get; set; }
 
@@ -33,11 +33,11 @@ internal sealed class FakePricingStore : IPricingStore, IPricingReader
     public Task<IReadOnlyList<ProductCost>> GetProductCostsAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ProductCost>>(Products);
 
-    public Task<IReadOnlyDictionary<Guid, string>> GetRuleTargetNamesAsync(IReadOnlyCollection<PricingRule> rules, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyDictionary<Guid, string>>(rules
+    public Task<IReadOnlyDictionary<Guid, RuleTarget>> GetRuleTargetsAsync(IReadOnlyCollection<PricingRule> rules, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, RuleTarget>>(rules
             .Select(rule => rule.TargetId)
             .Distinct()
-            .ToDictionary(targetId => targetId, targetId => TargetNames.GetValueOrDefault(targetId, string.Empty)));
+            .ToDictionary(targetId => targetId, targetId => Targets.GetValueOrDefault(targetId, new RuleTarget(string.Empty))));
 
     public Task<PricingSettings> GetSettingsForUpdateAsync(CancellationToken cancellationToken) => Task.FromResult(Settings);
 

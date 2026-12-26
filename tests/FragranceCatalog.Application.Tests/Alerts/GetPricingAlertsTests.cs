@@ -29,6 +29,8 @@ public sealed class GetPricingAlertsTests
         var alert = alerts.LowProfit.ShouldHaveSingleItem();
         alert.ProductId.ShouldBe(lowProfit.ProductId);
         alert.DisplayName.ShouldBe("Asad EDP");
+        alert.SizeMl.ShouldBe(100);
+        alert.Gender.ShouldBe(Gender.Unisex);
         alert.SalePrice.ShouldBe(800m);
         alert.Profit.ShouldBe(25m);
         alert.AppliedRuleType.ShouldBe(AppliedRuleType.ProductRule);
@@ -117,6 +119,7 @@ public sealed class GetPricingAlertsTests
         var alert = (await ExecuteAsync()).CostChanges.ShouldHaveSingleItem();
 
         alert.CurrentCost.ShouldBe(1200m);
+        alert.Gender.ShouldBe(Gender.Men);
         alert.SalePrice.ShouldBe(1100m);
         alert.Profit.ShouldBe(-100m);
         alert.IsLowProfit.ShouldBeTrue();

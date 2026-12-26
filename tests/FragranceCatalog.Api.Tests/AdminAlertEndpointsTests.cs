@@ -29,6 +29,7 @@ public sealed class AdminAlertEndpointsTests(PostgresContainerFixture postgres) 
         var alert = alerts.GetProperty("lowProfit").EnumerateArray().ShouldHaveSingleItem();
         alert.GetProperty("productId").GetGuid().ShouldBe(product.Id);
         alert.GetProperty("displayName").GetString().ShouldBe("Asad EDP");
+        alert.GetProperty("gender").GetString().ShouldBe(product.Gender.ToString());
         alert.GetProperty("salePrice").GetDecimal().ShouldBe(800m);
         alert.GetProperty("profit").GetDecimal().ShouldBe(25m);
         alert.GetProperty("appliedRuleType").GetString().ShouldBe("ProductRule");

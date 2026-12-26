@@ -1,0 +1,12 @@
+@if (brandName(); as brand) {
+  <span class="text-caption font-normal text-muted">{{ brand }}</span>&ngsp;
+}
+<span class="text-pretty" [class]="lineClasses()"
+  ><span class="font-semibold" [attr.role]="role()" [attr.aria-level]="headingLevel()">{{
+    product().displayName
+  }}</span
+  ><ng-content
+/></span>
+@if (details(); as sizeAndGender) {
+  &ngsp; <span class="text-caption font-normal text-muted">{{ sizeAndGender }}</span>
+}

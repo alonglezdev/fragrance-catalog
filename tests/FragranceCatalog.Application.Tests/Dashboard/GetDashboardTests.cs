@@ -37,6 +37,7 @@ public sealed class GetDashboardTests
         dashboard.LossProducts.Examples.Select(loss => loss.Profit).ShouldBe([-300m, -120m, -50m]);
         var biggest = dashboard.LossProducts.Examples[0];
         biggest.ProductId.ShouldBe(losses[1].Product.ProductId);
+        biggest.Gender.ShouldBe(Gender.Unisex);
         biggest.AppliedRuleType.ShouldBe(AppliedRuleType.ProductRule);
         biggest.AppliedRuleId.ShouldBe(losses[1].Rule.Id);
     }
@@ -51,7 +52,7 @@ public sealed class GetDashboardTests
         _pricing.Rules.Add(PricingRule.ForProduct(coveredByOwnException.ProductId, PriceAction.FixedPrice, 2000m, null, null, _now));
         var offer = PricingRule.ForBrand(brandId, PriceAction.FixedPrice, 900m, _now.AddDays(3), _now.AddDays(10), _now);
         _pricing.Rules.Add(offer);
-        _pricing.TargetNames[brandId] = "Lattafa";
+        _pricing.Targets[brandId] = new RuleTarget("Lattafa");
         _pricing.Rules.Add(PricingRule.ForProduct(first.ProductId, PriceAction.FixedPrice, 1500m, _now.AddDays(2), null, _now));
 
         var dashboard = await ExecuteAsync();
@@ -59,6 +60,8 @@ public sealed class GetDashboardTests
         var scheduled = dashboard.ScheduledLossExceptions.ShouldHaveSingleItem();
         scheduled.RuleId.ShouldBe(offer.Id);
         scheduled.TargetName.ShouldBe("Lattafa");
+        scheduled.TargetSizeMl.ShouldBeNull();
+        scheduled.TargetGender.ShouldBeNull();
         scheduled.StartsAt.ShouldBe(_now.AddDays(3));
         scheduled.LossProductCount.ShouldBe(1);
     }
@@ -93,6 +96,21 @@ public sealed class GetDashboardTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_ExceptionOfAPerfumeEnding_TellsItsSizeAndGender()
+    {
+        var product = AddProduct(1000m, Guid.CreateVersion7());
+        _pricing.Rules.Add(PricingRule.ForProduct(product.ProductId, PriceAction.AddAmount, 300m, null, _now.AddDays(2), _now));
+        _pricing.Targets[product.ProductId] = new RuleTarget("Eros EDT", 100, Gender.Women);
+
+        var dashboard = await ExecuteAsync();
+
+        var ending = dashboard.EndingExceptions.Examples.ShouldHaveSingleItem();
+        ending.TargetName.ShouldBe("Eros EDT");
+        ending.TargetSizeMl.ShouldBe(100);
+        ending.TargetGender.ShouldBe(Gender.Women);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_PendingAlerts_CountsAllButListsOnlyPerfumesNotShownAsLosses()
     {
         var loss = AddPerfumeAtFixedPrice(1000m, 900m);
@@ -113,6 +131,7 @@ public sealed class GetDashboardTests
         example.Kind.ShouldBe(PricingAlertKind.CostChange);
         example.ChangePercent.ShouldBe(30m);
         example.Name.ShouldBe(change.Name);
+        example.Gender.ShouldBe(change.Gender);
         example.AppliedRuleType.ShouldBe(AppliedRuleType.BaseRange);
         example.AppliedRuleId.ShouldBeNull();
         dashboard.UnreviewedAlerts.RemainingCount.ShouldBe(0);

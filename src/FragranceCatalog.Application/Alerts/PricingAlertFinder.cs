@@ -85,6 +85,7 @@ public sealed class PricingAlertFinder(IPricingReader reader, IPricingAlertStore
             ProductDisplayName.Of(subject.Name, subject.BrandName, subject.SizeMl, subject.Gender),
             subject.BrandName,
             subject.SizeMl,
+            subject.Gender,
             cost,
             previousCost,
             previousCost is { } before ? ChangePercentOf(before, cost) : null,

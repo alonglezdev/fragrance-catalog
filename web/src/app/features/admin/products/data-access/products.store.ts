@@ -5,6 +5,7 @@ import { debounceTime, Subject } from 'rxjs';
 import { AdminProduct, Gender, ProductBatchAction } from '../../../../core/api/api-models';
 import { firstErrorMessage } from '../../../../core/errors/error-messages';
 import { ToastService } from '../../../../core/toast/toast.service';
+import { perfumeText } from '../../../../shared/util/perfume-text';
 import {
   activeFilterCount,
   brandNamesOf,
@@ -20,7 +21,6 @@ import {
   productStateOptions,
   productBatchDoneText,
   productGenderOptions,
-  productTitle,
   productToastLabels,
 } from './products-labels';
 import { ProductsApi } from './products.api';
@@ -169,16 +169,16 @@ export class ProductsStore {
   /** Hides a product from the catalog or shows it again. */
   setHidden(product: AdminProduct, isHidden: boolean): Promise<void> {
     const message = isHidden
-      ? productToastLabels.hidden(productTitle(product))
-      : productToastLabels.shown(productTitle(product));
+      ? productToastLabels.hidden(perfumeText(product))
+      : productToastLabels.shown(perfumeText(product));
     return this.changeFlag(product.id, 'isHidden', isHidden, message, true);
   }
 
   /** Features a product on the home page or takes it out. */
   setFeatured(product: AdminProduct, isFeatured: boolean): Promise<void> {
     const message = isFeatured
-      ? productToastLabels.featured(productTitle(product))
-      : productToastLabels.unfeatured(productTitle(product));
+      ? productToastLabels.featured(perfumeText(product))
+      : productToastLabels.unfeatured(perfumeText(product));
     return this.changeFlag(product.id, 'isFeatured', isFeatured, message, true);
   }
 

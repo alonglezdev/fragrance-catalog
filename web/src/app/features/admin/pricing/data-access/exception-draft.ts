@@ -5,6 +5,8 @@ import {
   PricingRule,
   PricingRuleScope,
 } from '../../../../core/api/api-models';
+import { RuleTarget } from '../../../../core/price-source/rule-target';
+import { PerfumeIdentity } from '../../../../shared/util/perfume-text';
 import { PricingChange } from './pricing-change';
 import { endsAtOf, startOfDay, startsAtOf } from './rule-dates';
 
@@ -14,8 +16,8 @@ export interface ExceptionDraft {
   readonly scope: PricingRuleScope;
   /** Id of the perfume or brand, or null until one is chosen. */
   readonly targetId: string | null;
-  /** Name of the perfume or brand, or null until one is chosen. */
-  readonly targetName: string | null;
+  /** How the perfume or brand is named, or null until one is chosen. */
+  readonly target: RuleTarget | null;
   /** How it sets the price. */
   readonly action: PriceAction;
   /** Amount, percent or price, or null while empty. */
@@ -30,8 +32,10 @@ export interface ExceptionDraft {
 
 /** The perfume the first step uses as an example, with its price today and what the change would make it. */
 export interface ExceptionExample {
-  /** Brand and name of the perfume. */
-  readonly productName: string;
+  /** The perfume. */
+  readonly perfume: PerfumeIdentity;
+  /** Brand of the perfume. */
+  readonly brandName: string;
   /** What the perfume costs. */
   readonly cost: number;
   /** What it sells for today. */
@@ -77,13 +81,13 @@ export function changeOfDraft(
   if (rule) {
     return { kind: 'ruleChange', rule, change: terms };
   }
-  if (draft.targetId === null || draft.targetName === null) {
+  if (draft.targetId === null || draft.target === null) {
     return null;
   }
   return {
     kind: 'newRule',
     rule: { scope: draft.scope, targetId: draft.targetId, ...terms },
-    targetName: draft.targetName,
+    target: draft.target,
   };
 }
 

@@ -16,6 +16,28 @@ describe('ExceptionListComponent', () => {
   const renderList = (rules: PricingRule[]) =>
     render(ExceptionListComponent, { inputs: { rules, now: new Date(2026, 11, 3) } });
 
+  it('names the perfume with its size and audience, and a brand by its name', async () => {
+    await renderList([
+      pricingRule({}),
+      pricingRule({
+        id: 'rule-2',
+        scope: 'Brand',
+        targetName: 'Lattafa',
+        targetSizeMl: null,
+        targetGender: null,
+      }),
+    ]);
+
+    expect(screen.getByText('Khamrah EDP')).toBeTruthy();
+    expect(screen.getByText('100 ml · Unisex')).toBeTruthy();
+    expect(screen.getByText('Lattafa')).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: 'Acciones de la excepción de Khamrah EDP 100 ml Unisex',
+      }),
+    ).toBeTruthy();
+  });
+
   it('warns in the danger color how much a perfume loses', async () => {
     await renderList([pricingRule({ impact: impact({ lossCount: 1, totalLoss: 1225 }) })]);
 
@@ -36,6 +58,8 @@ describe('ExceptionListComponent', () => {
       pricingRule({
         scope: 'Brand',
         targetName: 'Lattafa',
+        targetSizeMl: null,
+        targetGender: null,
         impact: impact({ productCount: 12, lossCount: 2, totalLoss: 450, lowProfitCount: 3 }),
       }),
     ]);

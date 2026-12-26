@@ -1,5 +1,6 @@
 using FragranceCatalog.Domain.Alerts;
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Alerts;
 
@@ -10,6 +11,7 @@ namespace FragranceCatalog.Application.Alerts;
 /// <param name="DisplayName">Name customers see.</param>
 /// <param name="BrandName">Brand name.</param>
 /// <param name="SizeMl">Bottle size, or null when unknown.</param>
+/// <param name="Gender">Audience of the perfume.</param>
 /// <param name="Cost">Current supplier cost.</param>
 /// <param name="PreviousCost">Cost before the last update, only for a cost change.</param>
 /// <param name="ChangePercent">Signed change of the cost, only for a cost change.</param>
@@ -23,6 +25,7 @@ public sealed record PricingAlert(
     string DisplayName,
     string BrandName,
     int? SizeMl,
+    Gender Gender,
     decimal Cost,
     decimal? PreviousCost,
     decimal? ChangePercent,

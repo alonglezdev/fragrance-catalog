@@ -1,3 +1,4 @@
+using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Domain.Pricing;
 using FragranceCatalog.Domain.Products;
 using FragranceCatalog.Infrastructure.Pricing;
@@ -159,7 +160,7 @@ public sealed class PricingStoreTests(PostgresDatabaseFixture database)
     }
 
     [Fact]
-    public async Task GetRuleTargetNamesAsync_BrandAndProductRules_NamesBrandsAndProductsAsThePanelShowsThem()
+    public async Task GetRuleTargetsAsync_BrandAndProductRules_ReturnsBrandsAndProductsAsThePanelShowsThem()
     {
         var brand = NewBrand();
         var lineName = Unique("Asad");
@@ -174,11 +175,11 @@ public sealed class PricingStoreTests(PostgresDatabaseFixture database)
         }
 
         await using var context = database.CreateDbContext();
-        var names = await new PricingStore(context).GetRuleTargetNamesAsync([brandRule, productRule], Token);
+        var targets = await new PricingStore(context).GetRuleTargetsAsync([brandRule, productRule], Token);
 
-        names.Count.ShouldBe(2);
-        names[brand.Id].ShouldBe(brand.Name);
-        names[product.Id].ShouldBe($"{lineName} EDP 100 ml");
+        targets.Count.ShouldBe(2);
+        targets[brand.Id].ShouldBe(new RuleTarget(brand.Name));
+        targets[product.Id].ShouldBe(new RuleTarget($"{lineName} EDP", product.SizeMl, product.Gender));
     }
 
     private async Task<(Brand Brand, PricingRule Rule)> SaveBrandWithRuleAsync()
