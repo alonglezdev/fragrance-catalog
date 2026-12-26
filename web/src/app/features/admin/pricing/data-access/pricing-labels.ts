@@ -431,10 +431,19 @@ export function offerOnlyChange(item: PricingPreviewItem): OfferOnlyChange | nul
   return { text, compareAtPrice: proposedCompareAtPrice };
 }
 
-/** "Y 120 más." when the review lists only the first perfumes. */
-export function moreChangesText(hiddenCount: number): string {
-  return `Y ${countFormat.format(hiddenCount)} más.`;
-}
+/** Texts of the review of a pricing change. */
+export const reviewLabels = {
+  perfume: 'Perfume',
+  today: 'Hoy',
+  after: 'Después',
+  profit: 'Ganancia',
+  losses: 'Con pérdida',
+  lowProfits: 'Con ganancia baja',
+  listed: (listedCount: number, changedCount: number) =>
+    `Aquí ves los primeros ${countFormat.format(listedCount)} de ${countFormat.format(changedCount)}.`,
+  showRest: (hiddenCount: number) =>
+    hiddenCount === 1 ? 'Ver el restante' : `Ver los ${countFormat.format(hiddenCount)} restantes`,
+} as const;
 
 /** Note of the review of a brand change about the perfumes of the brand that keep their own exception. */
 export interface UnchangedNote {

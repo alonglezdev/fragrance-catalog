@@ -14,9 +14,9 @@ import {
   lossConfirmTexts,
   lossWarning,
   lowProfitWarning,
-  moreChangesText,
   profitText,
   reviewBackLabel,
+  reviewLabels,
   reviewSaveLabels,
   exceptionSteps,
   nothingSavedText,
@@ -28,10 +28,11 @@ import {
 import { PricingReview } from '../../data-access/pricing.store';
 import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
 import { PricingActionBarComponent } from '../pricing-action-bar/pricing-action-bar.component';
+import { TextActionDirective } from '../../../../../shared/ui/text-action/text-action.directive';
 import { RowListDirective } from '../../../../../shared/ui/row-list/row-list.directive';
 import { PageHeaderComponent } from '../../../../../shared/ui/page-header/page-header.component';
 
-const maxListedChanges = 100;
+const firstListedChanges = 100;
 const completeProgress = 100;
 
 const profitLineClasses: Readonly<Record<ProfitTone, string>> = {
@@ -39,6 +40,9 @@ const profitLineClasses: Readonly<Record<ProfitTone, string>> = {
   low: `font-medium ${profitTextClasses.low}`,
   healthy: 'text-muted',
 };
+
+const riskClasses = (count: number, tone: ProfitTone): string =>
+  count > 0 ? profitTextClasses[tone] : profitTextClasses.healthy;
 
 const profitLineOf = (profit: number, tone: ProfitTone, minProfit: number): string => {
   switch (tone) {
@@ -52,8 +56,9 @@ const profitLineOf = (profit: number, tone: ProfitTone, minProfit: number): stri
 };
 
 /**
- * Review of a pricing change, the only place that saves it: what changes, how many perfumes move and to what price,
- * with the new profit and a warning when it is under the cost or the minimum. A perfume that keeps its price and only
+ * Review of a pricing change, the only place that saves it: what changes, how many perfumes move and how many of them
+ * would lose money or earn too little, then the price of each one today and after the change, with the new profit. Only
+ * the first ones are listed until the administrator asks for the rest. A perfume that keeps its price and only
  * gains, loses or changes its crossed-out offer price says so instead of showing the same price twice. Nothing is saved
  * until the main button is pressed, and a change that sells below cost asks first whether to sell at a loss.
  */
@@ -69,6 +74,7 @@ const profitLineOf = (profit: number, tone: ProfitTone, minProfit: number): stri
     ProductNameComponent,
     PageHeaderComponent,
     RowListDirective,
+    TextActionDirective,
   ],
   templateUrl: './pricing-review.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,6 +97,8 @@ export class PricingReviewComponent {
   /** The administrator saves the change, after accepting the loss when there is one. */
   readonly saveRequested = output();
 
+  protected readonly labels = reviewLabels;
+  protected readonly isExpanded = signal(false);
   protected readonly isAskingLoss = signal(false);
   protected readonly lossTexts = lossConfirmTexts;
   protected readonly lossMessage = computed(() =>
@@ -123,7 +131,7 @@ export class PricingReviewComponent {
   });
   protected readonly listedChanges = computed(() =>
     this.review()
-      .preview.changes.slice(0, maxListedChanges)
+      .preview.changes.slice(0, this.isExpanded() ? undefined : firstListedChanges)
       .map((change) => {
         const tone = profitTone(change.proposedProfit, change.isLowProfit);
         return {
@@ -138,7 +146,25 @@ export class PricingReviewComponent {
     () => this.review().preview.changes.length - this.listedChanges().length,
   );
   protected readonly hasHiddenChanges = computed(() => this.hiddenCount() > 0);
-  protected readonly hiddenText = computed(() => moreChangesText(this.hiddenCount()));
+  protected readonly hiddenText = computed(() =>
+    reviewLabels.listed(this.listedChanges().length, this.review().preview.changes.length),
+  );
+  protected readonly showRestLabel = computed(() => reviewLabels.showRest(this.hiddenCount()));
+  protected readonly risks = computed(() => {
+    const { changes, lossCount } = this.review().preview;
+    const lowProfitCount = changes.filter(
+      (change) => profitTone(change.proposedProfit, change.isLowProfit) === 'low',
+    ).length;
+    return [
+      { label: reviewLabels.losses, count: lossCount, classes: riskClasses(lossCount, 'loss') },
+      {
+        label: reviewLabels.lowProfits,
+        count: lowProfitCount,
+        classes: riskClasses(lowProfitCount, 'low'),
+      },
+    ];
+  });
+  protected readonly hasChanges = computed(() => this.review().preview.changes.length > 0);
 
   protected save(): void {
     if (this.review().preview.lossCount > 0) {
