@@ -1,28 +1,24 @@
-<app-card>
-  <section aria-labelledby="prueba-perfume" class="flex flex-col gap-4">
-    <h2 id="prueba-perfume" class="font-display text-subtitle">Prueba con un perfume</h2>
-    <app-target-search [texts]="searchTexts" [targets]="targets()" (chosen)="choose($event)" />
-    @if (product(); as product) {
-      <div class="flex flex-col gap-3 rounded-control bg-surface-sunken p-4" aria-live="polite">
-        <app-product-name class="text-small" [product]="product" [brandName]="product.brandName" />
-        <dl class="grid grid-cols-3 items-end gap-3">
-          <div class="flex flex-col gap-1">
-            <dt class="text-caption text-muted">Te cuesta</dt>
-            <dd class="text-body tabular-nums">{{ product.cost | price }}</dd>
-          </div>
-          <div class="flex flex-col gap-1">
-            <dt class="text-caption text-muted">Se vende en</dt>
-            <dd class="text-subtitle font-semibold tabular-nums">
-              {{ product.salePrice | price }}
-            </dd>
-          </div>
-          <div class="flex flex-col gap-1">
-            <dt class="text-caption text-muted">Ganas</dt>
-            <dd [class]="profitClasses()">{{ product.profit | price }}</dd>
-          </div>
-        </dl>
-        <p class="text-small text-muted">{{ ruleUsed() }}</p>
-      </div>
-    }
-  </section>
-</app-card>
+<section aria-labelledby="prueba-perfume" class="flex flex-col gap-3">
+  <app-section-header title="Prueba con un perfume" headingId="prueba-perfume" />
+  <app-target-search [texts]="searchTexts" [targets]="targets()" (chosen)="choose($event)" />
+  @if (product(); as product) {
+    <div class="flex flex-col gap-3" aria-live="polite">
+      <app-product-name [product]="product" [brandName]="product.brandName" />
+      <dl class="grid grid-cols-3 items-end gap-3">
+        <div class="flex flex-col">
+          <dt class="text-small text-muted">Te cuesta</dt>
+          <dd class="text-body tabular-nums">{{ product.cost | price }}</dd>
+        </div>
+        <div class="flex flex-col">
+          <dt class="text-small text-muted">Se vende en</dt>
+          <dd class="text-body font-semibold tabular-nums">{{ product.salePrice | price }}</dd>
+        </div>
+        <div class="flex flex-col">
+          <dt class="text-small text-muted">Ganas</dt>
+          <dd [class]="profitClasses()">{{ product.profit | price }}</dd>
+        </div>
+      </dl>
+      <p class="text-small text-muted">{{ ruleUsed() }}</p>
+    </div>
+  }
+</section>

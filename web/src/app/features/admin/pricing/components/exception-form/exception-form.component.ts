@@ -28,12 +28,12 @@ import {
 } from '../../../../../core/price-source/rule-target';
 import { BadgeComponent } from '../../../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
-import { CardComponent } from '../../../../../shared/ui/card/card.component';
 import { CheckboxComponent } from '../../../../../shared/ui/checkbox/checkbox.component';
 import { ChoiceGroupComponent } from '../../../../../shared/ui/choice-group/choice-group.component';
 import { NumberFieldComponent } from '../../../../../shared/ui/number-field/number-field.component';
 import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
 import { SkeletonComponent } from '../../../../../shared/ui/skeleton/skeleton.component';
+import { TextActionDirective } from '../../../../../shared/ui/text-action/text-action.directive';
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { ExceptionDraft, ExceptionExample } from '../../data-access/exception-draft';
@@ -79,6 +79,7 @@ const brandTarget = (brand: AdminBrand): SearchTarget => ({
   label: brand.name,
   perfume: null,
   brandName: null,
+  imageUrl: null,
 });
 
 const ruleTargetOf = (target: SearchTarget | null): RuleTarget | null =>
@@ -86,6 +87,7 @@ const ruleTargetOf = (target: SearchTarget | null): RuleTarget | null =>
     targetName: target.perfume?.displayName ?? target.label,
     targetSizeMl: target.perfume?.sizeMl ?? null,
     targetGender: target.perfume?.gender ?? null,
+    targetPieceCount: target.perfume?.pieceCount ?? null,
   };
 
 /**
@@ -98,7 +100,6 @@ const ruleTargetOf = (target: SearchTarget | null): RuleTarget | null =>
   imports: [
     BadgeComponent,
     ButtonComponent,
-    CardComponent,
     CheckboxComponent,
     ChoiceGroupComponent,
     ErrorSummaryComponent,
@@ -108,6 +109,7 @@ const ruleTargetOf = (target: SearchTarget | null): RuleTarget | null =>
     ProductNameComponent,
     SkeletonComponent,
     TargetSearchComponent,
+    TextActionDirective,
     TextFieldComponent,
   ],
   templateUrl: './exception-form.component.html',
@@ -190,11 +192,12 @@ export class ExceptionFormComponent {
         label: targetText(rule),
         perfume: targetPerfumeOf(rule),
         brandName: product?.brandName ?? null,
+        imageUrl: product?.mainImageUrl ?? null,
       };
     }
     return this.targets().find((target) => target.id === this.chosenTargetId()) ?? null;
   });
-  protected readonly scopeLabel = computed(() => scopeLabels[this.chosenScope()]);
+  protected readonly isBrand = computed(() => this.chosenScope() === 'Brand');
   protected readonly valueLabel = computed(() => priceValueLabels[this.chosenAction()]);
   protected readonly valuePrefix = computed(() =>
     this.chosenAction() === 'AddPercent' ? undefined : '$',
@@ -239,7 +242,7 @@ export class ExceptionFormComponent {
   );
   protected readonly isBrandWithoutExample = computed(
     () =>
-      this.chosenScope() === 'Brand' &&
+      this.isBrand() &&
       this.chosenTarget() !== null &&
       this.products().length > 0 &&
       this.example() === null,

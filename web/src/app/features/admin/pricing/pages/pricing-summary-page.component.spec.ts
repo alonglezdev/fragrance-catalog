@@ -75,9 +75,12 @@ describe('PricingSummaryPage', () => {
 
     expect(screen.getByText('Cuesta menos de $500')).toBeTruthy();
     expect(screen.getByText('Cuesta $1,000 o más')).toBeTruthy();
-    expect(
-      screen.getByText('Redondeo: hacia arriba, a la decena · Avisarme si gano menos de $150'),
-    ).toBeTruthy();
+    expect(screen.getByText('Redondeo').nextElementSibling?.textContent).toBe(
+      'Hacia arriba, a la decena',
+    );
+    expect(screen.getByText('Avisarme si gano menos de').nextElementSibling?.textContent).toBe(
+      '$150',
+    );
   });
 
   it('lists the active exceptions first and all of them with the other chip', async () => {
@@ -100,7 +103,7 @@ describe('PricingSummaryPage', () => {
 
     fireEvent.input(screen.getByLabelText('Buscar perfume'), { target: { value: 'hawas' } });
     await settle(fixture);
-    fireEvent.click(screen.getByRole('button', { name: 'Rasasi Hawas EDP 100 ml · Unisex' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rasasi Hawas EDP 100 ml Unisex' }));
     await settle(fixture);
 
     expect(screen.getByText('Hawas EDP')).toBeTruthy();

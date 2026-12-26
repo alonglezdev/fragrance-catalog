@@ -1,4 +1,4 @@
-<div class="flex max-w-2xl flex-col gap-6">
+<div [class]="pageClasses()">
   @if (store.isLoading()) {
     <div role="status" class="flex flex-col gap-4">
       <span class="sr-only">Cargando la excepción</span>
@@ -29,11 +29,11 @@
         (saveRequested)="save()"
       />
     }
-    <div class="flex flex-col gap-6" [hidden]="isReviewing()">
+    <div class="flex flex-col gap-8" [hidden]="isReviewing()">
       <app-page-header
         exit="close"
         exitLabel="Cerrar sin guardar"
-        description="Paso 1 de 2 · Define la excepción"
+        [step]="step"
         [title]="title"
         [progress]="firstStepProgress"
         (left)="close()"

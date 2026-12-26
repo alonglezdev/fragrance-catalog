@@ -103,9 +103,9 @@ describe('ExceptionPage', () => {
     await renderPage();
 
     expect(screen.getByRole('heading', { name: 'Nueva excepción', level: 1 })).toBeTruthy();
-    expect(screen.getByText('Paso 1 de 2 · Define la excepción')).toBeTruthy();
-    expect(screen.getAllByText('Khamrah EDP')).toHaveLength(2);
-    expect(screen.getAllByText('100 ml · Unisex')).toHaveLength(2);
+    expect(screen.getByText('Paso 1 de 2')).toBeTruthy();
+    expect(screen.getByText('Khamrah EDP')).toBeTruthy();
+    expect(screen.getByText('100 ml')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('50');
   });
 
@@ -154,8 +154,9 @@ describe('ExceptionPage', () => {
     backend.expectNone('/api/admin/pricing/rules');
 
     expect(screen.getByRole('heading', { name: 'Revisar cambios', level: 1 })).toBeTruthy();
-    expect(screen.getByText('Paso 2 de 2 · Nada se ha guardado todavía')).toBeTruthy();
-    expect(screen.getByText('Perfume · Oferta')).toBeTruthy();
+    expect(screen.getByText('Paso 2 de 2')).toBeTruthy();
+    expect(screen.getByText('Nada se ha guardado todavía')).toBeTruthy();
+    expect(screen.getByText('Oferta')).toBeTruthy();
     expect(screen.getByText('Cambia 1 perfume')).toBeTruthy();
     expect(screen.getByText('Ganarías $90, menos de $150')).toBeTruthy();
 

@@ -14,7 +14,7 @@ export const pricingRoutes: Routes = [
     children: [
       {
         path: '',
-        title: 'Precios · Panel',
+        title: 'Precios',
         loadComponent: () =>
           import('./pages/pricing-summary-page.component').then(
             (module) => module.PricingSummaryPage,
@@ -22,7 +22,7 @@ export const pricingRoutes: Routes = [
       },
       {
         path: 'ganancia-general',
-        title: 'Ganancia general · Panel',
+        title: 'Ganancia general',
         data: focusedRouteData,
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
@@ -32,7 +32,7 @@ export const pricingRoutes: Routes = [
       },
       {
         path: 'excepciones/nueva',
-        title: 'Nueva excepción · Panel',
+        title: 'Nueva excepción',
         data: focusedRouteData,
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
@@ -40,7 +40,7 @@ export const pricingRoutes: Routes = [
       },
       {
         path: 'excepciones/:ruleId',
-        title: 'Editar excepción · Panel',
+        title: 'Editar excepción',
         data: focusedRouteData,
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>

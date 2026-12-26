@@ -3,13 +3,9 @@ import { AdminProduct } from '../../../../../core/api/api-models';
 import { ErrorMessage } from '../../../../../core/errors/error-messages';
 import { targetPerfumeOf } from '../../../../../core/price-source/rule-target';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
-import { CardComponent } from '../../../../../shared/ui/card/card.component';
+import { BadgeComponent } from '../../../../../shared/ui/badge/badge.component';
 import { ConfirmDialogComponent } from '../../../../../shared/ui/confirm-dialog/confirm-dialog.component';
-import {
-  profitNoticeClasses,
-  ProfitTone,
-  profitTone,
-} from '../../../../../shared/util/profit-tone';
+import { profitTextClasses, ProfitTone, profitTone } from '../../../../../shared/util/profit-tone';
 import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { exceptionOf, isExceptionEdit } from '../../data-access/pricing-change';
@@ -22,8 +18,9 @@ import {
   profitText,
   reviewBackLabel,
   reviewSaveLabels,
-  reviewSubtitle,
-  reviewSummaryLines,
+  exceptionSteps,
+  nothingSavedText,
+  reviewSummaryOf,
   reviewTitle,
   offerOnlyChange,
   unchangedNote,
@@ -31,16 +28,16 @@ import {
 import { PricingReview } from '../../data-access/pricing.store';
 import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
 import { PricingActionBarComponent } from '../pricing-action-bar/pricing-action-bar.component';
+import { RowListDirective } from '../../../../../shared/ui/row-list/row-list.directive';
 import { PageHeaderComponent } from '../../../../../shared/ui/page-header/page-header.component';
 
 const maxListedChanges = 100;
 const completeProgress = 100;
 
-const warningLineClasses = 'rounded-control px-3 py-2 text-small font-medium';
 const profitLineClasses: Readonly<Record<ProfitTone, string>> = {
-  loss: warningLineClasses,
-  low: warningLineClasses,
-  healthy: 'text-small font-medium',
+  loss: `font-medium ${profitTextClasses.loss}`,
+  low: `font-medium ${profitTextClasses.low}`,
+  healthy: 'text-muted',
 };
 
 const profitLineOf = (profit: number, tone: ProfitTone, minProfit: number): string => {
@@ -64,13 +61,14 @@ const profitLineOf = (profit: number, tone: ProfitTone, minProfit: number): stri
   selector: 'app-pricing-review',
   imports: [
     ButtonComponent,
-    CardComponent,
+    BadgeComponent,
     ConfirmDialogComponent,
     ErrorSummaryComponent,
     PricePipe,
     PricingActionBarComponent,
     ProductNameComponent,
     PageHeaderComponent,
+    RowListDirective,
   ],
   templateUrl: './pricing-review.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -101,9 +99,12 @@ export class PricingReviewComponent {
 
   private readonly change = computed(() => this.review().change);
   private readonly isExceptionFlow = computed(() => isExceptionEdit(this.change()));
-  protected readonly subtitle = computed(() => reviewSubtitle(this.isExceptionFlow()));
+  protected readonly nothingSaved = nothingSavedText;
+  protected readonly step = computed(() =>
+    this.isExceptionFlow() ? exceptionSteps.review : undefined,
+  );
   protected readonly progress = computed(() => (this.isExceptionFlow() ? completeProgress : null));
-  protected readonly summaryLines = computed(() => reviewSummaryLines(this.change(), this.now()));
+  protected readonly summary = computed(() => reviewSummaryOf(this.change(), this.now()));
   protected readonly summaryPerfume = computed(() => {
     const exception = exceptionOf(this.change());
     return exception ? targetPerfumeOf(exception) : null;
@@ -128,7 +129,7 @@ export class PricingReviewComponent {
         return {
           ...change,
           offerOnly: offerOnlyChange(change),
-          profitClasses: `${profitLineClasses[tone]} ${profitNoticeClasses[tone]}`,
+          profitClasses: profitLineClasses[tone],
           profitLine: profitLineOf(change.proposedProfit, tone, this.minProfit()),
         };
       }),
@@ -150,9 +151,5 @@ export class PricingReviewComponent {
   protected acceptLoss(): void {
     this.isAskingLoss.set(false);
     this.saveRequested.emit();
-  }
-
-  protected lineClasses(isFirst: boolean): string {
-    return isFirst ? 'text-caption font-medium tracking-wide text-muted uppercase' : 'text-body';
   }
 }

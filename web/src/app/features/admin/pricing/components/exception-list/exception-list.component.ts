@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PricingRule } from '../../../../../core/api/api-models';
+import { adminExceptionPath } from '../../../../../core/navigation/admin-links';
 import { targetPerfumeOf, targetText } from '../../../../../core/price-source/rule-target';
 import { BadgeComponent } from '../../../../../shared/ui/badge/badge.component';
 import { MenuComponent, MenuItem } from '../../../../../shared/ui/menu/menu.component';
 import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
 import { FilterChipDirective } from '../../../../../shared/ui/filter-chip/filter-chip.directive';
-import { profitNoticeClasses } from '../../../../../shared/util/profit-tone';
+import { RowListDirective } from '../../../../../shared/ui/row-list/row-list.directive';
+import { profitTextClasses } from '../../../../../shared/util/profit-tone';
 import {
   ExceptionFilter,
   exceptionEmptyTexts,
@@ -16,7 +19,6 @@ import {
   exceptionSentence,
   filterExceptions,
   ruleImpactLines,
-  scopeLabels,
 } from '../../data-access/pricing-labels';
 
 /** What the administrator wants to do with an exception from its menu. */
@@ -32,16 +34,21 @@ export interface ExceptionActionRequest {
 
 const filters: readonly ExceptionFilter[] = ['active', 'all'];
 
-const impactLineClasses = 'mt-1 rounded-control px-3 py-2 text-small font-medium';
-
 /**
- * The exceptions as cards, filtered by chips between the active ones (chosen at first) and all. Each card says in words
- * what the exception does and warns when it sells at a loss or under the minimum profit, and its menu offers editing,
- * pausing or resuming, and deleting.
+ * The exceptions in rows, filtered by chips between the active ones (chosen at first) and all. Each row says in words
+ * what the exception does, warns when it sells at a loss or under the minimum profit, and opens the exception; its menu
+ * offers editing, pausing or resuming, and deleting.
  */
 @Component({
   selector: 'app-exception-list',
-  imports: [FilterChipDirective, BadgeComponent, MenuComponent, ProductNameComponent],
+  imports: [
+    BadgeComponent,
+    FilterChipDirective,
+    MenuComponent,
+    ProductNameComponent,
+    RouterLink,
+    RowListDirective,
+  ],
   templateUrl: './exception-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -65,17 +72,18 @@ export class ExceptionListComponent {
     filterExceptions(this.rules(), this.filter()).map((rule) => ({
       rule,
       perfume: targetPerfumeOf(rule),
-      scope: scopeLabels[rule.scope],
+      link: adminExceptionPath(rule.id),
       sentence: exceptionSentence(rule.action, rule.value),
       dateNotes: exceptionDateNotes(rule, this.now()),
       impactLines: ruleImpactLines(rule).map((line) => ({
         text: line.text,
-        classes: `${impactLineClasses} ${profitNoticeClasses[line.tone]}`,
+        classes: profitTextClasses[line.tone],
       })),
       menuLabel: exceptionMenuLabel(targetText(rule)),
       menuItems: menuItemsOf(rule),
     })),
   );
+  protected readonly hasRules = computed(() => this.rules().length > 0);
   protected readonly hasShownRules = computed(() => this.shownRules().length > 0);
   protected readonly emptyText = computed(() =>
     this.rules().length === 0 ? exceptionEmptyTexts.none : exceptionEmptyTexts.noneActive,

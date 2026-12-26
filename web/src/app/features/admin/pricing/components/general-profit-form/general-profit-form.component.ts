@@ -17,9 +17,9 @@ import {
 import { ErrorMessage, formMessages } from '../../../../../core/errors/error-messages';
 import { FieldCodes, fieldError } from '../../../../../core/errors/field-errors';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
-import { CardComponent } from '../../../../../shared/ui/card/card.component';
 import { ChoiceGroupComponent } from '../../../../../shared/ui/choice-group/choice-group.component';
 import { NumberFieldComponent } from '../../../../../shared/ui/number-field/number-field.component';
+import { SectionHeaderComponent } from '../../../../../shared/ui/section-header/section-header.component';
 import { SelectFieldComponent } from '../../../../../shared/ui/select-field/select-field.component';
 import { PricingChange } from '../../data-access/pricing-change';
 import { percentExample, roundingOptions, strategyChoices } from '../../data-access/pricing-labels';
@@ -73,12 +73,12 @@ const isRoundingMode = (value: string): value is RoundingMode =>
   selector: 'app-general-profit-form',
   imports: [
     ButtonComponent,
-    CardComponent,
     ChoiceGroupComponent,
     ErrorSummaryComponent,
     NumberFieldComponent,
     PriceRangeEditorComponent,
     PricingActionBarComponent,
+    SectionHeaderComponent,
     SelectFieldComponent,
   ],
   templateUrl: './general-profit-form.component.html',

@@ -9,11 +9,11 @@ import {
   offerOnlyChange,
   perfumeChoices,
   percentExample,
-  pricingDetailsText,
+  pricingDetails,
   rangeCostText,
   rangeDraftCostText,
   rangeDraftValueText,
-  reviewSummaryLines,
+  reviewSummaryOf,
   reviewTitle,
   ruleUsedText,
   unchangedNote,
@@ -29,6 +29,7 @@ describe('pricing labels', () => {
     displayName: 'Hawas EDP',
     sizeMl: 100,
     gender: 'Men' as const,
+    pieceCount: null,
     brandName: 'Rasasi',
     cost: 800,
     currentPrice: 1000,
@@ -100,10 +101,11 @@ describe('pricing labels', () => {
     expect(rangeCostText({ minCost: 1000, maxCost: null })).toBe('Cuesta $1,000 o más');
   });
 
-  it('sums up the rounding and the minimum profit in one line', () => {
-    expect(pricingDetailsText({ roundingMode: 'UpToNearestTen', minProfit: 100 })).toBe(
-      'Redondeo: hacia arriba, a la decena · Avisarme si gano menos de $100',
-    );
+  it('gives the rounding and the minimum profit, each with its name', () => {
+    expect(pricingDetails({ roundingMode: 'UpToNearestTen', minProfit: 100 })).toEqual([
+      { label: 'Redondeo', value: 'Hacia arriba, a la decena' },
+      { label: 'Avisarme si gano menos de', value: '$100' },
+    ]);
   });
 
   it('names the rule that set the price of a perfume', () => {
@@ -153,10 +155,15 @@ describe('pricing labels', () => {
   });
 
   it('sums up a brand offer for the review', () => {
-    const lines = reviewSummaryLines(
+    const summary = reviewSummaryOf(
       {
         kind: 'newRule',
-        target: { targetName: 'Rasasi', targetSizeMl: null, targetGender: null },
+        target: {
+          targetName: 'Rasasi',
+          targetSizeMl: null,
+          targetGender: null,
+          targetPieceCount: null,
+        },
         rule: {
           scope: 'Brand',
           targetId: 'b-1',
@@ -170,20 +177,23 @@ describe('pricing labels', () => {
       now,
     );
 
-    expect(lines).toEqual([
-      'Marca · Oferta',
-      'Rasasi: lo que cuesta + 10%',
-      'Desde hoy hasta el 31 dic',
-    ]);
+    expect(summary).toEqual({
+      title: 'Rasasi',
+      isOffer: true,
+      lines: ['Lo que cuesta + 10%', 'Desde hoy hasta el 31 dic'],
+      details: [],
+    });
   });
 
   it('leaves the perfume out of the lines of the review, which shows it apart', () => {
     const rule = pricingRule({ action: 'FixedPrice', value: 990 });
 
-    expect(reviewSummaryLines({ kind: 'removeRule', rule }, now)).toEqual([
-      'Eliminar excepción',
-      'Siempre se vende en $990',
-    ]);
+    expect(reviewSummaryOf({ kind: 'removeRule', rule }, now)).toEqual({
+      title: 'Eliminar excepción',
+      isOffer: false,
+      lines: ['Siempre se vende en $990'],
+      details: [],
+    });
   });
 
   it('counts the perfumes that change in the title of the review', () => {
@@ -206,20 +216,20 @@ describe('pricing labels', () => {
     expect(choices.map((choice) => choice.perfume.displayName)).toEqual(['Eros EDT', 'Eros EDT']);
   });
 
-  it('keeps the full name of the gift sets that only differ in their pieces', () => {
-    const fame = { brandName: 'Rabanne', displayName: 'Fame', sizeMl: 80 };
+  it('tells apart by their pieces or their photo the perfumes that share the rest', () => {
+    const set = { brandName: 'Givenchy', displayName: 'Gentleman Society EDP' };
     const choices = perfumeChoices([
-      adminProduct({ ...fame, id: 'a', name: 'Fame Estuche Miniatura' }),
-      adminProduct({ ...fame, id: 'b', name: 'Fame Estuche Miniatura Tubo' }),
+      adminProduct({ ...set, id: 'a', pieceCount: 2, mainImageUrl: 'https://fotos.test/a.jpg' }),
+      adminProduct({ ...set, id: 'b', pieceCount: 3, mainImageUrl: 'https://fotos.test/b.jpg' }),
     ]);
 
     expect(choices.map((choice) => choice.label)).toEqual([
-      'Rabanne Fame Estuche Miniatura',
-      'Rabanne Fame Estuche Miniatura Tubo',
+      'Givenchy Gentleman Society EDP 100 ml Unisex, estuche de 2 piezas',
+      'Givenchy Gentleman Society EDP 100 ml Unisex, estuche de 3 piezas',
     ]);
-    expect(choices.map((choice) => choice.perfume.displayName)).toEqual([
-      'Fame Estuche Miniatura',
-      'Fame Estuche Miniatura Tubo',
+    expect(choices.map((choice) => choice.imageUrl)).toEqual([
+      'https://fotos.test/a.jpg',
+      'https://fotos.test/b.jpg',
     ]);
   });
 

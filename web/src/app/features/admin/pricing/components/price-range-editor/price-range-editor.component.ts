@@ -3,6 +3,7 @@ import { PriceAction } from '../../../../../core/api/api-models';
 import { ErrorMessage } from '../../../../../core/errors/error-messages';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { NumberFieldComponent } from '../../../../../shared/ui/number-field/number-field.component';
+import { RowListDirective } from '../../../../../shared/ui/row-list/row-list.directive';
 import { SegmentedControlComponent } from '../../../../../shared/ui/segmented-control/segmented-control.component';
 import {
   rangeDraftCostText,
@@ -21,7 +22,7 @@ const isRangeAction = (value: string): value is PriceAction =>
   rangeUnitOptions.some((option) => option.value === value);
 
 /**
- * Ranges of the general profit, each row written as a sentence: "De $0 a menos de $1,000 → sumar $200". Rows can be
+ * Ranges of the general profit, each row written as a sentence: "De $0 a menos de $1,000 sumar $200". Rows can be
  * added, removed and edited. Errors with a position mark their row; the rest (gaps, overlaps) go above the table.
  * On a phone each row folds into one line of summary that opens to edit it; a new row and a row with errors open by
  * themselves. On a computer every row is open.
@@ -32,6 +33,7 @@ const isRangeAction = (value: string): value is PriceAction =>
     ButtonComponent,
     ErrorSummaryComponent,
     NumberFieldComponent,
+    RowListDirective,
     SegmentedControlComponent,
   ],
   templateUrl: './price-range-editor.component.html',
@@ -63,10 +65,8 @@ export class PriceRangeEditorComponent {
 
   protected rowClasses(index: number): string {
     const display = this.isRowOpen(index) ? 'flex' : 'hidden md:flex';
-    const base = `${display} flex-col gap-3 rounded-card border p-4`;
-    return this.hasRowErrors(index)
-      ? `${base} border-danger bg-danger-soft`
-      : `${base} border-border bg-surface-raised`;
+    const base = `${display} flex-col gap-3 py-4`;
+    return this.hasRowErrors(index) ? `${base} rounded-control bg-danger-soft px-3` : base;
   }
 
   protected isRowOpen(index: number): boolean {

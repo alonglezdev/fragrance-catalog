@@ -1,42 +1,46 @@
-<div class="flex flex-col gap-4">
-  <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar excepciones">
-    @for (chip of chips(); track chip.filter) {
-      <button appFilterChip [isChosen]="chip.isChosen" (click)="filter.set(chip.filter)">
-        {{ chip.label }}
-      </button>
-    }
-  </div>
+<div class="flex flex-col gap-3">
+  @if (hasRules()) {
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar excepciones">
+      @for (chip of chips(); track chip.filter) {
+        <button appFilterChip [isChosen]="chip.isChosen" (click)="filter.set(chip.filter)">
+          {{ chip.label }}
+        </button>
+      }
+    </div>
+  }
   @if (hasShownRules()) {
-    <ul class="flex flex-col gap-3">
+    <ul appRowList>
       @for (item of shownRules(); track item.rule.id) {
-        <li
-          class="flex items-start justify-between gap-3 rounded-card bg-surface-raised p-4 shadow-card"
-        >
-          <div class="flex min-w-0 flex-col gap-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-caption font-medium tracking-wide text-muted uppercase">
-                {{ item.scope }}
-              </span>
+        <li class="flex items-start gap-1 py-1 lg:items-center">
+          <a
+            [routerLink]="item.link"
+            class="-ml-2 grid min-w-0 flex-1 gap-x-8 gap-y-1 rounded-control px-2 py-2 hover:bg-surface-sunken lg:grid-cols-3 lg:items-center"
+          >
+            <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              @if (item.perfume; as perfume) {
+                <app-product-name [product]="perfume" />&ngsp;
+              } @else {
+                <span class="font-semibold">{{ item.rule.targetName }}</span>&ngsp;
+              }
               @if (item.rule.showAsOffer) {
-                <app-badge tone="sale">Oferta</app-badge>
+                <app-badge tone="sale">Oferta</app-badge>&ngsp;
               }
               @if (!item.rule.isActive) {
-                <app-badge>Pausada</app-badge>
+                <app-badge>Pausada</app-badge>&ngsp;
               }
-            </div>
-            @if (item.perfume; as perfume) {
-              <app-product-name [product]="perfume" />
-            } @else {
-              <p class="font-semibold">{{ item.rule.targetName }}</p>
-            }
-            <p class="text-small">{{ item.sentence }}</p>
-            @for (note of item.dateNotes; track note) {
-              <p class="text-small text-muted">{{ note }}</p>
-            }
-            @for (line of item.impactLines; track line.text) {
-              <p [class]="line.classes">{{ line.text }}</p>
-            }
-          </div>
+            </span>
+            <span class="flex flex-col text-small">
+              <span>{{ item.sentence }}</span>&ngsp;
+              @for (note of item.dateNotes; track note) {
+                <span class="text-muted">{{ note }}</span>&ngsp;
+              }
+            </span>
+            <span class="flex flex-col text-small font-medium empty:hidden">
+              @for (line of item.impactLines; track line.text) {
+                <span [class]="line.classes">{{ line.text }}</span>&ngsp;
+              }
+            </span>
+          </a>
           <app-menu
             [label]="item.menuLabel"
             [items]="item.menuItems"
@@ -46,6 +50,6 @@
       }
     </ul>
   } @else {
-    <p class="rounded-card bg-surface-raised p-4 text-body text-muted">{{ emptyText() }}</p>
+    <p class="text-body text-muted">{{ emptyText() }}</p>
   }
 </div>

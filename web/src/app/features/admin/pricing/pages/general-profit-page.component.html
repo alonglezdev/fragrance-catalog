@@ -1,4 +1,4 @@
-<div class="flex max-w-2xl flex-col gap-6">
+<div [class]="pageClasses()">
   @if (store.isLoading()) {
     <div role="status" class="flex flex-col gap-4">
       <span class="sr-only">Cargando la ganancia general</span>
@@ -22,7 +22,7 @@
         (saveRequested)="save()"
       />
     }
-    <div class="flex flex-col gap-6" [hidden]="isReviewing()">
+    <div class="flex flex-col gap-8" [hidden]="isReviewing()">
       <app-page-header
         title="Ganancia general"
         description="Es lo que le sumas al costo de cada perfume que no tiene excepción."

@@ -1,21 +1,20 @@
 <div class="flex flex-col gap-4">
   <app-error-summary [errors]="tableErrors()" />
-  <ol class="flex flex-col gap-3">
+  <ol appRowList>
     @for (row of rows(); track row.key; let index = $index) {
-      <li class="flex flex-col gap-2">
+      <li class="flex flex-col">
         <button
           type="button"
-          class="flex min-h-11 items-center justify-between gap-3 rounded-card border border-border bg-surface-raised px-4 py-3 text-left text-body md:hidden"
+          class="flex min-h-11 items-center gap-3 py-3 text-left text-body md:hidden"
           [attr.aria-expanded]="isRowOpen(index)"
           [attr.aria-controls]="rowId(index)"
           (click)="toggleRow(index)"
         >
-          <span>
+          <span class="flex-1">
             <span class="sr-only">Rango {{ rowNumber(index) }}: </span>
             {{ costText(row) }}
-            <span aria-hidden="true">→ </span>
-            <span class="font-medium">{{ valueText(row) }}</span>
           </span>
+          &ngsp;<span class="font-semibold tabular-nums">{{ valueText(row) }}</span>
           <svg
             viewBox="0 0 24 24"
             class="size-5 shrink-0"
@@ -63,7 +62,7 @@
                 </span>
               </div>
               <span class="flex items-center gap-2 whitespace-nowrap">
-                <span><span aria-hidden="true">→ </span>sumar</span>
+                <span>sumar</span>
                 <app-number-field
                   class="w-24"
                   [label]="'Cuánto sumar, rango ' + rowNumber(index)"

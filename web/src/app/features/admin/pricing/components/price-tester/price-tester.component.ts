@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { AdminProduct, PricingRule } from '../../../../../core/api/api-models';
-import { CardComponent } from '../../../../../shared/ui/card/card.component';
 import { ProductNameComponent } from '../../../../../shared/ui/product-name/product-name.component';
+import { SectionHeaderComponent } from '../../../../../shared/ui/section-header/section-header.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { profitTextClasses, profitTone } from '../../../../../shared/util/profit-tone';
 import { perfumeChoices, ruleUsedText, targetSearchTexts } from '../../data-access/pricing-labels';
@@ -13,7 +13,7 @@ import { SearchTarget, TargetSearchComponent } from '../target-search/target-sea
  */
 @Component({
   selector: 'app-price-tester',
-  imports: [CardComponent, PricePipe, ProductNameComponent, TargetSearchComponent],
+  imports: [PricePipe, ProductNameComponent, SectionHeaderComponent, TargetSearchComponent],
   templateUrl: './price-tester.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
