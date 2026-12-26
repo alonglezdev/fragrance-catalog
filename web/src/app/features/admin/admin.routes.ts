@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { adminGuard, anonymousOnlyGuard } from '../../core/auth/admin.guard';
 import { unsavedChangesGuard } from '../../core/unsaved-changes/unsaved-changes.guard';
+import { lowProfitLinkGuard } from './products/data-access/low-profit-link.guard';
 
 /**
  * Routes of the admin panel: the sign-in page, and the six sections behind the session guard inside the panel shell.
@@ -34,6 +35,7 @@ export const adminRoutes: Routes = [
       {
         path: 'productos',
         title: 'Productos',
+        canActivate: [lowProfitLinkGuard],
         loadComponent: () =>
           import('./products/pages/products-page.component').then((module) => module.ProductsPage),
       },

@@ -101,11 +101,14 @@ export const productListParamNames = {
   page: 'pagina',
 } as const;
 
+/** Value of the state parameter that lists the perfumes under the minimum profit. */
+export const productsWithLowProfitValue = 'ganancia-baja';
+
 const urlValueByState: Readonly<Record<Exclude<ProductStateFilter, ''>, string>> = {
   hidden: 'ocultos',
   featured: 'destacados',
   exception: 'con-excepcion',
-  lowProfit: 'ganancia-baja',
+  lowProfit: productsWithLowProfitValue,
   loss: productsWithLossValue,
 };
 
