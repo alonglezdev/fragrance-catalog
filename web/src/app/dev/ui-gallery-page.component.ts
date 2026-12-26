@@ -70,6 +70,7 @@ export class UiGalleryPage {
     displayName: 'Khamrah EDP',
     sizeMl: 100,
     gender: 'Unisex',
+    pieceCount: null,
   };
   protected readonly totalPages = totalGalleryPages;
   protected readonly currentPage = signal(3);
@@ -86,7 +87,7 @@ export class UiGalleryPage {
     email: '',
     percent: null,
     gender: '',
-    message: 'Hola, me interesa el {product} ({price})',
+    message: 'Hola, me interesa el {perfume} ({precio})',
     acceptsTerms: false,
     isEnabled: true,
   });

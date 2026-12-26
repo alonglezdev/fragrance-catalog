@@ -1,6 +1,6 @@
 import { IMAGE_LOADER } from '@angular/common';
 import { render, screen } from '@testing-library/angular';
-import { cdnImageLoader } from '../../../../../shared/util/cdn-image-loader';
+import { cdnImageLoader } from '../../util/cdn-image-loader';
 import { ProductThumbnailComponent } from './product-thumbnail.component';
 
 const photoUrl = 'https://cdn.example.com/images/stencil/1280w/products/1/khamrah.jpg';

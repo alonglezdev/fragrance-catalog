@@ -54,8 +54,11 @@ describe('PageHeaderComponent', () => {
   });
 
   it('shows the progress of a flow with steps', async () => {
-    await render(PageHeaderComponent, { inputs: { title: 'Revisar cambios', progress: 50 } });
+    await render(PageHeaderComponent, {
+      inputs: { title: 'Revisar cambios', step: 'Paso 1 de 2', progress: 50 },
+    });
 
+    expect(screen.getByText('Paso 1 de 2')).toBeTruthy();
     expect(screen.getByRole('progressbar', { name: 'Avance' }).getAttribute('aria-valuenow')).toBe(
       '50',
     );
