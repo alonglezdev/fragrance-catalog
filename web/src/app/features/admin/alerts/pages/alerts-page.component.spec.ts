@@ -17,6 +17,7 @@ const lowProfitAlert = (overrides: Partial<LowProfitAlert> = {}): LowProfitAlert
   brandName: 'Lattafa',
   sizeMl: 100,
   gender: 'Unisex',
+  pieceCount: null,
   cost: 900,
   salePrice: 950,
   profit: 50,
@@ -34,6 +35,7 @@ const costChangeAlert = (overrides: Partial<CostChangeAlert> = {}): CostChangeAl
   brandName: 'Lattafa',
   sizeMl: 100,
   gender: 'Unisex',
+  pieceCount: null,
   previousCost: 400,
   currentCost: 450,
   changePercent: 12.5,
@@ -68,7 +70,7 @@ describe('AlertsPage', () => {
     return { ...result, backend: TestBed.inject(HttpTestingController) };
   };
 
-  it('shows each alert with its new price, its profit and what sets it', async () => {
+  it('shows each alert with its cost, its price and what it earns or loses', async () => {
     const { backend, fixture } = await renderPage();
 
     backend
@@ -78,14 +80,12 @@ describe('AlertsPage', () => {
 
     const lowProfit = screen.getByRole('region', { name: /Ganancia baja/ });
     expect(within(lowProfit).getByRole('heading', { name: 'Khamrah EDP' })).toBeTruthy();
-    expect(within(lowProfit).getByText('Excepción del perfume')).toBeTruthy();
-    expect(within(lowProfit).getByText('$50').className).toContain('text-warning');
+    expect(within(lowProfit).getByText('Ganas $50').className).toContain('text-warning');
     const costChanges = screen.getByRole('region', { name: /Cambios de costo/ });
-    expect(within(costChanges).getByText('(+13%)')).toBeTruthy();
-    expect(within(costChanges).getByText('Precio nuevo')).toBeTruthy();
-    expect(within(costChanges).getByText('Ganancia general')).toBeTruthy();
-    expect(within(costChanges).getByText(/-\$20/).className).toContain('text-danger');
-    expect(within(costChanges).getByText('(con pérdida)')).toBeTruthy();
+    expect(within(costChanges).getByText(/\$400 a \$450/)).toBeTruthy();
+    expect(within(costChanges).getByText('+13%')).toBeTruthy();
+    expect(within(costChanges).getByText('$430')).toBeTruthy();
+    expect(within(costChanges).getByText('Pierdes $20').className).toContain('text-danger');
   });
 
   it('lists the perfumes sold at a loss in their own group above the low profit ones', async () => {
@@ -114,9 +114,7 @@ describe('AlertsPage', () => {
     expect(regions.slice(0, 2)).toEqual(['con-perdida', 'ganancia-baja']);
     const losses = screen.getByRole('region', { name: /Con pérdida/ });
     expect(within(losses).getByRole('heading', { name: '212 Heroes EDP' })).toBeTruthy();
-    expect(within(losses).getByText('Pierdes $1,524 en este perfume').className).toContain(
-      'bg-danger-soft',
-    );
+    expect(within(losses).getByText('Pierdes $1,524').className).toContain('text-danger');
     const lowProfit = screen.getByRole('region', { name: /Ganancia baja/ });
     expect(within(lowProfit).queryByRole('heading', { name: '212 Heroes EDP' })).toBeNull();
     expect(screen.getByText('2 alertas sin revisar')).toBeTruthy();
@@ -137,10 +135,8 @@ describe('AlertsPage', () => {
     backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf([], []));
     await fixture.whenStable();
 
-    expect(screen.getByText('Perfumes que dejan menos de $100 de ganancia.')).toBeTruthy();
-    expect(
-      screen.getByText('Perfumes cuyo costo cambió más de 15% en la última actualización.'),
-    ).toBeTruthy();
+    expect(screen.getByText('menos de $100')).toBeTruthy();
+    expect(screen.getByText('más de 15% en la última actualización')).toBeTruthy();
   });
 
   it('links an alert to the exception that sets its price', async () => {
@@ -170,6 +166,54 @@ describe('AlertsPage', () => {
         .getByRole('link', { name: 'Ver en Productos: Asad EDP 100 ml Unisex' })
         .getAttribute('href'),
     ).toBe('/admin/productos?q=Asad%20EDP%20100ml');
+  });
+
+  it('names once the brand exception that several alerts share, with one link to edit it', async () => {
+    const { backend, fixture } = await renderPage();
+    const ofBrand = { appliedRuleType: 'BrandRule', appliedRuleId: 'rule-9', brandName: 'Rasasi' };
+
+    backend.expectOne('/api/admin/pricing/alerts').flush(
+      alertsOf(
+        [
+          lowProfitAlert({
+            ...ofBrand,
+            productId: 'x',
+            displayName: 'Hawas EDP',
+          } as LowProfitAlert),
+          lowProfitAlert({
+            ...ofBrand,
+            productId: 'y',
+            displayName: 'Hawas Ice',
+          } as LowProfitAlert),
+        ],
+        [],
+      ),
+    );
+    await fixture.whenStable();
+
+    expect(screen.getByRole('heading', { name: 'Excepción de Rasasi: 2 perfumes' })).toBeTruthy();
+    const links = screen.getAllByRole('link', { name: /Editar excepción/ });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/admin/precios/excepciones/rule-9',
+    ]);
+    expect(screen.getAllByRole('button', { name: /Ya lo revisé/ })).toHaveLength(2);
+  });
+
+  it('lists the first five alerts of a kind and the rest with "Ver más"', async () => {
+    const { backend, fixture } = await renderPage();
+    const alerts = Array.from({ length: 7 }, (_, index) =>
+      lowProfitAlert({ productId: `p${index}`, displayName: `Perfume ${index}` }),
+    );
+
+    backend.expectOne('/api/admin/pricing/alerts').flush(alertsOf(alerts, []));
+    await fixture.whenStable();
+    expect(screen.getAllByRole('button', { name: /Ya lo revisé/ })).toHaveLength(5);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver 2 más: Ganancia baja' }));
+    await fixture.whenStable();
+
+    expect(screen.getAllByRole('button', { name: /Ya lo revisé/ })).toHaveLength(7);
+    expect(screen.queryByRole('button', { name: /Ver \d+ más/ })).toBeNull();
   });
 
   it('moves an alert to the reviewed ones under the name of who reviewed it', async () => {

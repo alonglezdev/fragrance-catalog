@@ -1,17 +1,8 @@
 import { AlertKey, CostChangeAlert, LowProfitAlert } from '../../../../core/api/api-models';
-import {
-  PanelLink,
-  priceActionsOf,
-  priceSourceLabels,
-  profitNotes,
-} from '../../../../core/price-source/price-source';
+import { PanelLink, priceActionsOf, profitNotes } from '../../../../core/price-source/price-source';
 import { formatPercentChange } from '../../../../shared/util/format-percent-change';
 import { PerfumeIdentity, perfumeText } from '../../../../shared/util/perfume-text';
-import {
-  profitNoticeClasses,
-  profitTextClasses,
-  profitTone,
-} from '../../../../shared/util/profit-tone';
+import { profitTextClasses, profitTone } from '../../../../shared/util/profit-tone';
 import { alertsLabels } from './alerts-labels';
 
 /** An alert as both lists show it: the perfume, its cost, what it sells for now and where to fix it. */
@@ -34,18 +25,16 @@ export interface AlertRow {
   readonly changeText: string | null;
   /** Price the perfume sells for with the current cost and rules. */
   readonly salePrice: number;
-  /** Profit of that price. */
+  /** Profit of that price, negative when it sells below its cost. */
   readonly profit: number;
+  /** The profit in words: "Ganas $87" or "Pierdes $1,524". */
+  readonly profitText: string;
   /** Text color of the profit, from the panel's profit rule. */
   readonly profitClass: string;
-  /** What a screen reader adds after a loss or a low profit, or null. */
+  /** What a screen reader adds after a low profit, which sighted users read from its color, or null. */
   readonly profitNote: string | null;
-  /** "Pierdes $1,524 en este perfume", only when the perfume sells below its cost. */
-  readonly lossText: string | null;
-  /** Soft danger background and text of that line. */
-  readonly lossClasses: string;
-  /** What sets the price: the general profit or an exception. */
-  readonly sourceLabel: string;
+  /** Exception of the brand that sets the price, which other perfumes of the brand share, or null. */
+  readonly brandExceptionId: string | null;
   /** Where to fix the price. */
   readonly actions: readonly PanelLink[];
   /** "Revisada por Nelly, 17 dic", or null while pending. */
@@ -56,9 +45,8 @@ const profitPartsOf = (profit: number, isLowProfit: boolean) => {
   const tone = profitTone(profit, isLowProfit);
   return {
     profitClass: profitTextClasses[tone],
-    profitNote: tone === 'healthy' ? null : profitNotes[tone],
-    lossText: tone === 'loss' ? alertsLabels.lossLine(profit) : null,
-    lossClasses: profitNoticeClasses.loss,
+    profitText: alertsLabels.profitText(profit),
+    profitNote: tone === 'low' ? profitNotes.low : null,
   };
 };
 
@@ -71,7 +59,7 @@ const sharedPartsOf = (alert: LowProfitAlert | CostChangeAlert, kind: AlertKey['
   salePrice: alert.salePrice,
   profit: alert.profit,
   ...profitPartsOf(alert.profit, alert.isLowProfit),
-  sourceLabel: priceSourceLabels[alert.appliedRuleType],
+  brandExceptionId: alert.appliedRuleType === 'BrandRule' ? alert.appliedRuleId : null,
   actions: priceActionsOf(alert),
   reviewText: alert.review
     ? alertsLabels.reviewedBy(alert.review.reviewedBy, alert.review.reviewedAt)

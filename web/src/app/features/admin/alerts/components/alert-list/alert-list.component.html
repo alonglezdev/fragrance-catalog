@@ -1,31 +1,61 @@
-@if (isEmpty()) {
-  <p class="rounded-card bg-surface-raised p-4 text-body text-muted">{{ emptyText() }}</p>
+@if (groups().pending.length === 0) {
+  <p class="text-body text-muted">{{ isEmpty() ? emptyText() : allReviewedText() }}</p>
 } @else {
-  @if (groups().pending.length === 0) {
-    <p class="rounded-card bg-surface-raised p-4 text-body text-muted">{{ allReviewedText() }}</p>
-  } @else {
-    <ul class="flex flex-col divide-y divide-border rounded-card bg-surface-raised shadow-card">
-      @for (row of groups().pending; track row.id) {
-        <li>
-          <app-alert-row
-            [row]="row"
-            [isReviewing]="isReviewing(row)"
-            (reviewed)="reviewed.emit($event)"
-          />
-        </li>
+  <div aria-hidden="true" class="hidden grid-cols-12 gap-x-4 text-small text-muted lg:grid">
+    <span class="col-span-3">{{ labels.perfume }}</span>
+    <span class="col-span-2">{{ labels.cost }}</span>
+    <span class="col-span-1">{{ labels.price }}</span>
+    <span class="col-span-2">{{ labels.profit }}</span>
+  </div>
+  @for (block of blocks(); track block.id) {
+    <div class="flex flex-col">
+      @if (block.group; as group) {
+        <div class="flex flex-wrap items-center justify-between gap-x-4">
+          <h3 class="text-body font-semibold">{{ groupTitle(group) }}</h3>
+          <a appTextAction [routerLink]="group.action.path">{{ group.action.label }}</a>
+        </div>
       }
-    </ul>
-  }
-  @if (groups().reviewed.length > 0) {
-    <details class="rounded-card border border-border">
-      <summary class="flex min-h-11 cursor-pointer items-center px-4 text-small font-medium">
-        {{ labels.reviewedSection(groups().reviewed.length) }}
-      </summary>
-      <ul class="flex flex-col divide-y divide-border border-t border-border">
-        @for (row of groups().reviewed; track row.id) {
-          <li><app-alert-row [row]="row" /></li>
+      <ul appRowList>
+        @for (row of block.rows; track row.id) {
+          <li>
+            <app-alert-row
+              [row]="row"
+              [isGrouped]="block.group !== null"
+              [isReviewing]="isReviewing(row)"
+              (reviewed)="reviewed.emit($event)"
+            />
+          </li>
         }
       </ul>
-    </details>
+    </div>
   }
+  @if (hiddenCount() > 0) {
+    <button appTextAction type="button" class="self-start" (click)="isExpanded.set(true)">
+      {{ labels.showMore(hiddenCount()) }}<span class="sr-only">: {{ listName() }}</span>
+    </button>
+  }
+}
+@if (groups().reviewed.length > 0) {
+  <details class="group">
+    <summary
+      class="flex min-h-11 cursor-pointer items-center gap-2 text-small font-medium text-muted"
+    >
+      {{ labels.reviewedSection(groups().reviewed.length) }}
+      <svg
+        viewBox="0 0 24 24"
+        class="size-5 transition-transform group-open:rotate-180"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </summary>
+    <ul appRowList>
+      @for (row of groups().reviewed; track row.id) {
+        <li><app-alert-row [row]="row" /></li>
+      }
+    </ul>
+  </details>
 }
