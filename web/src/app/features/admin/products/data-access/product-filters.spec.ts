@@ -44,9 +44,9 @@ describe('product filters', () => {
     expect(
       idsOf(filterProducts(products, { ...emptyProductFilters, brandName: 'Lattafa' })),
     ).toEqual(['khamrah']);
-    expect(
-      idsOf(filterProducts(products, { ...emptyProductFilters, isLowProfitOnly: true })),
-    ).toEqual(['idole']);
+    expect(idsOf(filterProducts(products, { ...emptyProductFilters, state: 'lowProfit' }))).toEqual(
+      ['idole'],
+    );
   });
 
   it('filters by gender', () => {

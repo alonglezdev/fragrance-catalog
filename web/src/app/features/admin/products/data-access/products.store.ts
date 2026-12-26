@@ -135,14 +135,9 @@ export class ProductsStore {
     this.changeFilters({ gender: isFilterGender(gender) ? gender : '' });
   }
 
-  /** Lists only hidden, featured or exception-priced products, or all with an empty value. */
+  /** Lists only the products in one state, such as hidden or low profit, or all with an empty value. */
   setState(state: string): void {
     this.changeFilters({ state: isStateFilter(state) ? state : '' });
-  }
-
-  /** Lists only products earning less than the minimum, or all. */
-  setLowProfitOnly(isLowProfitOnly: boolean): void {
-    this.changeFilters({ isLowProfitOnly });
   }
 
   /** Lists discontinued products too, or leaves them out. */

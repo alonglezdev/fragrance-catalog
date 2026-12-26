@@ -9,6 +9,7 @@ import {
   SelectOption,
 } from '../../../../shared/ui/select-field/select-field.component';
 import { SkeletonComponent } from '../../../../shared/ui/skeleton/skeleton.component';
+import { TextActionDirective } from '../../../../shared/ui/text-action/text-action.directive';
 import { TextFieldComponent } from '../../../../shared/ui/text-field/text-field.component';
 import {
   AdminProductListComponent,
@@ -29,7 +30,7 @@ import { ProductsStore } from '../data-access/products.store';
 import { PageHeaderComponent } from '../../../../shared/ui/page-header/page-header.component';
 
 const skeletonRowCount = 6;
-const filterPanelBaseClasses = 'gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-4';
+const filterPanelBaseClasses = 'gap-4 sm:grid-cols-2 lg:grid lg:flex-1 lg:grid-cols-4 lg:items-end';
 
 /**
  * Products of the panel: the search, the filters (behind "Filtros (n)" on a phone and a tablet), the list with its
@@ -48,6 +49,7 @@ const filterPanelBaseClasses = 'gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-4';
     PaginationComponent,
     SelectFieldComponent,
     SkeletonComponent,
+    TextActionDirective,
     TextFieldComponent,
   ],
   providers: [ProductsStore],
