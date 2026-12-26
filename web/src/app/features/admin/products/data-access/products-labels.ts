@@ -1,4 +1,5 @@
 import { AdminProduct, Gender, ProductBatchAction } from '../../../../core/api/api-models';
+import { perfumeText } from '../../../../shared/util/perfume-text';
 import { ProductStateFilter } from './product-filters';
 
 const countFormat = new Intl.NumberFormat('es-MX');
@@ -45,9 +46,7 @@ const genderNames: Readonly<Record<Gender, string | null>> = {
 
 /** The perfume as customers read it, with its size so two bottles of the same perfume tell apart: "Khamrah EDP 100 ml". */
 export function productTitle(product: AdminProduct): string {
-  return product.sizeMl === null
-    ? product.displayName
-    : `${product.displayName} ${product.sizeMl} ml`;
+  return perfumeText(product.displayName, product.sizeMl);
 }
 
 /** Size and audience under the name, as "100 ml · Unisex", or an empty text when neither is known. */

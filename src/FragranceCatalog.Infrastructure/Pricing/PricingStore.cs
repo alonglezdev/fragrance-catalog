@@ -30,7 +30,14 @@ internal sealed class PricingStore(FragranceCatalogDbContext dbContext) : IPrici
             where !product.IsDiscontinued
             let currentPrice = product.SupplierPrices.OrderByDescending(price => price.CapturedAt).First()
             orderby product.Name
-            select new ProductCost(product.Id, product.Name, product.BrandId, brand.Name, currentPrice.SalePrice ?? currentPrice.RegularPrice))
+            select new ProductCost(
+                product.Id,
+                product.Name,
+                product.SizeMl,
+                product.Gender,
+                product.BrandId,
+                brand.Name,
+                currentPrice.SalePrice ?? currentPrice.RegularPrice))
             .ToListAsync(cancellationToken);
 
     /// <inheritdoc />

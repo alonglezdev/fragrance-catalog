@@ -34,6 +34,7 @@ import { ExceptionDraft, ExceptionExample } from '../../data-access/exception-dr
 import {
   exampleTexts,
   offerHints,
+  perfumeChoices,
   priceActionChoices,
   priceValueLabels,
   scopeChoices,
@@ -66,11 +67,6 @@ const defaultAction: PriceAction = 'AddAmount';
 const isScope = (value: string): value is PricingRuleScope => Object.hasOwn(scopeLabels, value);
 const isPriceAction = (value: string): value is PriceAction =>
   Object.hasOwn(priceValueLabels, value);
-
-const productTarget = (product: AdminProduct): SearchTarget => ({
-  id: product.id,
-  label: `${product.brandName} ${product.name}`,
-});
 
 const brandTarget = (brand: AdminBrand): SearchTarget => ({ id: brand.id, label: brand.name });
 
@@ -164,7 +160,7 @@ export class ExceptionFormComponent {
   protected readonly targets = computed<readonly SearchTarget[]>(() =>
     this.chosenScope() === 'Brand'
       ? this.brands().map(brandTarget)
-      : this.products().map(productTarget),
+      : perfumeChoices(this.products()),
   );
   protected readonly chosenTarget = computed<SearchTarget | null>(() => {
     const rule = this.rule();

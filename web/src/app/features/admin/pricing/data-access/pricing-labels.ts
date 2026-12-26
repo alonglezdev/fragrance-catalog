@@ -13,6 +13,7 @@ import { SegmentedOption } from '../../../../shared/ui/segmented-control/segment
 import { SelectOption } from '../../../../shared/ui/select-field/select-field.component';
 import { countText } from '../../../../shared/util/count-text';
 import { formatPrice } from '../../../../shared/util/format-price';
+import { perfumeText } from '../../../../shared/util/perfume-text';
 import { exceptionOf, PricingChange, PricingChangeKind } from './pricing-change';
 import { RangeDraft } from './range-drafts';
 import { dayText } from '../../../../shared/util/panel-dates';
@@ -23,6 +24,32 @@ const countFormat = new Intl.NumberFormat('es-MX');
 const exampleCost = 1000;
 const percentBase = 100;
 const maxNamedPerfumes = 3;
+
+/** A perfume with its brand, as Precios lists it to choose one: "Lattafa Khamrah EDP 100 ml". */
+export function brandedPerfumeText(
+  product: Pick<AdminProduct, 'brandName' | 'displayName' | 'sizeMl'>,
+): string {
+  return `${product.brandName} ${perfumeText(product.displayName, product.sizeMl)}`;
+}
+
+/**
+ * The perfumes to choose from in Precios, by their short name. The short name leaves out the audience and the pieces of a
+ * gift set, so the perfumes that would read the same keep the full name of the supplier and nobody prices the wrong one.
+ */
+export function perfumeChoices(
+  products: readonly AdminProduct[],
+): { readonly id: string; readonly label: string }[] {
+  const uses = new Map<string, number>();
+  for (const product of products) {
+    const key = brandedPerfumeText(product).toLowerCase();
+    uses.set(key, (uses.get(key) ?? 0) + 1);
+  }
+  return products.map((product) => {
+    const label = brandedPerfumeText(product);
+    const isRepeated = (uses.get(label.toLowerCase()) ?? 0) > 1;
+    return { id: product.id, label: isRepeated ? `${product.brandName} ${product.name}` : label };
+  });
+}
 
 /** A percent as the panel writes it: "10%" or "12.5%". */
 export function formatPercent(value: number): string {
@@ -395,7 +422,7 @@ export function unchangedNote(
   const brandName = brand.name;
   const names = products
     .filter((product) => product.brandId === brand.id && product.appliedRuleType === 'ProductRule')
-    .map((product) => product.name);
+    .map((product) => perfumeText(product.displayName, product.sizeMl));
   if (names.length === 0) {
     return null;
   }

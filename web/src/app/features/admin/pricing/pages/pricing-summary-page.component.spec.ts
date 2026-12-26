@@ -21,7 +21,7 @@ const activeRule = pricingRule({
 });
 const pausedRule = pricingRule({
   id: 'paused',
-  targetName: 'Khamrah EDP 100ml Unisex',
+  targetName: 'Khamrah EDP 100 ml',
   action: 'FixedPrice',
   value: 1350,
   isActive: false,
@@ -50,7 +50,8 @@ describe('PricingSummaryPage', () => {
       adminProduct({
         id: 'p-1',
         brandName: 'Rasasi',
-        name: 'Hawas',
+        name: 'Hawas EDP 100ml Men',
+        displayName: 'Hawas EDP',
         appliedRuleType: 'BrandRule',
         appliedRuleId: 'active',
       }),
@@ -97,9 +98,10 @@ describe('PricingSummaryPage', () => {
 
     fireEvent.input(screen.getByLabelText('Buscar perfume'), { target: { value: 'hawas' } });
     await settle(fixture);
-    fireEvent.click(screen.getByRole('button', { name: 'Rasasi Hawas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rasasi Hawas EDP 100 ml' }));
     await settle(fixture);
 
+    expect(screen.getByText('Hawas EDP 100 ml')).toBeTruthy();
     expect(screen.getByText('Se calcula con excepción de Rasasi')).toBeTruthy();
     expect(screen.getByText('Se vende en')).toBeTruthy();
   });
@@ -127,7 +129,7 @@ describe('PricingSummaryPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Todas (2)' }));
     await settle(fixture);
 
-    chooseInMenu('Khamrah EDP 100ml Unisex', 'Eliminar');
+    chooseInMenu('Khamrah EDP 100 ml', 'Eliminar');
     await settle(fixture);
     const dialog = screen.getByRole('dialog', { name: 'Eliminar excepción' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));

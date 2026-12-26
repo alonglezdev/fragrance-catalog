@@ -2905,6 +2905,13 @@ export interface components {
             productId: string;
             /** @description Product name. */
             name: string;
+            /** @description Name without the size, gender and "by brand" the supplier repeats in it, for display; Name stays the full name. */
+            displayName: string;
+            /**
+             * Format: int32
+             * @description Bottle size in milliliters, or null when unknown.
+             */
+            sizeMl: null | number;
             /** @description Brand name. */
             brandName: string;
             /**

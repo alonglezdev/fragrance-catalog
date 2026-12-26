@@ -163,7 +163,7 @@ public sealed class GetDashboardTests
 
     private ProductCost AddProduct(decimal cost, Guid brandId)
     {
-        var product = new ProductCost(Guid.CreateVersion7(), $"Perfume {_pricing.Products.Count}", brandId, "Lattafa", cost);
+        var product = new ProductCost(Guid.CreateVersion7(), $"Perfume {_pricing.Products.Count}", null, Gender.Unspecified, brandId, "Lattafa", cost);
         _pricing.Products.Add(product);
         _alerts.Products.Add(new AlertProduct(product.ProductId, product.Name, brandId, product.BrandName, 100, Gender.Unisex, cost));
         return product;

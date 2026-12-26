@@ -9,6 +9,7 @@ import {
   ProfitTone,
   profitTone,
 } from '../../../../../shared/util/profit-tone';
+import { perfumeText } from '../../../../../shared/util/perfume-text';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
 import { exceptionOf, isExceptionEdit } from '../../data-access/pricing-change';
 import {
@@ -120,6 +121,7 @@ export class PricingReviewComponent {
         const tone = profitTone(change.proposedProfit, change.isLowProfit);
         return {
           ...change,
+          perfumeName: perfumeText(change.displayName, change.sizeMl),
           offerOnly: offerOnlyChange(change),
           profitClasses: `${profitLineClasses[tone]} ${profitNoticeClasses[tone]}`,
           profitLine: profitLineOf(change.proposedProfit, tone, this.minProfit()),

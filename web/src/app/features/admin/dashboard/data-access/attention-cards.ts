@@ -21,7 +21,8 @@ import {
   lastSyncAgoText,
   turnOnDailySyncLabel,
 } from '../../../../core/sync-schedule/sync-schedule-notice';
-import { dashboardLabels as labels, perfumeText } from './dashboard-labels';
+import { perfumeText } from '../../../../shared/util/perfume-text';
+import { dashboardLabels as labels } from './dashboard-labels';
 
 /** How urgent a pending item is: money lost or an update broken, something to plan, or something to read. */
 export type AttentionTone = 'danger' | 'warning' | 'neutral';

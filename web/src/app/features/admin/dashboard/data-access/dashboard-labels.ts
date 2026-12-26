@@ -21,11 +21,6 @@ export function runMomentText(run: Pick<SyncRun, 'startedAt'>): string {
   return momentText(new Date(run.startedAt));
 }
 
-/** A perfume with its bottle size, when known: "Khamrah EDP 100 ml". */
-export function perfumeText(displayName: string, sizeMl: number | null): string {
-  return sizeMl === null ? displayName : `${displayName} ${sizeMl} ml`;
-}
-
 /** Texts of the summary of the panel. */
 export const dashboardLabels = {
   description: 'Lo que necesita tu atención hoy.',

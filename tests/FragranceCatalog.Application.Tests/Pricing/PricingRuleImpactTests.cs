@@ -1,6 +1,7 @@
 using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Application.Tests.Sync;
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Tests.Pricing;
 
@@ -16,9 +17,9 @@ public sealed class PricingRuleImpactTests
 
     public PricingRuleImpactTests()
     {
-        _asad = new ProductCost(Guid.CreateVersion7(), "Asad", _brandId, "Lattafa", 775m);
-        _yara = new ProductCost(Guid.CreateVersion7(), "Yara", _brandId, "Lattafa", 400m);
-        _khamrah = new ProductCost(Guid.CreateVersion7(), "Khamrah", _brandId, "Lattafa", 950m);
+        _asad = new ProductCost(Guid.CreateVersion7(), "Asad", null, Gender.Unspecified, _brandId, "Lattafa", 775m);
+        _yara = new ProductCost(Guid.CreateVersion7(), "Yara", null, Gender.Unspecified, _brandId, "Lattafa", 400m);
+        _khamrah = new ProductCost(Guid.CreateVersion7(), "Khamrah", null, Gender.Unspecified, _brandId, "Lattafa", 950m);
         _store.Products.AddRange([_asad, _yara, _khamrah]);
     }
 

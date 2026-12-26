@@ -25,7 +25,8 @@ class TestSummary {}
 const product = adminProduct({
   id: 'p-1',
   brandName: 'Lattafa',
-  name: 'Khamrah',
+  name: 'Khamrah EDP 100ml Unisex',
+  displayName: 'Khamrah EDP',
   cost: 600,
   salePrice: 1200,
 });
@@ -103,7 +104,7 @@ describe('ExceptionPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Nueva excepción', level: 1 })).toBeTruthy();
     expect(screen.getByText('Paso 1 de 2 · Define la excepción')).toBeTruthy();
-    expect(screen.getAllByText('Lattafa Khamrah')).toHaveLength(2);
+    expect(screen.getAllByText('Lattafa Khamrah EDP 100 ml')).toHaveLength(2);
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('50');
   });
 
@@ -125,7 +126,9 @@ describe('ExceptionPage', () => {
       changes: [
         {
           productId: 'p-1',
-          name: 'Khamrah',
+          name: 'Khamrah EDP 100ml Unisex',
+          displayName: 'Khamrah EDP',
+          sizeMl: 100,
           brandName: 'Lattafa',
           cost: 600,
           currentPrice: 1200,
@@ -267,7 +270,9 @@ describe('ExceptionPage', () => {
       changes: [
         {
           productId: 'p-1',
-          name: 'Khamrah',
+          name: 'Khamrah EDP 100ml Unisex',
+          displayName: 'Khamrah EDP',
+          sizeMl: 100,
           brandName: 'Lattafa',
           cost: 600,
           currentPrice: 720,
@@ -398,7 +403,7 @@ describe('ExceptionPage', () => {
     );
     await settle(fixture);
 
-    expect(screen.getAllByText('Lattafa Khamrah').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Lattafa Khamrah EDP 100 ml').length).toBeGreaterThan(0);
     expect(offerCheckbox().disabled).toBe(false);
   });
 

@@ -7,6 +7,7 @@ import {
   exceptionSentence,
   filterExceptions,
   offerOnlyChange,
+  perfumeChoices,
   percentExample,
   pricingDetailsText,
   rangeCostText,
@@ -24,7 +25,9 @@ const now = new Date(2026, 11, 3, 12);
 describe('pricing labels', () => {
   const previewItem = {
     productId: 'p-1',
-    name: 'Hawas',
+    name: 'Hawas EDP 100ml Men',
+    displayName: 'Hawas EDP',
+    sizeMl: 100,
     brandName: 'Rasasi',
     cost: 800,
     currentPrice: 1000,
@@ -179,16 +182,46 @@ describe('pricing labels', () => {
     expect(reviewTitle(1200)).toBe('Cambian 1,200 perfumes');
   });
 
+  it('offers perfumes by their short name, and by the full one when two would read the same', () => {
+    const eros = { brandName: 'Versace', displayName: 'Eros EDT' };
+    const choices = perfumeChoices([
+      adminProduct({ id: 'a' }),
+      adminProduct({ ...eros, id: 'b', name: 'Eros EDT 100ml Dama' }),
+      adminProduct({ ...eros, id: 'c', name: 'Eros EDT 100ml Caballero' }),
+    ]);
+
+    expect(choices).toEqual([
+      { id: 'a', label: 'Lattafa Khamrah EDP 100 ml' },
+      { id: 'b', label: 'Versace Eros EDT 100ml Dama' },
+      { id: 'c', label: 'Versace Eros EDT 100ml Caballero' },
+    ]);
+  });
+
   it('notes the perfumes of a brand that keep their own exception', () => {
     const products = [
-      adminProduct({ id: 'a', brandId: 'b-rasasi', name: 'Hawas', appliedRuleType: 'ProductRule' }),
-      adminProduct({ id: 'b', brandId: 'b-rasasi', name: 'Fattan', appliedRuleType: 'BrandRule' }),
-      adminProduct({ id: 'c', brandId: 'b-lattafa', name: 'Asad', appliedRuleType: 'ProductRule' }),
+      adminProduct({
+        id: 'a',
+        brandId: 'b-rasasi',
+        displayName: 'Hawas',
+        appliedRuleType: 'ProductRule',
+      }),
+      adminProduct({
+        id: 'b',
+        brandId: 'b-rasasi',
+        displayName: 'Fattan',
+        appliedRuleType: 'BrandRule',
+      }),
+      adminProduct({
+        id: 'c',
+        brandId: 'b-lattafa',
+        displayName: 'Asad',
+        appliedRuleType: 'ProductRule',
+      }),
       adminProduct({
         id: 'e',
         brandId: 'b-otra',
         brandName: 'Rasasi',
-        name: 'Homónima',
+        displayName: 'Homónima',
         appliedRuleType: 'ProductRule',
       }),
     ];
@@ -196,7 +229,7 @@ describe('pricing labels', () => {
 
     expect(unchangedNote(rasasi, products)).toEqual({
       title: '1 perfume de Rasasi no cambia',
-      detail: 'Hawas tiene su propia excepción y esa gana sobre la de la marca.',
+      detail: 'Hawas 100 ml tiene su propia excepción y esa gana sobre la de la marca.',
     });
     expect(
       unchangedNote(rasasi, [
@@ -204,11 +237,12 @@ describe('pricing labels', () => {
         adminProduct({
           id: 'd',
           brandId: 'b-rasasi',
-          name: 'Shuhrah',
+          displayName: 'Shuhrah',
+          sizeMl: null,
           appliedRuleType: 'ProductRule',
         }),
       ])?.detail,
-    ).toBe('Hawas y Shuhrah tienen su propia excepción y esa gana sobre la de la marca.');
+    ).toBe('Hawas 100 ml y Shuhrah tienen su propia excepción y esa gana sobre la de la marca.');
     expect(unchangedNote({ id: 'b-afnan', name: 'Afnan' }, products)).toBeNull();
   });
 });
