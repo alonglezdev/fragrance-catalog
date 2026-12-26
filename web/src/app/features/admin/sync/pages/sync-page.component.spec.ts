@@ -105,7 +105,7 @@ describe('SyncPage', () => {
       .flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
 
-    expect(screen.getByText(/^Próxima actualización: .*04:00$/)).toBeTruthy();
+    expect(screen.getByText(/^Próxima actualización: .*4:00 a\.m\.$/)).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Encenderla en Ajustes' })).toBeNull();
   });
 

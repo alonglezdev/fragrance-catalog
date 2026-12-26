@@ -1,12 +1,7 @@
 import { SyncRun, SyncStage, SyncTrigger } from '../../../../core/api/api-models';
 import { syncFailureHeadline } from '../../../../core/errors/sync-error-messages';
-import {
-  syncRunOutcome,
-  SyncRunOutcome,
-  syncRunOutcomeLabels,
-} from '../../../../core/sync-outcome/sync-run-outcome';
 import { countText } from '../../../../shared/util/count-text';
-import { BadgeTone } from '../../../../shared/ui/badge/badge.component';
+import { momentText } from '../../../../shared/util/panel-dates';
 
 /** Names of the steps of a sync. */
 export const syncStageLabels: Readonly<Record<NonNullable<SyncStage>, string>> = {
@@ -15,24 +10,6 @@ export const syncStageLabels: Readonly<Record<NonNullable<SyncStage>, string>> =
   ApplyingChanges: 'Guardando cambios',
 };
 
-const outcomeTones: Readonly<Record<SyncRunOutcome, BadgeTone>> = {
-  Running: 'warning',
-  Finished: 'success',
-  FinishedWithErrors: 'warning',
-  Interrupted: 'danger',
-  Cancelled: 'neutral',
-  Failed: 'danger',
-};
-
-/**
- * Name and color of how an update ended. A cancelled one is gray because someone stopped it on purpose; an interrupted
- * or failed one is danger, and one that finished with some perfumes failing is a warning.
- */
-export function syncRunStatus(run: SyncRun): { readonly label: string; readonly tone: BadgeTone } {
-  const outcome = syncRunOutcome(run);
-  return { label: syncRunOutcomeLabels[outcome], tone: outcomeTones[outcome] };
-}
-
 /** Names of what started a sync. */
 export const syncTriggerLabels: Readonly<Record<SyncTrigger, string>> = {
   Scheduled: 'Programado',
@@ -40,10 +17,6 @@ export const syncTriggerLabels: Readonly<Record<SyncTrigger, string>> = {
 };
 
 const secondsPerMinute = 60;
-const dateTimeFormat = new Intl.DateTimeFormat('es-MX', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
 
 /** Time left in words: "menos de un minuto" or "unos 4 min". */
 export function describeRemainingTime(seconds: number): string {
@@ -53,9 +26,9 @@ export function describeRemainingTime(seconds: number): string {
   return `unos ${Math.round(seconds / secondsPerMinute)} min`;
 }
 
-/** A moment of the history in local time. */
+/** A moment of the history, as every date of the panel: "7 dic, 1:51 a.m.". */
 export function formatSyncDate(isoDate: string): string {
-  return dateTimeFormat.format(new Date(isoDate));
+  return momentText(new Date(isoDate));
 }
 
 /** Texts of the toasts that follow a sync started from the panel. */

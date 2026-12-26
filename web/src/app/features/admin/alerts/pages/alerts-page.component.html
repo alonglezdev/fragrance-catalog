@@ -7,32 +7,79 @@
   @if (store.isLoading()) {
     <div role="status" class="flex flex-col gap-3">
       <span class="sr-only">Cargando alertas</span>
-      <app-skeleton class="h-20 w-full" />
-      <app-skeleton class="h-20 w-full" />
+      <app-skeleton class="h-32 w-full" />
+      <app-skeleton class="h-32 w-full" />
     </div>
   } @else if (store.errorMessage(); as errorMessage) {
     <app-empty-state title="No pudimos cargar las alertas" [description]="errorMessage">
       <button appButton type="button" (click)="store.retry()">Reintentar</button>
     </app-empty-state>
   } @else {
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <p class="text-body font-medium" aria-live="polite">
+        {{ labels.pendingCount(store.pendingCount()) }}
+      </p>
+      @if (store.pendingCount() > 0) {
+        <button
+          appButton
+          type="button"
+          variant="secondary"
+          class="self-start"
+          [loading]="store.isReviewingAll()"
+          (click)="store.reviewAll()"
+        >
+          {{ labels.markAllReviewed }}
+        </button>
+      }
+    </div>
+
+    @if (store.hasLosses()) {
+      <section aria-labelledby="con-perdida" class="flex flex-col gap-3">
+        <h2 id="con-perdida" class="font-display text-subtitle">
+          Con pérdida <span class="text-danger">({{ store.losses().pending.length }})</span>
+        </h2>
+        <p class="text-small text-muted">Perfumes que se venden por debajo de su costo.</p>
+        <app-alert-list
+          [groups]="store.losses()"
+          [reviewingIds]="store.reviewingIds()"
+          [isReviewingAll]="store.isReviewingAll()"
+          [emptyText]="labels.allLossesReviewed"
+          [allReviewedText]="labels.allLossesReviewed"
+          (reviewed)="store.review($event)"
+        />
+      </section>
+    }
+
     <section aria-labelledby="ganancia-baja" class="flex flex-col gap-3">
       <h2 id="ganancia-baja" class="font-display text-subtitle">
-        Ganancia baja <span class="text-muted">({{ store.lowProfit().length }})</span>
+        Ganancia baja <span class="text-muted">({{ store.lowProfit().pending.length }})</span>
       </h2>
-      <p class="text-small text-muted">
-        Perfumes que dejan menos que la ganancia mínima configurada en Precios.
-      </p>
-      <app-low-profit-alert-list [alerts]="store.lowProfit()" />
+      <p class="text-small text-muted">{{ labels.lowProfitDescription(store.minProfit()) }}</p>
+      <app-alert-list
+        [groups]="store.lowProfit()"
+        [reviewingIds]="store.reviewingIds()"
+        [isReviewingAll]="store.isReviewingAll()"
+        [emptyText]="labels.lowProfitEmpty"
+        [allReviewedText]="labels.allLowProfitReviewed"
+        (reviewed)="store.review($event)"
+      />
     </section>
 
     <section aria-labelledby="cambios-de-costo" class="flex flex-col gap-3">
       <h2 id="cambios-de-costo" class="font-display text-subtitle">
-        Cambios de costo <span class="text-muted">({{ store.costChanges().length }})</span>
+        Cambios de costo <span class="text-muted">({{ store.costChanges().pending.length }})</span>
       </h2>
       <p class="text-small text-muted">
-        Perfumes cuyo costo cambió más del porcentaje configurado en la última actualización.
+        {{ labels.costChangeDescription(store.costChangeAlertPercent()) }}
       </p>
-      <app-cost-change-alert-list [alerts]="store.costChanges()" />
+      <app-alert-list
+        [groups]="store.costChanges()"
+        [reviewingIds]="store.reviewingIds()"
+        [isReviewingAll]="store.isReviewingAll()"
+        [emptyText]="labels.costChangeEmpty"
+        [allReviewedText]="labels.allCostChangesReviewed"
+        (reviewed)="store.review($event)"
+      />
     </section>
   }
 </div>

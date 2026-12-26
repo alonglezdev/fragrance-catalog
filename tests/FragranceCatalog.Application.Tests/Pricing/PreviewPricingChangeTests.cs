@@ -1,6 +1,7 @@
 using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Application.Tests.Sync;
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Tests.Pricing;
 
@@ -15,8 +16,8 @@ public sealed class PreviewPricingChangeTests
 
     public PreviewPricingChangeTests()
     {
-        _cheapProduct = new ProductCost(Guid.CreateVersion7(), "Asad", _brandId, "Lattafa", 775m);
-        _expensiveProduct = new ProductCost(Guid.CreateVersion7(), "Sauvage", Guid.CreateVersion7(), "Dior", 2500m);
+        _cheapProduct = new ProductCost(Guid.CreateVersion7(), "Asad", null, Gender.Unspecified, _brandId, "Lattafa", 775m);
+        _expensiveProduct = new ProductCost(Guid.CreateVersion7(), "Sauvage", null, Gender.Unspecified, Guid.CreateVersion7(), "Dior", 2500m);
         _store.Products.AddRange([_cheapProduct, _expensiveProduct]);
         _store.ExistingTargets.Add(_brandId);
     }
@@ -37,6 +38,21 @@ public sealed class PreviewPricingChangeTests
         change.ProposedPrice.ShouldBe(852.50m);
         change.ProposedProfit.ShouldBe(77.50m);
         change.IsLowProfit.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_SupplierNameRepeatsSizeAndGender_ReturnsDisplayNameAndSize()
+    {
+        var product = new ProductCost(Guid.CreateVersion7(), "Khamrah EDP 100ml Unisex", 100, Gender.Unisex, _brandId, "Lattafa", 600m);
+        _store.Products.Add(product);
+        var rule = new NewPricingRule(PricingRuleScope.Brand, _brandId, PriceAction.FixedPrice, 1500m, null, null);
+
+        var result = await ExecuteAsync(new PreviewPricingChangeRequest(NewRule: rule));
+
+        var change = result.Changes.Single(item => item.ProductId == product.ProductId);
+        change.Name.ShouldBe("Khamrah EDP 100ml Unisex");
+        change.DisplayName.ShouldBe("Khamrah EDP");
+        change.SizeMl.ShouldBe(100);
     }
 
     [Fact]

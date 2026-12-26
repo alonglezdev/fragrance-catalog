@@ -16,9 +16,7 @@
       <app-product-thumbnail [imageUrl]="product.mainImageUrl" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <div>
-          <p class="text-caption font-medium tracking-wide text-muted uppercase">
-            {{ product.brandName }}
-          </p>
+          <p class="text-caption text-muted">{{ product.brandName }}</p>
           <h2 class="text-body font-semibold text-pretty">{{ product.displayName }}</h2>
           @if (details(product); as productDetails) {
             <p class="text-caption text-muted">{{ productDetails }}</p>

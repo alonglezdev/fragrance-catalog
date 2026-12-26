@@ -88,6 +88,8 @@ describe('exception draft', () => {
         {
           productId: 'p-1',
           name: 'Khamrah',
+          displayName: 'Khamrah',
+          sizeMl: 100,
           brandName: 'Lattafa',
           cost: 600,
           currentPrice: 1200,
@@ -110,6 +112,8 @@ describe('exception draft', () => {
     const change = {
       productId: 'p-1',
       name: 'Khamrah',
+      displayName: 'Khamrah',
+      sizeMl: 100,
       brandName: 'Lattafa',
       cost: 600,
       currentPrice: 1000,
@@ -152,6 +156,8 @@ describe('exception draft', () => {
     const change = {
       productId: 'other',
       name: 'Asad',
+      displayName: 'Asad',
+      sizeMl: 100,
       brandName: 'Lattafa',
       cost: 600,
       currentPrice: 1200,

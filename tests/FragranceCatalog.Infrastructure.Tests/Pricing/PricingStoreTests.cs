@@ -159,10 +159,11 @@ public sealed class PricingStoreTests(PostgresDatabaseFixture database)
     }
 
     [Fact]
-    public async Task GetRuleTargetNamesAsync_BrandAndProductRules_NamesEachTarget()
+    public async Task GetRuleTargetNamesAsync_BrandAndProductRules_NamesBrandsAndProductsAsThePanelShowsThem()
     {
         var brand = NewBrand();
-        var product = NewProduct(brand, Unique("Asad"));
+        var lineName = Unique("Asad");
+        var product = NewProduct(brand, $"{lineName} EDP 100ml Caballero");
         var brandRule = PricingRule.ForBrand(brand.Id, PriceAction.AddAmount, 1m, null, null, CapturedAt);
         var productRule = PricingRule.ForProduct(product.Id, PriceAction.FixedPrice, 900m, null, null, CapturedAt);
         await using (var setup = database.CreateDbContext())
@@ -177,7 +178,7 @@ public sealed class PricingStoreTests(PostgresDatabaseFixture database)
 
         names.Count.ShouldBe(2);
         names[brand.Id].ShouldBe(brand.Name);
-        names[product.Id].ShouldBe(product.Name);
+        names[product.Id].ShouldBe($"{lineName} EDP 100 ml");
     }
 
     private async Task<(Brand Brand, PricingRule Rule)> SaveBrandWithRuleAsync()

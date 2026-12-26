@@ -1,49 +1,51 @@
-using FragranceCatalog.Application.Pricing;
-using FragranceCatalog.Domain.Pricing;
-
 namespace FragranceCatalog.Application.Alerts;
 
-/// <summary>Finds products with a profit below the minimum and products whose cost moved too much in the last sync, up or down.</summary>
-/// <param name="reader">Pricing data.</param>
-/// <param name="store">Price history.</param>
-/// <param name="timeProvider">Instant the prices are calculated for.</param>
-public sealed class GetPricingAlerts(IPricingReader reader, IPricingAlertStore store, TimeProvider timeProvider)
+/// <summary>Lists the alerts of today with the price that follows from each cost and who reviewed them.</summary>
+public sealed class GetPricingAlerts(PricingAlertFinder finder)
 {
-    private const decimal WholePercent = 100m;
-    private const int ChangePercentDecimals = 2;
-
-    /// <summary>Calculates both alert lists. Alerts only inform: they never block a sale.</summary>
-    /// <param name="cancellationToken">Stops the read.</param>
+    /// <summary>Finds the alerts and shapes them for the panel.</summary>
+    /// <param name="cancellationToken">Cancels the queries.</param>
     public async Task<PricingAlertsDto> ExecuteAsync(CancellationToken cancellationToken)
     {
-        var configuration = await reader.GetConfigurationAsync(cancellationToken);
-        var products = await reader.GetProductCostsAsync(cancellationToken);
-        var costChanges = await store.GetCostChangesOfLastSyncAsync(cancellationToken);
-
+        var alerts = await finder.FindAsync(cancellationToken);
         return new PricingAlertsDto(
-            FindLowProfit(products, configuration, timeProvider.GetUtcNow()),
-            FindCostChanges(costChanges, configuration.Settings.CostChangeAlertPercent));
+            alerts.LowProfit.Select(ToLowProfitDto).ToList(),
+            alerts.CostChanges.Select(ToCostChangeDto).ToList(),
+            alerts.PendingCount,
+            alerts.MinProfit,
+            alerts.CostChangeAlertPercent);
     }
 
-    private static List<LowProfitAlertDto> FindLowProfit(IReadOnlyList<ProductCost> products, PricingConfiguration configuration, DateTimeOffset now) =>
-        products
-            .Select(product => (Product: product, Quote: PriceCalculator.Calculate(product.Cost, product.BrandId, product.ProductId, configuration, now)))
-            .Where(priced => priced.Quote.IsLowProfit)
-            .Select(priced => new LowProfitAlertDto(priced.Product.ProductId, priced.Product.Name, priced.Product.BrandName, priced.Product.Cost, priced.Quote.SalePrice, priced.Quote.Profit))
-            .ToList();
+    private static LowProfitAlertDto ToLowProfitDto(PricingAlert alert) => new(
+        alert.ProductId,
+        alert.Name,
+        alert.DisplayName,
+        alert.BrandName,
+        alert.SizeMl,
+        alert.Cost,
+        alert.Quote.SalePrice,
+        alert.Quote.Profit,
+        alert.Quote.IsLowProfit,
+        alert.Quote.AppliedRule.Type,
+        alert.ExceptionId,
+        ReviewOf(alert));
 
-    private static List<CostChangeAlertDto> FindCostChanges(IReadOnlyList<CostChange> costChanges, int alertPercent) =>
-        costChanges
-            .Where(change => Math.Abs(ChangePercentOf(change)) > alertPercent)
-            .Select(change => new CostChangeAlertDto(
-                change.ProductId,
-                change.Name,
-                change.BrandName,
-                change.PreviousCost,
-                change.CurrentCost,
-                Math.Round(ChangePercentOf(change), ChangePercentDecimals, MidpointRounding.AwayFromZero)))
-            .ToList();
+    private static CostChangeAlertDto ToCostChangeDto(PricingAlert alert) => new(
+        alert.ProductId,
+        alert.Name,
+        alert.DisplayName,
+        alert.BrandName,
+        alert.SizeMl,
+        alert.PreviousCost ?? alert.Cost,
+        alert.Cost,
+        alert.ChangePercent ?? 0,
+        alert.Quote.SalePrice,
+        alert.Quote.Profit,
+        alert.Quote.IsLowProfit,
+        alert.Quote.AppliedRule.Type,
+        alert.ExceptionId,
+        ReviewOf(alert));
 
-    private static decimal ChangePercentOf(CostChange change) =>
-        (change.CurrentCost - change.PreviousCost) / change.PreviousCost * WholePercent;
+    private static AlertReviewDto? ReviewOf(PricingAlert alert) =>
+        alert.Review is { } review ? new AlertReviewDto(review.ReviewedBy, review.ReviewedAt) : null;
 }

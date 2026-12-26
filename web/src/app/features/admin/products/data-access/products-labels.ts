@@ -1,9 +1,5 @@
-import {
-  AdminProduct,
-  AppliedRuleType,
-  Gender,
-  ProductBatchAction,
-} from '../../../../core/api/api-models';
+import { AdminProduct, Gender, ProductBatchAction } from '../../../../core/api/api-models';
+import { perfumeText } from '../../../../shared/util/perfume-text';
 import { ProductStateFilter } from './product-filters';
 
 const countFormat = new Intl.NumberFormat('es-MX');
@@ -23,6 +19,7 @@ export const productStateOptions: readonly {
   { value: 'hidden', label: 'Ocultos' },
   { value: 'featured', label: 'Destacados' },
   { value: 'exception', label: 'Con excepción' },
+  { value: 'loss', label: 'Con pérdida' },
 ];
 
 /** Texts of the toasts that confirm hiding or featuring a perfume, and of undoing it. */
@@ -40,23 +37,6 @@ export function productCountLabel(count: number): string {
   return perfumeCount(count);
 }
 
-/** What a screen reader adds after a profit that is a loss or under the minimum, which sighted users read from its color. */
-export const profitNotes = { loss: 'con pérdida', low: 'baja' } as const;
-
-/** What set the price of a perfume, in the words of Precios. */
-export const priceSourceLabels: Readonly<Record<AppliedRuleType, string>> = {
-  ProductRule: 'Excepción del perfume',
-  BrandRule: 'Excepción de la marca',
-  BaseRange: 'Ganancia general',
-  BasePercent: 'Ganancia general',
-};
-
-/** Texts of the link to the perfume's own exception: edit it when it has one, create it when it does not. */
-export const exceptionActionLabels = {
-  create: 'Crear excepción',
-  edit: 'Editar excepción',
-} as const;
-
 const genderNames: Readonly<Record<Gender, string | null>> = {
   Women: 'Dama',
   Men: 'Caballero',
@@ -66,9 +46,7 @@ const genderNames: Readonly<Record<Gender, string | null>> = {
 
 /** The perfume as customers read it, with its size so two bottles of the same perfume tell apart: "Khamrah EDP 100 ml". */
 export function productTitle(product: AdminProduct): string {
-  return product.sizeMl === null
-    ? product.displayName
-    : `${product.displayName} ${product.sizeMl} ml`;
+  return perfumeText(product.displayName, product.sizeMl);
 }
 
 /** Size and audience under the name, as "100 ml · Unisex", or an empty text when neither is known. */

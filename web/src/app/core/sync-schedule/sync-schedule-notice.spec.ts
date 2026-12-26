@@ -16,13 +16,13 @@ describe('syncScheduleNotice', () => {
   it('says the next run is tomorrow at the hour of Mexico City', () => {
     const notice = syncScheduleNotice(on('2026-12-18T10:00:00Z'), null, now);
 
-    expect(notice).toEqual({ isOff: false, text: 'Próxima actualización: mañana 04:00' });
+    expect(notice).toEqual({ isOff: false, text: 'Próxima actualización: mañana 4:00 a.m.' });
   });
 
   it('says the next run is today when it has not passed yet', () => {
     const notice = syncScheduleNotice(on('2026-12-18T05:30:00Z'), null, now);
 
-    expect(notice.text).toBe('Próxima actualización: hoy 23:30');
+    expect(notice.text).toBe('Próxima actualización: hoy 11:30 p.m.');
   });
 
   it('warns that the daily sync is off and how many days ago the last one ran', () => {

@@ -1,0 +1,35 @@
+@if (currentSync(); as current) {
+  <p class="font-medium text-ink">{{ currentText(current) }}</p>
+  <div
+    role="progressbar"
+    [attr.aria-label]="labels.progressLabel"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="currentPercent()"
+    class="h-2 w-full max-w-sm overflow-hidden rounded-pill bg-surface-sunken"
+  >
+    <span class="block h-full rounded-pill bg-primary" [style.width.%]="currentPercent()"></span>
+  </div>
+} @else {
+  <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
+    @if (latestRun(); as run) {
+      <span>{{ labels.latestSync }}</span>
+      <app-badge [tone]="run.tone">{{ run.label }}</app-badge>
+      <span aria-hidden="true">·</span>
+      <span>{{ run.moment }}</span>
+    } @else {
+      <span>{{ labels.noSyncYet }}</span>
+    }
+    <span class="inline-flex basis-full items-center gap-2 md:basis-auto">
+      <span class="hidden md:inline" aria-hidden="true">·</span>
+      <a
+        class="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline md:min-h-9"
+        [routerLink]="syncPath"
+        >{{ labels.showSyncs }}</a
+      >
+    </span>
+  </p>
+}
+@if (nextRunText(); as nextRun) {
+  <p class="text-muted">{{ nextRun }}</p>
+}

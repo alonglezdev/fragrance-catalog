@@ -6,7 +6,7 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="Id">Identifier of the rule.</param>
 /// <param name="Scope">Whether it targets a brand or a product.</param>
 /// <param name="TargetId">Targeted brand or product.</param>
-/// <param name="TargetName">Name of the targeted brand or product.</param>
+/// <param name="TargetName">Name of the targeted brand, or display name and size of the targeted product.</param>
 /// <param name="Action">How the cost becomes a price.</param>
 /// <param name="Value">Amount, percentage or fixed price.</param>
 /// <param name="StartsAt">Optional start.</param>

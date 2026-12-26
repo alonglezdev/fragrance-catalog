@@ -16,6 +16,7 @@
       routerLinkActive="bg-surface-raised font-semibold"
       [routerLinkActiveOptions]="{ exact: section.isExact }"
       ariaCurrentWhenActive="page"
+      [attr.aria-label]="accessibleNameOf(section, section.label)"
       class="flex min-h-11 items-center gap-3 rounded-control px-3 text-small hover:bg-surface-raised"
     >
       <svg
@@ -29,6 +30,13 @@
         <path [attr.d]="section.iconPath" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
       {{ section.label }}
+      @if (section.showsPendingAlerts && pendingAlertsBadge(); as badge) {
+        <span
+          class="ml-auto inline-flex min-w-6 justify-center rounded-pill bg-ink px-1.5 text-caption font-semibold text-surface-dark tabular-nums"
+          aria-hidden="true"
+          >{{ badge }}</span
+        >
+      }
     </a>
   }
 </nav>
@@ -88,7 +96,8 @@
         routerLinkActive="text-primary"
         [routerLinkActiveOptions]="{ exact: section.isExact }"
         ariaCurrentWhenActive="page"
-        class="flex min-h-14 flex-col items-center justify-center gap-1 pt-2 text-caption text-muted"
+        [attr.aria-label]="accessibleNameOf(section, section.shortLabel)"
+        class="relative flex min-h-14 flex-col items-center justify-center gap-1 pt-2 text-caption text-muted"
       >
         <svg
           viewBox="0 0 24 24"
@@ -101,6 +110,13 @@
           <path [attr.d]="section.iconPath" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         {{ section.shortLabel }}
+        @if (section.showsPendingAlerts && pendingAlertsBadge(); as badge) {
+          <span
+            class="absolute top-0.5 left-1/2 ml-1 inline-flex min-w-5 justify-center rounded-pill bg-ink px-1 text-caption leading-tight font-semibold text-surface-dark tabular-nums"
+            aria-hidden="true"
+            >{{ badge }}</span
+          >
+        }
       </a>
     }
   </nav>

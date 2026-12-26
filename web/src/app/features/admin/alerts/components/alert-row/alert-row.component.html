@@ -1,0 +1,76 @@
+<div class="flex min-w-0 flex-col">
+  <span class="text-caption text-muted">
+    {{ row().brandName }}
+    @if (row().sizeText; as sizeText) {
+      · {{ sizeText }}
+    }
+  </span>
+  <h3 class="font-semibold text-ink">{{ row().displayName }}</h3>
+</div>
+
+@if (row().lossText; as lossText) {
+  <p class="rounded-control px-3 py-2 text-small font-medium" [class]="row().lossClasses">
+    {{ lossText }}
+  </p>
+}
+
+<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-small md:grid-cols-4">
+  <div>
+    <dt class="text-muted">{{ labels.cost }}</dt>
+    <dd>
+      @if (isCostChange()) {
+        {{ row().previousCost | price }} <span aria-hidden="true">→</span
+        ><span class="sr-only"> a </span> {{ row().cost | price }}
+        <span class="font-semibold">({{ row().changeText }})</span>
+      } @else {
+        {{ row().cost | price }}
+      }
+    </dd>
+  </div>
+  <div>
+    <dt class="text-muted">{{ isCostChange() ? labels.newPrice : labels.price }}</dt>
+    <dd>{{ row().salePrice | price }}</dd>
+  </div>
+  <div>
+    <dt class="text-muted">{{ labels.profit }}</dt>
+    <dd class="font-semibold" [class]="row().profitClass">
+      {{ row().profit | price }}
+      @if (row().profitNote; as profitNote) {
+        <span class="sr-only">({{ profitNote }})</span>
+      }
+    </dd>
+  </div>
+  <div>
+    <dt class="text-muted">{{ labels.priceSource }}</dt>
+    <dd>{{ row().sourceLabel }}</dd>
+  </div>
+</dl>
+
+<div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-6">
+  <div class="flex flex-wrap gap-x-5">
+    @for (action of row().actions; track action.label) {
+      <a
+        class="inline-flex min-h-11 items-center text-small font-medium text-primary underline-offset-4 hover:underline"
+        [routerLink]="action.path"
+        [queryParams]="action.queryParams"
+      >
+        {{ action.label }}<span class="sr-only">: {{ row().displayName }}</span>
+      </a>
+    }
+  </div>
+  @if (row().reviewText; as reviewText) {
+    <p class="text-small text-muted">{{ reviewText }}</p>
+  } @else {
+    <button
+      appButton
+      type="button"
+      variant="secondary"
+      size="sm"
+      class="self-start md:self-auto"
+      [loading]="isReviewing()"
+      (click)="reviewed.emit(row())"
+    >
+      {{ labels.markReviewed }}<span class="sr-only">: {{ row().displayName }}</span>
+    </button>
+  }
+</div>

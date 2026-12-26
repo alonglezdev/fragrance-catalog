@@ -38,10 +38,11 @@ Reporte completo, con los 41 hallazgos, archivos y líneas: `.impeccable/critiqu
   - Filtros y página en la URL, como en el catálogo público, para no volver a la página 1 sin filtros al regresar o recargar (F14).
   - Tarjetas compactas en celular: hoy cada una mide unos 330 px con tres botones y la página llega a 6,784 px. Acciones en un menú ⋯ y los filtros detrás de "Filtros (n)" (F12, F13).
 
-### Ronda 3: Resumen como "Necesita tu atención"
+### Ronda 3: Resumen como "Necesita tu atención" (hecha, 17 dic 2026, rama `feat/admin-round-3`)
 
-- **Resumen (F21).** Pasar de dos tarjetas de estado a una lista de pendientes con acción directa: perfumes con pérdida, excepciones que terminan esta semana, salud del sync y las primeras alertas. Incluye el número de alertas en la navegación (F22).
-- **Alertas con qué hacer (F2 de la critique del 18 dic, `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).** Cada alerta de cambio de costo muestra el precio nuevo y la ganancia que resultan del costo nuevo, y ofrece "Crear excepción" o "Editar excepción" (y "Ocultar del catálogo") en la misma fila. Requiere agregar precio, ganancia y la excepción del perfume al DTO de alertas; cambiar la API está aprobado para esta ronda.
+- [x] **Resumen (F21).** Una lista de pendientes ordenada por urgencia, cada uno con su acción: perfumes que se venden con pérdida (con el filtro nuevo "Con pérdida" de Productos), ofertas programadas que van a dar pérdida, la última actualización interrumpida o fallida, la actualización diaria apagada, excepciones que terminan en los próximos 7 días (hora de Ciudad de México) y las primeras alertas sin revisar. Sin pendientes dice "Todo en orden". Siempre cierra con la última actualización, con las etiquetas y colores de la Ronda 2, y la próxima. `GET /api/admin/dashboard`.
+- [x] **Número de alertas en la navegación (F22).** Contador neutro junto a Alertas en escritorio y sobre el ícono en la barra del celular, "99+" arriba de 99, oculto en 0, que baja al revisar y se vuelve a leer al regresar a la pestaña. Usa la misma lógica que la lista (`GET /api/admin/pricing/alerts/count`).
+- [x] **Alertas con qué hacer (F2 de la critique del 18 dic, `.impeccable/critique/2026-12-18T00-06-48Z__web-src-app-features-admin.md`).** Cada alerta, de ganancia baja o de cambio de costo, trae el costo (antes y ahora), el precio y la ganancia que resultan con las reglas de hoy (calculados con `PriceCalculator` en la API) y qué los calcula. Liga a "Editar excepción", o a "Crear excepción" y "Ver en Productos" bajo la ganancia general. "Ya lo revisé" y "Marcar todas como revisadas" guardan quién y cuándo; una alerta vuelve a pendiente si cambian sus datos, y las revisadas se pliegan en "Revisadas (n)". Queda pendiente "Ocultar del catálogo" en la misma fila.
 
 ### Después
 

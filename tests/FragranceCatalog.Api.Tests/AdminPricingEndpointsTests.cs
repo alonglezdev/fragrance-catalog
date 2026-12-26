@@ -44,7 +44,7 @@ public sealed class AdminPricingEndpointsTests(PostgresContainerFixture postgres
         var namesByScope = pricing.GetProperty("rules").EnumerateArray()
             .ToDictionary(rule => rule.GetProperty("scope").GetString()!, rule => rule.GetProperty("targetName").GetString());
         namesByScope["Brand"].ShouldBe("Lattafa");
-        namesByScope["Product"].ShouldBe("Asad EDP 100ml");
+        namesByScope["Product"].ShouldBe("Asad EDP 100 ml");
     }
 
     [Fact]

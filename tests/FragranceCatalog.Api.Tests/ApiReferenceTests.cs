@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Reflection;
 using System.Text.Json;
 using FragranceCatalog.Api.Authentication;
+using FragranceCatalog.Application.Alerts;
 using FragranceCatalog.Application.Catalog;
 using FragranceCatalog.Application.Common;
 using FragranceCatalog.Application.Pricing;
@@ -83,7 +84,7 @@ public sealed class ApiReferenceTests(PostgresContainerFixture postgres) : IAsyn
             [nameof(PriceRangeErrorCode), nameof(PricingRuleErrorCode), nameof(PricingSettingsErrorCode), nameof(StoreSettingsErrorCode), nameof(SyncSettingsErrorCode)],
             ignoreOrder: true);
         errorClasses.Select(type => type.Name).ShouldBe(
-            [nameof(CatalogErrors), nameof(PricingErrors), nameof(ProductErrors), nameof(SyncErrors), nameof(AuthenticationErrors)],
+            [nameof(AlertErrors), nameof(CatalogErrors), nameof(PricingErrors), nameof(ProductErrors), nameof(SyncErrors), nameof(AuthenticationErrors)],
             ignoreOrder: true);
         codes.ShouldBe(expectedCodes, ignoreOrder: true);
         codes.ShouldContain(AuthenticationErrors.TooManyLoginAttempts);

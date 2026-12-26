@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
 import { AdminProduct, PricingRule } from '../../../../../core/api/api-models';
 import { CardComponent } from '../../../../../shared/ui/card/card.component';
 import { PricePipe } from '../../../../../shared/util/price.pipe';
+import { perfumeText } from '../../../../../shared/util/perfume-text';
 import { profitTextClasses, profitTone } from '../../../../../shared/util/profit-tone';
-import { ruleUsedText, targetSearchTexts } from '../../data-access/pricing-labels';
+import { perfumeChoices, ruleUsedText, targetSearchTexts } from '../../data-access/pricing-labels';
 import { SearchTarget, TargetSearchComponent } from '../target-search/target-search.component';
 
 /**
@@ -24,15 +25,14 @@ export class PriceTesterComponent {
 
   protected readonly searchTexts = targetSearchTexts.Product;
   private readonly chosenId = signal<string | null>(null);
-  protected readonly targets = computed<SearchTarget[]>(() =>
-    this.products().map((product) => ({
-      id: product.id,
-      label: `${product.brandName} ${product.name}`,
-    })),
-  );
+  protected readonly targets = computed<SearchTarget[]>(() => perfumeChoices(this.products()));
   protected readonly product = computed(
     () => this.products().find((product) => product.id === this.chosenId()) ?? null,
   );
+  protected readonly productName = computed(() => {
+    const product = this.product();
+    return product ? perfumeText(product.displayName, product.sizeMl) : '';
+  });
   protected readonly ruleUsed = computed(() => {
     const product = this.product();
     return product ? ruleUsedText(product, this.rules()) : '';

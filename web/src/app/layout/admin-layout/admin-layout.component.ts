@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -6,9 +13,14 @@ import { filter, map } from 'rxjs';
 import { loginPath } from '../../core/auth/admin-routes';
 import { SessionService } from '../../core/auth/session.service';
 import { isFocusedRoute } from '../../core/navigation/focused-route';
+import {
+  pendingAlertsBadgeText,
+  pendingAlertsScreenReaderText,
+  PendingAlertsService,
+} from '../../core/pending-alerts/pending-alerts.service';
 import { UnsavedChangesService } from '../../core/unsaved-changes/unsaved-changes.service';
 import { ConfirmDialogComponent } from '../../shared/ui/confirm-dialog/confirm-dialog.component';
-import { adminSections } from './admin-navigation';
+import { AdminSection, adminSections } from './admin-navigation';
 
 /**
  * Shell of the admin panel, made for a phone: a short header with sign out, the page, and a bottom bar with the six
@@ -30,7 +42,14 @@ export class AdminLayoutComponent {
   protected readonly unsavedChanges = inject(UnsavedChangesService);
   private readonly router = inject(Router);
 
+  private readonly pendingAlerts = inject(PendingAlertsService);
   protected readonly sections = adminSections;
+  protected readonly pendingAlertsBadge = computed(() =>
+    pendingAlertsBadgeText(this.pendingAlerts.count()),
+  );
+  private readonly pendingAlertsNote = computed(() =>
+    pendingAlertsScreenReaderText(this.pendingAlerts.count()),
+  );
   protected readonly isSigningOut = signal(false);
   private readonly isOnFocusedRoute = toSignal(
     this.router.events.pipe(
@@ -50,6 +69,12 @@ export class AdminLayoutComponent {
 
   constructor() {
     inject(Meta).updateTag({ name: 'robots', content: 'noindex, nofollow' });
+    this.pendingAlerts.watch(inject(DestroyRef));
+  }
+
+  protected accessibleNameOf(section: AdminSection, label: string): string | null {
+    const note = this.pendingAlertsNote();
+    return section.showsPendingAlerts && note ? `${label}${note}` : null;
   }
 
   protected answerDiscardQuestion(isOpen: boolean): void {

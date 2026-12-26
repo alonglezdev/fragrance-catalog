@@ -1,3 +1,4 @@
+import { BadgeTone } from '../../shared/ui/badge/badge.component';
 import { SyncRun } from '../api/api-models';
 
 /** How an update ended, as the panel tells it apart: a failure on purpose reads differently from a broken one. */
@@ -36,4 +37,25 @@ function failedOutcome(reason: SyncRun['failureReason']): SyncRunOutcome {
     return 'Interrupted';
   }
   return reason === 'Cancelled' ? 'Cancelled' : 'Failed';
+}
+
+const outcomeTones: Readonly<Record<SyncRunOutcome, BadgeTone>> = {
+  Running: 'warning',
+  Finished: 'success',
+  FinishedWithErrors: 'warning',
+  Interrupted: 'danger',
+  Cancelled: 'neutral',
+  Failed: 'danger',
+};
+
+/**
+ * Name and color of how an update ended. A cancelled one is gray because someone stopped it on purpose; an interrupted
+ * or failed one is danger, and one that finished with some perfumes failing is a warning.
+ */
+export function syncRunStatus(run: Pick<SyncRun, 'status' | 'failureReason' | 'errorCount'>): {
+  readonly label: string;
+  readonly tone: BadgeTone;
+} {
+  const outcome = syncRunOutcome(run);
+  return { label: syncRunOutcomeLabels[outcome], tone: outcomeTones[outcome] };
 }

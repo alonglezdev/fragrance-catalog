@@ -12,11 +12,13 @@ import { profitTextClasses, profitTone } from '../../../../../shared/util/profit
 import {
   exceptionActionLabels,
   priceSourceLabels,
+  profitNotes,
+} from '../../../../../core/price-source/price-source';
+import {
   productBatchLabels,
   productDetails,
   productMenuLabels,
   productTitle,
-  profitNotes,
 } from '../../data-access/products-labels';
 import { ProductThumbnailComponent } from '../product-thumbnail/product-thumbnail.component';
 

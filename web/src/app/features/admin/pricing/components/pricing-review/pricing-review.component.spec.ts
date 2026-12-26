@@ -9,6 +9,8 @@ const rule = pricingRule({ action: 'AddAmount', value: 200 });
 const item = (overrides: Partial<PricingPreviewItem>): PricingPreviewItem => ({
   productId: 'p-1',
   name: 'Khamrah EDP 100ml Unisex',
+  displayName: 'Khamrah EDP',
+  sizeMl: 100,
   brandName: 'Lattafa',
   cost: 800,
   currentPrice: 1000,
@@ -54,6 +56,13 @@ describe('PricingReviewComponent', () => {
       on: { saveRequested: onSave },
     });
   };
+
+  it('names each perfume with its display name and size, not the name of the supplier', async () => {
+    await renderReview([item({ proposedPrice: 1100 })], false);
+
+    expect(screen.getByText('Khamrah EDP 100 ml')).toBeTruthy();
+    expect(screen.queryByText('Khamrah EDP 100ml Unisex')).toBeNull();
+  });
 
   it('says a perfume with the same price is now shown as an offer, with the crossed-out price, and counts it', async () => {
     await renderReview([item({ proposedCompareAtPrice: 1200 })], true);

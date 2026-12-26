@@ -1,5 +1,6 @@
 using FragranceCatalog.Application.Common;
 using FragranceCatalog.Domain.Pricing;
+using FragranceCatalog.Domain.Products;
 
 namespace FragranceCatalog.Application.Pricing;
 
@@ -47,6 +48,8 @@ public sealed class PreviewPricingChange(IPricingReader reader, IPricingStore st
         return new PricingPreviewItemDto(
             product.ProductId,
             product.Name,
+            ProductDisplayName.Of(product.Name, product.BrandName, product.SizeMl, product.Gender),
+            product.SizeMl,
             product.BrandName,
             product.Cost,
             currentQuote.SalePrice,

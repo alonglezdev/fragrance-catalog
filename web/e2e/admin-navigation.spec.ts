@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './support/accessibility';
 import { hasAdminCredentials, missingCredentialsMessage } from './support/credentials';
 
-const sections = [
+const sections: readonly { link: string | RegExp; title: string; url: RegExp }[] = [
   { link: 'Resumen', title: 'Resumen', url: /\/admin$/ },
   { link: 'Productos', title: 'Productos', url: /\/admin\/productos$/ },
   { link: 'Precios', title: 'Precios', url: /\/admin\/precios$/ },
-  { link: 'Alertas', title: 'Alertas', url: /\/admin\/alertas$/ },
+  { link: /^Alertas(, \d+ sin revisar)?$/, title: 'Alertas', url: /\/admin\/alertas$/ },
   { link: 'Actualizar', title: 'Actualizaciones', url: /\/admin\/actualizaciones$/ },
   { link: 'Ajustes', title: 'Ajustes', url: /\/admin\/ajustes$/ },
 ];

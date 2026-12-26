@@ -1,71 +1,51 @@
 import { computed, inject, Injectable } from '@angular/core';
-import {
-  SyncScheduleNotice,
-  syncScheduleNotice,
-} from '../../../../core/sync-schedule/sync-schedule-notice';
-import { SyncScheduleApi } from '../../../../core/sync-schedule/sync-schedule.api';
-import { latestSyncLabel } from './dashboard-labels';
+import { firstErrorMessage } from '../../../../core/errors/error-messages';
+import { syncRunStatus } from '../../../../core/sync-outcome/sync-run-outcome';
+import { syncScheduleNotice } from '../../../../core/sync-schedule/sync-schedule-notice';
+import { attentionCardsOf } from './attention-cards';
+import { runMomentText } from './dashboard-labels';
 import { DashboardApi } from './dashboard.api';
 
-/** State of the summary of the panel. */
+/** State of the summary of the panel: the pending items, most urgent first, and the line about the updates. */
 @Injectable()
 export class DashboardStore {
   private readonly api = inject(DashboardApi);
-  private readonly alerts = this.api.alerts();
+  private readonly dashboard = this.api.dashboard();
   private readonly current = this.api.currentSync();
-  private readonly latest = this.api.latestRuns();
-  private readonly schedule = inject(SyncScheduleApi).schedule();
 
-  /** Products with a low profit or a big cost change, or null until they load. */
-  readonly alertCount = computed(() => {
-    const alerts = this.alerts.value();
-    return alerts ? alerts.lowProfit.length + alerts.costChanges.length : null;
+  /** Whether the summary is loading for the first time or again after an error. */
+  readonly isLoading = computed(() => this.dashboard.isLoading() && !this.dashboard.hasValue());
+  /** Message of a failed load, or null. */
+  readonly errorMessage = computed(() => {
+    const error = this.dashboard.error();
+    return error ? firstErrorMessage(error) : null;
   });
-  /** Whether the alerts are loading. */
-  readonly isLoadingAlerts = computed(() => this.alerts.isLoading());
-  /** Whether the alerts failed to load. */
-  readonly hasAlertsError = computed(() => this.alerts.status() === 'error');
-
-  /** Loads the alerts again. */
-  retryAlerts(): void {
-    this.alerts.reload();
-  }
-
-  /** Whether the sync state is loading. */
-  readonly isLoadingSync = computed(() => this.current.isLoading() || this.latest.isLoading());
-  /** Whether the sync state failed to load. */
-  readonly hasSyncError = computed(
-    () => this.current.status() === 'error' || this.latest.status() === 'error',
-  );
-  /** The sync in progress, or null. */
+  /** What needs attention, most urgent first; empty when all is fine. */
+  readonly cards = computed(() => {
+    const dashboard = this.dashboard.value();
+    return dashboard ? attentionCardsOf(dashboard, new Date()) : [];
+  });
+  /** How the latest update ended, in the words and colors of Actualizaciones, and when it started; null without one. */
+  readonly latestRun = computed(() => {
+    const run = this.dashboard.value()?.latestRun;
+    return run ? { id: run.id, ...syncRunStatus(run), moment: runMomentText(run) } : null;
+  });
+  /** When the next daily update runs, or null while it is off, which a pending item already says. */
+  readonly nextRunText = computed(() => {
+    const dashboard = this.dashboard.value();
+    if (!dashboard?.schedule.isDailySyncOn) {
+      return null;
+    }
+    return syncScheduleNotice(dashboard.schedule, null, new Date()).text;
+  });
+  /** The sync queued or running, or null. */
   readonly currentSync = computed(() => this.current.value() ?? null);
   /** Progress of the sync in progress, in whole percent. */
   readonly currentPercent = computed(() => Math.round(this.currentSync()?.percentComplete ?? 0));
-  /** The last sync in words, or null when there has been none. */
-  readonly latestSyncSummary = computed(() => {
-    const run = this.latest.value()?.items[0];
-    return run ? latestSyncLabel(run) : null;
-  });
 
-  /** Whether the daily sync runs and when, or a warning that it is off with the age of the last sync; null until known. */
-  readonly scheduleNotice = computed<SyncScheduleNotice | null>(() => {
-    const schedule = this.schedule.value();
-    const latestRuns = this.latest.value();
-    if (!schedule || !latestRuns) {
-      return null;
-    }
-    const lastRun = latestRuns.items[0];
-    return syncScheduleNotice(
-      schedule,
-      lastRun ? (lastRun.finishedAt ?? lastRun.startedAt) : null,
-      new Date(),
-    );
-  });
-
-  /** Loads the state of the sync again. */
-  retrySync(): void {
+  /** Loads the summary again. */
+  retry(): void {
+    this.dashboard.reload();
     this.current.reload();
-    this.latest.reload();
-    this.schedule.reload();
   }
 }

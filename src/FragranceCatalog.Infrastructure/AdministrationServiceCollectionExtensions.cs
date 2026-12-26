@@ -1,4 +1,5 @@
 using FragranceCatalog.Application.Alerts;
+using FragranceCatalog.Application.Dashboard;
 using FragranceCatalog.Application.Pricing;
 using FragranceCatalog.Application.Products;
 using FragranceCatalog.Application.Settings;
@@ -7,8 +8,8 @@ using FragranceCatalog.Infrastructure.Alerts;
 using FragranceCatalog.Infrastructure.Pricing;
 using FragranceCatalog.Infrastructure.Products;
 using FragranceCatalog.Infrastructure.Settings;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FragranceCatalog.Infrastructure;
 
@@ -47,7 +48,12 @@ public static class AdministrationServiceCollectionExtensions
         .AddScoped<SetProductVisibility>()
         .AddScoped<ChangeProductsInBatch>()
         .AddScoped<SetProductFeatured>()
+        .AddScoped<PricingAlertFinder>()
         .AddScoped<GetPricingAlerts>()
+        .AddScoped<CountPendingAlerts>()
+        .AddScoped<ReviewPricingAlerts>()
+        .AddScoped<UndoPricingAlertReviews>()
+        .AddScoped<GetDashboard>()
         .AddScoped<GetSyncSettings>()
         .AddScoped<UpdateSyncSettings>()
         .AddScoped<GetSyncSchedule>()
