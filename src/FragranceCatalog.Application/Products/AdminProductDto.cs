@@ -11,6 +11,7 @@ namespace FragranceCatalog.Application.Products;
 /// <param name="BrandName">Brand name.</param>
 /// <param name="Gender">Audience of the fragrance.</param>
 /// <param name="SizeMl">Bottle size in milliliters, or null when unknown.</param>
+/// <param name="PieceCount">Number of pieces when it is a gift set, or null when it is a single bottle.</param>
 /// <param name="Cost">Current supplier cost.</param>
 /// <param name="SalePrice">Calculated sale price.</param>
 /// <param name="CompareAtPrice">Crossed-out price customers see when the applied rule is an offer, or null.</param>
@@ -35,6 +36,7 @@ public sealed record AdminProductDto(
     string BrandName,
     Gender Gender,
     int? SizeMl,
+    int? PieceCount,
     decimal Cost,
     decimal SalePrice,
     decimal? CompareAtPrice,

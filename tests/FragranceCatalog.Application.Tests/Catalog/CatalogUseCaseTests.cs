@@ -54,7 +54,7 @@ public sealed class CatalogUseCaseTests
         var page = await SearchAsync(new SearchCatalogRequest());
 
         var product = page.Items.ShouldHaveSingleItem();
-        product.DisplayName.ShouldBe("Yara & Yara Candy");
+        product.DisplayName.ShouldBe("Yara & Yara Candy EDP");
         product.IsGiftSet.ShouldBeTrue();
         product.PieceCount.ShouldBe(2);
         product.Pieces.ShouldBe(["EDP 100ml", "EDP 100ml"]);
@@ -408,7 +408,7 @@ public sealed class CatalogUseCaseTests
 
         var result = await CreateGetProduct().ExecuteAsync(record.Slug.Value, Token);
 
-        result.Value.DisplayName.ShouldBe("Pride Art of Universe");
+        result.Value.DisplayName.ShouldBe("Pride Art of Universe EDP");
         result.Value.IsGiftSet.ShouldBeTrue();
         result.Value.PieceCount.ShouldBe(4);
         result.Value.Pieces.ShouldBe(["EDP 100ml", "Miniaura 20ml", "Body Spray 200ml", "Atomizador recargable"]);

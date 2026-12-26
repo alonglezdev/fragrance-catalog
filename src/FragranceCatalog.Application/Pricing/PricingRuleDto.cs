@@ -10,6 +10,7 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="TargetName">Name of the targeted brand, or name customers see of the targeted product.</param>
 /// <param name="TargetSizeMl">Bottle size of the targeted perfume; null for a brand or when unknown.</param>
 /// <param name="TargetGender">Audience of the targeted perfume; null for a brand.</param>
+/// <param name="TargetPieceCount">Number of pieces when the targeted perfume is a gift set; null for a single bottle or a brand.</param>
 /// <param name="Action">How the cost becomes a price.</param>
 /// <param name="Value">Amount, percentage or fixed price.</param>
 /// <param name="StartsAt">Optional start.</param>
@@ -25,6 +26,7 @@ public sealed record PricingRuleDto(
     string TargetName,
     int? TargetSizeMl,
     Gender? TargetGender,
+    int? TargetPieceCount,
     PriceAction Action,
     decimal Value,
     DateTimeOffset? StartsAt,
@@ -50,6 +52,7 @@ public sealed record PricingRuleDto(
             target.Name,
             target.SizeMl,
             target.Gender,
+            target.PieceCount,
             rule.Action,
             rule.Value,
             rule.StartsAt,

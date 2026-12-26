@@ -17,6 +17,18 @@ public sealed class GetPricingAlertsTests
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task ExecuteAsync_GiftSet_TellsItsPiecesBesideTheSize()
+    {
+        var giftSet = ProductOf("Asad Estuche 3 Piezas Caballero EDP 100ml + Desodorante 150ml + Miniatura 10ml", 775m);
+        _alerts.Products.AddRange([giftSet, ProductOf("Asad EDP 100ml", 775m)]);
+        _pricing.Rules.AddRange(_alerts.Products.Select(product => PricingRule.ForProduct(product.ProductId, PriceAction.FixedPrice, 800m, null, null, _now)));
+
+        var alerts = await ExecuteAsync();
+
+        alerts.LowProfit.Select(alert => (alert.DisplayName, alert.SizeMl, alert.PieceCount)).ShouldBe([("Asad EDP", 100, 3), ("Asad EDP", 100, null)]);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_ProfitBelowMinimum_RaisesLowProfitAlertWithTheExceptionThatSetsIt()
     {
         var lowProfit = ProductOf("Asad EDP 100ml", 775m);

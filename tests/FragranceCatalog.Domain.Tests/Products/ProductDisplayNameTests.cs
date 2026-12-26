@@ -33,18 +33,18 @@ public sealed class ProductDisplayNameTests
         "Million Gold Intense Estuche 3 Piezas Caballero EDP 100ml + Desodorante 150ml + Miniatura 10ml",
         100,
         Gender.Men,
-        "Million Gold Intense")]
+        "Million Gold Intense EDP")]
     [InlineData(
         "L'Interdit Estuche 2 Piezas Dama EDP 80ml + Lapiz Labial",
         80,
         Gender.Women,
-        "L'Interdit")]
+        "L'Interdit EDP")]
     [InlineData(
         "212 Heroes Navidad Estuche 3 Piezas Dama EDP 80ml + Locion Corporal 100ml + Miniatura 10ml",
         80,
         Gender.Women,
-        "212 Heroes Navidad")]
-    public void Of_SetOfPieces_KeepsOnlyTheSetTitleWithoutTheSetWords(string name, int sizeMl, Gender gender, string expected)
+        "212 Heroes Navidad EDP")]
+    public void Of_SetOfPieces_KeepsTheSetTitleAndTheConcentrationOfItsMainBottle(string name, int sizeMl, Gender gender, string expected)
     {
         var displayName = ProductDisplayName.Of(name, UnrelatedBrandName, sizeMl, gender);
 
@@ -52,13 +52,34 @@ public sealed class ProductDisplayNameTests
     }
 
     [Fact]
-    public void Of_LongestSetName_KeepsOnlyTheSetTitleWithoutTheSetWords()
+    public void Of_SameSetInTwoConcentrations_TellsThemApart()
+    {
+        var parfum = ProductDisplayName.Of("Million Gold Intense Estuche 3 Piezas Caballero Parfum 100ml + Desodorante 150ml + Miniatura 10ml", UnrelatedBrandName, 100, Gender.Men);
+        var eauDeParfum = ProductDisplayName.Of("Million Gold Intense Estuche 3 Piezas Caballero EDP 100ml + Desodorante 150ml + Miniatura 10ml", UnrelatedBrandName, 100, Gender.Men);
+
+        parfum.ShouldBe("Million Gold Intense Parfum");
+        eauDeParfum.ShouldBe("Million Gold Intense EDP");
+    }
+
+    [Theory]
+    [InlineData("360 / 360 Coral / 360 Purple Trio Estuche 3 Piezas Dama 360 Women 30ml EDT + 360 Coral 30ml EDP", "360 / 360 Coral / 360 Purple Trio")]
+    [InlineData("Khamrah EDP Estuche 2 Piezas Dama EDP 100ml + Miniatura 10ml", "Khamrah EDP")]
+    [InlineData("Coach Estuche 3 Piezas Dama Locion Corporal 100ml + Miniatura 10ml", "Coach")]
+    public void Of_SetWithoutAConcentrationToAdd_KeepsOnlyItsTitle(string name, string expected)
+    {
+        var displayName = ProductDisplayName.Of(name, UnrelatedBrandName, 100, Gender.Women);
+
+        displayName.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Of_LongestSetName_KeepsTheSetTitleAndOneConcentration()
     {
         const string name = "Bharara The Collection Miniatura Estuche 7 Piezas Caballero EDP 10ml King + EDP 10ml Double Bleu + EDP 10ml Bleu + EDP 10ml Don + EDP 10ml Niche Femme + EDP 10ml Niche + EDP 10ml Queen";
 
         var displayName = ProductDisplayName.Of(name, UnrelatedBrandName, 10, Gender.Men);
 
-        displayName.ShouldBe("Bharara The Collection Miniatura");
+        displayName.ShouldBe("Bharara The Collection Miniatura EDP");
     }
 
     [Theory]
@@ -126,13 +147,13 @@ public sealed class ProductDisplayNameTests
     }
 
     [Fact]
-    public void Of_BrandSuffixInsideASet_KeepsOnlyTheSetTitle()
+    public void Of_BrandSuffixInsideASet_KeepsTheSetTitleAndItsConcentration()
     {
         const string name = "Can Can Estuche 4 Piezas Dama by Paris Hilton EDP 100ml + Locion Corporal 90ml + Gel de Baño 90ml + Miniatura 10ml";
 
         var displayName = ProductDisplayName.Of(name, "Paris Hilton", 100, Gender.Women);
 
-        displayName.ShouldBe("Can Can");
+        displayName.ShouldBe("Can Can EDP");
     }
 
     [Theory]
@@ -186,15 +207,15 @@ public sealed class ProductDisplayNameTests
 
         var displayName = ProductDisplayName.Of(name, "Guess", 75, Gender.Women);
 
-        displayName.ShouldBe("Seductive");
+        displayName.ShouldBe("Seductive EDT");
     }
 
     [Fact]
-    public void Of_SetWhoseTitleIsOnlyTheBrand_KeepsTheBrandAndTheSetWords()
+    public void Of_SetWhoseTitleIsOnlyTheBrand_KeepsTheBrand()
     {
         var displayName = ProductDisplayName.Of("Ferrioni Estuche 4 Piezas Dama EDP 100ml + Locion Corporal 100ml + Shampoo Corporal 100ml + Miniatura 10ml", "Ferrioni", 100, Gender.Women);
 
-        displayName.ShouldBe("Ferrioni Estuche 4 Piezas");
+        displayName.ShouldBe("Ferrioni EDP");
     }
 
     [Fact]
@@ -202,7 +223,7 @@ public sealed class ProductDisplayNameTests
     {
         var displayName = ProductDisplayName.Of("Stallion Blue + Travel 20ml EDP 100ml Caballero", "Emper", 100, Gender.Men);
 
-        displayName.ShouldBe("Stallion Blue");
+        displayName.ShouldBe("Stallion Blue EDP");
     }
 
     [Fact]

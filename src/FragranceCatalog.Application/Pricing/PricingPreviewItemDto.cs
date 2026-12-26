@@ -8,6 +8,7 @@ namespace FragranceCatalog.Application.Pricing;
 /// <param name="DisplayName">Name without the size, gender and "by brand" the supplier repeats in it, for display; Name stays the full name.</param>
 /// <param name="SizeMl">Bottle size in milliliters, or null when unknown.</param>
 /// <param name="Gender">Audience of the perfume.</param>
+/// <param name="PieceCount">Number of pieces when it is a gift set, or null when it is a single bottle.</param>
 /// <param name="BrandName">Brand name.</param>
 /// <param name="Cost">Current supplier cost.</param>
 /// <param name="CurrentPrice">Sale price today.</param>
@@ -22,6 +23,7 @@ public sealed record PricingPreviewItemDto(
     string DisplayName,
     int? SizeMl,
     Gender Gender,
+    int? PieceCount,
     string BrandName,
     decimal Cost,
     decimal CurrentPrice,

@@ -47,6 +47,7 @@ public sealed class ListAdminProducts(IAdminProductStore store, IPricingReader r
         record.BrandName,
         record.Gender,
         record.SizeMl,
+        ProductGiftSet.Of(record.Name, record.BrandName).PieceCount,
         record.Cost,
         quote.SalePrice,
         quote.CompareAtPrice,

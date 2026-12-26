@@ -112,7 +112,7 @@ public sealed class SyncHistoryStoreTests(PostgresDatabaseFixture database)
 
         var match = found.ShouldHaveSingleItem();
         match.SourceUrl.ShouldBe(product.SourceUrl);
-        match.Product.ShouldBe(new SyncErrorProductDto(product.Id, product.Name, ProductDisplayName.Of(product.Name, brand.Name, product.SizeMl, product.Gender), product.SizeMl, product.Gender, brand.Name));
+        match.Product.ShouldBe(new SyncErrorProductDto(product.Id, product.Name, ProductDisplayName.Of(product.Name, brand.Name, product.SizeMl, product.Gender), product.SizeMl, product.Gender, null, brand.Name));
     }
 
     [Fact]

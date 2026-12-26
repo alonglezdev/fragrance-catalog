@@ -8,5 +8,6 @@ namespace FragranceCatalog.Application.Sync;
 /// <param name="DisplayName">Name customers see.</param>
 /// <param name="SizeMl">Bottle size, or null when unknown.</param>
 /// <param name="Gender">Audience of the perfume.</param>
+/// <param name="PieceCount">Number of pieces when it is a gift set, or null when it is a single bottle.</param>
 /// <param name="BrandName">Brand of the perfume.</param>
-public sealed record SyncErrorProductDto(Guid Id, string Name, string DisplayName, int? SizeMl, Gender Gender, string BrandName);
+public sealed record SyncErrorProductDto(Guid Id, string Name, string DisplayName, int? SizeMl, Gender Gender, int? PieceCount, string BrandName);

@@ -66,6 +66,7 @@ public sealed class GetDashboard(
                 alert.DisplayName,
                 alert.SizeMl,
                 alert.Gender,
+                alert.PieceCount,
                 alert.Quote.Profit,
                 alert.Quote.AppliedRule.Type,
                 alert.ExceptionId))
@@ -90,6 +91,7 @@ public sealed class GetDashboard(
                 scheduled.Target.Name,
                 scheduled.Target.SizeMl,
                 scheduled.Target.Gender,
+                scheduled.Target.PieceCount,
                 scheduled.Rule.StartsAt!.Value,
                 scheduled.LossCount))
             .ToList();
@@ -122,6 +124,7 @@ public sealed class GetDashboard(
                 ending.Target.Name,
                 ending.Target.SizeMl,
                 ending.Target.Gender,
+                ending.Target.PieceCount,
                 ending.Rule.EndsAt!.Value))
             .ToList();
         return new EndingExceptionsDto(ending.Count, examples);
@@ -149,6 +152,7 @@ public sealed class GetDashboard(
                 alert.DisplayName,
                 alert.SizeMl,
                 alert.Gender,
+                alert.PieceCount,
                 alert.Quote.Profit,
                 alert.ChangePercent,
                 alert.Quote.AppliedRule.Type,

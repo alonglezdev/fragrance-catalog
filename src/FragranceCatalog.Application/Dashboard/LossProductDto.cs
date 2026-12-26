@@ -9,6 +9,7 @@ namespace FragranceCatalog.Application.Dashboard;
 /// <param name="DisplayName">Name customers see.</param>
 /// <param name="SizeMl">Bottle size, or null when unknown.</param>
 /// <param name="Gender">Audience of the perfume.</param>
+/// <param name="PieceCount">Number of pieces when it is a gift set, or null when it is a single bottle.</param>
 /// <param name="Profit">Profit of the current price, below zero.</param>
 /// <param name="AppliedRuleType">What sets the price.</param>
 /// <param name="AppliedRuleId">Exception that sets the price, or null under the general profit.</param>
@@ -18,6 +19,7 @@ public sealed record LossProductDto(
     string DisplayName,
     int? SizeMl,
     Gender Gender,
+    int? PieceCount,
     decimal Profit,
     AppliedRuleType AppliedRuleType,
     Guid? AppliedRuleId);
