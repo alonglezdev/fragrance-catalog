@@ -131,9 +131,10 @@ public sealed class SyncHistoryStoreTests(PostgresDatabaseFixture database)
         var finishedAt = _latestRunStartedAt.AddDays(-2).AddMinutes(20);
         var succeeded = SyncRun.Start(SyncTrigger.Manual, _latestRunStartedAt.AddDays(-2));
         succeeded.Complete(new SyncChangeCounts(1, 0, 0, 0), finishedAt);
-        await SaveAsync(succeeded);
-        await SaveAsync(FailedRunWithError(_latestRunStartedAt.AddDays(-1)));
         await using var context = database.CreateDbContext();
+        await using var rolledBackTransaction = await context.Database.BeginTransactionAsync(Token);
+        context.SyncRuns.AddRange(succeeded, FailedRunWithError(_latestRunStartedAt.AddDays(-1)));
+        await context.SaveChangesAsync(Token);
 
         var lastSucceededAt = await new SyncHistoryStore(context).FindLastSucceededAtAsync(Token);
 
