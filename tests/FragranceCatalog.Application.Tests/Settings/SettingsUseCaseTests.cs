@@ -55,6 +55,15 @@ public sealed class SettingsUseCaseTests
     }
 
     [Fact]
+    public async Task GetStoreSettings_MessageSavedWithEnglishPlaceholders_ReturnsTheCurrentOnes()
+    {
+        var settings = await new GetStoreSettings(_store).ExecuteAsync(Token);
+
+        _store.Store.WhatsAppMessageTemplate.ShouldBe("Hola, me interesa el {product} ({price})");
+        settings.WhatsAppMessageTemplate.ShouldBe("Hola, me interesa el {perfume} ({precio})");
+    }
+
+    [Fact]
     public async Task UpdateStoreSettings_FormattedNumber_SavesItNormalized()
     {
         var useCase = new UpdateStoreSettings(_store);
@@ -63,6 +72,7 @@ public sealed class SettingsUseCaseTests
 
         result.Value.StoreName.ShouldBe("Mi Tienda");
         result.Value.WhatsAppNumber.ShouldBe("523312345678");
+        _store.Store.WhatsAppMessageTemplate.ShouldBe("Quiero {perfume}");
         _store.SaveCount.ShouldBe(1);
     }
 

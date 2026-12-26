@@ -27,7 +27,10 @@ public sealed partial class StoreSettings
     /// <summary>Store name used until the administrator sets the real one.</summary>
     public const string DefaultStoreName = "Noreli";
 
-    /// <summary>Message customers send until the administrator changes it.</summary>
+    /// <summary>
+    /// Message customers send until the administrator changes it. It keeps the English placeholders because it is the seeded
+    /// row: changing it would need a migration that overwrites the message of a store that already has one.
+    /// </summary>
     public const string DefaultMessageTemplate = "Hola, me interesa el {product} ({price})";
 
     /// <summary>Longest Instagram or Facebook profile link allowed.</summary>
@@ -43,21 +46,28 @@ public sealed partial class StoreSettings
     public const string FacebookHost = "facebook.com";
 
     /// <summary>Placeholder replaced with the brand and product name.</summary>
-    public const string ProductPlaceholder = "{product}";
+    public const string ProductPlaceholder = "{perfume}";
 
     /// <summary>Placeholder replaced with the brand name.</summary>
-    public const string BrandPlaceholder = "{brand}";
+    public const string BrandPlaceholder = "{marca}";
 
     /// <summary>Placeholder replaced with the bottle size, or nothing when unknown.</summary>
-    public const string SizePlaceholder = "{size}";
+    public const string SizePlaceholder = "{tamaño}";
 
     /// <summary>Placeholder replaced with the formatted sale price.</summary>
-    public const string PricePlaceholder = "{price}";
+    public const string PricePlaceholder = "{precio}";
 
     private const string WwwSubdomain = "www.";
 
     private static readonly char[] _phoneFormattingCharacters = [' ', '-', '(', ')', '+'];
     private static readonly HashSet<string> _supportedPlaceholders = [ProductPlaceholder, BrandPlaceholder, SizePlaceholder, PricePlaceholder];
+    private static readonly Dictionary<string, string> _currentByEnglishPlaceholder = new(StringComparer.Ordinal)
+    {
+        ["{product}"] = ProductPlaceholder,
+        ["{brand}"] = BrandPlaceholder,
+        ["{size}"] = SizePlaceholder,
+        ["{price}"] = PricePlaceholder,
+    };
 
     private StoreSettings(int id, string storeName, string whatsAppNumber, string whatsAppMessageTemplate)
     {
@@ -104,20 +114,32 @@ public sealed partial class StoreSettings
         return string.Concat(whatsAppNumber.Where(character => !_phoneFormattingCharacters.Contains(character)));
     }
 
+    /// <summary>
+    /// Rewrites the English placeholders older messages use ("{product}") with the current ones ("{perfume}"), so a message
+    /// saved before the change keeps working and the administrator only ever sees one set.
+    /// </summary>
+    /// <param name="template">Message template with either set of placeholders.</param>
+    public static string WithCurrentPlaceholders(string template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+
+        return Placeholder().Replace(template, match => _currentByEnglishPlaceholder.GetValueOrDefault(match.Value, match.Value));
+    }
+
     /// <summary>Placeholders in the template that the message builder does not know, such as "{name}".</summary>
     /// <param name="template">Message template to inspect.</param>
     public static IReadOnlyList<string> FindUnknownPlaceholders(string template)
     {
         ArgumentNullException.ThrowIfNull(template);
 
-        return Placeholder().Matches(template)
+        return Placeholder().Matches(WithCurrentPlaceholders(template))
             .Select(match => match.Value)
             .Where(placeholder => !_supportedPlaceholders.Contains(placeholder))
             .Distinct(StringComparer.Ordinal)
             .ToList();
     }
 
-    /// <summary>Replaces every store setting at once, normalizing the phone number and rejecting invalid values.</summary>
+    /// <summary>Replaces every store setting at once, normalizing the phone number and the placeholders and rejecting invalid values.</summary>
     /// <param name="storeName">Store name, 1 to <see cref="MaxStoreNameLength"/> characters.</param>
     /// <param name="whatsAppNumber">Number as typed, or empty to disable WhatsApp; once normalized it must have 10 to 15 digits.</param>
     /// <param name="whatsAppMessageTemplate">Message, 1 to <see cref="MaxMessageTemplateLength"/> characters, using only supported placeholders.</param>
@@ -127,7 +149,7 @@ public sealed partial class StoreSettings
 
         StoreName = storeName.Trim();
         WhatsAppNumber = NormalizeWhatsAppNumber(whatsAppNumber);
-        WhatsAppMessageTemplate = whatsAppMessageTemplate;
+        WhatsAppMessageTemplate = WithCurrentPlaceholders(whatsAppMessageTemplate);
     }
 
     /// <summary>Replaces the social profile links and business hours the footer shows; blank values are stored as null so the footer hides them.</summary>
@@ -200,9 +222,10 @@ public sealed partial class StoreSettings
         var errors = FindUnknownPlaceholders(whatsAppMessageTemplate)
             .Select(placeholder => new StoreSettingsError(StoreSettingsErrorCode.UnknownPlaceholder, placeholder))
             .ToList();
-        if (whatsAppMessageTemplate.Length > MaxMessageTemplateLength)
+        var savedLength = WithCurrentPlaceholders(whatsAppMessageTemplate).Length;
+        if (savedLength > MaxMessageTemplateLength)
         {
-            errors.Add(new StoreSettingsError(StoreSettingsErrorCode.MessageTemplateTooLong, whatsAppMessageTemplate.Length.ToString(CultureInfo.InvariantCulture)));
+            errors.Add(new StoreSettingsError(StoreSettingsErrorCode.MessageTemplateTooLong, savedLength.ToString(CultureInfo.InvariantCulture)));
         }
 
         return errors;

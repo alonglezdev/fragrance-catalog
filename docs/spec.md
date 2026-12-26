@@ -204,7 +204,7 @@ Los clientes no compran en el catálogo: cada perfume tiene un botón que abre W
 | --- | --- | --- |
 | StoreName | `Noreli` | 1 a 80 caracteres |
 | WhatsAppNumber | vacío | Solo dígitos, con lada de país, 10 a 15 dígitos (ej. `523312345678`). Al guardar se quitan espacios, guiones, paréntesis y `+`. |
-| WhatsAppMessageTemplate | `Hola, me interesa el {product} ({price})` | 1 a 500 caracteres. Solo se permiten los marcadores de abajo; uno desconocido se rechaza. |
+| WhatsAppMessageTemplate | `Hola, me interesa el {perfume} ({precio})` | 1 a 500 caracteres. Solo se permiten los marcadores de abajo; uno desconocido se rechaza. |
 | InstagramUrl | vacío (null) | Opcional. URL absoluta con `https` y host `instagram.com` o `www.instagram.com`, hasta 200 caracteres. |
 | FacebookUrl | vacío (null) | Opcional. URL absoluta con `https` y host `facebook.com` o `www.facebook.com`, hasta 200 caracteres. |
 | BusinessHours | vacío (null) | Opcional. Texto corto, hasta 80 caracteres (ej. `Lunes a sábado de 10 a 7`). |
@@ -213,11 +213,12 @@ Marcadores del mensaje:
 
 | Marcador | Valor | Ejemplo |
 | --- | --- | --- |
-| `{product}` | Marca + nombre | Rasasi Hawas Private Dulce Extrait de Parfum 100ml Unisex |
-| `{brand}` | Marca | Rasasi |
-| `{size}` | Tamaño, o vacío si no hay | 100ml |
-| `{price}` | Precio de venta en formato `es-MX`, sin decimales si son ,00 | $1,390 |
+| `{perfume}` | Marca + nombre | Rasasi Hawas Private Dulce Extrait de Parfum 100ml Unisex |
+| `{marca}` | Marca | Rasasi |
+| `{tamaño}` | Tamaño, o vacío si no hay | 100ml |
+| `{precio}` | Precio de venta en formato `es-MX`, sin decimales si son ,00 | $1,390 |
 
+- Los marcadores en inglés de antes (`{product}`, `{brand}`, `{size}`, `{price}`) se siguen aceptando, para no romper mensajes guardados. La API devuelve siempre los nuevos y al guardar los convierte; el largo máximo se mide después de convertir. El mensaje sembrado en la base conserva los de antes, porque cambiarlo pediría una migración que pisaría el mensaje de la tienda.
 - El backend arma el enlace: `https://wa.me/{WhatsAppNumber}?text={mensaje codificado para URL}`. Así el frontend no repite la lógica y se puede probar.
 - Si `WhatsAppNumber` está vacío, el enlace es `null` y el frontend oculta el botón.
 - Para contactar a la tienda sin un perfume (por ejemplo, desde el pie del catálogo), el backend arma también el enlace al chat sin mensaje: `https://wa.me/{WhatsAppNumber}`, o `null` si no hay número.
@@ -239,15 +240,15 @@ Marcadores del mensaje:
   - Lo demás no se toca; una descripción que el proveedor cortó a media frase se queda así.
 - **Perfumes relacionados** (`GET /api/catalog/products/{slug}/related`): hasta 8 perfumes visibles con el mismo DTO del listado, sin el perfume actual. Primero los de la misma familia olfativa y el mismo género: hasta 3 de la misma marca y luego los de otras marcas. Si no se llega a 8, se completa con más de la misma marca en esa familia y después con la misma marca en otras familias. Dentro de cada grupo va primero el precio de venta más cercano al del perfume actual, luego el nombre. El 8 y el 3 son constantes de `ListRelatedProducts`. Las familias se comparan sin distinguir mayúsculas, acentos, guiones ni el punto final (`Floral Frutal` = `floral-frutal.`); sinónimos como `Floral afrutada` cuentan como otra familia. Un slug que no existe o no es visible responde 404 como el detalle.
 - **Nombre para mostrar (`DisplayName`)**: listado, detalle y el listado de productos del admin traen `Name` (el nombre completo, sin cambios) y `DisplayName`, calculado al vuelo (no se guarda) por la función pura `ProductDisplayName.Of(Name, BrandName, SizeMl, Gender)`:
-  - En un estuche (ver abajo) parte del título del estuche, sin su lista de piezas y sin `Estuche N Piezas` ni `+ Travel`, porque la línea de abajo ya dice "Estuche de N piezas": `212 Heroes Estuche 3 Piezas Dama EDP 80ml + Locion Corporal 100ml + Miniatura 10ml` → `212 Heroes`; `Stallion Blue + Travel 20ml EDP 100ml Caballero` → `Stallion Blue`. Si no quedaría nada (o solo la concentración), se usa el nombre de antes: `Ferrioni Estuche 4 Piezas`.
+  - En un estuche (ver abajo) parte del título del estuche, sin su lista de piezas y sin `Estuche N Piezas` ni `+ Travel`, porque la línea de abajo ya dice "Estuche de N piezas": `212 Heroes Estuche 3 Piezas Dama EDP 80ml + Locion Corporal 100ml + Miniatura 10ml` → `212 Heroes EDP`; `Stallion Blue + Travel 20ml EDP 100ml Caballero` → `Stallion Blue EDP`. Al final lleva la concentración del frasco principal, que Magna escribe en la primera pieza, porque el mismo estuche puede existir en dos (`Million Gold Intense Parfum` y `Million Gold Intense EDP`); si el título ya la trae no se repite, y si la primera pieza no la dice no se agrega nada. Si no quedaría nada más que la concentración, se conserva la marca: `Ferrioni EDP`.
   - Quita el tamaño (mismo patrón que `SizeMl`, junto con un `c/u` que lo siga) solo si el nombre trae un único tamaño, igual a `SizeMl`, y no es un set unido con `+`; en un set cada tamaño describe una pieza distinta y se conserva.
   - Quita `by <marca>` cuando lo que sigue a `by` es la marca del propio producto, sin distinguir mayúsculas y terminando en un límite de palabra (`Libre by Yves Saint Laurent` → `Libre`). Si sigue otro nombre (`Dolce by D&G` de Dolce & Gabbana, `Si by Armani` de Giorgio Armani), se conserva, porque entonces es parte del nombre del perfume.
   - Quita la marca del propio producto cuando el nombre empieza con ella como palabras completas, sin distinguir mayúsculas (`Lattafa Asad` → `Asad`), para que la tarjeta no la repita debajo de la línea de marca. Si después sigue `by` (`Guess by Marciano`), se conserva, porque entonces es parte del nombre de la línea. También se conserva si después de quitarla solo quedaría la concentración (EDP, EDT, EDC, Parfum, Extrait, Eau de Parfum, Eau de Toilette, Cologne, Elixir, Intense y combinaciones como Parfum Intense; sin distinguir mayúsculas): `Coach EDP 90ml Dama` → `Coach EDP`.
   - Quita las palabras sueltas del género del propio producto (`Dama`/`Mujer` en Women, `Caballero`/`Hombre` en Men, `Unisex` en Unisex), sin distinguir mayúsculas. Con `Unspecified` no quita ninguna.
   - Limpia espacios dobles, espacios dentro de paréntesis, paréntesis vacíos y separadores sobrantes (`-`, `/`, `|`, `,`, `+`) al inicio o al final. Conserva todo lo demás (EDP, EDT, Extrait, Estuche...).
   - Si queda vacío, usa `Name`.
-  - El mensaje de WhatsApp (`{product}`) usa `Name`, para que la dueña identifique el perfume exacto.
-  - El título de la página y del enlace compartido es la marca más `DisplayName` (sin repetir la marca si el nombre ya empieza con ella): `Carolina Herrera 212 Heroes | Noreli`. La descripción del enlace empieza con el nombre completo (`Name`), para que no se pierdan palabras de búsqueda, y sigue con la descripción.
+  - El mensaje de WhatsApp (`{perfume}`) usa `Name`, para que la dueña identifique el perfume exacto.
+  - El título de la página y del enlace compartido es la marca más `DisplayName` (sin repetir la marca si el nombre ya empieza con ella): `Carolina Herrera 212 Heroes EDP en Noreli`. La descripción del enlace empieza con el nombre completo (`Name`), para que no se pierdan palabras de búsqueda, y sigue con la descripción.
 - **Estuches (`IsGiftSet`, `PieceCount`, `Pieces`)**: listado y detalle los traen, calculados al vuelo (no se guardan) por la función pura `ProductGiftSet.Of(Name, BrandName)`. En un estuche `SizeMl` describe solo una pieza, así que el frontend muestra "Estuche de N piezas" en lugar del tamaño. Reconoce tres formas del nombre:
   - `X Estuche N Piezas [género] A + B + C` (también `X Navidad Estuche N Piezas`): título hasta `Piezas`, `PieceCount` = N y las piezas separadas por `+`.
   - Perfume con tamaño de viaje, `X + Travel [tamaño] [concentración tamaño] [género]`: título `X + Travel` (el nombre mostrado queda `X`), 2 piezas (`EDP 100ml`, `Travel 20ml`).
