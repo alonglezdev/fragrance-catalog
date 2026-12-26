@@ -1,3 +1,4 @@
+import { giftSetText } from '../../../shared/util/perfume-text';
 import { CatalogSort, Gender } from '../../../core/api/api-models';
 import { formatPrice } from '../../../shared/util/format-price';
 import { GenderFilter, ListingFilters } from './listing-filters';
@@ -57,11 +58,6 @@ export function sizeLabel(sizeMl: number | null): string {
   return sizeMl === null ? '' : `${sizeMl} ml`;
 }
 
-/** How a gift set is named instead of a size, as "Estuche de 3 piezas" or "Estuche de 1 pieza". */
-export function giftSetLabel(pieceCount: number): string {
-  return pieceCount === 1 ? 'Estuche de 1 pieza' : `Estuche de ${pieceCount} piezas`;
-}
-
 /**
  * Brand and a name of a perfume, with the brand first only when the name does not already start with it. The page and
  * shared links use it with the clean name as their title, and with the full name of the supplier at the start of their
@@ -82,15 +78,15 @@ export interface PerfumeFacts {
 }
 
 /**
- * Who a perfume is for and its size, as "Caballero · 100 ml", leaving out whichever is unknown. A gift set shows its
- * pieces instead, as "Dama · Estuche de 3 piezas", because its size describes only one of them.
+ * How much a perfume holds and who it is for, one per column, leaving out whichever is unknown. A gift set shows its
+ * pieces instead of a size, because its size describes only one of them.
  */
-export function perfumeFactsLabel(perfume: PerfumeFacts): string {
+export function perfumeFacts(perfume: PerfumeFacts): string[] {
   const amount =
     perfume.isGiftSet && perfume.pieceCount !== null
-      ? giftSetLabel(perfume.pieceCount)
+      ? giftSetText(perfume.pieceCount)
       : sizeLabel(perfume.sizeMl);
-  return [genderLabels[perfume.gender], amount].filter(Boolean).join(' · ');
+  return [amount, genderLabels[perfume.gender]].filter(Boolean);
 }
 
 /** Texts of the page of one perfume. */

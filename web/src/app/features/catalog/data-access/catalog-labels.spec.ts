@@ -1,10 +1,4 @@
-import {
-  giftSetLabel,
-  listingDescription,
-  listingTitle,
-  perfumeFactsLabel,
-  perfumePageTitle,
-} from './catalog-labels';
+import { listingDescription, listingTitle, perfumeFacts, perfumePageTitle } from './catalog-labels';
 import { emptyListingFilters } from './listing-filters';
 
 describe('listing title and description', () => {
@@ -50,34 +44,28 @@ describe('listing title and description', () => {
 });
 
 describe('perfume facts', () => {
-  it('say who it is for and its size', () => {
+  it('say its size and who it is for', () => {
     expect(
-      perfumeFactsLabel({ gender: 'Men', sizeMl: 100, isGiftSet: false, pieceCount: null }),
-    ).toBe('Caballero · 100 ml');
+      perfumeFacts({ gender: 'Men', sizeMl: 100, isGiftSet: false, pieceCount: null }),
+    ).toEqual(['100 ml', 'Caballero']);
   });
 
   it('name the pieces of a gift set instead of the size of one of them', () => {
-    expect(perfumeFactsLabel({ gender: 'Women', sizeMl: 80, isGiftSet: true, pieceCount: 3 })).toBe(
-      'Dama · Estuche de 3 piezas',
-    );
+    expect(perfumeFacts({ gender: 'Women', sizeMl: 80, isGiftSet: true, pieceCount: 3 })).toEqual([
+      'Estuche de 3 piezas',
+      'Dama',
+    ]);
   });
 
   it('leave out what is unknown', () => {
     expect(
-      perfumeFactsLabel({
+      perfumeFacts({
         gender: 'Unspecified',
         sizeMl: null,
         isGiftSet: false,
         pieceCount: null,
       }),
-    ).toBe('');
-  });
-});
-
-describe('gift set label', () => {
-  it('uses the singular for a set of one piece', () => {
-    expect(giftSetLabel(1)).toBe('Estuche de 1 pieza');
-    expect(giftSetLabel(4)).toBe('Estuche de 4 piezas');
+    ).toEqual([]);
   });
 });
 

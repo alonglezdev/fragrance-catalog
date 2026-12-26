@@ -42,7 +42,7 @@ export class SeoService {
 
   /** Describes the current page. */
   setPage(page: PageMetadata): void {
-    const fullTitle = page.storeName ? `${page.title} | ${page.storeName}` : page.title;
+    const fullTitle = page.storeName ? `${page.title} en ${page.storeName}` : page.title;
     const description = shortenDescription(page.description);
     const canonicalUrl = this.absoluteUrl(page.canonicalPath);
     this.title.setTitle(fullTitle);

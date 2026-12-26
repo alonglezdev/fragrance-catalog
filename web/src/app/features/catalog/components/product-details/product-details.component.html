@@ -18,8 +18,8 @@
         <h1 class="font-display text-balance break-words text-ink" [class]="titleClasses()">
           {{ product().displayName }}
         </h1>
-        @if (facts()) {
-          <p class="text-body text-muted">{{ facts() }}</p>
+        @if (facts().length > 0) {
+          <app-fact-columns class="text-body text-muted" [facts]="facts()" />
         }
       </div>
       <p class="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">

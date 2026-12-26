@@ -43,7 +43,7 @@ describe('ProductDetailsComponent', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: product.displayName })).toBeTruthy();
     expect(screen.getByText('$1,390')).toBeTruthy();
-    expect(screen.getByText('Unisex · 100 ml')).toBeTruthy();
+    expect(screen.getByText('100 ml').nextElementSibling?.textContent).toBe('Unisex');
     expect(screen.queryByText('Oferta')).toBeNull();
     expect(screen.getByText('Una fragancia dulce y especiada.').tagName).toBe('P');
     expect(screen.getByText('Presentación: 100 ml Extrait de Parfum').tagName).toBe('P');
@@ -95,7 +95,7 @@ describe('ProductDetailsComponent', () => {
       pieces: ['EDP 80ml', 'Locion Corporal 100ml', 'Miniatura 10ml'],
     });
 
-    expect(screen.getByText('Dama · Estuche de 3 piezas')).toBeTruthy();
+    expect(screen.getByText('Estuche de 3 piezas').nextElementSibling?.textContent).toBe('Dama');
     expect(screen.getByRole('heading', { level: 2, name: 'Incluye' })).toBeTruthy();
     expect(screen.getByText('Locion Corporal 100ml').tagName).toBe('LI');
   });
