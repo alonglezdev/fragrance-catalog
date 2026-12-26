@@ -1,7 +1,12 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
   input,
   linkedSignal,
   output,
@@ -51,6 +56,7 @@ import { endDateText, startDateText, startOfDay } from '../../data-access/rule-d
 import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
 import { PricingActionBarComponent } from '../pricing-action-bar/pricing-action-bar.component';
 import { SearchTarget, TargetSearchComponent } from '../target-search/target-search.component';
+import { focusFirstError } from '../../../../../shared/util/focus-first-error';
 
 type ExceptionField = 'target' | 'value' | 'dates';
 
@@ -116,6 +122,9 @@ const ruleTargetOf = (target: SearchTarget | null): RuleTarget | null =>
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExceptionFormComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
   /** Exception to edit, or null to create one. */
   readonly rule = input<PricingRule | null>(null);
   /** Perfumes an exception can target. */
@@ -257,6 +266,14 @@ export class ExceptionFormComponent {
     );
   });
 
+  constructor() {
+    effect(() => {
+      if (this.errors().length > 0) {
+        this.showFirstError();
+      }
+    });
+  }
+
   protected errorOf(field: ExceptionField): string | null {
     return this.localErrors()[field] ?? fieldError(this.errors(), exceptionFieldCodes, field);
   }
@@ -282,6 +299,7 @@ export class ExceptionFormComponent {
     const errors = this.checkFields();
     this.localErrors.set(errors);
     if (Object.keys(errors).length > 0) {
+      this.showFirstError();
       return;
     }
     this.nextRequested.emit(this.draft());
@@ -304,5 +322,9 @@ export class ExceptionFormComponent {
       errors.dates = messageForCode('EndsNotAfterStart');
     }
     return errors;
+  }
+
+  private showFirstError(): void {
+    afterNextRender(() => focusFirstError(this.host.nativeElement), { injector: this.injector });
   }
 }
